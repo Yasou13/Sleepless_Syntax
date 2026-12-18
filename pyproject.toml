@@ -20,6 +20,8 @@ geo = [
     "pandas>=2.2",
     "requests>=2.32",
 ]
+# Geofabrik PBF fallback'i için (OSMnx graph_from_pbf); yalnız Overpass erişilemezse gerekir
+pbf = ["osmium>=4.0"]
 dev = ["pytest>=8"]
 
 [build-system]
