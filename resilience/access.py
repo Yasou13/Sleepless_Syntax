@@ -58,6 +58,7 @@ def _node_id(record, node_field):
 def _source_kinds(city, graph):
     manifest = _field(city, "manifest", {})
     kinds = [_field(city, "kind"), _field(manifest, "kind"), graph.graph.get("kind")]
+    kinds.extend(graph.graph.get("source_kinds", ()))
     kinds.extend(
         _field(dataset, "kind")
         for dataset in _field(manifest, "datasets", [])
