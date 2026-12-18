@@ -10,15 +10,33 @@ uv pip install --python .venv/bin/python -e '.[geo,dev]'
 source .venv/bin/activate
 ```
 
-## Şehir paketi (kişi 1)
+## Şehir paketi ve sel (kişi 1)
 
-```python
-from resilience.sources.city import load_city, load_flood_scenario
+Gerçek veriyle València paketi (`configs/valencia_south.yaml`, core AOI demo dikdörtgeni, buffer 3 km):
 
-city = load_city("data/fixtures/tiny_city")          # SYNTHETIC fixture
-flood = load_flood_scenario("data/fixtures/tiny_city/hazards/flood/tiny_flood.json", city)
+```bash
+python scripts/fetch_data.py --city configs/valencia_south.yaml      # [--only population|osm|flood] [--force]
+python scripts/build_city.py --city configs/valencia_south.yaml      # [--no-flood]
 ```
 
-- Sözleşme ve doğrulama: `resilience/schema.py` (v2)
-- Fixture'ı yeniden üret: `python scripts/make_tiny_city.py`
-- Testler: `pytest -q tests/test_contract.py`
+- `fetch_data.py` ham veriyi `data/raw/valencia_south/` altına indirir; her deneme `reports/member1/fetch_log.json`'a yazılır. Başarısız kaynak loglanır, diğerlerine devam edilir.
+- `build_city.py` paketi `data/processed/valencia_south/` altına yazar, `load_city` ile yeniden doğrular, `hazards/flood/*.json` (low/medium/high) üretir ve `reports/member1/qc_report.{json,md}` + `data_manifest.json` yazar. CEMS ZIP yoksa sel kapsamı açıkça SYNTHETIC etiketli fallback'tir. Ham veri yoksa paket üretilmez.
+- Geofabrik PBF fallback'i için: `uv pip install --python .venv/bin/python -e '.[geo,pbf,dev]'`.
+
+```python
+from resilience.sources.city import load_city, load_flood_scenario, flood_scenario_paths
+from resilience.hazards.flood import build_flood_scenario
+from resilience.ui.map_data import map_layers
+
+city = load_city("configs/valencia_south.yaml")      # veya "data/fixtures/tiny_city" (SYNTHETIC)
+city.population_summary("drive")                     # total / mapped / unmapped (unmapped = too_far + unmapped)
+city.snap_summary("walk")                            # total / snapped / too_far / unmapped
+for p in flood_scenario_paths(city):
+    sc = load_flood_scenario(p, city)
+layers = map_layers(city, sc)                        # dict[str, GeoJSON FeatureCollection], EPSG:4326
+```
+
+- Sözleşme ve doğrulama: `resilience/schema.py` (v2). Fixture'ı yeniden üret: `python scripts/make_tiny_city.py`
+- Testler (offline): `pytest -q tests/test_city*.py tests/test_flood*.py tests/test_contract.py`. Ağ testleri `@pytest.mark.network` ile işaretlenir, `--run-network` ile çalışır.
+- Varsayımlar ve kanıt: `reports/member1/assumptions.md`, `reports/member1/evidence.md`.
+- Atıf: yol ağı ve tesisler © OpenStreetMap contributors (ODbL); nüfus WorldPop (CC BY 4.0); sel kapsamı © European Union, Copernicus Emergency Management Service.

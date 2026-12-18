@@ -1,0 +1,335 @@
+"""Ham veriden şehir paketini ve sel senaryolarını üretir (kişi 1).
+
+Kullanım:
+    python scripts/build_city.py --city configs/valencia_south.yaml [--no-flood]
+
+Girdi (scripts/fetch_data.py çıktısı, data/raw/<city_id>/):
+  worldpop_clip.tif veya tam WorldPop tif, osm_{drive,walk}_raw.graphml, osm_pois.geojson,
+  cems/<EMSR773 ZIP> (yoksa SYNTHETIC sel fallback'i).
+Çıktı: data/processed/<city_id>/ (manifest.json, core.geojson, drive.graphml, walk.graphml,
+  demand.geojson, facilities.geojson, hazards/flood/*.json, hazards/flood_extent/*.geojson)
+  ve reports/member1/{qc_report.json, qc_report.md, data_manifest.json}.
+Paket sonunda load_city ile yeniden yüklenip doğrulanır. Ham veri yoksa sahte paket ÜRETİLMEZ.
+"""
+from __future__ import annotations
+
+import argparse
+import math
+import resource
+import time
+from pathlib import Path
+from typing import Any
+
+from resilience.geo.graph import graph_stats, prepare_graph
+from resilience.geo.preprocess import (
+    buffered_polygons, core_polygon, snap_demand, snap_facilities, to_metric,
+)
+from resilience.schema import CityBundle, ContractError, write_json
+from resilience.sources.city import load_city, load_config, load_flood_scenario, save_city
+from resilience.sources.manifest import FetchLog, build_manifest, dataset_record, utc_now
+
+
+class BuildError(RuntimeError):
+    pass
+
+
+def _rss_mb() -> float:
+    return round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024, 1)
+
+
+def _population_file(cfg: dict[str, Any], raw: Path) -> tuple[Path, dict[str, Any]] | None:
+    src = cfg["sources"]["population"]
+    for p, rec in ((raw / "worldpop_clip.tif", src), (raw / Path(src["url"]).name, src),
+                   *((raw / Path(fb["url"]).name, fb) for fb in src.get("fallbacks") or [])):
+        if p.exists():
+            return p, rec
+    return None
+
+
+def _raw_graph(cfg: dict[str, Any], raw: Path, net: str, buf_ll: Any) -> tuple[Any, str]:
+    from resilience.sources import osm
+    p = raw / f"osm_{net}_raw.graphml"
+    if p.exists():
+        return osm.load_raw_graph(p), str(p)
+    pbf_url = cfg["sources"]["osm"].get("geofabrik_url")
+    pbf = raw / Path(pbf_url).name if pbf_url else None
+    if pbf is not None and pbf.exists():
+        try:
+            return osm.raw_graph_from_pbf(pbf, net, buf_ll), str(pbf)
+        except ImportError as exc:
+            raise BuildError(f"{pbf} var ama okunamadı (osmium python paketi gerekir): {exc}") from None
+    raise BuildError(f"{net} ham grafı yok: {p} (önce scripts/fetch_data.py --only osm)")
+
+
+def build(cfg: dict[str, Any], *, with_flood: bool = True, qc: dict[str, Any] | None = None
+          ) -> dict[str, Any]:
+    """Paketi üretir. qc verilirse adım bilgileri ona yazılır (hata olsa bile çağıran raporlar)."""
+    from resilience.sources import osm
+    from resilience.sources.population import aggregate_population, clip_population, population_cells
+
+    t_start = time.time()
+    paths = cfg["paths"]
+    raw, out = Path(paths["raw_dir"]), Path(paths["processed_dir"])
+    mcrs = cfg.get("metric_crs", "EPSG:25830")
+    qc = qc if qc is not None else {}
+    qc.update({"city_id": cfg["city_id"], "status": "running", "started_utc": utc_now(),
+               "config": cfg.get("_config_path"), "steps": {}, "warnings": []})
+    records = []
+    notes = ["Core AOI demo dikdörtgenidir, idari sınır değildir.",
+             f"Buffer {cfg.get('buffer_m')} m: yollar/tesisler buffer içinden de alındı; "
+             "metrikler yalnız in_core=true hücreler içindir.",
+             "Veri yılları farklı: nüfus 2025 (model), OSM güncel, sel 2024 -> retrospektif senaryo."]
+
+    def step(name: str, t0: float, **info: Any) -> None:
+        qc["steps"][name] = {"seconds": round(time.time() - t0, 2), "max_rss_mb": _rss_mb(), **info}
+
+    core_ll = core_polygon(cfg)
+    core_m = to_metric(core_ll, mcrs)
+    buf_m, buf_ll = buffered_polygons(cfg)
+
+    # 1) nüfus -------------------------------------------------------------- #
+    t0 = time.time()
+    found = _population_file(cfg, raw)
+    if found is None:
+        raise BuildError(f"nüfus rasterı yok ({raw}); önce scripts/fetch_data.py --only population")
+    pop_path, pop_src = found
+    arr, tr, crs, _nd, info = clip_population(str(pop_path), buf_ll.bounds)
+    factor = int(cfg.get("population", {}).get("aggregate_factor", 1))
+    agg, tr2 = aggregate_population(arr, tr, factor)
+    agg_sum = float(agg.sum()) if agg.count() else 0.0
+    cells = population_cells(agg, tr2, crs, cfg["core_bbox"], row_off=info["row_off"],
+                             col_off=info["col_off"], factor=factor)
+    cell_sum = sum(c.pop_est for c in cells)
+    conserved = math.isclose(info["window_sum"], agg_sum, rel_tol=1e-6, abs_tol=1e-3) and \
+        math.isclose(agg_sum, cell_sum, rel_tol=1e-9, abs_tol=1e-6)
+    if not conserved:
+        raise BuildError(f"nüfus kütlesi korunmadı: pencere={info['window_sum']} agg={agg_sum} hücre={cell_sum}")
+    step("population", t0, file=str(pop_path), window=info, aggregate_factor=factor,
+         window_sum=info["window_sum"], aggregated_sum=agg_sum, cells_sum=cell_sum,
+         cells=len(cells), core_cells=sum(c.in_core for c in cells), mass_conserved=conserved)
+    records.append(dataset_record(
+        pop_src.get("id", "population"), kind=pop_src.get("kind", "MODEL_ESTIMATE"), status="downloaded",
+        url=pop_src.get("url"), version=pop_src.get("version"), units=pop_src.get("units"),
+        resolution=pop_src.get("resolution"), license=pop_src.get("license"), path=pop_path,
+        limitations=[f"{crs}; NoData oranı (AOI+buffer penceresi) {info['nodata_ratio']:.4f}; NoData 0 sayılmadı.",
+                     "Model tahmini (kişi/piksel), anlık nüfus değil.",
+                     f"sha256 {'kırpılmış pencere' if pop_path.name == 'worldpop_clip.tif' else 'tam dosya'} içindir."]))
+
+    # 2) graflar ------------------------------------------------------------ #
+    osm.configure_osmnx(cfg)
+    keep_geom = cfg.get("graph", {}).get("keep_geometry", {"drive": True, "walk": False})
+    graphs, graph_src = {}, {}
+    for net in ("drive", "walk"):
+        t0 = time.time()
+        G_raw, src_path = _raw_graph(cfg, raw, net, buf_ll)
+        graphs[net] = prepare_graph(G_raw, net, cfg, city_id=cfg["city_id"],
+                                    keep_geometry=bool(keep_geom.get(net, net == "drive")))
+        graph_src[net] = src_path
+        del G_raw
+        step(f"graph_{net}", t0, source=src_path, **graph_stats(graphs[net]),
+             speed_assumption=graphs[net].graph["speed_assumption"])
+    osm_cfg = cfg["sources"]["osm"]
+    for net in ("drive", "walk"):
+        records.append(dataset_record(
+            f"{osm_cfg['id']}_{net}", kind="OBSERVED", status="downloaded",
+            url=osm_cfg.get("overpass_url"), version=osm_cfg.get("version"), units="m, s",
+            resolution="vector", license=osm_cfg.get("license"), path=graph_src[net],
+            limitations=["Topluluk haritası; eksik/eski olabilir.", graphs[net].graph["speed_assumption"]]))
+
+    # 3) tesisler ----------------------------------------------------------- #
+    t0 = time.time()
+    pois_path = raw / "osm_pois.geojson"
+    if pois_path.exists():
+        facs, fstats = osm.facilities_from_pois(osm.load_pois(pois_path), cfg, mcrs)
+    else:
+        facs, fstats = [], {"input_features": 0}
+        qc["warnings"].append(f"POI dosyası yok ({pois_path}); tesis listesi boş.")
+    records.append(dataset_record(
+        f"{osm_cfg['id']}_pois", kind="OBSERVED", status="downloaded" if pois_path.exists() else "missing",
+        url=osm_cfg.get("overpass_url"), version=osm_cfg.get("version"), units=None,
+        resolution="vector", license=osm_cfg.get("license"), path=pois_path,
+        limitations=["Hastane availability=assumed (açık/kapasite bilinmiyor).",
+                     "Serinleme adayları hipotetiktir (cost_units varsayım); resmî sığınak değildir."]))
+
+    # 4) snap --------------------------------------------------------------- #
+    snap_cfg = cfg.get("snap_max_m", {"drive": 500, "walk": 300})
+    dstats = snap_demand(cells, graphs, snap_cfg, mcrs)
+    fsnap = snap_facilities(facs, graphs, snap_cfg, mcrs)
+    for net, s in dstats.items():
+        if not s["conserved"]:
+            raise BuildError(f"{net}: core nüfus snapped+too_far+unmapped toplamı tutmuyor: {s}")
+    step("facilities_and_snap", t0, facilities=fstats, facility_snap=fsnap, demand_snap=dstats,
+         snap_max_m=snap_cfg)
+
+    # 5) paket -------------------------------------------------------------- #
+    t0 = time.time()
+    core_fc = {"type": "FeatureCollection", "features": [{
+        "type": "Feature",
+        "properties": {"name": f"{cfg['city_id']} core", "kind": "SCENARIO",
+                       "note": "demo AOI rectangle, not an administrative boundary"},
+        "geometry": {"type": "Polygon", "coordinates": [[list(c) for c in core_ll.exterior.coords]]}}]}
+    city = CityBundle(manifest=build_manifest(cfg, records, population_year=pop_src.get("year"), notes=notes),
+                      drive=graphs["drive"], walk=graphs["walk"], demand=cells, facilities=facs,
+                      core=core_fc, root=out)
+    save_city(city, out)
+    city = load_city(out)
+    step("package", t0, out=str(out))
+
+    # 6) sel ---------------------------------------------------------------- #
+    if with_flood:
+        t0 = time.time()
+        flood_info = build_floods(cfg, city, raw, out, core_m, buf_m, records, qc)
+        step("flood", t0, **flood_info)
+
+    # 7) türetilmiş dosya kayıtları + son manifest ------------------------- #
+    derived = [("core.geojson", "SCENARIO"), ("drive.graphml", "OBSERVED"), ("walk.graphml", "OBSERVED"),
+               ("demand.geojson", "MODEL_ESTIMATE"), ("facilities.geojson", "OBSERVED")]
+    derived += [(str(p.relative_to(out)), "SCENARIO") for p in sorted((out / "hazards").rglob("*.json"))]
+    for rel, kind in derived:
+        records.append(dataset_record(rel, kind=kind, status="derived", url=None, version=utc_now()[:10],
+                                      license="türetilmiş; kaynak lisansları geçerli", path=out / rel))
+    unm = {net: dstats[net]["pop"]["too_far"] + dstats[net]["pop"]["unmapped"] for net in dstats}
+    tot = dstats["drive"]["core_total_pop"]
+    notes.append("Ağa bağlanamayan core nüfus oranı: " + ", ".join(
+        f"{n} {(unm[n] / tot if tot else 0):.4f}" for n in unm))
+    city.manifest = build_manifest(cfg, records, population_year=pop_src.get("year"), notes=notes)
+    write_json(city.manifest.to_dict(), out / "manifest.json")
+    city = load_city(out)
+    for p in sorted((out / "hazards" / "flood").glob("*.json")):
+        load_flood_scenario(p, city)
+
+    qc.update({
+        "status": "ok", "finished_utc": utc_now(), "seconds_total": round(time.time() - t_start, 1),
+        "max_rss_mb": _rss_mb(),
+        "population_summary": {n: city.population_summary(n) for n in ("drive", "walk")},
+        "snap_summary": {n: city.snap_summary(n) for n in ("drive", "walk")},
+        "counts": {"hospitals": len(city.facilities_of("hospital")),
+                   "cooling_candidates": len(city.facilities_of("cooling_candidate")),
+                   "demand_cells": len(city.demand), "core_cells": len(city.core_demand())},
+    })
+    write_reports(cfg, qc, city)
+    return qc
+
+
+def build_floods(cfg: dict[str, Any], city: CityBundle, raw: Path, out: Path, core_m: Any, buf_m: Any,
+                 records: list, qc: dict[str, Any]) -> dict[str, Any]:
+    from resilience.hazards.flood import build_flood_scenario
+    from resilience.sources import flood as fl
+
+    mcrs = cfg.get("metric_crs", "EPSG:25830")
+    fcfg = cfg.get("flood", {})
+    src = cfg["sources"]["flood"]
+    zip_path = raw / "cems" / Path(src["url"]).name
+    info: dict[str, Any] = {}
+    if zip_path.exists():
+        gdf, meta = fl.read_observed_event(zip_path, raw / "cems" / "extracted",
+                                           layer_pattern=src.get("layer_pattern", "observedEvent"),
+                                           metric_crs=mcrs)
+        geoms = [g.intersection(buf_m) for g in gdf.geometry]
+        geoms = [g for g in geoms if not g.is_empty]
+        valid_time = fl.guess_valid_time(meta)
+        extent_meta = {"kind": "OBSERVED", "source_id": src["id"], "url": src["url"],
+                       "product": src.get("version"), "license": src.get("license"),
+                       "valid_time": valid_time, "layers": meta["chosen_layers"],
+                       "note": "observedEvent poligonları, AOI+buffer'a kırpıldı"}
+        info.update(source="CEMS", zip=str(zip_path), layers=meta["all_layers"],
+                    chosen=meta["chosen_layers"], features=meta["features"],
+                    date_like_values=meta["date_like_values"], valid_time=valid_time,
+                    overlap_core=fl.aoi_overlap(gdf, core_m), overlap_buffer=fl.aoi_overlap(gdf, buf_m),
+                    **{k: v for k, v in meta.items() if k.startswith("values_")})
+        records.append(dataset_record(src["id"], kind="OBSERVED", status="downloaded", url=src["url"],
+                                      version=src.get("version"), units="polygon", resolution="vector",
+                                      license=src.get("license"), path=zip_path,
+                                      limitations=["Gözlenen sel/iz alanı; yol kapanmasının kanıtı değildir.",
+                                                   "Köprü/tünel durumu bilinmiyor."]))
+    else:
+        poly = fl.synthetic_flood_polygon(core_m)
+        geoms = [poly]
+        extent_meta = {"kind": "SYNTHETIC", "source_id": "synthetic_flood_corridor", "url": None,
+                       "product": "hypothetical corridor (not the real 2024 extent)", "license": "CC0-1.0",
+                       "valid_time": None,
+                       "note": "CEMS ZIP indirilemedi; SYNTHETIC fallback. Gerçek 2024 sel sınırı değildir."}
+        import geopandas as gpd
+        g1 = gpd.GeoDataFrame(geometry=[poly], crs=mcrs)
+        info.update(source="SYNTHETIC", reason=f"{zip_path} yok", overlap_core=fl.aoi_overlap(g1, core_m))
+        qc["warnings"].append("Sel kaynağı SYNTHETIC fallback (CEMS ZIP yok).")
+        records.append(dataset_record(src["id"], kind="OBSERVED", status="failed", url=src["url"],
+                                      version=src.get("version"), license=src.get("license"),
+                                      limitations=["İndirilemedi; yerine SYNTHETIC koridor kullanıldı."]))
+    ext_rel = f"hazards/flood_extent/{extent_meta['source_id']}.geojson"
+    fl.write_extent_geojson(geoms, out / ext_rel, extent_meta, mcrs, simplify_m=2.0)
+    scen = {}
+    flood_dir = out / "hazards" / "flood"
+    flood_dir.mkdir(parents=True, exist_ok=True)
+    for sev in fcfg.get("severities", ["medium"]):
+        sc = build_flood_scenario(city, out / ext_rel, sev, int(fcfg.get("seed", 42)),
+                                  thresholds=fcfg.get("thresholds"), multiplier=fcfg.get("slow_multiplier"),
+                                  reopen_cost=fcfg.get("reopen_cost"), metric_crs=mcrs, extent_ref=ext_rel)
+        write_json(sc, flood_dir / f"{sc['scenario_id']}.json")
+        scen[sc["scenario_id"]] = sc["summary"]
+    info["scenarios"] = scen
+    info["extent_file"] = ext_rel
+    return info
+
+
+def write_reports(cfg: dict[str, Any], qc: dict[str, Any], city: CityBundle | None) -> None:
+    reports = Path(cfg["paths"].get("reports_dir", "reports/member1"))
+    reports.mkdir(parents=True, exist_ok=True)
+    write_json(qc, reports / "qc_report.json")
+    lines = [f"# QC raporu — {qc['city_id']}", "", f"- Durum: **{qc['status']}**",
+             f"- Başlangıç: {qc.get('started_utc')}  Bitiş: {qc.get('finished_utc')}",
+             f"- Toplam süre: {qc.get('seconds_total')} s, en yüksek RSS: {qc.get('max_rss_mb')} MB"]
+    if qc.get("error"):
+        lines.append(f"- Hata: `{qc['error']}`")
+    for w in qc.get("warnings", []):
+        lines.append(f"- Uyarı: {w}")
+    lines += ["", "## Adımlar", ""]
+    for name, s in qc["steps"].items():
+        brief = {k: v for k, v in s.items() if not isinstance(v, (dict, list))}
+        lines.append(f"- **{name}**: " + ", ".join(f"{k}={v}" for k, v in brief.items()))
+    if qc.get("snap_summary"):
+        lines += ["", "## Core nüfus (kişi, MODEL_ESTIMATE)", "",
+                  "| ağ | toplam | snapped | too_far | unmapped |", "|---|---|---|---|---|"]
+        for n, s in qc["snap_summary"].items():
+            lines.append(f"| {n} | {s['total_pop']:.1f} | {s['snapped_pop']:.1f} | {s['too_far_pop']:.1f} | "
+                         f"{s['unmapped_pop']:.1f} |")
+    if qc.get("counts"):
+        lines += ["", "## Sayılar", ""] + [f"- {k}: {v}" for k, v in qc["counts"].items()]
+    fl = qc["steps"].get("flood", {})
+    if fl.get("scenarios"):
+        lines += ["", "## Sel senaryoları", "", f"Kaynak: {fl.get('source')}", ""]
+        lines += [f"- {k}: {v}" for k, v in fl["scenarios"].items()]
+    (reports / "qc_report.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    log = FetchLog(reports / "fetch_log.json")
+    latest = {}
+    for e in log.entries:
+        latest[e["source_id"]] = {k: e[k] for k in ("status", "url", "time_utc", "http_status",
+                                                    "bytes", "sha256", "error")}
+    write_json({"build_status": qc["status"],
+                "manifest": city.manifest.to_dict() if city is not None else None,
+                "fetch_latest": latest}, reports / "data_manifest.json")
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--city", required=True)
+    ap.add_argument("--no-flood", action="store_true", help="sel senaryosu üretme")
+    a = ap.parse_args(argv)
+    cfg = load_config(a.city)
+    qc: dict[str, Any] = {"city_id": cfg["city_id"], "steps": {}, "warnings": []}
+    try:
+        build(cfg, with_flood=not a.no_flood, qc=qc)
+    except (BuildError, ContractError, FileNotFoundError) as exc:
+        qc.update({"status": "failed", "finished_utc": utc_now(), "error": f"{type(exc).__name__}: {exc}"})
+        write_reports(cfg, qc, None)
+        print(f"[build] BAŞARISIZ: {exc}")
+        return 1
+    print(f"[build] OK: {cfg['paths']['processed_dir']}")
+    for n, s in qc["snap_summary"].items():
+        print(f"  {n}: {s}")
+    print(f"  {qc['counts']}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

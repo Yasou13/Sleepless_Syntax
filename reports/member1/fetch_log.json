@@ -1,0 +1,110 @@
+[
+  {
+    "source_id": "worldpop_esp_2025_100m_constrained",
+    "url": "/vsicurl/https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2025/ESP/v1/100m/constrained/esp_pop_2025_CN_100m_R2025A_v1.tif",
+    "time_utc": "2026-12-18T23:29:19Z",
+    "http_status": null,
+    "bytes": null,
+    "sha256": null,
+    "status": "failed",
+    "path": null,
+    "error": "RasterioIOError: CURL error: CONNECT tunnel failed, response 403",
+    "note": "pencere okuma başarısız, tam indirme denenecek"
+  },
+  {
+    "source_id": "worldpop_esp_2025_100m_constrained",
+    "url": "https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2025/ESP/v1/100m/constrained/esp_pop_2025_CN_100m_R2025A_v1.tif",
+    "time_utc": "2026-12-18T23:29:26Z",
+    "http_status": null,
+    "bytes": null,
+    "sha256": null,
+    "status": "failed",
+    "path": null,
+    "error": "ProxyError: HTTPSConnectionPool(host='data.worldpop.org', port=443): Max retries exceeded with url: /GIS/Population/Global_2015_2030/R2025A/2025/ESP/v1/100m/constrained/esp_pop_2025_CN_100m_R2025A_v1.tif (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)')))",
+    "note": "3 deneme"
+  },
+  {
+    "source_id": "population_fallback",
+    "url": null,
+    "time_utc": "2026-12-18T23:29:26Z",
+    "http_status": null,
+    "bytes": null,
+    "sha256": null,
+    "status": "skipped",
+    "path": null,
+    "error": null,
+    "note": "config'te doğrulanmış fallback URL yok (WorldPop 1 km / GHSL)"
+  },
+  {
+    "source_id": "osm_osmnx_drive",
+    "url": "https://overpass-api.de/api",
+    "time_utc": "2026-12-18T23:30:27Z",
+    "http_status": null,
+    "bytes": null,
+    "sha256": null,
+    "status": "failed",
+    "path": null,
+    "error": "ProxyError: HTTPSConnectionPool(host='overpass-api.de', port=443): Max retries exceeded with url: /api/interpreter (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)')))",
+    "note": null
+  },
+  {
+    "source_id": "osm_osmnx_walk",
+    "url": "https://overpass-api.de/api",
+    "time_utc": "2026-12-18T23:31:28Z",
+    "http_status": null,
+    "bytes": null,
+    "sha256": null,
+    "status": "failed",
+    "path": null,
+    "error": "ProxyError: HTTPSConnectionPool(host='overpass-api.de', port=443): Max retries exceeded with url: /api/interpreter (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)')))",
+    "note": null
+  },
+  {
+    "source_id": "osm_osmnx_pois",
+    "url": "https://overpass-api.de/api",
+    "time_utc": "2026-12-18T23:32:28Z",
+    "http_status": null,
+    "bytes": null,
+    "sha256": null,
+    "status": "failed",
+    "path": null,
+    "error": "ProxyError: HTTPSConnectionPool(host='overpass-api.de', port=443): Max retries exceeded with url: /api/interpreter (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)')))",
+    "note": null
+  },
+  {
+    "source_id": "osm_geofabrik_pbf",
+    "url": "https://download.geofabrik.de/europe/spain/valencia-latest.osm.pbf",
+    "time_utc": "2026-12-18T23:32:34Z",
+    "http_status": null,
+    "bytes": null,
+    "sha256": null,
+    "status": "failed",
+    "path": null,
+    "error": "ProxyError: HTTPSConnectionPool(host='download.geofabrik.de', port=443): Max retries exceeded with url: /europe/spain/valencia-latest.osm.pbf (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)')))",
+    "note": "3 deneme"
+  },
+  {
+    "source_id": "cems_emsr773_aoi30_gra_v1",
+    "url": "https://rapidmapping.emergency.copernicus.eu/backend/EMSR773/AOI30/GRA_PRODUCT/EMSR773_AOI30_GRA_PRODUCT_v1.zip",
+    "time_utc": "2026-12-18T23:32:41Z",
+    "http_status": null,
+    "bytes": null,
+    "sha256": null,
+    "status": "failed",
+    "path": null,
+    "error": "ProxyError: HTTPSConnectionPool(host='rapidmapping.emergency.copernicus.eu', port=443): Max retries exceeded with url: /backend/EMSR773/AOI30/GRA_PRODUCT/EMSR773_AOI30_GRA_PRODUCT_v1.zip (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network setting allows this host)')))",
+    "note": "3 deneme"
+  },
+  {
+    "source_id": "jrc_flood_hazard_v2_1",
+    "url": null,
+    "time_utc": "2026-12-18T23:32:41Z",
+    "http_status": null,
+    "bytes": null,
+    "sha256": null,
+    "status": "skipped",
+    "path": null,
+    "error": null,
+    "note": "Google Earth Engine erişimi gerekir; bu betik denemiyor. build_city SYNTHETIC fallback kullanır."
+  }
+]
