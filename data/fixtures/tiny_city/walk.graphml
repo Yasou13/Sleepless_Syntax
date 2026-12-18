@@ -1,0 +1,99 @@
+<?xml version='1.0' encoding='utf-8'?>
+<graphml xmlns="http://graphml.graphdrawing.org/xmlns" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://graphml.graphdrawing.org/xmlns http://graphml.graphdrawing.org/xmlns/1.0/graphml.xsd">
+  <key id="d9" for="edge" attr.name="physical_segment_id" attr.type="string" />
+  <key id="d8" for="edge" attr.name="travel_time_s" attr.type="double" />
+  <key id="d7" for="edge" attr.name="length_m" attr.type="double" />
+  <key id="d6" for="node" attr.name="y" attr.type="double" />
+  <key id="d5" for="node" attr.name="x" attr.type="double" />
+  <key id="d4" for="graph" attr.name="speed_assumption" attr.type="string" />
+  <key id="d3" for="graph" attr.name="kind" attr.type="string" />
+  <key id="d2" for="graph" attr.name="crs" attr.type="string" />
+  <key id="d1" for="graph" attr.name="network_type" attr.type="string" />
+  <key id="d0" for="graph" attr.name="city_id" attr.type="string" />
+  <graph edgedefault="directed">
+    <node id="A">
+      <data key="d5">-0.41</data>
+      <data key="d6">39.44</data>
+    </node>
+    <node id="B">
+      <data key="d5">-0.4</data>
+      <data key="d6">39.44</data>
+    </node>
+    <node id="C">
+      <data key="d5">-0.39</data>
+      <data key="d6">39.44</data>
+    </node>
+    <node id="D">
+      <data key="d5">-0.38</data>
+      <data key="d6">39.44</data>
+    </node>
+    <node id="E">
+      <data key="d5">-0.39</data>
+      <data key="d6">39.45</data>
+    </node>
+    <node id="F">
+      <data key="d5">-0.38</data>
+      <data key="d6">39.45</data>
+    </node>
+    <edge source="A" target="B" id="0">
+      <data key="d7">1000.0</data>
+      <data key="d8">120.0</data>
+      <data key="d9">AB</data>
+    </edge>
+    <edge source="B" target="A" id="0">
+      <data key="d7">1000.0</data>
+      <data key="d8">120.0</data>
+      <data key="d9">AB</data>
+    </edge>
+    <edge source="B" target="C" id="0">
+      <data key="d7">1000.0</data>
+      <data key="d8">120.0</data>
+      <data key="d9">BC</data>
+    </edge>
+    <edge source="B" target="C" id="1">
+      <data key="d7">1000.0</data>
+      <data key="d8">360.0</data>
+      <data key="d9">BC_ALT</data>
+    </edge>
+    <edge source="C" target="B" id="0">
+      <data key="d7">1000.0</data>
+      <data key="d8">120.0</data>
+      <data key="d9">BC</data>
+    </edge>
+    <edge source="C" target="B" id="1">
+      <data key="d7">1000.0</data>
+      <data key="d8">360.0</data>
+      <data key="d9">BC_ALT</data>
+    </edge>
+    <edge source="C" target="D" id="0">
+      <data key="d7">1000.0</data>
+      <data key="d8">120.0</data>
+      <data key="d9">CD</data>
+    </edge>
+    <edge source="C" target="E" id="0">
+      <data key="d7">1000.0</data>
+      <data key="d8">120.0</data>
+      <data key="d9">CE</data>
+    </edge>
+    <edge source="D" target="C" id="0">
+      <data key="d7">1000.0</data>
+      <data key="d8">120.0</data>
+      <data key="d9">CD</data>
+    </edge>
+    <edge source="E" target="C" id="0">
+      <data key="d7">1000.0</data>
+      <data key="d8">120.0</data>
+      <data key="d9">CE</data>
+    </edge>
+    <edge source="E" target="F" id="0">
+      <data key="d7">1000.0</data>
+      <data key="d8">120.0</data>
+      <data key="d9">EF</data>
+    </edge>
+    <data key="d0">tiny_city</data>
+    <data key="d1">walk</data>
+    <data key="d2">EPSG:4326</data>
+    <data key="d3">SYNTHETIC</data>
+    <data key="d4">fixture: travel_time_s doğrudan verildi</data>
+  </graph>
+</graphml>

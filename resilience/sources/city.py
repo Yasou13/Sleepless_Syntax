@@ -1,0 +1,220 @@
+"""Şehir paketi okuma/yazma (sahibi: kişi 1).
+
+Standart import:  from resilience.sources.city import load_city
+
+Paket dizini (data/processed/<city_id>/ veya data/fixtures/tiny_city/):
+  manifest.json, core.geojson, drive.graphml, walk.graphml,
+  demand.geojson, facilities.geojson, hazards/flood/<scenario_id>.json
+"""
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any
+
+import networkx as nx
+import yaml
+
+from resilience.schema import (
+    CityBundle,
+    ContractError,
+    DemandCell,
+    Facility,
+    FloodScenario,
+    Manifest,
+    read_json,
+    validate_city,
+    validate_flood,
+    write_json,
+)
+
+_FLOAT_NODE_ATTRS = ("x", "y")
+_FLOAT_EDGE_ATTRS = ("length_m", "travel_time_s")
+
+
+# --------------------------------------------------------------------------- #
+# GraphML
+# --------------------------------------------------------------------------- #
+def read_graphml(path: str | Path) -> nx.MultiDiGraph:
+    """GraphML'i yönlü MultiDiGraph olarak okur; ID/key string, sayısal alanlar float.
+
+    OSMnx'in save_graphml çıktısı tüm alanları string yazar; burada sözleşme
+    alanları normalize edilir.
+    """
+    G = nx.read_graphml(path, node_type=str, edge_key_type=str, force_multigraph=True)
+    if not G.is_directed():
+        raise ContractError(f"{path}: yönlü graf bekleniyor")
+    for _, d in G.nodes(data=True):
+        for a in _FLOAT_NODE_ATTRS:
+            if a in d:
+                d[a] = float(d[a])
+    for _, _, d in G.edges(data=True):
+        for a in _FLOAT_EDGE_ATTRS:
+            if a in d:
+                d[a] = float(d[a])
+        if "physical_segment_id" in d:
+            d["physical_segment_id"] = str(d["physical_segment_id"])
+    return G
+
+
+def write_graphml(G: nx.MultiDiGraph, path: str | Path) -> None:
+    """Sözleşme alanlarıyla GraphML yazar. None değerler atlanır (GraphML null desteklemez)."""
+    H = nx.MultiDiGraph()
+    H.graph.update({k: v for k, v in G.graph.items() if v is not None and not isinstance(v, (dict, list))})
+    for n, d in G.nodes(data=True):
+        H.add_node(str(n), **{k: v for k, v in d.items() if v is not None})
+    for u, v, k, d in G.edges(keys=True, data=True):
+        H.add_edge(str(u), str(v), key=str(k), **{a: b for a, b in d.items() if b is not None})
+    nx.write_graphml(H, path)
+
+
+# --------------------------------------------------------------------------- #
+# GeoJSON <-> nesneler
+# --------------------------------------------------------------------------- #
+def _point(lon: float, lat: float) -> dict[str, Any]:
+    return {"type": "Point", "coordinates": [lon, lat]}
+
+
+def _features(path: Path) -> list[dict[str, Any]]:
+    fc = read_json(path)
+    if fc.get("type") != "FeatureCollection":
+        raise ContractError(f"{path.name}: FeatureCollection bekleniyor")
+    return fc["features"]
+
+
+def demand_to_geojson(cells: list[DemandCell]) -> dict[str, Any]:
+    feats = []
+    for c in cells:
+        props = {
+            "cell_id": c.cell_id, "pop_est": c.pop_est, "in_core": c.in_core,
+            "drive_node_id": c.drive_node_id, "walk_node_id": c.walk_node_id,
+            "snap_status": c.snap_status, "snap_distance_m": c.snap_distance_m,
+        }
+        feats.append({"type": "Feature", "geometry": _point(c.lon, c.lat), "properties": props})
+    return {"type": "FeatureCollection", "features": feats}
+
+
+def demand_from_geojson(path: Path) -> list[DemandCell]:
+    out = []
+    for i, f in enumerate(_features(path)):
+        p, g = f["properties"], f["geometry"]
+        if g is None or g.get("type") != "Point":
+            raise ContractError(f"demand.geojson feature {i}: Point geometri gerekli")
+        try:
+            out.append(DemandCell(
+                cell_id=str(p["cell_id"]), pop_est=p["pop_est"],
+                lon=g["coordinates"][0], lat=g["coordinates"][1],
+                in_core=p["in_core"],
+                drive_node_id=_opt_id(p.get("drive_node_id")),
+                walk_node_id=_opt_id(p.get("walk_node_id")),
+                snap_status=dict(p.get("snap_status") or {}),
+                snap_distance_m=dict(p.get("snap_distance_m") or {}),
+            ))
+        except KeyError as exc:
+            raise ContractError(f"demand.geojson feature {i}: eksik alan {exc}") from None
+    return out
+
+
+def facilities_to_geojson(facs: list[Facility]) -> dict[str, Any]:
+    feats = []
+    for f in facs:
+        props = {
+            "facility_id": f.facility_id, "type": f.type, "name": f.name,
+            "drive_node_id": f.drive_node_id, "walk_node_id": f.walk_node_id,
+            "availability": f.availability, "capacity": f.capacity,
+            "cost_units": f.cost_units, "source": f.source,
+        }
+        feats.append({"type": "Feature", "geometry": _point(f.lon, f.lat), "properties": props})
+    return {"type": "FeatureCollection", "features": feats}
+
+
+def facilities_from_geojson(path: Path) -> list[Facility]:
+    out = []
+    for i, f in enumerate(_features(path)):
+        p, g = f["properties"], f["geometry"]
+        if g is None or g.get("type") != "Point":
+            raise ContractError(f"facilities.geojson feature {i}: Point geometri gerekli")
+        try:
+            out.append(Facility(
+                facility_id=str(p["facility_id"]), type=p["type"],
+                lon=g["coordinates"][0], lat=g["coordinates"][1],
+                drive_node_id=_opt_id(p.get("drive_node_id")),
+                walk_node_id=_opt_id(p.get("walk_node_id")),
+                availability=p["availability"], capacity=p.get("capacity"),
+                cost_units=p.get("cost_units"), source=str(p["source"]), name=p.get("name"),
+            ))
+        except KeyError as exc:
+            raise ContractError(f"facilities.geojson feature {i}: eksik alan {exc}") from None
+    return out
+
+
+def _opt_id(x: Any) -> str | None:
+    return None if x is None else str(x)
+
+
+# --------------------------------------------------------------------------- #
+# Yükleyiciler
+# --------------------------------------------------------------------------- #
+def resolve_city_dir(path: str | Path) -> Path:
+    """Paket dizinini veya configs/<city>.yaml dosyasını paket dizinine çevirir."""
+    p = Path(path)
+    if p.suffix in (".yaml", ".yml"):
+        cfg = yaml.safe_load(p.read_text(encoding="utf-8")) or {}
+        if "city_id" not in cfg:
+            raise ContractError(f"{p}: config içinde city_id yok")
+        out = cfg.get("paths", {}).get("processed_dir") or f"data/processed/{cfg['city_id']}"
+        p = Path(out)
+    if not p.is_dir():
+        raise ContractError(
+            f"şehir paketi bulunamadı: {p}. Önce `python scripts/build_city.py --city <config>` çalıştırın"
+            " ya da fixture için data/fixtures/tiny_city kullanın.")
+    return p
+
+
+def load_city(path: str | Path, validate: bool = True) -> CityBundle:
+    """Şehir paketini yükler ve (varsayılan) sözleşmeye göre doğrular."""
+    root = resolve_city_dir(path)
+    need = ["manifest.json", "core.geojson", "drive.graphml", "walk.graphml",
+            "demand.geojson", "facilities.geojson"]
+    missing = [n for n in need if not (root / n).exists()]
+    if missing:
+        raise ContractError(f"{root}: eksik dosya(lar): {missing}")
+    city = CityBundle(
+        manifest=Manifest.from_dict(read_json(root / "manifest.json")),
+        drive=read_graphml(root / "drive.graphml"),
+        walk=read_graphml(root / "walk.graphml"),
+        demand=demand_from_geojson(root / "demand.geojson"),
+        facilities=facilities_from_geojson(root / "facilities.geojson"),
+        core=read_json(root / "core.geojson"),
+        root=root,
+    )
+    if validate:
+        validate_city(city)
+    return city
+
+
+def flood_scenario_paths(city: CityBundle) -> list[Path]:
+    if city.root is None:
+        return []
+    return sorted((city.root / "hazards" / "flood").glob("*.json"))
+
+
+def load_flood_scenario(path: str | Path, city: CityBundle | None = None,
+                        validate: bool = True) -> FloodScenario:
+    """Sel senaryosu JSON'unu okur; city verilirse edge'leri grafa karşı doğrular."""
+    sc = FloodScenario.from_dict(read_json(path))
+    if validate:
+        validate_flood(sc, city)
+    return sc
+
+
+def save_city(city: CityBundle, root: str | Path) -> Path:
+    """CityBundle'ı sözleşme dosya düzeninde yazar (manifest hariç sha256 hesabı çağırana ait)."""
+    root = Path(root)
+    root.mkdir(parents=True, exist_ok=True)
+    write_graphml(city.drive, root / "drive.graphml")
+    write_graphml(city.walk, root / "walk.graphml")
+    write_json(demand_to_geojson(city.demand), root / "demand.geojson")
+    write_json(facilities_to_geojson(city.facilities), root / "facilities.geojson")
+    write_json(city.core, root / "core.geojson")
+    write_json(city.manifest.to_dict(), root / "manifest.json")
+    return root

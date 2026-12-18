@@ -1,0 +1,83 @@
+{
+  "schema_version": "2",
+  "city_id": "tiny_city",
+  "scenario_id": "tiny_flood",
+  "hazard_type": "flood",
+  "kind": "SCENARIO",
+  "network": "drive",
+  "severity": null,
+  "valid_time": "2000-01-01T00:00:00Z",
+  "assumptions": [
+    "SYNTHETIC: BC, BC_ALT ve CE segmentleri her iki yönde kapalı.",
+    "Yeniden açma maliyeti fiziksel segment başına 1 birim."
+  ],
+  "source_refs": [
+    {
+      "id": "tiny_city_fixture",
+      "kind": "SYNTHETIC",
+      "url": null
+    }
+  ],
+  "edge_impacts": [
+    {
+      "u": "B",
+      "v": "C",
+      "key": "0",
+      "physical_segment_id": "BC",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC fixture kapanması"
+    },
+    {
+      "u": "B",
+      "v": "C",
+      "key": "1",
+      "physical_segment_id": "BC_ALT",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC fixture kapanması"
+    },
+    {
+      "u": "C",
+      "v": "B",
+      "key": "0",
+      "physical_segment_id": "BC",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC fixture kapanması"
+    },
+    {
+      "u": "C",
+      "v": "B",
+      "key": "1",
+      "physical_segment_id": "BC_ALT",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC fixture kapanması"
+    },
+    {
+      "u": "C",
+      "v": "E",
+      "key": "0",
+      "physical_segment_id": "CE",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC fixture kapanması"
+    },
+    {
+      "u": "E",
+      "v": "C",
+      "key": "0",
+      "physical_segment_id": "CE",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC fixture kapanması"
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+[project]
+name = "resilience-atlas"
+version = "0.1.0"
+description = "Resilience Atlas: afet/iklim senaryolarında temel hizmet erişimi karar destek prototipi"
+requires-python = ">=3.11,<3.13"
+dependencies = [
+    "networkx>=3.3",
+    "numpy>=2.0",
+    "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+# Gerçek şehir paketi üretimi (kişi 1): fetch_data / build_city
+geo = [
+    "osmnx>=2.0",
+    "geopandas>=1.0",
+    "shapely>=2.0",
+    "pyproj>=3.6",
+    "rasterio>=1.4",
+    "pandas>=2.2",
+    "requests>=2.32",
+]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["resilience*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
