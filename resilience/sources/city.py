@@ -154,15 +154,37 @@ def _opt_id(x: Any) -> str | None:
 # --------------------------------------------------------------------------- #
 # Yükleyiciler
 # --------------------------------------------------------------------------- #
+def load_config(path: str | Path) -> dict[str, Any]:
+    """configs/<city>.yaml okur. Göreli yollar repo köküne göre çözülür (cwd'den bağımsız).
+
+    Dönen dict'e `_root` (repo kökü) ve `_config_path` eklenir; `paths.*` mutlak yola çevrilir.
+    """
+    p = Path(path)
+    if not p.is_file():
+        raise ContractError(f"config bulunamadı: {p}")
+    cfg = yaml.safe_load(p.read_text(encoding="utf-8")) or {}
+    if "city_id" not in cfg:
+        raise ContractError(f"{p}: config içinde city_id yok")
+    # configs/x.yaml -> repo kökü bir üst dizin; aksi halde config'in kendi dizini.
+    root = p.resolve().parent
+    if root.name == "configs":
+        root = root.parent
+    paths = dict(cfg.get("paths") or {})
+    paths.setdefault("processed_dir", f"data/processed/{cfg['city_id']}")
+    for k, v in list(paths.items()):
+        if v is not None and not Path(v).is_absolute():
+            paths[k] = str(root / v)
+    cfg["paths"] = paths
+    cfg["_root"] = str(root)
+    cfg["_config_path"] = str(p.resolve())
+    return cfg
+
+
 def resolve_city_dir(path: str | Path) -> Path:
     """Paket dizinini veya configs/<city>.yaml dosyasını paket dizinine çevirir."""
     p = Path(path)
     if p.suffix in (".yaml", ".yml"):
-        cfg = yaml.safe_load(p.read_text(encoding="utf-8")) or {}
-        if "city_id" not in cfg:
-            raise ContractError(f"{p}: config içinde city_id yok")
-        out = cfg.get("paths", {}).get("processed_dir") or f"data/processed/{cfg['city_id']}"
-        p = Path(out)
+        p = Path(load_config(p)["paths"]["processed_dir"])
     if not p.is_dir():
         raise ContractError(
             f"şehir paketi bulunamadı: {p}. Önce `python scripts/build_city.py --city <config>` çalıştırın"
