@@ -1,10 +1,237 @@
 {
   "city_id": "valencia_south",
-  "steps": {},
+  "steps": {
+    "population": {
+      "seconds": 0.11,
+      "max_rss_mb": 130.4,
+      "file": "/home/yasin/Desktop/Sleepless_Syntax/data/raw/valencia_south/esp_pop_2025_CN_100m_R2025A_v1.tif",
+      "window": {
+        "row_off": 5139,
+        "col_off": 21199,
+        "height": 173,
+        "width": 228,
+        "pixels": 39444,
+        "nodata_pixels": 8163,
+        "nodata_ratio": 0.20695162762397323,
+        "window_sum": 1276598.8365408322,
+        "crs": "EPSG:4326",
+        "nodata_value": -99999.0
+      },
+      "aggregate_factor": 1,
+      "window_sum": 1276598.8365408322,
+      "aggregated_sum": 1276598.8365408322,
+      "cells_sum": 1276598.8365408322,
+      "cells": 31121,
+      "core_cells": 14079,
+      "mass_conserved": true
+    },
+    "graph_drive": {
+      "seconds": 3.1,
+      "max_rss_mb": 445.0,
+      "source": "/home/yasin/Desktop/Sleepless_Syntax/data/raw/valencia_south/osm_drive_raw.graphml",
+      "nodes": 19058,
+      "edges": 36360,
+      "physical_segments": 29099,
+      "weak_components": 18,
+      "largest_component_nodes": 19011,
+      "total_length_km": 3396.22,
+      "speed_assumption": "drive: maxspeed etiketi > highway tablosu {'motorway': 100.0, 'motorway_link': 60.0, 'trunk': 80.0, 'trunk_link': 50.0, 'primary': 50.0, 'primary_link': 40.0, 'secondary': 40.0, 'secondary_link': 30.0, 'tertiary': 30.0, 'tertiary_link': 30.0, 'unclassified': 30.0, 'residential': 25.0, 'living_street': 10.0, 'service': 15.0, 'road': 30.0} > fallback 30.0 km/h (OSMnx add_edge_speeds/add_edge_travel_times)"
+    },
+    "graph_walk": {
+      "seconds": 14.32,
+      "max_rss_mb": 1647.8,
+      "source": "/home/yasin/Desktop/Sleepless_Syntax/data/raw/valencia_south/osm_walk_raw.graphml",
+      "nodes": 78922,
+      "edges": 240914,
+      "physical_segments": 120457,
+      "weak_components": 249,
+      "largest_component_nodes": 78079,
+      "total_length_km": 10685.977,
+      "speed_assumption": "walk: sabit 4.5 km/h"
+    },
+    "facilities_and_snap": {
+      "seconds": 0.7,
+      "max_rss_mb": 1647.8,
+      "facilities": {
+        "input_features": 215,
+        "unclassified": 0,
+        "duplicate_objects": 0,
+        "deduplicated": 0,
+        "hospitals": 32,
+        "cooling_candidates": 183
+      },
+      "facility_snap": {
+        "drive": {
+          "snapped": 215,
+          "too_far": 0,
+          "unmapped": 0
+        },
+        "walk": {
+          "snapped": 215,
+          "too_far": 0,
+          "unmapped": 0
+        }
+      },
+      "demand_snap": {
+        "drive": {
+          "core_total_pop": 712273.0371213433,
+          "pop": {
+            "snapped": 711425.9359822406,
+            "too_far": 847.1011391031218,
+            "unmapped": 0.0
+          },
+          "cells": {
+            "snapped": 13351,
+            "too_far": 728,
+            "unmapped": 0
+          },
+          "conserved": true
+        },
+        "walk": {
+          "core_total_pop": 712273.0371213433,
+          "pop": {
+            "snapped": 712245.4285793816,
+            "too_far": 27.608541962021263,
+            "unmapped": 0.0
+          },
+          "cells": {
+            "snapped": 14052,
+            "too_far": 27,
+            "unmapped": 0
+          },
+          "conserved": true
+        }
+      },
+      "snap_max_m": {
+        "drive": 500,
+        "walk": 300
+      }
+    },
+    "package": {
+      "seconds": 23.08,
+      "max_rss_mb": 2002.4,
+      "out": "/home/yasin/Desktop/Sleepless_Syntax/data/processed/valencia_south"
+    },
+    "flood": {
+      "seconds": 53.73,
+      "max_rss_mb": 2111.6,
+      "source": "CEMS",
+      "zip": "/home/yasin/Desktop/Sleepless_Syntax/data/raw/valencia_south/cems/EMSR773_AOI03_GRA_PRODUCT_v2.zip",
+      "layers": [
+        "EMSR773_AOI03_GRA_PRODUCT_areaOfInterestA_v2.json",
+        "EMSR773_AOI03_GRA_PRODUCT_areaOfInterestA_v2.shp",
+        "EMSR773_AOI03_GRA_PRODUCT_builtUpP_v2.json",
+        "EMSR773_AOI03_GRA_PRODUCT_builtUpP_v2.shp",
+        "EMSR773_AOI03_GRA_PRODUCT_facilitiesA_v2.json",
+        "EMSR773_AOI03_GRA_PRODUCT_facilitiesA_v2.shp",
+        "EMSR773_AOI03_GRA_PRODUCT_facilitiesL_v2.json",
+        "EMSR773_AOI03_GRA_PRODUCT_facilitiesL_v2.shp",
+        "EMSR773_AOI03_GRA_PRODUCT_imageFootprintA_v2.json",
+        "EMSR773_AOI03_GRA_PRODUCT_imageFootprintA_v2.shp",
+        "EMSR773_AOI03_GRA_PRODUCT_observedEventA_v2.json",
+        "EMSR773_AOI03_GRA_PRODUCT_observedEventA_v2.shp",
+        "EMSR773_AOI03_GRA_PRODUCT_observedEventP_v2.json",
+        "EMSR773_AOI03_GRA_PRODUCT_observedEventP_v2.shp",
+        "EMSR773_AOI03_GRA_PRODUCT_transportationA_v2.json",
+        "EMSR773_AOI03_GRA_PRODUCT_transportationA_v2.shp",
+        "EMSR773_AOI03_GRA_PRODUCT_transportationL_v2.json",
+        "EMSR773_AOI03_GRA_PRODUCT_transportationL_v2.shp"
+      ],
+      "chosen": [
+        "EMSR773_AOI03_GRA_PRODUCT_observedEventA_v2.shp",
+        "EMSR773_AOI03_GRA_PRODUCT_observedEventP_v2.shp"
+      ],
+      "features": 1528,
+      "date_like_values": {},
+      "valid_time": null,
+      "overlap_core": {
+        "aoi_area_m2": 103275684.6,
+        "flood_area_m2": 42927850.5,
+        "intersection_m2": 15388591.7,
+        "ratio_of_aoi": 0.149005,
+        "ratio_of_flood": 0.358476
+      },
+      "overlap_buffer": {
+        "aoi_area_m2": 261242255.9,
+        "flood_area_m2": 42927850.5,
+        "intersection_m2": 24778003.2,
+        "ratio_of_aoi": 0.094847,
+        "ratio_of_flood": 0.577201
+      },
+      "values_notation": [
+        "Flood trace",
+        "Flooded area"
+      ],
+      "values_obj_desc": [
+        "Riverine flood"
+      ],
+      "values_event_type": [
+        "5-Flood"
+      ],
+      "values_det_method": [
+        "Photo-interpretation",
+        "Semi-automatic extraction"
+      ],
+      "scenarios": {
+        "cems_emsr773_aoi03_gra_v2_low": {
+          "segments_slow": 2474,
+          "segments_closed": 0,
+          "segments_bridge_or_tunnel_uncertain": 31,
+          "edges_listed": 3334
+        },
+        "cems_emsr773_aoi03_gra_v2_medium": {
+          "segments_slow": 429,
+          "segments_closed": 2357,
+          "segments_bridge_or_tunnel_uncertain": 57,
+          "edges_listed": 3766
+        },
+        "cems_emsr773_aoi03_gra_v2_high": {
+          "segments_slow": 635,
+          "segments_closed": 2616,
+          "segments_bridge_or_tunnel_uncertain": 82,
+          "edges_listed": 4429
+        }
+      },
+      "extent_file": "hazards/flood_extent/cems_emsr773_aoi03_gra_v2.geojson"
+    }
+  },
   "warnings": [],
-  "status": "failed",
-  "started_utc": "2026-12-18T23:33:00Z",
-  "config": "/home/claude/sleepless_syntax/configs/valencia_south.yaml",
-  "finished_utc": "2026-12-18T23:33:00Z",
-  "error": "BuildError: nüfus rasterı yok (/home/claude/sleepless_syntax/data/raw/valencia_south); önce scripts/fetch_data.py --only population"
+  "status": "ok",
+  "started_utc": "2026-12-18T23:50:23Z",
+  "config": "/home/yasin/Desktop/Sleepless_Syntax/configs/valencia_south.yaml",
+  "finished_utc": "2026-12-18T23:52:17Z",
+  "seconds_total": 113.8,
+  "max_rss_mb": 2474.7,
+  "population_summary": {
+    "drive": {
+      "total_pop": 712273.0371213433,
+      "mapped_pop": 711425.9359822402,
+      "unmapped_pop": 847.1011391030625
+    },
+    "walk": {
+      "total_pop": 712273.0371213433,
+      "mapped_pop": 712245.4285793813,
+      "unmapped_pop": 27.60854196199216
+    }
+  },
+  "snap_summary": {
+    "drive": {
+      "total_pop": 712273.0371213433,
+      "snapped_pop": 711425.9359822402,
+      "too_far_pop": 847.1011391031218,
+      "unmapped_pop": 0.0
+    },
+    "walk": {
+      "total_pop": 712273.0371213433,
+      "snapped_pop": 712245.4285793813,
+      "too_far_pop": 27.608541962021263,
+      "unmapped_pop": 0.0
+    }
+  },
+  "counts": {
+    "hospitals": 32,
+    "cooling_candidates": 183,
+    "demand_cells": 31121,
+    "core_cells": 14079
+  }
 }

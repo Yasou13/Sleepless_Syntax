@@ -5,6 +5,7 @@ import json
 import subprocess
 import sys
 import zipfile
+from pathlib import Path
 
 import geopandas as gpd
 import pytest
@@ -40,7 +41,7 @@ def test_build_produces_valid_package(built):
     ids = {d.id: d for d in city.manifest.datasets}
     assert ids["worldpop_esp_2025_100m_constrained"].kind == "MODEL_ESTIMATE"
     assert ids["osm_osmnx_drive"].kind == "OBSERVED" and ids["osm_osmnx_drive"].sha256
-    assert ids["cems_emsr773_aoi30_gra_v1"].status == "failed"  # ZIP yok -> dürüstçe failed
+    assert ids[cfg["sources"]["flood"]["id"]].status == "failed"  # ZIP yok -> dürüstçe failed
     assert all(d.license and d.status for d in city.manifest.datasets)
     rep = cfg["paths"]["reports_dir"]
     assert read_json(f"{rep}/qc_report.json")["status"] == "ok"
@@ -66,7 +67,7 @@ def test_build_with_cems_zip_is_observed(tmp_path):
     shp.mkdir()
     gpd.GeoDataFrame({"notation": ["Flooded area"]}, geometry=[box(-0.406, 39.438, -0.398, 39.442)],
                      crs="EPSG:4326").to_file(shp / "X_observedEventA_r1_v1.shp")
-    z = tmp_path / "raw" / "cems" / "EMSR773_AOI30_GRA_PRODUCT_v1.zip"
+    z = tmp_path / "raw" / "cems" / Path(cfg["sources"]["flood"]["url"]).name
     z.parent.mkdir(parents=True)
     with zipfile.ZipFile(z, "w") as zf:
         for f in shp.iterdir():
@@ -77,7 +78,7 @@ def test_build_with_cems_zip_is_observed(tmp_path):
     city = load_city(cfg["paths"]["processed_dir"])
     sc = load_flood_scenario(flood_scenario_paths(city)[0], city)
     assert sc.source_refs[0]["kind"] == "OBSERVED"
-    assert {d.id: d for d in city.manifest.datasets}["cems_emsr773_aoi30_gra_v1"].status == "downloaded"
+    assert {d.id: d for d in city.manifest.datasets}[cfg["sources"]["flood"]["id"]].status == "downloaded"
 
 
 def test_build_without_raw_fails_clearly_and_reports(tmp_path):
