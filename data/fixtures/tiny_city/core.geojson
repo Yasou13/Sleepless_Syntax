@@ -1,0 +1,39 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "tiny_city core",
+        "kind": "SYNTHETIC"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.43,
+              39.42
+            ],
+            [
+              -0.37,
+              39.42
+            ],
+            [
+              -0.37,
+              39.46
+            ],
+            [
+              -0.43,
+              39.46
+            ],
+            [
+              -0.43,
+              39.42
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,105 @@
+{
+  "schema_version": "2",
+  "city_id": "tiny_city",
+  "core_bbox": [
+    -0.43,
+    39.42,
+    -0.37,
+    39.46
+  ],
+  "crs": "EPSG:4326",
+  "population_year": null,
+  "datasets": [
+    {
+      "id": "core.geojson",
+      "url": null,
+      "version": "contract-v2",
+      "units": null,
+      "resolution": null,
+      "kind": "SYNTHETIC",
+      "license": "CC0-1.0 (proje tarafından üretildi)",
+      "sha256": "feb847ec074631437ebe52e2e8fd47d5a6b602ad1496ef6d25bac2ee78ffef98",
+      "status": "generated",
+      "limitations": [
+        "Sentetik test verisi; gerçek şehir sonucu değildir."
+      ]
+    },
+    {
+      "id": "drive.graphml",
+      "url": null,
+      "version": "contract-v2",
+      "units": null,
+      "resolution": null,
+      "kind": "SYNTHETIC",
+      "license": "CC0-1.0 (proje tarafından üretildi)",
+      "sha256": "53ce5d5322ba19440f0d9c83d2b4b117cbd839c6ab97713211611c2bbbb2327f",
+      "status": "generated",
+      "limitations": [
+        "Sentetik test verisi; gerçek şehir sonucu değildir."
+      ]
+    },
+    {
+      "id": "walk.graphml",
+      "url": null,
+      "version": "contract-v2",
+      "units": null,
+      "resolution": null,
+      "kind": "SYNTHETIC",
+      "license": "CC0-1.0 (proje tarafından üretildi)",
+      "sha256": "2d65e2f8968899e3b853c7be17e363c1f0c3ce82c524d5fba554239b60d7ee6f",
+      "status": "generated",
+      "limitations": [
+        "Sentetik test verisi; gerçek şehir sonucu değildir."
+      ]
+    },
+    {
+      "id": "demand.geojson",
+      "url": null,
+      "version": "contract-v2",
+      "units": null,
+      "resolution": null,
+      "kind": "SYNTHETIC",
+      "license": "CC0-1.0 (proje tarafından üretildi)",
+      "sha256": "8297ba0fc1cf669e37fd61a7392b7b5192b7a3d6bf119adf62ff4840449fbccb",
+      "status": "generated",
+      "limitations": [
+        "Sentetik test verisi; gerçek şehir sonucu değildir."
+      ]
+    },
+    {
+      "id": "facilities.geojson",
+      "url": null,
+      "version": "contract-v2",
+      "units": null,
+      "resolution": null,
+      "kind": "SYNTHETIC",
+      "license": "CC0-1.0 (proje tarafından üretildi)",
+      "sha256": "fefe3e3dbf6ec34b60cecc84259f4776659bbabb3633468d5417699d06d88271",
+      "status": "generated",
+      "limitations": [
+        "Sentetik test verisi; gerçek şehir sonucu değildir."
+      ]
+    },
+    {
+      "id": "hazards/flood/tiny_flood.json",
+      "url": null,
+      "version": "contract-v2",
+      "units": null,
+      "resolution": null,
+      "kind": "SYNTHETIC",
+      "license": "CC0-1.0 (proje tarafından üretildi)",
+      "sha256": "2903795c62728e4e910017c72c125a580f2acc135700d7eeaf0a4bf33a8076f4",
+      "status": "generated",
+      "limitations": [
+        "Sentetik test verisi; gerçek şehir sonucu değildir."
+      ]
+    }
+  ],
+  "kind": "SYNTHETIC",
+  "buffer_m": 0.0,
+  "metric_crs": null,
+  "notes": [
+    "Sözleşme v2 dondurulmuş fixture. Gerçek veri değildir.",
+    "length_m=1000 temsili; travel_time_s fixture tablosundan."
+  ]
+}

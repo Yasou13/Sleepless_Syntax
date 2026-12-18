@@ -1,0 +1,89 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.38,
+          39.44
+        ]
+      },
+      "properties": {
+        "facility_id": "H1",
+        "type": "hospital",
+        "name": null,
+        "drive_node_id": "D",
+        "walk_node_id": "D",
+        "availability": "assumed",
+        "capacity": null,
+        "cost_units": null,
+        "source": "SYNTHETIC"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.38,
+          39.45
+        ]
+      },
+      "properties": {
+        "facility_id": "H2",
+        "type": "hospital",
+        "name": null,
+        "drive_node_id": "F",
+        "walk_node_id": "F",
+        "availability": "assumed",
+        "capacity": null,
+        "cost_units": null,
+        "source": "SYNTHETIC"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.4,
+          39.44
+        ]
+      },
+      "properties": {
+        "facility_id": "K1",
+        "type": "cooling_candidate",
+        "name": null,
+        "drive_node_id": "B",
+        "walk_node_id": "B",
+        "availability": "assumed",
+        "capacity": null,
+        "cost_units": 1.0,
+        "source": "SYNTHETIC"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.39,
+          39.45
+        ]
+      },
+      "properties": {
+        "facility_id": "K2",
+        "type": "cooling_candidate",
+        "name": null,
+        "drive_node_id": "E",
+        "walk_node_id": "E",
+        "availability": "assumed",
+        "capacity": null,
+        "cost_units": 1.0,
+        "source": "SYNTHETIC"
+      }
+    }
+  ]
+}
