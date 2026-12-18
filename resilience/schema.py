@@ -286,6 +286,17 @@ class CityBundle:
         mapped = float(sum(c.pop_est for c in cells if c.node_id(network) is not None))
         return {"total_pop": total, "mapped_pop": mapped, "unmapped_pop": total - mapped}
 
+    def snap_summary(self, network: str = "drive") -> dict[str, float]:
+        """Core nüfusun snap durumuna göre dağılımı, kişi: snapped + too_far + unmapped = total.
+
+        population_summary'deki unmapped_pop = too_far + unmapped (ikisi birlikte).
+        """
+        cells = self.core_demand()
+        out = {"total_pop": float(sum(c.pop_est for c in cells))}
+        for s in sorted(SNAP_STATUS):
+            out[f"{s}_pop"] = float(sum(c.pop_est for c in cells if c.snap_status.get(network) == s))
+        return out
+
 
 # --------------------------------------------------------------------------- #
 # Doğrulama
