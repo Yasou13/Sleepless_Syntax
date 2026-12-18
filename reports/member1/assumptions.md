@@ -61,7 +61,11 @@ Değerler config'ten değiştirilebilir; değiştirilirse burası da güncellenm
 - `facility_id = osm_<element>_<id>` (ör. `osm_way_123`).
 
 ## Sel senaryosu
-- Gerçek kaynak: CEMS EMSR773 AOI30 GRA ürünü, `observedEvent` katmanı (OBSERVED). Katmandaki tüm
+- Gerçek kaynak: CEMS EMSR773 **AOI03 "Horta Sud" GRA v2** ürünü, `observedEvent` katmanı (OBSERVED).
+  İlk aday AOI30 "Valencia Sud" (lat 39.27–39.36) core AOI'nin (39.39–39.48) güneyinde kaldı; 3 km
+  buffer'la bile drive ağıyla örtüşme 0 çıktı (2026-12-19 ölçümü). AOI03 bbox (-0.639, 39.353, -0.362,
+  39.505) Paiporta/Benetússer'i kapsıyor; v2 "tüm sel izleri çizilmemişti" düzeltmesidir. AOI sınırı
+  değişmedi, yalnız sel ürünü seçimi değişti. Katmandaki tüm
   poligonlar (ör. "Flooded area", "Flood trace") birlikte kullanılır; değerler QC'ye yazılır.
   Kapsam AOI+buffer poligonuna kırpılır ve 2 m toleransla sadeleştirilir (yalnız dosya boyutu için).
 - valid_time: ZIP içindeki tarih benzeri kolonlardan en geç ISO tarih seçilir; ham değerler QC'ye yazılır.

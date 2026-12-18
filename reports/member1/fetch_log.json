@@ -106,5 +106,89 @@
     "path": null,
     "error": null,
     "note": "Google Earth Engine erişimi gerekir; bu betik denemiyor. build_city SYNTHETIC fallback kullanır."
+  },
+  {
+    "source_id": "worldpop_esp_2025_100m_constrained",
+    "url": "/vsicurl/https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2025/ESP/v1/100m/constrained/esp_pop_2025_CN_100m_R2025A_v1.tif",
+    "time_utc": "2026-12-18T23:42:32Z",
+    "http_status": null,
+    "bytes": null,
+    "sha256": null,
+    "status": "failed",
+    "path": null,
+    "error": "RasterioIOError: Range downloading not supported by this server!",
+    "note": "pencere okuma başarısız, tam indirme denenecek"
+  },
+  {
+    "source_id": "worldpop_esp_2025_100m_constrained",
+    "url": "https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2025/ESP/v1/100m/constrained/esp_pop_2025_CN_100m_R2025A_v1.tif",
+    "time_utc": "2026-12-18T23:43:06Z",
+    "http_status": 200,
+    "bytes": 92611639,
+    "sha256": "db8bf15bd4de88df1eb36ae442253210705015ff9f515dcbd74ef94f2095a64f",
+    "status": "downloaded",
+    "path": "/home/yasin/Desktop/Sleepless_Syntax/data/raw/valencia_south/esp_pop_2025_CN_100m_R2025A_v1.tif",
+    "error": null,
+    "note": "attempt 1"
+  },
+  {
+    "source_id": "osm_osmnx_drive",
+    "url": "https://overpass-api.de/api",
+    "time_utc": "2026-12-18T23:44:51Z",
+    "http_status": null,
+    "bytes": 19356097,
+    "sha256": "64c2d67e1cb65911defc82221468bee76d64d701365fc363aa448ab433aa60e8",
+    "status": "downloaded",
+    "path": "/home/yasin/Desktop/Sleepless_Syntax/data/raw/valencia_south/osm_drive_raw.graphml",
+    "error": null,
+    "note": "OSMnx graph_from_polygon network_type=drive; 19066 düğüm, 36360 edge"
+  },
+  {
+    "source_id": "osm_osmnx_walk",
+    "url": "https://overpass-api.de/api",
+    "time_utc": "2026-12-18T23:46:53Z",
+    "http_status": null,
+    "bytes": 100198940,
+    "sha256": "160277834966b81334b1f41458c870a3ac958a31d7f8d64b8ab47c700dc7b20d",
+    "status": "downloaded",
+    "path": "/home/yasin/Desktop/Sleepless_Syntax/data/raw/valencia_south/osm_walk_raw.graphml",
+    "error": null,
+    "note": "OSMnx graph_from_polygon network_type=walk; 78942 düğüm, 240914 edge"
+  },
+  {
+    "source_id": "osm_osmnx_pois",
+    "url": "https://overpass-api.de/api",
+    "time_utc": "2026-12-18T23:48:05Z",
+    "http_status": null,
+    "bytes": 111674,
+    "sha256": "1cd8a1b1e0bec41bbc771cf99282db58f29fc101712cc9c840ee3e5b904bc4ef",
+    "status": "downloaded",
+    "path": "/home/yasin/Desktop/Sleepless_Syntax/data/raw/valencia_south/osm_pois.geojson",
+    "error": null,
+    "note": "215 POI; etiketler {'amenity': ['community_centre', 'hospital', 'library', 'social_centre', 'townhall'], 'healthcare': ['hospital']}"
+  },
+  {
+    "source_id": "cems_emsr773_aoi30_gra_v1",
+    "url": "https://rapidmapping.emergency.copernicus.eu/backend/EMSR773/AOI30/GRA_PRODUCT/EMSR773_AOI30_GRA_PRODUCT_v1.zip",
+    "time_utc": "2026-12-18T23:48:08Z",
+    "http_status": 200,
+    "bytes": 10472119,
+    "sha256": "8dddf8a13b63a3d816e6cb450e0b99bf9bcb6e9ca1238bf6fc27dcf404a57730",
+    "status": "downloaded",
+    "path": "/home/yasin/Desktop/Sleepless_Syntax/data/raw/valencia_south/cems/EMSR773_AOI30_GRA_PRODUCT_v1.zip",
+    "error": null,
+    "note": "attempt 1"
+  },
+  {
+    "source_id": "cems_emsr773_aoi03_gra_v2",
+    "url": "https://rapidmapping.emergency.copernicus.eu/backend/EMSR773/AOI03/GRA_PRODUCT/EMSR773_AOI03_GRA_PRODUCT_v2.zip",
+    "time_utc": "2026-12-18T23:50:22Z",
+    "http_status": 200,
+    "bytes": 70968988,
+    "sha256": "8248feef4f0a9938dfaff103a6e3d6960294f4572d193df919eda55ad79880ba",
+    "status": "downloaded",
+    "path": "/home/yasin/Desktop/Sleepless_Syntax/data/raw/valencia_south/cems/EMSR773_AOI03_GRA_PRODUCT_v2.zip",
+    "error": null,
+    "note": "attempt 1"
   }
 ]

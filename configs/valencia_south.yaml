@@ -42,11 +42,15 @@ sources:
     geofabrik_url: https://download.geofabrik.de/europe/spain/valencia-latest.osm.pbf
     geofabrik_page: https://download.geofabrik.de/europe/spain.html
   flood:
-    id: cems_emsr773_aoi30_gra_v1
-    url: https://rapidmapping.emergency.copernicus.eu/backend/EMSR773/AOI30/GRA_PRODUCT/EMSR773_AOI30_GRA_PRODUCT_v1.zip
+    # AOI30 "Valencia Sud" (lat 39.27–39.36) core AOI'nin güneyinde kalıyor; buffer'la bile
+    # observedEvent poligonları drive ağıyla örtüşmedi (2026-12-19 ölçümü). AOI03 "Horta Sud"
+    # (bbox -0.639,39.353,-0.362,39.505) Paiporta/Benetússer'i kapsıyor; GRA v2 = gözlenen olay düzeltmesi.
+    id: cems_emsr773_aoi03_gra_v2
+    url: https://rapidmapping.emergency.copernicus.eu/backend/EMSR773/AOI03/GRA_PRODUCT/EMSR773_AOI03_GRA_PRODUCT_v2.zip
+    previous_candidate: https://rapidmapping.emergency.copernicus.eu/backend/EMSR773/AOI30/GRA_PRODUCT/EMSR773_AOI30_GRA_PRODUCT_v1.zip
     activation_url: https://mapping.emergency.copernicus.eu/activations/EMSR773/
     archive_index_url: https://ocha-dap.github.io/ds-geospatial-impact-estimates/cems-unosat/cems-flood-archive/
-    version: "EMSR773 AOI30 GRA product v1 (event 2024-10-29)"
+    version: "EMSR773 AOI03 Horta Sud GRA product v2 (event 2024-10-29; delivered 2024-11-06)"
     kind: OBSERVED
     license: "Copernicus EMS; free use with attribution (© European Union, Copernicus Emergency Management Service)"
     layer_pattern: observedEvent

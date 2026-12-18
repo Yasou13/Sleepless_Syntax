@@ -1,76 +1,105 @@
 # Kişi 1 — Kanıt raporu (valencia_south)
 
-Çalıştırma: 2026-12-18, bulut geliştirme ortamı (Python 3.12, OSMnx 2.2.0, rasterio 1.5.2,
-geopandas 1.2.1, shapely 2.2.0). Ayrıntılı günlük: `fetch_log.json`, `qc_report.json`, `data_manifest.json`.
+Çalıştırma: 2026-12-19 (Europe/Madrid saatiyle 18 Aralık gece / UTC 2026-12-18T23:42–23:51), yerel makine.
+Donanım: Intel Core i7-1165G7 (8 iş parçacığı), 14 GB RAM, Linux 7.0 x86_64. Python 3.12, OSMnx 2.2.0,
+rasterio 1.5.2, geopandas 1.2.1, shapely 2.2.0. Ayrıntılı günlük: `fetch_log.json`, `qc_report.json`,
+`data_manifest.json`.
 
 ## Özet
 
-Kod, testler ve komutlar tamam. **Gerçek veri bu ortamda indirilemedi**: ortamın ağ politikası
-WorldPop, Copernicus EMS, Overpass ve Geofabrik adreslerine bağlantıyı reddetti (proxy, HTTP 403,
-"no rule or network setting allows this host"). Engel aşılmaya çalışılmadı; sahte veri üretilmedi.
-Bu yüzden València paketi ve València sel senaryosu **üretilmedi**. Aynı komutlar bu adreslere erişimi
-olan bir makinede çalıştırıldığında paketi üretir (bkz. "Yeniden üretim").
+Gerçek veri indirildi ve València paketi üretildi: `data/processed/valencia_south/` (gitignored,
+`python scripts/fetch_data.py` + `python scripts/build_city.py` ile yeniden üretilir). `load_city` ile
+yükleniyor ve `validate_city` geçiyor; üç sel senaryosu `validate_flood` geçiyor.
 
-## İndirme denemeleri (`fetch_log.json`)
+İlk denemeler bulut ortamında ağ politikası nedeniyle başarısız oldu (`fetch_log.json`'daki eski
+`failed` kayıtları); bu kayıtlar silinmedi.
 
-| kaynak | URL | sonuç | sha256 | not |
+## İndirilen kaynaklar
+
+| kaynak | tür | bayt | sha256 | not |
 |---|---|---|---|---|
-| WorldPop 2025 100 m (pencere, `/vsicurl/`) | data.worldpop.org/…/esp_pop_2025_CN_100m_R2025A_v1.tif | failed | — | `CURL error: CONNECT tunnel failed, response 403` |
-| WorldPop 2025 100 m (tam dosya, 3 deneme) | aynı | failed | — | ProxyError, tünel 403 |
-| Nüfus fallback (1 km / GHSL) | — | skipped | — | config'te doğrulanmış URL yok |
-| OSM drive (OSMnx/Overpass) | overpass-api.de/api | failed | — | ProxyError, tünel 403 |
-| OSM walk | overpass-api.de/api | failed | — | ProxyError, tünel 403 |
-| OSM POI (hastane/aday) | overpass-api.de/api | failed | — | ProxyError, tünel 403 |
-| Geofabrik valencia-latest.osm.pbf (3 deneme) | download.geofabrik.de/europe/spain/… | failed | — | ProxyError, tünel 403 |
-| CEMS EMSR773 AOI30 GRA ZIP (3 deneme) | rapidmapping.emergency.copernicus.eu/… | failed | — | ProxyError, tünel 403 |
-| JRC Flood Hazard v2.1 | — | skipped | — | GEE erişimi gerekir, betik denemez |
+| WorldPop ESP 2025 100 m constrained R2025A v1 | MODEL_ESTIMATE | 92 611 639 | `db8bf15bd4de88df…2095a64f` | `/vsicurl/` pencere okuması başarısız (sunucu Range desteklemiyor); tam dosya indirildi |
+| OSM drive (OSMnx/Overpass) | OBSERVED | 19 356 097 | `64c2d67e1cb65911…33aa60e8` | ham GraphML |
+| OSM walk (OSMnx/Overpass) | OBSERVED | 100 198 940 | `160277834966b813…00dc7b20d` | ham GraphML |
+| OSM POI (hastane + aday) | OBSERVED | 111 674 | `1cd8a1b1e0bec41b…5b904bc4ef` | GeoJSON |
+| CEMS EMSR773 AOI30 GRA v1 | OBSERVED | 10 472 119 | `8dddf8a13b63a3d8…04a57730` | indirildi ama **kullanılmadı**: AOI dışında (aşağıya bakın) |
+| CEMS EMSR773 AOI03 Horta Sud GRA v2 | OBSERVED | 70 968 988 | `8248feef4f0a9938…ad79880ba` | kullanılan sel kaynağı |
 
-`http_status` alanı null'dır çünkü 403'ü hedef sunucu değil, ortamın proxy'si CONNECT aşamasında
-döndürdü; kod ve gerekçe `error` alanında yazılıdır.
+Tam sha256 değerleri `fetch_log.json` ve `data_manifest.json` içindedir.
 
 ## CEMS – AOI örtüşmesi
 
-**Ölçülemedi** (ZIP indirilemedi). Ölçüm kodu hazır: `resilience.sources.flood.aoi_overlap`
-(EPSG:25830'da kesişim alanı, AOI'ye ve sel alanına oranı). `build_city.py` bunu core ve buffer için
-`qc_report.json` → `steps.flood.overlap_core / overlap_buffer` altına yazar; katman listesi, seçilen
-`observedEvent` katmanı, `notation` değerleri ve tarih benzeri kolon değerleri de oraya düşer.
+- **AOI30 "Valencia Sud" GRA v1** (rehberdeki ilk hedef): observedEvent poligonları lat 39.28–39.36;
+  core AOI lat 39.39–39.48. Core ile kesişim 0; 3 km buffer'lı drive ağıyla örtüşen edge 0. Bu ürün
+  pilot alanın güneyini (Albufera tarafı) kapsıyor.
+- **AOI03 "Horta Sud" GRA v2** (kullanılan): CEMS aktivasyon API'sine göre bbox
+  (-0.639, 39.353, -0.362, 39.505). 1528 poligon/nokta (`observedEventA` + `observedEventP`),
+  notation: "Flooded area", "Flood trace"; olay türü "Riverine flood"; yöntem: foto-yorumlama ve
+  yarı otomatik çıkarım.
+  - Core AOI: kesişim 15.39 km² — core alanının %14.9'u; sel alanının %35.8'i core içinde.
+  - Core + 3 km buffer: kesişim 24.78 km² — alanın %9.5'i; sel alanının %57.7'si.
+- `valid_time` = null: ZIP'te tarih kolonu yok. Olay 29 Ekim 2024, ürün teslimi 6 Kasım 2024
+  (aktivasyon API'si). Uydu görüntüsü tarihi manifest'e otomatik yazılmadı.
+- **Gözlenen sel alanı yol kapanmasının kanıtı değildir**; senaryolar `kind="SCENARIO"`.
 
-## QC sayıları
+## QC sayıları (gerçek)
 
-València için yok: `build_city.py` nüfus rasterı bulunamadığı için ilk adımda durdu ve
-`qc_report.json`'a `status: failed` yazdı. Paket dizini oluşturulmadı.
+| ölçü | değer |
+|---|---|
+| Nüfus penceresi (AOI + buffer) toplamı | 1 276 598.8 kişi; agregasyon sonrası aynı (kütle korunumu ✓) |
+| Nüfus hücresi (100 m) | 31 121 (core: 14 079) |
+| Core nüfus (MODEL_ESTIMATE, 2025) | 712 273 kişi |
+| drive: snapped / too_far / unmapped | 711 425.9 / 847.1 / 0 |
+| walk: snapped / too_far / unmapped | 712 245.4 / 27.6 / 0 |
+| Drive graf | 19 058 düğüm, 36 360 edge, 29 099 fiziksel segment, 18 zayıf bileşen (en büyüğü 19 011), 3 396 km |
+| Walk graf | 78 922 düğüm, 240 914 edge, 120 457 fiziksel segment, 249 zayıf bileşen (en büyüğü 78 079), 10 686 km |
+| Hastane | 32 |
+| Serinleme adayı (hypothetical) | 183 |
+| Build süresi / en yüksek RSS | ~56 s / ~2.4 GB |
+| `load_city` + `validate_city` süresi | ~14 s |
 
-Boru hattının uçtan uca çalıştığını gösteren kanıt **SYNTHETIC** test verisidir (València değil):
-`tests/test_city_build.py` küçük bir sentetik raster, OSMnx'in gerçek XML okuyucusuyla okunan sentetik
-bir OSM ağı ve POI'lerle tüm adımları koşar: nüfus korunumu, graf hazırlama, snap, tesis tekilleştirme,
-paket yazma, `load_city` + `validate_city`, SYNTHETIC ve sahte-CEMS (yapı olarak) ZIP'ten low/medium/high
-sel senaryoları ve `validate_flood`. Bu sayılar raporlara gerçek sonuç olarak yazılmadı.
+## Sel senaryoları (AOI03, drive ağı)
+
+| senaryo | slow segment | closed segment | köprü/tünel belirsiz | listelenen edge | toplam yeniden açma maliyeti (birim) |
+|---|---|---|---|---|---|
+| low | 2 474 | 0 | 31 | 3 334 | 2 474 |
+| medium | 429 | 2 357 | 57 | 3 766 | 2 786 |
+| high | 635 | 2 616 | 82 | 4 429 | 3 251 |
+
+Eşikler ve maliyet formülü `assumptions.md` içinde; bunlar varsayımdır, gözlenen kapanma değildir.
 
 ## Testler
 
-`pytest -q tests/test_city*.py tests/test_flood*.py tests/test_contract.py` → **69 passed** (eski 20 +
-yeni 49), tamamen offline. Ağ testi yok; `--run-network` bayrağı ve `network` marker'ı hazır.
+`pytest -q` → **69 passed**, offline (eski 20 + 49 yeni). AOI03'e geçiş sonrası
+`tests/test_city_build.py` sel kaynağı kimliğini sabit yazmak yerine config'ten okuyacak şekilde
+güncellendi.
 
 ## Kabul kriterleri
 
 | kriter | durum | neden |
 |---|---|---|
-| Tüm testler geçiyor (eski 20 + yeniler), offline | MET | 69 passed |
-| `load_city("configs/valencia_south.yaml")` gerçek paketi yüklüyor, `validate_city` geçiyor | NOT MET | Gerçek veri indirilemedi (ağ politikası 403). Paket yokken net hata veriyor (testli). |
-| Nüfus korunumu: core total = mapped + too_far + unmapped (her ağ) | PARTIAL | Kod kontrol ediyor ve tutmazsa build'i durduruyor; sentetik veride testli. València verisiyle çalıştırılamadı. |
-| En az bir sel senaryosu `validate_flood(sc, city)` geçiyor, kaynağı etiketli | NOT MET | València paketi olmadan senaryo üretilemez. Kod OBSERVED/SYNTHETIC etiketiyle üretiyor ve doğruluyor (sentetik pakette testli). |
+| Tüm testler geçiyor, offline | MET | 69 passed |
+| `load_city("configs/valencia_south.yaml")` gerçek paketi yüklüyor, `validate_city` geçiyor | MET | Bu makinede üretildi ve doğrulandı |
+| Nüfus korunumu: core total = snapped + too_far + unmapped (her ağ) | MET | drive ve walk için float toleransta eşit; raster kütle korunumu ✓ |
+| En az bir sel senaryosu `validate_flood(sc, city)` geçiyor, kaynağı etiketli | MET | 3 senaryo (low/medium/high), kaynak CEMS AOI03 OBSERVED, senaryo SCENARIO |
 | Orijinal graf sel uygulamasından sonra değişmemiş | MET | `test_deterministic_and_graph_unchanged` |
-| Manifest'te her dataset için lisans, zaman, çözünürlük, CRS/birim, sha256, status | PARTIAL | `build_manifest`/`dataset_record` bunları dolduruyor (sentetik pakette testli); València manifest'i üretilmedi. Başarısız kaynaklar `fetch_log.json`'da. |
-| Hiçbir sonuç uydurulmamış; başarısız indirme loglanmış | MET | Tüm denemeler `failed`/`skipped` olarak loglandı; sahte paket yok. |
-| Büyük/raw/processed veri commit edilmemiş (>5 MB yok) | MET | `data/raw`, `data/cache`, `data/processed` gitignored; `git ls-files` kontrol edildi. |
+| Manifest'te her dataset için lisans, zaman, çözünürlük, birim, sha256, status | MET | `data/processed/valencia_south/manifest.json`, kopyası `data_manifest.json` |
+| Hiçbir sonuç uydurulmamış; başarısız indirmeler loglanmış | MET | Eski bulut denemeleri dahil tüm kayıtlar `fetch_log.json`'da |
+| Büyük/raw/processed veri commit edilmemiş | MET | `data/raw`, `data/processed` gitignored |
 
-## Yeniden üretim (erişimi olan bir makinede)
+## Bilinen sınırlamalar
+
+- Veri yılları farklı: nüfus 2025 (model tahmini), OSM 2026-12 anlık görüntüsü, sel 2024. Retrospektif
+  senaryodur; olay anındaki gerçek erişim kaybı değildir.
+- AOI03 core AOI'nin tamamını kapsamayabilir (bbox örtüşmesi ~%82); kapsam dışı kalan kısımlarda sel
+  "yok" değil "bilinmiyor" anlamına gelir.
+- 847 kişilik drive `too_far` nüfusu snap limitinin (500 m) dışında; erişim metriklerinde inaccessible
+  değil unmapped olarak ele alınmalı.
+- WorldPop R2025A v1 "alpha" sürümüdür.
+
+## Yeniden üretim
 
 ```bash
 python scripts/fetch_data.py --city configs/valencia_south.yaml
 python scripts/build_city.py --city configs/valencia_south.yaml
-python -c "from resilience.sources.city import load_city, flood_scenario_paths, load_flood_scenario; c=load_city('configs/valencia_south.yaml'); print(c.population_summary('drive'), c.population_summary('walk')); [print(p, len(load_flood_scenario(p, c).edge_impacts)) for p in flood_scenario_paths(c)]"
 ```
-
-Çalıştırdıktan sonra bu dosyadaki tablo `fetch_log.json` ve `qc_report.md`'deki gerçek sayılarla
-güncellenmelidir. Walk grafı büyük olabilir; süre ve en yüksek RSS `qc_report.json` → `steps.graph_walk`.
