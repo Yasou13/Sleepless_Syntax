@@ -70,7 +70,6 @@ def build(cfg: dict[str, Any], *, with_flood: bool = True, qc: dict[str, Any] | 
     t_start = time.time()
     paths = cfg["paths"]
     raw, out = Path(paths["raw_dir"]), Path(paths["processed_dir"])
-    Path(paths.get("reports_dir", "reports/member1"))
     mcrs = cfg.get("metric_crs", "EPSG:25830")
     qc = qc if qc is not None else {}
     qc.update({"city_id": cfg["city_id"], "status": "running", "started_utc": utc_now(),
@@ -301,14 +300,14 @@ def write_reports(cfg: dict[str, Any], qc: dict[str, Any], city: CityBundle | No
         lines += ["", "## Sel senaryoları", "", f"Kaynak: {fl.get('source')}", ""]
         lines += [f"- {k}: {v}" for k, v in fl["scenarios"].items()]
     (reports / "qc_report.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
-    if city is not None:
-        log = FetchLog(reports / "fetch_log.json")
-        latest = {}
-        for e in log.entries:
-            latest[e["source_id"]] = {k: e[k] for k in ("status", "url", "time_utc", "http_status",
-                                                        "bytes", "sha256", "error")}
-        write_json({"manifest": city.manifest.to_dict(), "fetch_latest": latest},
-                   reports / "data_manifest.json")
+    log = FetchLog(reports / "fetch_log.json")
+    latest = {}
+    for e in log.entries:
+        latest[e["source_id"]] = {k: e[k] for k in ("status", "url", "time_utc", "http_status",
+                                                    "bytes", "sha256", "error")}
+    write_json({"build_status": qc["status"],
+                "manifest": city.manifest.to_dict() if city is not None else None,
+                "fetch_latest": latest}, reports / "data_manifest.json")
 
 
 def main(argv=None) -> int:
