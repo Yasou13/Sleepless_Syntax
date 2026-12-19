@@ -105,14 +105,25 @@ def _plan_with_pins(city, scenario, budget_units, threshold_s, method, seed, pin
                 max_candidates=max_candidates, time_budget_s=time_budget_s, shortlist=shortlist,
                 grouping=grouping, exclude_candidates=tuple(exclude_candidates or ()) + tuple(pins))
     pinned_gain = rest["disrupted"]["accessible_pop_est"] - base["disrupted"]["accessible_pop_est"]
+    # O7: the pinned set is evaluated together, so no single pinned step carries a gain of its own;
+    # later steps' running totals are shifted so they count from the same disrupted baseline.
     pin_steps = [{"order": i + 1, "intervention_id": p, "label": f"{p} (zorunlu)", "cost_units": costs[p],
-                  "pinned": True} for i, p in enumerate(pins)]
-    if pin_steps:
-        pin_steps[-1]["gain_pop_est"] = pinned_gain  # pinned set is evaluated together
-    steps = pin_steps + [{**s, "order": len(pins) + int(s.get("order") or i + 1)} for i, s in enumerate(rest["steps"])]
+                  "pinned": True, "gain_pop_est": None, "gain_scope": "pinned_set"} for i, p in enumerate(pins)]
+    steps = pin_steps
+    for i, s in enumerate(rest["steps"]):
+        row = {**s, "order": len(pins) + int(s.get("order") or i + 1)}
+        if row.get("cumulative_pop_est") is not None:
+            row["cumulative_pop_est"] = float(row["cumulative_pop_est"]) + pinned_gain
+        if row.get("cumulative_cost") is not None:
+            row["cumulative_cost"] = float(row["cumulative_cost"]) + pin_cost
+        steps.append(row)
+    remaining = float(budget_units) - pin_cost
     return {**rest, "budget_units": float(budget_units), "spent_units": rest["spent_units"] + pin_cost,
             "disrupted": base["disrupted"], "pinned_candidates": pins, "pinned_cost_units": pin_cost,
             "pinned_gain_pop_est": pinned_gain, "chosen_ids": pins + list(rest["chosen_ids"]), "steps": steps,
+            "remaining_budget_units": remaining, "remaining_spent_units": rest["spent_units"],
+            "comparisons_scope": {"budget_units": remaining, "baseline": "pinned_segments_open",
+                                  "note": "Yöntem kıyası zorunlu adaylar açıldıktan sonra kalan bütçe içindir."},
             "warnings": sorted(set(rest["warnings"]) | {
                 "Zorunlu adaylar önce açıldı; yöntem kıyası kalan bütçe için yapıldı."})}
 

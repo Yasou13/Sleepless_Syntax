@@ -61,3 +61,17 @@ def test_e04_heat_excluded_candidate_is_never_chosen(tiny_city):
     res = plan(tiny_city, sc, 1.0, 300.0, exclude_candidates=[rejected])
     assert rejected not in res["chosen_ids"]
     assert res["excluded_candidates"][rejected] == "excluded_by_user"
+
+
+def test_o7_pinned_output_fields_are_consistent(atlasova):
+    city, sc = atlasova
+    res = plan(city, sc, 4.0, 600.0, time_budget_s=4.0, pin_candidates=["ATL-S002"])
+    pinned = [s for s in res["steps"] if s.get("pinned")]
+    assert all(s["gain_pop_est"] is None and s["gain_scope"] == "pinned_set" for s in pinned)
+    assert res["remaining_budget_units"] == pytest.approx(4.0 - res["pinned_cost_units"])
+    assert res["spent_units"] == pytest.approx(res["pinned_cost_units"] + res["remaining_spent_units"])
+    assert res["comparisons_scope"]["budget_units"] == pytest.approx(res["remaining_budget_units"])
+    rest = [s for s in res["steps"] if not s.get("pinned") and s.get("cumulative_pop_est") is not None]
+    if rest:
+        total = res["after"]["accessible_pop_est"] - res["disrupted"]["accessible_pop_est"]
+        assert rest[-1]["cumulative_pop_est"] == pytest.approx(total, abs=1.0)
