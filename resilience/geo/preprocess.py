@@ -40,6 +40,8 @@ def check_lonlat_bbox(bbox: Sequence[float]) -> list[float]:
 
 def core_polygon(cfg: dict[str, Any]) -> Polygon:
     """Core AOI dikdörtgeni, EPSG:4326."""
+    if cfg.get("core_bbox") is None:
+        raise ContractError("Onaylı çekirdek AOI (core_bbox) eksik; nüfus ve yol verisi kapsamı tanımsız.")
     return box(*check_lonlat_bbox(cfg["core_bbox"]))
 
 

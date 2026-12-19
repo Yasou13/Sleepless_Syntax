@@ -1,0 +1,12 @@
+{
+  "city_id": "barcelona_ciutat_vella",
+  "steps": {},
+  "warnings": [
+    "Sel modülü MISSING: config'te sel kaynağı yok."
+  ],
+  "status": "failed",
+  "started_utc": "2026-12-19T10:49:00Z",
+  "config": "barcelona_ciutat_vella.yaml",
+  "finished_utc": "2026-12-19T10:49:00Z",
+  "error": "ContractError: Onaylı çekirdek AOI (core_bbox) eksik; nüfus ve yol verisi kapsamı tanımsız."
+}

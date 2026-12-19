@@ -1,0 +1,111 @@
+# Barcelona · Ciutat Vella — scripts/new_city.py --missing-aoi ile üretildi.
+# Onaylı AOI yok; insan kontrolünde idari sınır kaynağı 403 Forbidden verdi.
+city_id: barcelona_ciutat_vella
+name: Barcelona · Ciutat Vella
+country: ESP
+core_bbox: null
+buffer_m: 3000
+metric_crs: EPSG:25831
+export_crs: EPSG:4326
+timezone: Europe/Madrid
+service_threshold_min: 30
+data_years_note: Nüfus 2025 model tahmini; OSM indirme anındaki harita. AOI onaylanana
+  kadar nüfus/erişim hesaplanmaz.
+paths:
+  raw_dir: data/raw/barcelona_ciutat_vella
+  cache_dir: data/cache
+  processed_dir: data/processed/barcelona_ciutat_vella
+  inputs_dir: data/inputs/barcelona_ciutat_vella
+  reports_dir: reports/barcelona_ciutat_vella
+http:
+  timeout_s: 120
+  retries: 1
+  backoff_s: 2.0
+sources:
+  population:
+    id: worldpop_esp_2025_100m_constrained
+    url: https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2025/ESP/v1/100m/constrained/esp_pop_2025_CN_100m_R2025A_v1.tif
+    catalog_url: https://hub.worldpop.org/geodata/summary?id=75487
+    version: R2025A v1 alpha, year 2025
+    units: persons per pixel
+    resolution: 100 m (3 arc-second)
+    kind: MODEL_ESTIMATE
+    license: CC BY 4.0 (WorldPop)
+    year: 2025
+    fallbacks: []
+    crs: EPSG:4326
+  osm:
+    id: osm_osmnx
+    overpass_url: https://overpass-api.de/api
+    version: OSM snapshot at fetch time
+    kind: OBSERVED
+    license: ODbL 1.0, © OpenStreetMap contributors
+snap_max_m:
+  drive: 500
+  walk: 300
+speeds:
+  drive_kph:
+    motorway: 100
+    motorway_link: 60
+    trunk: 80
+    trunk_link: 50
+    primary: 50
+    primary_link: 40
+    secondary: 40
+    secondary_link: 30
+    tertiary: 30
+    tertiary_link: 30
+    unclassified: 30
+    residential: 25
+    living_street: 10
+    service: 15
+    road: 30
+  drive_fallback_kph: 30
+  walk_kph: 4.5
+population:
+  aggregate_factor: 1
+graph:
+  keep_geometry:
+    drive: true
+    walk: false
+  networks:
+  - walk
+facilities:
+  official_only: true
+plan_grid:
+  budgets:
+  - 0
+  - 1
+  - 3
+  - 5
+  - 10
+  thresholds_min:
+  - 15
+  - 30
+  - 60
+  flood_grouping: road
+  time_budget_s: 30
+source_audit:
+  blocked_sources:
+  - id: bcn_administrative_boundaries
+    name: Unitats_Administratives_BCN.shp/.geojson
+    resolution: vector polygon
+    url: https://opendata-ajuntament.barcelona.cat/
+    catalog_url: https://datos.gob.es/
+    kind: OBSERVED
+    units: null
+    crs: null
+    license: null
+    version: null
+    reason: 403 Forbidden (insan tarayıcı kontrolü; yeniden denenmedi)
+  - id: bcn_climate_refuges
+    name: Red de refugios climáticos / 2017_equip_refugi.gpkg
+    resolution: vector
+    url: https://opendata-ajuntament.barcelona.cat/
+    catalog_url: https://datos.gob.es/
+    kind: OBSERVED
+    units: null
+    crs: null
+    license: null
+    version: null
+    reason: 403 Forbidden (insan tarayıcı kontrolü; yeniden denenmedi)

@@ -20,6 +20,8 @@ import time
 from pathlib import Path
 from typing import Any
 
+import networkx as nx
+
 try:
     import resource
 except ImportError:  # Windows does not provide the POSIX resource module.
@@ -29,7 +31,7 @@ from resilience.geo.graph import graph_stats, prepare_graph
 from resilience.geo.preprocess import (
     buffered_polygons, core_polygon, snap_demand, snap_facilities, to_metric,
 )
-from resilience.schema import CityBundle, ContractError, DatasetRecord, write_json
+from resilience.schema import CityBundle, ContractError, DatasetRecord, read_json, write_json
 from resilience.sources.city import load_city, load_config, load_flood_scenario, save_city
 from resilience.sources.manifest import FetchLog, build_manifest, dataset_record, utc_now
 
@@ -105,9 +107,13 @@ def build(cfg: dict[str, Any], *, with_flood: bool = True, qc: dict[str, Any] | 
     raw, out = Path(paths["raw_dir"]), Path(paths["processed_dir"])
     mcrs = cfg["metric_crs"]
     qc = qc if qc is not None else {}
+    config_path = cfg.get("_config_path")
+    if cfg.get("source_audit") and config_path:
+        config_path = Path(config_path).name
     qc.update({"city_id": cfg["city_id"], "status": "running", "started_utc": utc_now(),
-               "config": cfg.get("_config_path"), "steps": {}, "warnings": []})
+               "config": config_path, "steps": {}, "warnings": []})
     records = []
+    synthetic = cfg.get("kind") == "SYNTHETIC"
     notes = ["Core AOI demo dikdörtgenidir, idari sınır değildir.",
              f"Buffer {cfg.get('buffer_m')} m: yollar/tesisler buffer içinden de alındı; "
              "metrikler yalnız in_core=true hücreler içindir.",
@@ -115,6 +121,13 @@ def build(cfg: dict[str, Any], *, with_flood: bool = True, qc: dict[str, Any] | 
                      "Veri yılları farklı: nüfus 2025 (model), OSM güncel, sel 2024 -> retrospektif senaryo.")]
     if not cfg["sources"].get("flood"):
         qc["warnings"].append("Sel modülü MISSING: config'te sel kaynağı yok.")
+    if cfg.get("source_audit"):
+        from resilience.sources.city_data_status import record_reported_failures, source_records
+
+        log = FetchLog(Path(paths["reports_dir"]) / "fetch_log.json")
+        record_reported_failures(cfg, log)
+        blocked_ids = {r["id"] for r in cfg["source_audit"]["blocked_sources"]}
+        records.extend(DatasetRecord.from_dict(r) for r in source_records(cfg, log) if r["id"] in blocked_ids)
 
     def step(name: str, t0: float, **info: Any) -> None:
         qc["steps"][name] = {"seconds": round(time.time() - t0, 2), "max_rss_mb": _rss_mb(), **info}
@@ -185,19 +198,27 @@ def build(cfg: dict[str, Any], *, with_flood: bool = True, qc: dict[str, Any] | 
     osm.configure_osmnx(cfg)
     keep_geom = cfg.get("graph", {}).get("keep_geometry", {"drive": True, "walk": False})
     graphs, graph_src = {}, {}
+    enabled_networks = cfg.get("graph", {}).get("networks", ("drive", "walk"))
     for net in ("drive", "walk"):
         t0 = time.time()
+        if net not in enabled_networks:
+            graphs[net] = nx.MultiDiGraph(crs="EPSG:4326", network_type=net, kind="SYNTHETIC" if synthetic else "SCENARIO",
+                                        status="MISSING", source="Bu ağ yapılandırmada devre dışı.")
+            step(f"graph_{net}", t0, status="MISSING", **graph_stats(graphs[net]))
+            continue
         G_raw, src_path = _raw_graph(cfg, raw, net, buf_ll)
         graphs[net] = prepare_graph(G_raw, net, cfg, city_id=cfg["city_id"],
                                     keep_geometry=bool(keep_geom.get(net, net == "drive")))
+        if synthetic:
+            graphs[net].graph["kind"] = "SYNTHETIC"
         graph_src[net] = src_path
         del G_raw
         step(f"graph_{net}", t0, source=src_path, **graph_stats(graphs[net]),
              speed_assumption=graphs[net].graph["speed_assumption"])
     osm_cfg = cfg["sources"]["osm"]
-    for net in ("drive", "walk"):
+    for net in enabled_networks:
         records.append(dataset_record(
-            f"{osm_cfg['id']}_{net}", kind="OBSERVED", status="downloaded",
+            f"{osm_cfg['id']}_{net}", kind="SYNTHETIC" if synthetic else "OBSERVED", status="downloaded",
             url=osm_cfg.get("overpass_url"), version=osm_cfg.get("version"), units="m, s",
             resolution="vector", license=osm_cfg.get("license"), path=graph_src[net],
             limitations=["Topluluk haritası; eksik/eski olabilir.", graphs[net].graph["speed_assumption"]]))
@@ -205,17 +226,34 @@ def build(cfg: dict[str, Any], *, with_flood: bool = True, qc: dict[str, Any] | 
     # 3) tesisler ----------------------------------------------------------- #
     t0 = time.time()
     pois_path = raw / "osm_pois.geojson"
-    if pois_path.exists():
+    if cfg.get("facilities", {}).get("official_only"):
+        from resilience.sources.official_facilities import load_official_facilities
+
+        path = Path(paths["inputs_dir"]) / "official_facilities.geojson"
+        facs, fstats = load_official_facilities(path, graphs=graphs, metric_crs=mcrs,
+                                              snap_max_m=cfg["snap_max_m"], buffered_aoi=buf_ll,
+                                              synthetic=cfg.get("kind") == "SYNTHETIC")
+        qc["steps"]["official_facilities"] = fstats
+        if fstats["reason"]:
+            qc["warnings"].append(f"Tesisler: {fstats['status']} — {fstats['reason']}")
+        for kind in fstats.get("source_kinds", []):
+            records.append(dataset_record(
+                f"official_facilities_{kind.lower()}", kind=kind, status="provided",
+                version=", ".join(sorted({r["source_date"] for r in fstats["records"] if r["kind"] == kind})),
+                units="degrees", resolution="point", path=path,
+                limitations=["Belgeli yerel girdi; kaynaklar ve saatler official_facilities QC kaydında."]))
+    elif pois_path.exists():
         facs, fstats = osm.facilities_from_pois(osm.load_pois(pois_path), cfg, mcrs)
     else:
         facs, fstats = [], {"input_features": 0}
         qc["warnings"].append(f"POI dosyası yok ({pois_path}); tesis listesi boş.")
-    records.append(dataset_record(
-        f"{osm_cfg['id']}_pois", kind="OBSERVED", status="downloaded" if pois_path.exists() else "missing",
-        url=osm_cfg.get("overpass_url"), version=osm_cfg.get("version"), units=None,
-        resolution="vector", license=osm_cfg.get("license"), path=pois_path,
-        limitations=["Hastane availability=assumed (açık/kapasite bilinmiyor).",
-                     "Serinleme adayları hipotetiktir (cost_units varsayım); resmî sığınak değildir."]))
+    if not cfg.get("facilities", {}).get("official_only"):
+        records.append(dataset_record(
+            f"{osm_cfg['id']}_pois", kind="OBSERVED", status="downloaded" if pois_path.exists() else "missing",
+            url=osm_cfg.get("overpass_url"), version=osm_cfg.get("version"), units=None,
+            resolution="vector", license=osm_cfg.get("license"), path=pois_path,
+            limitations=["Hastane availability=assumed (açık/kapasite bilinmiyor).",
+                         "Serinleme adayları hipotetiktir (cost_units varsayım); resmî sığınak değildir."]))
 
     # 4) snap --------------------------------------------------------------- #
     snap_cfg = cfg.get("snap_max_m", {"drive": 500, "walk": 300})
@@ -231,13 +269,27 @@ def build(cfg: dict[str, Any], *, with_flood: bool = True, qc: dict[str, Any] | 
     t0 = time.time()
     core_fc = {"type": "FeatureCollection", "features": [{
         "type": "Feature",
-        "properties": {"name": f"{cfg['city_id']} core", "kind": "SCENARIO",
+        "properties": {"name": f"{cfg['city_id']} core", "kind": "SYNTHETIC" if synthetic else "SCENARIO",
                        "note": "demo AOI rectangle, not an administrative boundary"},
         "geometry": {"type": "Polygon", "coordinates": [[list(c) for c in core_ll.exterior.coords]]}}]}
-    city = CityBundle(manifest=build_manifest(cfg, records, population_year=pop_src.get("year"), notes=notes),
+    city = CityBundle(manifest=build_manifest(cfg, records, population_year=pop_src.get("year"), notes=notes,
+                                             kind=cfg.get("kind", "SCENARIO")),
                       drive=graphs["drive"], walk=graphs["walk"], demand=cells, facilities=facs,
                       core=core_fc, root=out)
     save_city(city, out)
+    if cfg.get("facilities", {}).get("official_only"):
+        records_by_id = {r["facility_id"]: r for r in fstats["records"]}
+        facility_path = out / "facilities.geojson"
+        collection = read_json(facility_path)
+        kinds = fstats.get("source_kinds", [])
+        collection["metadata"] = {"kind": "SYNTHETIC" if synthetic else "SCENARIO" if "SCENARIO" in kinds or not kinds else "OBSERVED",
+                                  "source_kinds": kinds, "status": fstats["status"]}
+        for feature in collection["features"]:
+            row = records_by_id[feature["properties"]["facility_id"]]
+            feature["properties"].update({key: row[key] for key in
+                                          ("kind", "accessibility", "source_date", "active_season", "days", "hours", "snap")})
+            feature["properties"]["source_kinds"] = [row["kind"]]
+        write_json(collection, facility_path)
     city = load_city(out)
     step("package", t0, out=str(out))
 
@@ -275,13 +327,24 @@ def build(cfg: dict[str, Any], *, with_flood: bool = True, qc: dict[str, Any] | 
                ("demand.geojson", "MODEL_ESTIMATE"), ("facilities.geojson", "OBSERVED")]
     derived += [(str(p.relative_to(out)), "SCENARIO") for p in sorted((out / "hazards").rglob("*.json"))]
     for rel, kind in derived:
-        records.append(dataset_record(rel, kind=kind, status="derived", url=None, version=utc_now()[:10],
+        if rel == "drive.graphml" and "drive" not in enabled_networks:
+            records.append(dataset_record(rel, kind="SYNTHETIC" if synthetic else "SCENARIO", status="missing", path=out / rel,
+                                          limitations=["v2 boş drive grafı; yalnız yaya ağı etkin."]))
+            continue
+        if rel == "facilities.geojson" and cfg.get("facilities", {}).get("official_only"):
+            metadata = read_json(out / rel)["metadata"]
+            records.append(dataset_record(rel, kind=metadata["kind"],
+                                          status="derived" if city.facilities else "missing", path=out / rel,
+                                          limitations=["Belgeli tesisler; ayrıntılar data_status.json raporunda."]))
+            continue
+        records.append(dataset_record(rel, kind="SYNTHETIC" if synthetic else kind, status="derived", url=None, version=utc_now()[:10],
                                       license="türetilmiş; kaynak lisansları geçerli", path=out / rel))
     unm = {net: dstats[net]["pop"]["too_far"] + dstats[net]["pop"]["unmapped"] for net in dstats}
     tot = dstats["drive"]["core_total_pop"]
     notes.append("Ağa bağlanamayan core nüfus oranı: " + ", ".join(
         f"{n} {(unm[n] / tot if tot else 0):.4f}" for n in unm))
-    city.manifest = build_manifest(cfg, records, population_year=pop_src.get("year"), notes=notes)
+    city.manifest = build_manifest(cfg, records, population_year=pop_src.get("year"), notes=notes,
+                                   kind=cfg.get("kind", "SCENARIO"))
     write_json(city.manifest.to_dict(), out / "manifest.json")
     city = load_city(out)
     for p in sorted((out / "hazards" / "flood").glob("*.json")):
@@ -296,6 +359,11 @@ def build(cfg: dict[str, Any], *, with_flood: bool = True, qc: dict[str, Any] | 
                    "cooling_candidates": len(city.facilities_of("cooling_candidate")),
                    "demand_cells": len(city.demand), "core_cells": len(city.core_demand())},
     })
+    if cfg.get("source_audit"):
+        outside = sum(c.pop_est for c in city.demand if not c.in_core)
+        qc["population_scope"] = {"kind": pop_src.get("kind", "MODEL_ESTIMATE"),
+                                  "outside_core_pop": outside, "raster_window_total_pop": cell_sum,
+                                  "networks": {n: city.population_summary(n) for n in enabled_networks}}
     write_reports(cfg, qc, city)
     return qc
 
@@ -396,9 +464,17 @@ def write_reports(cfg: dict[str, Any], qc: dict[str, Any], city: CityBundle | No
     for e in log.entries:
         latest[e["source_id"]] = {k: e[k] for k in ("status", "url", "time_utc", "http_status",
                                                     "bytes", "sha256", "error")}
-    write_json({"build_status": qc["status"],
-                "manifest": city.manifest.to_dict() if city is not None else None,
-                "fetch_latest": latest}, reports / "data_manifest.json")
+    manifest_report = {"build_status": qc["status"],
+                       "manifest": city.manifest.to_dict() if city is not None else None,
+                       "fetch_latest": latest}
+    if cfg.get("source_audit"):
+        from resilience.sources.city_data_status import write_data_status
+
+        status = write_data_status(cfg, log, qc)
+        manifest_report.update({key: status[key] for key in
+                                ("schema_version", "city_id", "generated_at", "kind", "source_kinds",
+                                 "status", "real_data_status", "reason", "coverage_scope", "provenance")})
+    write_json(manifest_report, reports / "data_manifest.json")
 
 
 def main(argv=None) -> int:

@@ -111,6 +111,17 @@ Point özellikleri: `facility_id`, `type` (`hospital` | `cooling_existing` | `co
 `facility_id` varsa resmî kayıt OSM kaydının yerine geçer. `capacity` verilirse plan sonuçlarında tesis
 doluluğu (`utilization_ratio`) raporlanır; plan kapasiteyi kısıt olarak kullanmaz.
 
+Barcelona Ciutat Vella için belgeli serinleme tesisleri akışı (`facilities.official_only: true`) kullanılır.
+`data/inputs/barcelona_ciutat_vella/official_facilities.geojson` boş şablondur. Point (EPSG:4326),
+benzersiz `facility_id`, `type`, `availability`, `accessibility` (kaynağın erişilebilirlik açıklaması),
+`source` ve `source_date` (YYYY-MM-DD) zorunludur. Mevcut tesisin türü `cooling_existing` ve
+availability değeri `observed`; belgeli senaryo adayının türü `cooling_candidate`, availability değeri
+`assumed` ve pozitif `cost_units` zorunludur. Kapasite bilinmiyorsa null, `active_season`, `days` ve
+`hours` bilinmiyorsa null bırakılır. Doğrulama, satır bazında kaynak ve çalışma saatleri ile yaya snap
+durumu `reports/<city>/data_status.json` içinde raporlanır. Değişikliklerden sonra build yeniden çalıştırılır.
+AOI dışında ancak tampon içinde kalan tesisler alınabilir. Resmî kaynak veya onaylı AOI yoksa MISSING.
+Tampon nüfusu KPI'lara girmez.
+
 ### `urban_heat_grid.geojson` (opsiyonel) — sıcak hava ağırlığı, ısı adası ve ağaçlandırma
 Poligon (veya `cell_id` ile talep hücresine eşleşen) özellikleri: `cell_id` (opsiyonel), `lst_c`
 (yer yüzeyi sıcaklığı, °C), `ndvi` (−1…1), `impervious_pct` (0–100), `elderly_pct` (0–100).

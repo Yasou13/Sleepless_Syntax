@@ -1,0 +1,146 @@
+{
+  "schema_version": "2",
+  "city_id": "barcelona_ciutat_vella",
+  "name": "Barcelona · Ciutat Vella",
+  "generated_at": "2026-12-19T10:49:01+00:00",
+  "kind": "SCENARIO",
+  "modules": {
+    "city": {
+      "status": "MISSING",
+      "reason": "Onaylı çekirdek AOI eksik; nüfus kesiti ve OSM sorgu kapsamı tanımsız.",
+      "needs": [
+        "onaylı çekirdek AOI (EPSG:4326)"
+      ]
+    },
+    "flood": {
+      "status": "MISSING",
+      "reason": "Şehir paketi yok; Onaylı çekirdek AOI eksik; nüfus kesiti ve OSM sorgu kapsamı tanımsız.",
+      "needs": [
+        "şehir paketi"
+      ]
+    },
+    "earthquake": {
+      "status": "MISSING",
+      "reason": "Şehir paketi yok; Onaylı çekirdek AOI eksik; nüfus kesiti ve OSM sorgu kapsamı tanımsız.",
+      "needs": [
+        "şehir paketi"
+      ]
+    },
+    "heat": {
+      "status": "MISSING",
+      "reason": "Şehir paketi yok; Onaylı çekirdek AOI eksik; nüfus kesiti ve OSM sorgu kapsamı tanımsız.",
+      "needs": [
+        "şehir paketi"
+      ]
+    },
+    "drought": {
+      "status": "MISSING",
+      "reason": "Şehir paketi yok; Onaylı çekirdek AOI eksik; nüfus kesiti ve OSM sorgu kapsamı tanımsız.",
+      "needs": [
+        "şehir paketi"
+      ]
+    },
+    "greening": {
+      "status": "MISSING",
+      "reason": "Şehir paketi yok; Onaylı çekirdek AOI eksik; nüfus kesiti ve OSM sorgu kapsamı tanımsız.",
+      "needs": [
+        "şehir paketi"
+      ]
+    }
+  },
+  "provenance": [
+    {
+      "id": "worldpop_esp_2025_100m_constrained",
+      "name": null,
+      "url": "https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2025/ESP/v1/100m/constrained/esp_pop_2025_CN_100m_R2025A_v1.tif",
+      "catalog_url": "https://hub.worldpop.org/geodata/summary?id=75487",
+      "version": "R2025A v1 alpha, year 2025",
+      "units": "persons per pixel",
+      "resolution": "100 m (3 arc-second)",
+      "crs": "EPSG:4326",
+      "kind": "MODEL_ESTIMATE",
+      "license": "CC BY 4.0 (WorldPop)",
+      "sha256": null,
+      "file": null,
+      "status": "failed",
+      "download_status": "not_attempted",
+      "http_status": null,
+      "readiness": "MISSING",
+      "reason": "Onaylı çekirdek AOI eksik; nüfus kesiti ve OSM sorgu kapsamı tanımsız.",
+      "limitations": [
+        "WorldPop nüfus model tahminidir; NoData sıfır sayılmaz.",
+        "Onaylı çekirdek AOI eksik; nüfus kesiti ve OSM sorgu kapsamı tanımsız."
+      ]
+    },
+    {
+      "id": "osm_osmnx_walk",
+      "name": null,
+      "url": "https://overpass-api.de/api",
+      "catalog_url": null,
+      "version": "OSM snapshot at fetch time",
+      "units": "m",
+      "resolution": "vector",
+      "crs": "EPSG:4326",
+      "kind": "OBSERVED",
+      "license": "ODbL 1.0, © OpenStreetMap contributors",
+      "sha256": null,
+      "file": null,
+      "status": "failed",
+      "download_status": "not_attempted",
+      "http_status": null,
+      "readiness": "MISSING",
+      "reason": "Onaylı çekirdek AOI eksik; nüfus kesiti ve OSM sorgu kapsamı tanımsız.",
+      "limitations": [
+        "Topluluk haritası; kapsam ve güncellik sınırlı olabilir.",
+        "Onaylı çekirdek AOI eksik; nüfus kesiti ve OSM sorgu kapsamı tanımsız."
+      ]
+    },
+    {
+      "id": "bcn_administrative_boundaries",
+      "name": "Unitats_Administratives_BCN.shp/.geojson",
+      "url": "https://opendata-ajuntament.barcelona.cat/",
+      "catalog_url": "https://datos.gob.es/",
+      "version": null,
+      "units": null,
+      "resolution": "vector polygon",
+      "crs": null,
+      "kind": "OBSERVED",
+      "license": null,
+      "sha256": null,
+      "file": null,
+      "status": "failed",
+      "download_status": "failed",
+      "http_status": 403,
+      "readiness": "MISSING",
+      "reason": "403 Forbidden (insan tarayıcı kontrolü; yeniden denenmedi)",
+      "limitations": [
+        "Kaynak portal URL'si kayıtlı; dosyanın tam URL'si, lisansı ve içeriği doğrulanamadı.",
+        "403 Forbidden (insan tarayıcı kontrolü; yeniden denenmedi)"
+      ]
+    },
+    {
+      "id": "bcn_climate_refuges",
+      "name": "Red de refugios climáticos / 2017_equip_refugi.gpkg",
+      "url": "https://opendata-ajuntament.barcelona.cat/",
+      "catalog_url": "https://datos.gob.es/",
+      "version": null,
+      "units": null,
+      "resolution": "vector",
+      "crs": null,
+      "kind": "OBSERVED",
+      "license": null,
+      "sha256": null,
+      "file": null,
+      "status": "failed",
+      "download_status": "failed",
+      "http_status": 403,
+      "readiness": "MISSING",
+      "reason": "403 Forbidden (insan tarayıcı kontrolü; yeniden denenmedi)",
+      "limitations": [
+        "Kaynak portal URL'si kayıtlı; dosyanın tam URL'si, lisansı ve içeriği doğrulanamadı.",
+        "403 Forbidden (insan tarayıcı kontrolü; yeniden denenmedi)"
+      ]
+    }
+  ],
+  "source_kinds": []
+}

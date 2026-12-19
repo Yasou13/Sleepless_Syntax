@@ -1,0 +1,50 @@
+[
+  {
+    "source_id": "bcn_administrative_boundaries",
+    "url": "https://opendata-ajuntament.barcelona.cat/",
+    "time_utc": "2026-12-19T10:42:43Z",
+    "http_status": 403,
+    "bytes": null,
+    "sha256": null,
+    "status": "failed",
+    "path": null,
+    "error": "403 Forbidden (insan tarayıcı kontrolü; yeniden denenmedi)",
+    "note": "İnsan tarayıcı kontrolü; ajan indirme denemedi."
+  },
+  {
+    "source_id": "bcn_climate_refuges",
+    "url": "https://opendata-ajuntament.barcelona.cat/",
+    "time_utc": "2026-12-19T10:42:43Z",
+    "http_status": 403,
+    "bytes": null,
+    "sha256": null,
+    "status": "failed",
+    "path": null,
+    "error": "403 Forbidden (insan tarayıcı kontrolü; yeniden denenmedi)",
+    "note": "İnsan tarayıcı kontrolü; ajan indirme denemedi."
+  },
+  {
+    "source_id": "worldpop_esp_2025_100m_constrained",
+    "url": "https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2025/ESP/v1/100m/constrained/esp_pop_2025_CN_100m_R2025A_v1.tif",
+    "time_utc": "2026-12-19T10:42:43Z",
+    "http_status": null,
+    "bytes": null,
+    "sha256": null,
+    "status": "failed",
+    "path": null,
+    "error": "Onaylı çekirdek AOI eksik; nüfus kesiti ve OSM sorgu kapsamı tanımsız.",
+    "note": "AOI eksik; ağ çağrısı yapılmadı."
+  },
+  {
+    "source_id": "osm_osmnx_walk",
+    "url": "https://overpass-api.de/api",
+    "time_utc": "2026-12-19T10:42:44Z",
+    "http_status": null,
+    "bytes": null,
+    "sha256": null,
+    "status": "failed",
+    "path": null,
+    "error": "Onaylı çekirdek AOI eksik; nüfus kesiti ve OSM sorgu kapsamı tanımsız.",
+    "note": "AOI eksik; ağ çağrısı yapılmadı."
+  }
+]

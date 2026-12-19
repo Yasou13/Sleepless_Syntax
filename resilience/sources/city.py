@@ -292,7 +292,9 @@ def load_city(path: str | Path, validate: bool = True) -> CityBundle:
     if Path(path).suffix in (".yaml", ".yml"):
         cfg = load_config(path)
         inp = Path(cfg["paths"].get("inputs_dir") or Path(cfg["_root"]) / "data" / "inputs" / cfg["city_id"])
-        if (inp / "official_facilities.geojson").exists():
+        # Belgeli-only akışında build, doğrulanan kayıtları pakete yazar; eski
+        # toleranslı yükleyiciye tekrar sokulmaz.
+        if (inp / "official_facilities.geojson").exists() and not cfg.get("facilities", {}).get("official_only"):
             city = merge_official_facilities(city, inp / "official_facilities.geojson",
                                              cfg.get("metric_crs", "EPSG:3857"))
     if validate:

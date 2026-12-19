@@ -1,0 +1,155 @@
+{
+  "build_status": "failed",
+  "manifest": null,
+  "fetch_latest": {
+    "bcn_administrative_boundaries": {
+      "status": "failed",
+      "url": "https://opendata-ajuntament.barcelona.cat/",
+      "time_utc": "2026-12-19T10:42:43Z",
+      "http_status": 403,
+      "bytes": null,
+      "sha256": null,
+      "error": "403 Forbidden (insan tarayıcı kontrolü; yeniden denenmedi)"
+    },
+    "bcn_climate_refuges": {
+      "status": "failed",
+      "url": "https://opendata-ajuntament.barcelona.cat/",
+      "time_utc": "2026-12-19T10:42:43Z",
+      "http_status": 403,
+      "bytes": null,
+      "sha256": null,
+      "error": "403 Forbidden (insan tarayıcı kontrolü; yeniden denenmedi)"
+    },
+    "worldpop_esp_2025_100m_constrained": {
+      "status": "failed",
+      "url": "https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2025/ESP/v1/100m/constrained/esp_pop_2025_CN_100m_R2025A_v1.tif",
+      "time_utc": "2026-12-19T10:42:43Z",
+      "http_status": null,
+      "bytes": null,
+      "sha256": null,
+      "error": "Onaylı çekirdek AOI eksik; nüfus kesiti ve OSM sorgu kapsamı tanımsız."
+    },
+    "osm_osmnx_walk": {
+      "status": "failed",
+      "url": "https://overpass-api.de/api",
+      "time_utc": "2026-12-19T10:42:44Z",
+      "http_status": null,
+      "bytes": null,
+      "sha256": null,
+      "error": "Onaylı çekirdek AOI eksik; nüfus kesiti ve OSM sorgu kapsamı tanımsız."
+    }
+  },
+  "schema_version": "2",
+  "city_id": "barcelona_ciutat_vella",
+  "generated_at": "2026-12-19T10:49:00Z",
+  "kind": "SCENARIO",
+  "source_kinds": [],
+  "status": "MISSING",
+  "real_data_status": "NOT MET",
+  "reason": "Onaylı çekirdek AOI eksik; nüfus kesiti ve OSM sorgu kapsamı tanımsız.; ContractError: Onaylı çekirdek AOI (core_bbox) eksik; nüfus ve yol verisi kapsamı tanımsız.; worldpop_esp_2025_100m_constrained: Onaylı çekirdek AOI eksik; nüfus kesiti ve OSM sorgu kapsamı tanımsız.; osm_osmnx_walk: Onaylı çekirdek AOI eksik; nüfus kesiti ve OSM sorgu kapsamı tanımsız.; bcn_administrative_boundaries: 403 Forbidden (insan tarayıcı kontrolü; yeniden denenmedi); bcn_climate_refuges: 403 Forbidden (insan tarayıcı kontrolü; yeniden denenmedi); Tesisler: Geçerli belgeli tesis kaydı yok.",
+  "coverage_scope": {
+    "core_bbox": null,
+    "official_boundary_status": "MISSING",
+    "core_status": "MISSING",
+    "crs": "EPSG:4326",
+    "metric_crs": "EPSG:25831",
+    "timezone": "Europe/Madrid",
+    "buffer_m": 3000,
+    "kpi_scope": "Yalnız çekirdek AOI nüfusu; tampon ağ ve tesis kenar etkisi içindir.",
+    "population_scope": "AOI dışı nüfus yalnız kırpılmış raster penceresinin toplamıdır."
+  },
+  "provenance": [
+    {
+      "id": "worldpop_esp_2025_100m_constrained",
+      "name": null,
+      "url": "https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2025/ESP/v1/100m/constrained/esp_pop_2025_CN_100m_R2025A_v1.tif",
+      "catalog_url": "https://hub.worldpop.org/geodata/summary?id=75487",
+      "version": "R2025A v1 alpha, year 2025",
+      "units": "persons per pixel",
+      "resolution": "100 m (3 arc-second)",
+      "crs": "EPSG:4326",
+      "kind": "MODEL_ESTIMATE",
+      "license": "CC BY 4.0 (WorldPop)",
+      "sha256": null,
+      "file": null,
+      "status": "failed",
+      "download_status": "not_attempted",
+      "http_status": null,
+      "readiness": "MISSING",
+      "reason": "Onaylı çekirdek AOI eksik; nüfus kesiti ve OSM sorgu kapsamı tanımsız.",
+      "limitations": [
+        "WorldPop nüfus model tahminidir; NoData sıfır sayılmaz.",
+        "Onaylı çekirdek AOI eksik; nüfus kesiti ve OSM sorgu kapsamı tanımsız."
+      ]
+    },
+    {
+      "id": "osm_osmnx_walk",
+      "name": null,
+      "url": "https://overpass-api.de/api",
+      "catalog_url": null,
+      "version": "OSM snapshot at fetch time",
+      "units": "m",
+      "resolution": "vector",
+      "crs": "EPSG:4326",
+      "kind": "OBSERVED",
+      "license": "ODbL 1.0, © OpenStreetMap contributors",
+      "sha256": null,
+      "file": null,
+      "status": "failed",
+      "download_status": "not_attempted",
+      "http_status": null,
+      "readiness": "MISSING",
+      "reason": "Onaylı çekirdek AOI eksik; nüfus kesiti ve OSM sorgu kapsamı tanımsız.",
+      "limitations": [
+        "Topluluk haritası; kapsam ve güncellik sınırlı olabilir.",
+        "Onaylı çekirdek AOI eksik; nüfus kesiti ve OSM sorgu kapsamı tanımsız."
+      ]
+    },
+    {
+      "id": "bcn_administrative_boundaries",
+      "name": "Unitats_Administratives_BCN.shp/.geojson",
+      "url": "https://opendata-ajuntament.barcelona.cat/",
+      "catalog_url": "https://datos.gob.es/",
+      "version": null,
+      "units": null,
+      "resolution": "vector polygon",
+      "crs": null,
+      "kind": "OBSERVED",
+      "license": null,
+      "sha256": null,
+      "file": null,
+      "status": "failed",
+      "download_status": "failed",
+      "http_status": 403,
+      "readiness": "MISSING",
+      "reason": "403 Forbidden (insan tarayıcı kontrolü; yeniden denenmedi)",
+      "limitations": [
+        "Kaynak portal URL'si kayıtlı; dosyanın tam URL'si, lisansı ve içeriği doğrulanamadı.",
+        "403 Forbidden (insan tarayıcı kontrolü; yeniden denenmedi)"
+      ]
+    },
+    {
+      "id": "bcn_climate_refuges",
+      "name": "Red de refugios climáticos / 2017_equip_refugi.gpkg",
+      "url": "https://opendata-ajuntament.barcelona.cat/",
+      "catalog_url": "https://datos.gob.es/",
+      "version": null,
+      "units": null,
+      "resolution": "vector",
+      "crs": null,
+      "kind": "OBSERVED",
+      "license": null,
+      "sha256": null,
+      "file": null,
+      "status": "failed",
+      "download_status": "failed",
+      "http_status": 403,
+      "readiness": "MISSING",
+      "reason": "403 Forbidden (insan tarayıcı kontrolü; yeniden denenmedi)",
+      "limitations": [
+        "Kaynak portal URL'si kayıtlı; dosyanın tam URL'si, lisansı ve içeriği doğrulanamadı.",
+        "403 Forbidden (insan tarayıcı kontrolü; yeniden denenmedi)"
+      ]
+    }
+  ]
+}

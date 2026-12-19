@@ -47,8 +47,12 @@ def fetch_population(cfg, raw: Path, log: FetchLog, force: bool) -> bool:
                      f"nodata_ratio={info['nodata_ratio']:.4f}; sha256 kırpılmış dosyanındır")
         return True
     except Exception as exc:
+        forbidden = bool(cfg.get("source_audit") and "403" in str(exc))
         log.add(source_id=src["id"], url="/vsicurl/" + src["url"], status="failed",
-                error=f"{type(exc).__name__}: {exc}", note="pencere okuma başarısız, tam indirme denenecek")
+                error=f"{type(exc).__name__}: {exc}", http_status=403 if forbidden else None,
+                note="403 Forbidden; yeniden denenmedi" if forbidden else "pencere okuma başarısız, tam indirme denenecek")
+        if forbidden:
+            return False
     # 2) tam dosya
     if download_file(src["url"], full_path, log, src["id"], force=force, **_http(cfg)):
         return True
@@ -70,7 +74,7 @@ def fetch_osm(cfg, raw: Path, log: FetchLog, force: bool) -> bool:
     osm.configure_osmnx(cfg)
     _, buf_ll = buffered_polygons(cfg)
     ok = True
-    for net in ("drive", "walk"):
+    for net in cfg.get("graph", {}).get("networks", ("drive", "walk")):
         dest = raw / f"osm_{net}_raw.graphml"
         sid = f"{src['id']}_{net}"
         if dest.exists() and not force:
@@ -86,6 +90,8 @@ def fetch_osm(cfg, raw: Path, log: FetchLog, force: bool) -> bool:
             ok = False
             log.add(source_id=sid, url=src["overpass_url"], status="failed",
                     error=f"{type(exc).__name__}: {exc}")
+    if cfg.get("facilities", {}).get("official_only"):
+        return ok
     pois = raw / "osm_pois.geojson"
     if pois.exists() and not force:
         log.add(source_id=f"{src['id']}_pois", url=src["overpass_url"], status="cached", path=pois)
@@ -130,6 +136,21 @@ def main(argv=None) -> int:
     raw = Path(cfg["paths"]["raw_dir"])
     raw.mkdir(parents=True, exist_ok=True)
     log = FetchLog(Path(cfg["paths"].get("reports_dir", "reports/member1")) / "fetch_log.json")
+    if cfg.get("source_audit"):
+        from resilience.sources.city_data_status import (
+            AOI_MISSING, audit_sources, record_reported_failures, write_data_status,
+        )
+
+        record_reported_failures(cfg, log)
+        if cfg.get("core_bbox") is None:
+            for source in audit_sources(cfg):
+                is_population = source["id"] == cfg["sources"]["population"]["id"]
+                if a.only is None or a.only == ("population" if is_population else "osm"):
+                    log.add(source_id=source["id"], url=source["url"], status="failed",
+                            error=AOI_MISSING, note="AOI eksik; ağ çağrısı yapılmadı.")
+            write_data_status(cfg, log)
+            print(f"[fetch] MISSING: {AOI_MISSING}")
+            return 1
     funcs = {"population": fetch_population, "osm": fetch_osm, "flood": fetch_flood}
     results = {}
     for name in ([a.only] if a.only else SOURCES):
@@ -141,6 +162,8 @@ def main(argv=None) -> int:
             log.add(source_id=name, url=None, status="failed", error=f"{type(exc).__name__}: {exc}")
             results[name] = False
         print(f"[fetch] {name}: {'OK' if results[name] else 'BAŞARISIZ (fetch_log.json)'}", flush=True)
+    if cfg.get("source_audit"):
+        write_data_status(cfg, log)
     return 0 if all(results.values()) else 1
 
 

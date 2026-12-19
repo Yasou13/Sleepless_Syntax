@@ -229,6 +229,8 @@ Zorunlu alanlar değişmedi; aşağıdakiler yalnız **eklenen** opsiyonel alan/
 | PlanResult (hepsi) | `capacity_utilization` (`facilities[].assigned_pop_est`, `utilization_ratio`, `overloaded_ids`) | yük raporu; plan kapasiteyi kısıt olarak kullanmaz |
 | Eylem planı `totals` | `spent_by_type` | tek skaler toplam yerine müdahale türüne göre |
 | Config | `uhi`, `greening`, `forecast.timesfm_checkpoint`, `forecast.timesfm_allow_noncommercial`, `facilities.water_candidate_tags`, `facilities.water_cost_units` | hepsi opsiyonel |
+| Config (Barcelona) | `graph.networks`, `facilities.official_only`, `source_audit.blocked_sources` | yaya ağı, belgeli tesisler ve kaynak başarısızlığı raporu; onaylı AOI yoksa config `core_bbox: null`, v2 paket oluşturulmaz. |
+| Belgeli `facilities.geojson` | `kind`, `source_kinds`, `accessibility`, `source_date`, `active_season`, `days`, `hours`, `snap` | opsiyonel tesis özellikleri; kayıt bazlı kaynak ve ağ bağlantısı. |
 
 ---
 

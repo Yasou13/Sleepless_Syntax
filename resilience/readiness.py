@@ -28,6 +28,13 @@ def city_readiness(config_path: str | Path, city=None) -> dict[str, Any]:
     cfg = load_config(config_path)
     inp = inputs_dir(cfg)
     modules: dict[str, Any] = {}
+    if cfg.get("source_audit") and cfg.get("core_bbox") is None:
+        from resilience.sources.city_data_status import AOI_MISSING
+
+        modules["city"] = _entry("MISSING", AOI_MISSING, ["onaylı çekirdek AOI (EPSG:4326)"])
+        for name in MODULES[1:]:
+            modules[name] = _entry("MISSING", "Şehir paketi yok; " + AOI_MISSING, ["şehir paketi"])
+        return _report(cfg, modules)
     if city is None:
         try:
             city = load_city(config_path)
@@ -42,6 +49,11 @@ def city_readiness(config_path: str | Path, city=None) -> dict[str, Any]:
         modules["city"] = _entry("READY", None, data_kinds=kinds,
                                  counts={"drive_nodes": len(city.drive), "walk_nodes": len(city.walk),
                                          "demand_cells": len(city.demand), "facilities": len(city.facilities)})
+        if cfg.get("source_audit"):
+            blocked = cfg["source_audit"].get("blocked_sources", [])
+            if blocked or not city.facilities_of("cooling_existing", "cooling_candidate"):
+                modules["city"].update(status="DEGRADED",
+                                       reason="Resmî sınır/tesis kaynağı eksik; yalnız onaylı pilot AOI ve mevcut veri.")
     if city is None:
         for name in MODULES[1:]:
             modules[name] = _entry("MISSING", "Şehir paketi yok; önce şehir verisi üretilmeli.", ["şehir paketi"])
@@ -79,6 +91,8 @@ def city_readiness(config_path: str | Path, city=None) -> dict[str, Any]:
                                        data_kinds=["SCENARIO"], bridge_edges=bridges)
 
     cooling = city.facilities_of("cooling_candidate")
+    if cfg.get("facilities", {}).get("official_only"):
+        cooling = [f for f in cooling if f.walk_node_id is not None]
     heat_grid = (inp / "urban_heat_grid.geojson").exists()
     if not cooling:
         modules["heat"] = _entry("MISSING", "Serinleme merkezi adayı yok.",
@@ -116,6 +130,14 @@ def city_readiness(config_path: str | Path, city=None) -> dict[str, Any]:
 
 
 def _report(cfg: dict[str, Any], modules: dict[str, Any]) -> dict[str, Any]:
-    return {"schema_version": "2", "city_id": cfg["city_id"], "name": cfg.get("name", cfg["city_id"]),
+    report = {"schema_version": "2", "city_id": cfg["city_id"], "name": cfg.get("name", cfg["city_id"]),
             "generated_at": datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
             "kind": cfg.get("kind", "SCENARIO"), "modules": modules}
+    if cfg.get("source_audit"):
+        from resilience.sources.city_data_status import source_records
+        from resilience.sources.manifest import FetchLog
+
+        provenance = source_records(cfg, FetchLog(Path(cfg["paths"]["reports_dir"]) / "fetch_log.json"))
+        report.update(provenance=provenance,
+                      source_kinds=sorted({r["kind"] for r in provenance if r["readiness"] == "READY"}))
+    return report
