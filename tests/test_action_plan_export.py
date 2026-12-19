@@ -8,7 +8,7 @@ import pytest
 from jsonschema import Draft202012Validator
 
 from resilience.action_plan import build_action_plan
-from resilience.pipeline import run_scenarios, slim_plan
+from resilience.pipeline import _default_scenario, run_scenarios, slim_plan
 from resilience.web_export import MAX_BYTES, export_city
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -53,6 +53,13 @@ def test_slim_plan_drops_cell_detail():
            "candidate_coverage": {}}
     out = slim_plan(row)
     assert "cell_access" not in out["before"] and "candidate_coverage" not in out
+
+
+def test_flood_action_plan_reference_severity_is_medium():
+    scenarios = [{"scenario_id": "flood_high", "severity": "high"},
+                 {"scenario_id": "flood_low", "severity": "low"},
+                 {"scenario_id": "flood_medium", "severity": "medium"}]
+    assert _default_scenario(scenarios, "medium")["scenario_id"] == "flood_medium"
 
 
 def test_export_files_validate_and_fit(outputs):

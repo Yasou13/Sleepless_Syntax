@@ -43,6 +43,15 @@ sources:
     # Fallback: Geofabrik bölge extract'i (PBF). build_city için `osmium` CLI gerekir.
     geofabrik_url: https://download.geofabrik.de/europe/spain/valencia-latest.osm.pbf
     geofabrik_page: https://download.geofabrik.de/europe/spain.html
+  hospitals:
+    id: gv_svs_public_hospitals
+    url: https://terramapas.icv.gva.es/15_SistemaValencianoSalud?request=GetFeature&service=WFS&version=2.0.0&typename=CentrosSanitarios.Hospitales&outputformat=csv
+    catalog_url: https://datos.gob.es/es/catalogo/a10002983-sistema-valenciano-de-salud-centros-sanitarios-hospitales1
+    version: "Generalitat Valenciana public-hospital inventory; fetched 2026-12-19"
+    units: "hospital locations"
+    resolution: "point locations"
+    kind: OBSERVED
+    license: "CC BY 4.0"
   flood:
     # AOI30 "Valencia Sud" (lat 39.27–39.36) core AOI'nin güneyinde kalıyor; buffer'la bile
     # observedEvent poligonları drive ağıyla örtüşmedi (2026-12-19 ölçümü). AOI03 "Horta Sud"
@@ -104,8 +113,13 @@ facilities:
   water_cost_units: 1.0
 
 flood:
+  scenario_mode: cems_road_damage
+  road_match_max_m: 15
   severities: [low, medium, high]
   default_severity: medium
+  # İyi/orta/kötü etki hassasiyeti. Orta, gerçekleşmiş medyan/kalibrasyon değildir;
+  # CEMS sel alanından türetilen referans varsayımıdır. Gerçek kapanış verisi bulununca kalibre et.
+  all_severities: true
   seed: 42
   # f = sel poligonu içinde kalan uzunluk / edge uzunluğu. null = o durum yok.
   thresholds:
@@ -115,8 +129,32 @@ flood:
   slow_multiplier: {base: 1.0, per_f: 2.0}         # multiplier = 1 + 2f
   # reopen_cost_units = max(min_units, ceil(etkilenen_km * units_per_km))
   reopen_cost: {min_units: 1.0, units_per_km: 1.0}
+  # DGT'nin 31 Ekim 2024 tarihli duyurusundaki A-7 güney hareketleri kesintisi.
+  # Yalnız bu yol kodu buffer grafında olan eşleşen fiziksel segmentleri etkiler.
+  documented_closures:
+    - id: dgt_a7_south_movements_2024_10_31
+      route_ref: "A-7"
+      valid_time: "2024-10-31"
+      url: https://www.lamoncloa.gob.es/serviciosdeprensa/notasprensa/transportes-movilidad-sostenible/paginas/2024/311024-oscar-puente-efectos-dana.aspx
+      reason: "A-7'de A-3 ile Silla arasındaki güney yönlü hareketler kapalı"
 
 # --- Faz 7: run_scenarios / export_web ayarları ------------------------------------------- #
+  crew_recovery:
+    kind: SCENARIO
+    crew_count: 3
+    crew_allocation:
+      Damaged: 2
+      Possibly damaged: 1
+    shift_hours: 8
+    hours_per_km:
+      Possibly damaged: 1
+      Damaged: 4
+      Destroyed: 12
+      documented_closure: 4
+    minimum_hours_per_segment: 0.5
+    max_candidates: 32
+    time_budget_s: 30
+
 plan_grid:
   budgets: [0, 1, 3, 5, 10]
   thresholds_min: [15, 30, 60]

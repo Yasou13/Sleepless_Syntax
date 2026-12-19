@@ -53,6 +53,10 @@ function kindsLine(kinds) {
 /* ------------------------------------------------------------------ maps */
 const STYLE = {
   flood_extent: { color: "#2b6cb0", weight: 1, fillColor: "#4a90d9", fillOpacity: 0.25 },
+  analysis_aoi03: { color: "#00a896", weight: 2.5, fill: false, dashArray: "6 4" },
+  damage_destroyed: { color: "#751b1b", weight: 2, dashArray: "3 3" },
+  damage_damaged: { color: "#d17416", weight: 2, dashArray: "3 3" },
+  damage_possible: { color: "#c3a63d", weight: 1.5, dashArray: "3 3" },
   closed: { color: "#c62828", weight: 4 }, slow: { color: "#ef8a17", weight: 3 },
   chosen: { color: "#1b9e3e", weight: 6 }, road: { color: "#7d8796", weight: 1 },
   core: { color: "#13294b", weight: 2, fill: false, dashArray: "6 4" },
@@ -65,7 +69,12 @@ function popColor(v, max) {
 }
 function featureStyle(f, opts) {
   const p = f.properties || {};
+  if (p.layer === "analysis_aoi03") return STYLE.analysis_aoi03;
   if (p.layer === "flood_extent") return STYLE.flood_extent;
+  if (p.layer === "road_damage_evidence") {
+    return p.damage_class === "Destroyed" ? STYLE.damage_destroyed
+      : p.damage_class === "Damaged" ? STYLE.damage_damaged : STYLE.damage_possible;
+  }
   if (opts.chosen && p.intervention_id && opts.chosen.has(p.intervention_id)) return STYLE.chosen;
   if (p.closure_probability !== undefined) {
     const t = p.closure_probability;
@@ -198,6 +207,10 @@ function planView(doc, plan, opts = {}) {
   const coverage = doc.hazard === "heat" || doc.hazard === "drought" || doc.hazard === "greening";
   const unit = coverage ? "kişi (yürüme eşiği içinde)" : "kişi";
   const gain = plan.after.accessible_pop_est - plan.disrupted.accessible_pop_est;
+  const sim = opts.simulationState;
+  const simGain = sim?.step ? plan.steps[sim.step - 1].cumulative_pop_est : 0;
+  const simAccess = plan.disrupted.accessible_pop_est + simGain;
+  const simSpent = sim?.step ? plan.steps[sim.step - 1].cumulative_cost : 0;
   const cards = coverage ? [
     card("Mevcut tesislerle erişen", `${num(plan.before.accessible_pop_est)} ${unit}`, "senaryo altında tahmin"),
     card("Plan sonrası erişen", `${num(plan.after.accessible_pop_est)} ${unit}`, "senaryo altında tahmin"),
@@ -205,6 +218,13 @@ function planView(doc, plan, opts = {}) {
     card("Ağırlıklı kapsama (plan sonrası)", frac(plan.after.weighted_coverage),
       plan.weighting === "uniform" ? "üniform ağırlık (DEGRADED): nüfus kapsamasıyla aynı" : "hücre bazlı öncelik; kişi değildir"),
     card("Kullanılan bütçe", `${num1(plan.spent_units)} / ${num1(plan.budget_units)}`, "senaryo birimi"),
+  ] : sim ? [
+    card("Önce: eşik içinde erişen", `${num(plan.before.accessible_pop_est)} kişi`, `toplam core nüfus ${num(plan.before.total_pop)}`),
+    card(opts.disruptedLabel || "Afet senaryosu sonrası", `${num(plan.disrupted.accessible_pop_est)} kişi`,
+      `kayıp ${num(plan.before.accessible_pop_est - plan.disrupted.accessible_pop_est)} kişi`),
+    card("Bu adımda erişim tahmini", `${num(simAccess)} kişi`, "onarım sırasına göre senaryo tahmini"),
+    card("Onarımla ek erişim (tahmin)", num(simGain), "gerçekleşmiş / kurtarılmış kişi değildir"),
+    card("Bu adıma kadar harcanan", `${num1(simSpent)} / ${num1(plan.budget_units)}`, "senaryo bütçe birimi"),
   ] : [
     card("Önce: eşik içinde erişen", `${num(plan.before.accessible_pop_est)} kişi`, `toplam core nüfus ${num(plan.before.total_pop)}`),
     card(opts.disruptedLabel || "Afet senaryosu sonrası", `${num(plan.disrupted.accessible_pop_est)} kişi`,
@@ -244,18 +264,38 @@ function planView(doc, plan, opts = {}) {
 }
 async function planSection(root, doc, mapLayersFor, opts = {}) {
   const id = `p${Math.random().toString(36).slice(2, 8)}`;
-  root.innerHTML = `${planControls(doc, id)}<div class="two"><div><div class="map" id="${id}-map"></div>${opts.legend || ""}</div><div id="${id}-body"></div></div>`;
+  const simulationControls = opts.simulation ? `<div class="controls sim-controls">
+    <label for="${id}-sim">Onarım adımı</label><input id="${id}-sim" type="range" min="0" max="0" value="0" step="1">
+    <span id="${id}-sim-label" class="small" aria-live="polite">Sel etkisi · onarım öncesi</span>
+    <button id="${id}-play" type="button" aria-pressed="false">Simülasyonu oynat</button>
+  </div>` : "";
+  root.innerHTML = `${opts.noticeHTML || ""}${planControls(doc, id)}${simulationControls}<div class="two"><div><div class="map" id="${id}-map"></div>${opts.legend || ""}</div><div id="${id}-body"></div></div>`;
   const bSel = $(`#${id}-b`, root), tSel = $(`#${id}-t`, root);
+  const simSlider = opts.simulation ? $(`#${id}-sim`, root) : null;
+  const playButton = opts.simulation ? $(`#${id}-play`, root) : null;
+  let timer = null;
+  const stop = () => { if (timer) clearInterval(timer); timer = null; if (playButton) { playButton.textContent = "Simülasyonu oynat"; playButton.setAttribute("aria-pressed", "false"); } };
   const grid = state.city.plan_grid || {};
   if (doc.budgets.includes(grid.default_budget)) bSel.value = grid.default_budget;
   if (doc.thresholds_min.includes(grid.default_threshold_min)) tSel.value = grid.default_threshold_min;
   const render = async () => {
     const plan = pickPlan(doc, Number(bSel.value), Number(tSel.value));
+    let simStep = 0;
+    if (simSlider) {
+      simSlider.max = String(plan.steps.length);
+      simSlider.value = String(Math.min(Number(simSlider.value), plan.steps.length));
+      simStep = Number(simSlider.value);
+      opts.simulationState = { step: simStep };
+      $(`#${id}-sim-label`, root).textContent = simStep === 0
+        ? "Sel etkisi · onarım öncesi"
+        : `Onarım adımı ${simStep}/${plan.steps.length} · ${plan.steps[simStep - 1].label}`;
+      playButton.disabled = plan.steps.length === 0;
+    }
     $(`#${id}-body`, root).innerHTML = planView(doc, plan, opts);
     const mapEl = $(`#${id}-map`, root);
     if (mapEl._leaflet_id && window.L) { mapEl.replaceWith(mapEl.cloneNode(false)); }
     const fresh = $(`#${id}-map`, root);
-    const handle = makeMap(fresh, await mapLayersFor(plan), state.city.bbox);
+    const handle = makeMap(fresh, await mapLayersFor(plan, simStep), state.city.bbox);
     $$(`#${id}-body .steps tbody tr`, root).forEach((tr, i) => {
       const step = plan.steps[i];
       if (!step || !handle) return;
@@ -269,8 +309,21 @@ async function planSection(root, doc, mapLayersFor, opts = {}) {
       tr.addEventListener("keydown", ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); go(); } });
     });
   };
-  bSel.addEventListener("change", render);
-  tSel.addEventListener("change", render);
+  bSel.addEventListener("change", () => { stop(); render(); });
+  tSel.addEventListener("change", () => { stop(); render(); });
+  if (simSlider) simSlider.addEventListener("input", () => { stop(); render(); });
+  if (playButton) playButton.addEventListener("click", () => {
+    if (timer) { stop(); return; }
+    if (Number(simSlider.value) >= Number(simSlider.max)) simSlider.value = "0";
+    playButton.textContent = "Durdur";
+    playButton.setAttribute("aria-pressed", "true");
+    timer = setInterval(() => {
+      if (Number(simSlider.value) >= Number(simSlider.max)) { stop(); return; }
+      simSlider.value = String(Number(simSlider.value) + 1);
+      render();
+    }, 1100);
+    render();
+  });
   await render();
 }
 
@@ -328,18 +381,69 @@ async function pageFlood(main) {
   const readiness = await cityJSON("readiness.json");
   const list = state.city.scenarios.flood || [];
   if (!list.length) { main.innerHTML = `<h2>Sel</h2>${missingBox("flood", readiness)}`; return; }
-  main.innerHTML = `<h2>Sel · ani afet, sonrası</h2>
-    <div class="controls"><label>Senaryo <select id="fl-s">${list.map(s => `<option>${esc(s.scenario_id)}</option>`).join("")}</select></label></div>
-    <p class="small muted">Sel alanı yol kapanması demek değildir; kesişim kuralı senaryo varsayımıdır. Köprüler kapatılmaz, yavaşlatılır.</p>
+  const roadScenarios = list.filter(s => s.scenario_group !== "hospital_outage_sensitivity");
+  const hospitalScenario = list.find(s => s.scenario_group === "hospital_outage_sensitivity");
+  const severityLabel = s => s.label || s.scenario_id || ({low: "Düşük etki", medium: "Merkez", high: "Yüksek etki"}[s.severity]);
+  const severityOrder = {low: 0, medium: 1, high: 2};
+  const ordered = [...roadScenarios].sort((a, b) => (severityOrder[a.severity] ?? 3) - (severityOrder[b.severity] ?? 3));
+  const defaultBudget = state.city.plan_grid?.default_budget ?? 5;
+  const defaultThreshold = state.city.plan_grid?.default_threshold_min ?? 30;
+  const allScenarios = [...ordered, ...(hospitalScenario ? [hospitalScenario] : [])];
+  const planDocs = new Map(await Promise.all(allScenarios.map(async s => [s.scenario_id,
+    await cityJSON(`scenarios/flood/${s.scenario_id}/plans.json`)])));
+  const populationFocus = planDocs.get(ordered[0]?.scenario_id)?.population_focus;
+  const comparison = ordered.map(s => {
+    const doc = planDocs.get(s.scenario_id);
+    const plan = pickPlan(doc, defaultBudget, defaultThreshold);
+    return [esc(severityLabel(s)), num(plan.disrupted.accessible_pop_est),
+      num(plan.before.accessible_pop_est - plan.disrupted.accessible_pop_est),
+      num(plan.after.accessible_pop_est), num(plan.after.accessible_pop_est - plan.disrupted.accessible_pop_est)];
+  });
+  const exposureComparison = ordered.map(s => {
+    const exposure = planDocs.get(s.scenario_id)?.flood_exposure_analysis;
+    if (!exposure) return [esc(severityLabel(s)), "—", "—", "—", "—", "—"];
+    return [esc(severityLabel(s)), num(exposure.population_focus.total_population_est),
+      num(exposure.slower_route_population_est), num(exposure.additional_travel_time_person_minutes_est),
+      num(exposure.no_route_population_est), num(exposure.repair_access_gain_pop_est)];
+  });
+  const highestPlan = pickPlan(planDocs.get(ordered.at(-1)?.scenario_id), defaultBudget, defaultThreshold);
+  const highestScenarioLoss = Math.max(0, highestPlan.before.accessible_pop_est - highestPlan.disrupted.accessible_pop_est);
+  const highestRecovered = Math.max(0, highestPlan.after.accessible_pop_est - highestPlan.disrupted.accessible_pop_est);
+  const highestResidual = Math.max(0, highestScenarioLoss - highestRecovered);
+  const centralExposure = planDocs.get(ordered.find(s => s.scenario_case === "cautious")?.scenario_id)?.flood_exposure_analysis;
+  const crewPlan = centralExposure?.crew_recovery;
+  main.innerHTML = `<h2>Sel · yol erişimi ve müdahale planı</h2>
+    <div class="controls"><label>Senaryo <select id="fl-s"><optgroup label="Yol geçişi senaryoları">${ordered.map(s => `<option value="${esc(s.scenario_id)}" ${s.scenario_case === "central" ? "selected" : ""}>${esc(severityLabel(s))}</option>`).join("")}</optgroup>${hospitalScenario ? `<optgroup label="Ek tesis duyarlılığı"><option value="${esc(hospitalScenario.scenario_id)}">${esc(severityLabel(hospitalScenario))}</option></optgroup>` : ""}</select></label></div>
+    <p class="small muted">Merkez senaryo en iyi desteklenen rekonstrüksiyondur; istatistiksel medyan/olasılık değildir. Resmî yol kapanışı ile uydu hasar sınıfı ayrı gösterilir. Copernicus sınıflarının geçişe etkisi açık senaryo varsayımıdır. Hastane kapanışı yol senaryolarından ayrı değerlendirilir.</p>
+    ${populationFocus ? `<div class="note"><strong>Nüfus odağı:</strong> ${esc(populationFocus.label)} · ${num(populationFocus.total_population_est)} kişi tahmini. ${esc(populationFocus.weighting_method)}. ${esc(populationFocus.scope_note)} ${esc(populationFocus.facility_scope || "")}</div>` : `<p class="small muted">Nüfus odağı: tüm core AOI.</p>`}
+    <h3>Senaryoların sonucu · ${num1(defaultBudget)} bütçe birimi, ${num1(defaultThreshold)} dk</h3>
+    ${table(["Yol senaryosu", "Kesinti sonrası erişen", "Senaryo kaynaklı erişim kaybı", "Onarım sonrası erişen", "Onarımla geri kazanılan"], comparison, [1, 2, 3, 4])}
+    <p class="small muted">Kıyas aynı nüfus odağı, bütçe ve erişim eşiğini kullanır. Erişim kaybı, senaryo öncesi ile kesinti sonrası farkıdır; onarım kazancı bu kaybın ne kadarının geri alındığını gösterir. Sayılar tahmini nüfustur.</p>
+    <h3>Sel izindeki nüfus için yol etkisi</h3>
+    ${table(["Yol senaryosu", "Sel izi içindeki tahmini nüfus", "Yolu uzayan nüfus", "Ek yol süresi (kişi-dakika)", "Hastaneye rota bulamayan", "Onarımla erişimi dönen"], exposureComparison, [1, 2, 3, 4, 5])}
+    <p class="small muted">Sel izi nüfusu, gözlenen CEMS Flooded area + Flood trace poligonlarının mevcut proje alanıyla kesişimidir; tüm l’Horta Sud değildir. Kişi-dakika yalnız kesinti öncesi ve sonrası ikisinde de rota bulunan hücrelerdeki tahmini ek sürüş süresidir; rotasız kalan nüfus ayrıca sayılır. Onarım seçimi hâlâ 30 dk içinde erişen nüfusu artırır. Bütçe birimleri ekip sayısı veya ölçülmüş onarım saati değildir.</p>
+    <p class="small"><strong>Yüksek etki duyarlılığı:</strong> ${num1(highestScenarioLoss)} tahmini erişim kaybının ${num1(highestRecovered)} kadarı bu bütçe planıyla geri kazanılır; ${num1(highestResidual)} kişilik senaryo kaynaklı kayıp sürer.</p>
+    ${crewPlan ? `<section class="note"><h3>Örnek ekip vardiyası · ${num(crewPlan.crew_count)} ekip × ${num(crewPlan.shift_hours)} saat</h3>
+      <p>${num(crewPlan.work_package_count)} iş paketi · ${num(crewPlan.spent_crew_hours)} ekip-saat. Bu, gözlenmiş ekip kaydı değil; açıkça tanımlı bir senaryo varsayımıdır. Ekiplerin iş yerine yolculuk süresi hesaba katılmamıştır.</p>
+      <p>Görev dağılımı: 2 ekip hasarlı kesimlerde onarım; 1 ekip muhtemel hasarlı kesimlerde geçiş kontrolü. ${num(crewPlan.destroyed_held_closed_count)} “destroyed” kesim bu vardiyada kapalı tutulur (senaryo varsayımı).</p>
+      ${table(["Ekip", "Görev türü", "Yol işi", "Başlangıç (saat)", "Bitiş (saat)"], (crewPlan.assignments || []).map(a => [num(a.crew), esc(a.crew_role), esc(a.label), num(a.start_h), num(a.finish_h)]), [0, 1, 2, 3, 4])}
+      <p class="small muted">30 dk içinde erişen tahmini nüfus: ${num(crewPlan.disrupted_accessible_pop_est)} → ${num(crewPlan.after_accessible_pop_est)}. Erişebilen nüfus için tahmini rota süresi değişimi: ${num(crewPlan.reduced_travel_time_person_minutes_est)} kişi-dakika azalma. Arama durumu: ${esc(crewPlan.status)}. “Possibly damaged” doğrulanmış hasar değil, daha düşük yorum güveni sınıfıdır.</p></section>` : ""}
     <div id="fl-body"></div>`;
   const show = async () => {
     const sid = $("#fl-s").value;
-    const [doc, hazard, fac] = await Promise.all([cityJSON(`scenarios/flood/${sid}/plans.json`),
-      cityJSON(`scenarios/flood/${sid}/hazard.geojson`), cityJSON("layers/facilities.geojson")]);
-    const hospitals = { ...fac, features: fac.features.filter(f => f.properties.type === "hospital") };
-    await planSection($("#fl-body"), doc, async plan => [{ data: hazard, chosen: new Set(plan.chosen_ids) }, { data: hospitals }], {
+    const [hazard, fac] = await Promise.all([cityJSON(`scenarios/flood/${sid}/hazard.geojson`), cityJSON("layers/facilities.geojson")]);
+    const doc = planDocs.get(sid);
+    const selectedScenario = allScenarios.find(s => s.scenario_id === sid);
+    const hospitalNotice = selectedScenario?.scenario_group === "hospital_outage_sensitivity" && selectedScenario.scenario_status !== "ACTIVE"
+      ? `<div class="missing" role="status"><strong>Hastane kapanması ek senaryosu uygulanamadı.</strong> Gözlenen sel poligonuyla kesişen kayıtlı hastane bulunmadı (${num(selectedScenario.summary?.hospitals_disabled)}). Bu nedenle hastane kapatma etkisi eklenmedi; haritadaki yollar merkez yol senaryosunu gösterir.</div>` : "";
+    const hospitals = { ...fac, features: fac.features.filter(f => f.properties.type === "hospital"
+      && f.properties.facility_id?.startsWith("gva_hospital_")) };
+    await planSection($("#fl-body"), doc, async (plan, step) => [{ data: hazard,
+      chosen: new Set(plan.steps.slice(0, step).map(s => s.intervention_id)) }, { data: hospitals }], {
+      simulation: true,
+      noticeHTML: hospitalNotice,
       disruptedLabel: "Sel senaryosu sonrası",
-      legend: legend([["#4a90d9", "Sel alanı"], ["#c62828", "Kapalı yol"], ["#ef8a17", "Yavaşlayan yol"], ["#1b9e3e", "Plan müdahalesi"], ["#fff", "Hastane", 1]]),
+      legend: legend([["#4a90d9", "Sel alanı"], ["#00a896", "Nüfus odağı: CEMS AOI03"], ["#751b1b", "Copernicus: destroyed"], ["#d17416", "Copernicus: damaged"], ["#c3a63d", "Copernicus: possibly damaged"], ["#c62828", "Senaryoda kapalı"], ["#ef8a17", "Senaryoda yavaş"], ["#1b9e3e", "Plan müdahalesi"], ["#fff", "Hastane", 1]]),
     });
   };
   $("#fl-s").addEventListener("change", show);

@@ -89,6 +89,36 @@
         ]
       },
       {
+        "id": "cems_emsr773_aoi03_gra_v2_transportationL",
+        "url": "https://rapidmapping.emergency.copernicus.eu/backend/EMSR773/AOI03/GRA_PRODUCT/EMSR773_AOI03_GRA_PRODUCT_v2.zip",
+        "version": "EMSR773 AOI03 Horta Sud GRA product v2 (event 2024-10-29; delivered 2024-11-06)",
+        "units": "damage class per road",
+        "resolution": "vector",
+        "kind": "OBSERVED",
+        "license": "Copernicus EMS; free use with attribution (© European Union, Copernicus Emergency Management Service)",
+        "sha256": "8248feef4f0a9938dfaff103a6e3d6960294f4572d193df919eda55ad79880ba",
+        "status": "downloaded",
+        "limitations": [
+          "Hasar sınıfı geçiş/kapalı bilgisi değildir.",
+          "OSM eşleştirmesi 15 m en yakın geometri; sınıf çatışmaları dışlanır."
+        ]
+      },
+      {
+        "id": "gv_svs_public_hospitals",
+        "url": "https://terramapas.icv.gva.es/15_SistemaValencianoSalud?request=GetFeature&service=WFS&version=2.0.0&typename=CentrosSanitarios.Hospitales&outputformat=csv",
+        "version": "Generalitat Valenciana public-hospital inventory; fetched 2026-12-19",
+        "units": "hospital locations",
+        "resolution": "point locations",
+        "kind": "OBSERVED",
+        "license": "CC BY 4.0",
+        "sha256": "0489c9de8ca702453a79076381c893915b06c850a5f582abeec5cfcf375e44fe",
+        "status": "downloaded",
+        "limitations": [
+          "Official public-hospital locations; no event-time operational status or capacity.",
+          "Only hospitals in the city core plus buffer were included."
+        ]
+      },
+      {
         "id": "core.geojson",
         "url": null,
         "version": "2026-12-19",
@@ -156,7 +186,7 @@
         "resolution": null,
         "kind": "SCENARIO",
         "license": "türetilmiş; kaynak lisansları geçerli",
-        "sha256": "6be8788f3ad6133bc22c9a757ef2759f1a6833adf77acf0e333d59abc6a907fe",
+        "sha256": "a1cbac3feaff4086faac19c7031aab839edc204a497cb6ebbd50d217e6895297",
         "status": "derived",
         "limitations": []
       },
@@ -168,7 +198,7 @@
         "resolution": null,
         "kind": "SCENARIO",
         "license": "türetilmiş; kaynak lisansları geçerli",
-        "sha256": "ab325a6a7bb413168f7546effd3b5786a6accf76ac03f068392fbabe030f4b6e",
+        "sha256": "bdf1a6f82fd0d58f7422fa8c71a06e1f101c53a3c00887c86e0530212836cbf1",
         "status": "derived",
         "limitations": []
       },
@@ -180,7 +210,19 @@
         "resolution": null,
         "kind": "SCENARIO",
         "license": "türetilmiş; kaynak lisansları geçerli",
-        "sha256": "ef6f54c7952d03737efc267304d27df3f3bbb86730e25038694518bf46053860",
+        "sha256": "28c41acceff914da2ad740d4525f68bc0c9aeee5adfd4a1da7f894eb41daceca",
+        "status": "derived",
+        "limitations": []
+      },
+      {
+        "id": "hazards\\flood\\valencia_hospital_outage_sensitivity.json",
+        "url": null,
+        "version": "2026-12-19",
+        "units": null,
+        "resolution": null,
+        "kind": "SCENARIO",
+        "license": "türetilmiş; kaynak lisansları geçerli",
+        "sha256": "0034757deb9c8a56ef170edff8e15c7d5e73dd7304761c70715b5564cb0e31c6",
         "status": "derived",
         "limitations": []
       }

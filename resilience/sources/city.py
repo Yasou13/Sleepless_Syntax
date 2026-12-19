@@ -259,14 +259,28 @@ def load_point_facilities(path: str | Path, city: CityBundle, *, allowed: tuple[
     return out
 
 
-def merge_official_facilities(city: CityBundle, path: str | Path, metric_crs: str = "EPSG:3857") -> CityBundle:
-    """Adds data/inputs/<city>/official_facilities.geojson to the bundle; an official
-    record replaces a bundle facility with the same facility_id."""
+def merge_official_facilities(city: CityBundle, path: str | Path, metric_crs: str = "EPSG:3857",
+                              dedup_m: float = 50.0) -> CityBundle:
+    """Add official facilities; public hospitals also replace nearby OSM duplicates."""
     from dataclasses import replace
+    from shapely.geometry import Point
+    from resilience.geo.preprocess import to_metric
+
     official = load_point_facilities(path, city, allowed=OFFICIAL_FACILITY_TYPES, default_type="cooling_existing",
                                      metric_crs=metric_crs, label="official_")
     ids = {f.facility_id for f in official}
-    return replace(city, facilities=[f for f in city.facilities if f.facility_id not in ids] + official)
+    official_hospitals = [f for f in official if f.type == "hospital"]
+    official_xy = [to_metric(Point(f.lon, f.lat), metric_crs) for f in official_hospitals]
+    keep = []
+    for facility in city.facilities:
+        if facility.facility_id in ids:
+            continue
+        if facility.type == "hospital" and official_hospitals:
+            p = to_metric(Point(facility.lon, facility.lat), metric_crs)
+            if min(p.distance(q) for q in official_xy) <= float(dedup_m):
+                continue
+        keep.append(facility)
+    return replace(city, facilities=keep + official)
 
 
 def load_city(path: str | Path, validate: bool = True) -> CityBundle:
@@ -294,7 +308,8 @@ def load_city(path: str | Path, validate: bool = True) -> CityBundle:
         inp = Path(cfg["paths"].get("inputs_dir") or Path(cfg["_root"]) / "data" / "inputs" / cfg["city_id"])
         if (inp / "official_facilities.geojson").exists():
             city = merge_official_facilities(city, inp / "official_facilities.geojson",
-                                             cfg.get("metric_crs", "EPSG:3857"))
+                                             cfg.get("metric_crs", "EPSG:3857"),
+                                             float((cfg.get("facilities") or {}).get("dedup_m", 50.0)))
     if validate:
         validate_city(city)
     return city
