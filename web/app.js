@@ -116,11 +116,27 @@ function featureStyle(f, opts) {
     const t = p.heat_priority;
     return { stroke: false, fillColor: `rgba(${Math.round(255)},${Math.round(220 - 190 * t)},${Math.round(120 - 110 * t)},0.6)`, fillOpacity: 1 };
   }
+  if (p.debris_risk_index !== undefined && p.closure_probability === undefined) {
+    const t = Math.max(0, Math.min(1, Number(p.debris_risk_index) || 0));
+    return { color: "#64748b", weight: 1, fillColor: `rgba(${Math.round(254 - 70 * t)},${Math.round(226 - 175 * t)},${Math.round(170 - 145 * t)},0.48)`, fillOpacity: 1 };
+  }
   if (p.pop_est !== undefined) return { stroke: false, fillColor: popColor(p.pop_est, opts.popMax), fillOpacity: 1 };
   if (p.highway !== undefined) return STYLE.road;
   return STYLE.core;
 }
 function describe(p) {
+  if (p && p.debris_risk_index !== undefined && (p.mahalle_adi || p.ilce_adi) && p.closure_probability === undefined) {
+    const title = p.mahalle_adi ? `${esc(p.ilce_adi || "")} · ${esc(p.mahalle_adi)}` : esc(p.ilce_adi);
+    const lines = [
+      `<strong>${title}</strong>`,
+      `Bina toplamı: ${num(p.bina_toplam)} (1980 öncesi: ${frac(p.share_pre1980)})`,
+      `Kat dağılımı: 1–4 kat ${num(p.kat_1_4)} · 5–9 kat ${num(p.kat_5_9)} · 9–19 kat ${num(p.kat_9_19)}`,
+      `5+ kat oranı: ${frac(p.share_5plus_kat)}`,
+      `İBB Mw 7,5 çok ağır+ağır hasarlı bina: ${num((p.cok_agir_hasarli || 0) + (p.agir_hasarli || 0))}`,
+      `Moloz risk indeksi (SCENARIO): ${num1((p.debris_risk_index || 0) * 100)} / 100`,
+    ];
+    return lines.join("<br>");
+  }
   const parts = [];
   for (const [k, v] of Object.entries(p || {})) {
     if (v !== null && v !== "" && typeof v !== "object") parts.push(`${esc(k)}: ${esc(v)}`);
@@ -687,17 +703,29 @@ async function pageEarthquake(main, token = state.routeSeq) {
     const meta = list.find(s => s.scenario_id === sid) || {};
     for (const b of $$("[data-eq-sid]", main)) b.classList.toggle("active", b.getAttribute("data-eq-sid") === sid);
     syncUrl({ case: sid, variant: meta.variant || null });
-    const [doc, hazard, fac] = await Promise.all([cityJSON(`scenarios/earthquake/${sid}/plans.json`),
-      cityJSON(`scenarios/earthquake/${sid}/hazard.geojson`), cityJSON("layers/facilities.geojson")]);
+    const reqs = [cityJSON(`scenarios/earthquake/${sid}/plans.json`),
+      cityJSON(`scenarios/earthquake/${sid}/hazard.geojson`), cityJSON("layers/facilities.geojson")];
+    if (state.city.has_building_exposure) reqs.push(getJSON(`${state.cityId}/layers/building_exposure.geojson`).catch(() => null));
+    const [doc, hazard, fac, bexp] = await Promise.all(reqs);
     if (mySeq !== showSeq || token !== state.routeSeq) return;
     if ($("#eq-basis")) $("#eq-basis").innerHTML = basisCardHtml(doc.basis_card);
     const hospitals = { ...fac, features: fac.features.filter(f => f.properties.type === "hospital") };
+    const bexpNote = doc.building_exposure
+      ? `<br><strong>Bina katı & yaşı moloz ağırlığı (İBB):</strong> ${esc(doc.building_exposure.status)} · ${num(doc.building_exposure.matched_segments)} / ${num(doc.building_exposure.total_segments)} yol segmenti mahalle stoğuyla eşlendi.`
+      : (state.city.has_building_exposure ? `<br><strong>Kıyas modu:</strong> bu senaryoda bina katı/yaşı moloz ağırlığı KAPALI (yalnız yol/köprü GMPE).` : "");
     $("#eq-info").innerHTML = `M${num1(doc.scenario.magnitude)} · derinlik ${num1(doc.scenario.depth_km)} km · ${num(doc.realizations)} Monte Carlo tekrarı ·
-      GMPE: ${esc(doc.gmpe.status)} · kaynak: ${esc(doc.scenario.source)}`;
-    await planSection($("#eq-body"), doc, async plan => [{ data: hazard, chosen: new Set(plan.chosen_ids) }, { data: hospitals }], {
+      GMPE: ${esc(doc.gmpe.status)} · kaynak: ${esc(doc.scenario.source)}${bexpNote}`;
+    const eqLegend = [["#b71c1c", "Kapanma olasılığı ≥ %30"], ["#ef6c00", "%10–30"], ["#fbc02d", "< %10"], ["#1b9e3e", "Sağlam onarım sırasında"], ["#7c3aed", "Seçili adım"], ["#000", "Merkez üssü", 1], ["#fff", "Hastane", 1]];
+    if (bexp) eqLegend.unshift(["rgba(210,105,65,.55)", "Mahalle bina katı/yaşı moloz riski (İBB)"]);
+    await planSection($("#eq-body"), doc, async plan => {
+      const ly = [];
+      if (bexp) ly.push({ data: bexp });
+      ly.push({ data: hazard, chosen: new Set(plan.chosen_ids) }, { data: hospitals });
+      return ly;
+    }, {
       disruptedLabel: "Deprem sonrası (tekrarların ortalaması)",
       caseLabel: meta.label || `${sid} (M${num1(doc.scenario.magnitude)})`,
-      legend: legend([["#b71c1c", "Kapanma olasılığı ≥ %30"], ["#ef6c00", "%10–30"], ["#fbc02d", "< %10"], ["#1b9e3e", "Sağlam onarım sırasında"], ["#7c3aed", "Seçili adım"], ["#000", "Merkez üssü", 1], ["#fff", "Hastane", 1]]),
+      legend: legend(eqLegend),
     });
   };
   if (selEl) selEl.addEventListener("change", show);
@@ -995,6 +1023,7 @@ async function pageEvidence(main, token = state.routeSeq) {
       ? `<button type="button" class="btn" data-open-city="${esc(c.app_link.city_id)}" data-open-tab="${esc(c.app_link.tab)}" data-open-case="${esc(c.app_link.case_id || "")}">${esc(c.app_link.label)}</button>` : "";
     const actBtn = c.app_link
       ? `<button type="button" class="btn secondary" data-open-city="${esc(c.app_link.city_id)}" data-open-tab="eylem" data-open-case="${esc(c.app_link.case_id || "")}">Eylem planı</button>` : "";
+    const mapSlot = c.map_layer ? `<div class="ev-sec"><div class="ev-sec-title">39 İlçe Haritası (İBB bina katı + yaşı + Mw 7,5)</div><div class="map ev-map" id="ev-map-${esc(c.city_id)}"></div>${legend([["rgba(254,226,170,.7)", "Düşük moloz riski"], ["rgba(210,105,65,.7)", "Orta–yüksek (5+ kat & 1980 öncesi & İBB ağır hasar)"]])}</div>` : "";
     return `<article class="ev-card ${esc(c.evidence_level)}" data-ev-level="${esc(c.evidence_level)}">
       <div class="ev-head">
         <div><h3>${esc(c.name)}</h3><div class="small muted">${esc(c.hazard_label || c.hazard)} · ${esc(LEVEL_LABEL[c.evidence_level] || c.evidence_level)}</div></div>
@@ -1014,6 +1043,7 @@ async function pageEvidence(main, token = state.routeSeq) {
         ${metricsHtml}${tblHtml}${gaps}${unv}
         <p class="small muted"><strong>İddia sınırı:</strong> ${esc(c.result_or_gap.claim_limit)}</p>
       </div>
+      ${mapSlot}
       <div class="ev-sec"><div class="ev-sec-title">5 · Kaynaklar</div>${srcHtml}</div>
       <div class="ev-actions">${appBtn}${actBtn}<a href="${atlUrl}" class="btn secondary" data-open-city="atlasova" data-open-tab="${esc(c.atlasova_link.tab)}" data-open-case="${esc(c.atlasova_link.case_id || "")}">Atlasova karşılığını aç</a></div>
     </article>`;
@@ -1042,6 +1072,16 @@ async function pageEvidence(main, token = state.routeSeq) {
       location.hash = `#${tab}`;
       await selectCity(cid, { preserveSelection: true });
     });
+  }
+  for (const c of cards) {
+    if (!c.map_layer || !c.map_bbox) continue;
+    const host = $(`#ev-map-${c.city_id}`, main);
+    if (!host) continue;
+    try {
+      const geo = await getJSON(c.map_layer);
+      if (token !== state.routeSeq) return;
+      makeMap(host, [{ data: geo }], c.map_bbox);
+    } catch { /* optional map */ }
   }
 }
 

@@ -210,13 +210,16 @@ def cached_drought_plan(config: str, budget_units: int, threshold_min: int) -> d
 
 @_cache_resource
 def cached_quake_plan(config: str, scenario_id: str, realizations: int, budget_units: int, threshold_min: int) -> dict:
-    from resilience.hazards.earthquake import load_scenarios, plan_robust, simulate
+    from resilience.hazards.earthquake import load_building_exposure, load_scenarios, plan_robust, simulate
     from resilience.readiness import inputs_dir
     from resilience.sources.city import load_config
     city = cached_city_from_config(config)
-    eq = next(e for e in load_scenarios(inputs_dir(load_config(config)) / "earthquake_scenarios.yaml")
-              if e["id"] == scenario_id)
-    return plan_robust(city, simulate(city, eq, realizations=realizations, seed=42), budget_units, threshold_min * 60)
+    inp = inputs_dir(load_config(config))
+    eq = next(e for e in load_scenarios(inp / "earthquake_scenarios.yaml") if e["id"] == scenario_id)
+    bexp_p = inp / "building_exposure.geojson"
+    bexp = load_building_exposure(bexp_p) if bexp_p.exists() and eq.get("use_building_exposure", True) else None
+    return plan_robust(city, simulate(city, eq, realizations=realizations, seed=42, building_exposure=bexp),
+                       budget_units, threshold_min * 60)
 
 
 @_cache_resource
@@ -258,13 +261,15 @@ def cached_drought_whatif(config: str, rain_multiplier: float, fill_shift_pct: f
 def cached_quake_whatif(config: str, scenario_id: str, magnitude_delta: float,
                         harden_bridges: bool, protect_hospitals: bool,
                         realizations: int, budget_units: int, threshold_min: int) -> dict:
-    from resilience.hazards.earthquake import load_scenarios
+    from resilience.hazards.earthquake import load_building_exposure, load_scenarios
     from resilience.readiness import inputs_dir
     from resilience.sources.city import load_config
     from resilience.whatif import earthquake_whatif
     city = cached_city_from_config(config)
-    eq = next(e for e in load_scenarios(inputs_dir(load_config(config)) / "earthquake_scenarios.yaml")
-              if e["id"] == scenario_id)
+    inp = inputs_dir(load_config(config))
+    eq = next(e for e in load_scenarios(inp / "earthquake_scenarios.yaml") if e["id"] == scenario_id)
+    bexp_p = inp / "building_exposure.geojson"
+    bexp = load_building_exposure(bexp_p) if bexp_p.exists() and eq.get("use_building_exposure", True) else None
     return earthquake_whatif(
         city, eq,
         magnitude_delta=magnitude_delta,
@@ -274,6 +279,7 @@ def cached_quake_whatif(config: str, scenario_id: str, magnitude_delta: float,
         threshold_s=threshold_min * 60,
         budget_units=budget_units,
         seed=42,
+        building_exposure=bexp,
     )
 
 

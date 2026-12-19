@@ -156,7 +156,21 @@ class Exporter:
         self.write("layers/roads_major.geojson", self.fc(roads, "OBSERVED" if pop_kind != "SYNTHETIC" else "SYNTHETIC",
                                                           self.base_kinds, filter="major highways" if major else "all"),
                    "geojson")
-        return {"population_total": total, "population_cells": len(feats), "roads": len(roads)}
+        has_bexp = False
+        bexp_src = inputs_dir(self.cfg) / "building_exposure.geojson"
+        if bexp_src.exists():
+            bdoc = read_json(bexp_src)
+            bfeats = [
+                {"type": "Feature", "id": f.get("id"), "properties": f.get("properties") or {},
+                 "geometry": _coords(f["geometry"])}
+                for f in bdoc.get("features", [])
+            ]
+            self.write("layers/building_exposure.geojson", self.fc(
+                bfeats, "SCENARIO", sorted(set(self.base_kinds) | {"OBSERVED", "SCENARIO"}),
+                formula=bdoc.get("formula"), note=bdoc.get("note")), "geojson")
+            has_bexp = True
+        return {"population_total": total, "population_cells": len(feats), "roads": len(roads),
+                "has_building_exposure": has_bexp}
 
     # -------------------------------------------------------------- plans
     @staticmethod
@@ -259,21 +273,38 @@ class Exporter:
         feats = [{"type": "Feature", "properties": {"layer": "epicenter", "magnitude": sim["scenario"]["magnitude"],
                                                     "depth_km": sim["scenario"]["depth_km"]},
                   "geometry": {"type": "Point", "coordinates": [_r(sim["scenario"]["lon"]), _r(sim["scenario"]["lat"])]}}]
-        for p in sim["segment_probabilities"]:
+        must_keep = {st.get("intervention_id") for r in rows for st in r.get("steps", []) if st.get("intervention_id")}
+        must_keep |= {cid for r in rows for cid in r.get("chosen_ids", [])}
+        probs = sim["segment_probabilities"]
+        if len(probs) > 4000:
+            priority_p = [p for p in probs if p["physical_segment_id"] in must_keep or p.get("class") == "bridge"]
+            keep_ids = {p["physical_segment_id"] for p in priority_p}
+            rest = [p for p in probs if p["physical_segment_id"] not in keep_ids]
+            rest.sort(key=lambda p: (-float(p.get("closure_probability") or 0.0), -float(p.get("median_pga_g") or 0.0)))
+            probs = priority_p + rest[: max(0, 4000 - len(priority_p))]
+        for p in probs:
             if p["physical_segment_id"] not in by_seg:
                 continue
             u, v, d = by_seg[p["physical_segment_id"]]
-            feats.append({"type": "Feature", "id": p["physical_segment_id"], "properties": {
+            props = {
                 "layer": "segment", "physical_segment_id": p["physical_segment_id"],
                 "intervention_id": p["physical_segment_id"], "class": p["class"],
                 "closure_probability": p["closure_probability"], "median_pga_g": p["median_pga_g"],
-                "name": d.get("name")}, "geometry": _edge_line(G, u, v, d)})
+                "name": d.get("name"),
+            }
+            for extra_k in ("neighborhood", "district", "debris_risk_index", "share_5plus_kat", "share_pre1980"):
+                if p.get(extra_k) is not None:
+                    props[extra_k] = p[extra_k]
+            feats.append({"type": "Feature", "id": p["physical_segment_id"], "properties": props,
+                          "geometry": _edge_line(G, u, v, d)})
         self.write(f"scenarios/earthquake/{sid}/hazard.geojson", self.fc(
             feats, "SCENARIO", ["SCENARIO"], scenario_id=sid, realizations=sim["realizations"],
-            gmpe_status=sim["gmpe"]["status"]), "geojson")
+            gmpe_status=sim["gmpe"]["status"],
+            building_exposure=(sim.get("building_exposure") or {}).get("status")), "geojson")
         self.write(f"scenarios/earthquake/{sid}/plans.json", self.plans_doc(
             "earthquake", sid, rows, scenario=sim["scenario"], realizations=sim["realizations"],
             gmpe=sim["gmpe"], fragility=sim["fragility"],
+            building_exposure=sim.get("building_exposure"),
             label=sim["scenario"].get("label"), variant=sim["scenario"].get("variant"),
             basis_card=sim["scenario"].get("basis_card")), "plans")
         return {"scenario_id": sid, "magnitude": sim["scenario"]["magnitude"],
@@ -440,6 +471,7 @@ class Exporter:
         self.write("city.json", {
             **self.meta(city.manifest.kind, self.base_kinds, run_id=run_id), "city_id": city.city_id,
             "run_id": run_id, "has_whatif": has_whatif,
+            "has_building_exposure": bool(stats.get("has_building_exposure")),
             "name": self.cfg.get("name", city.city_id), "bbox": [_r(w), _r(s), _r(e), _r(n)],
             "center": [_r((w + e) / 2), _r((s + n) / 2)], "population_year": city.manifest.population_year,
             "default_cases": self._default_cases(scenarios),

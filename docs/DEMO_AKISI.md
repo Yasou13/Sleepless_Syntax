@@ -31,13 +31,14 @@ Tarayıcıda otomatik olarak **Atlasova prototipi · sentetik** ve **A1 Sel · O
 
 ### 0:45 – 1:30 · Gerçek şehirlerden kanıt (`#kanit`)
 5. **0:45–0:55:** Üst sekmeden **`Gerçek şehirlerden kanıt`** (`#kanit`) sayfasına tıkla.
-6. **0:55–1:12 · İki gerçek şehir koşusu:**
+6. **0:55–1:12 · Üç gerçek şehir koşusu:**
    - **València · 2024 seli** (`Etkileşimli koşu hazır`): CEMS EMSR773 AOI03 + WorldPop 2025 + OSM; 30 dk eşikte bütçe `5 → 10` ile `+37.547 → +38.449` ek erişim.
    - **Manisa · parametrik deprem** (`Etkileşimli koşu hazır`): M6,5 Manisa Fayı, 30 dk, bütçe `5 → 10` ile `+670 → +1.590`; kuraklık yalnız yağış (`DEGRADED`) ve alarm `"hesaplanamadı"`.
-7. **1:12–1:30 · Diğer 6 şehir kanıt kartı (tek bakışta):**
+   - **İstanbul · 39 ilçe İBB bina stoğu + Kadıköy–Üsküdar pilotu** (`Etkileşimli koşu hazır`): 39/39 ilçe İBB bina katı (`1–4 / 5–9 / 9–19 kat`) & 1980 öncesi haritası; Kadıköy–Üsküdar (54/54 mahalle) gerçek haritasında **Mw 7,5 İBB bina katı & yaşı dahil** ile **yalnız yol/köprü GMPE** tek tıkla kıyaslanır.
+7. **1:12–1:30 · Diğer 5 şehir kanıt kartı (tek bakışta):**
    - **Cape Town · kuraklık** (`Zaman serisi sınaması`): 2000–2026 (316 ay) gerçek Big-6 baraj doluluğunda baseline sınaması (`persistence_seasonal` 36 ay MAE 4,65 puan; 108 ayda %76,2 alarm yakalama; TimesFM devri ayrı).
    - **Barcelona · sıcak**: El Raval X4 2025-08-14/15/16 (`35,5 / 31,4 / 37,3 °C`) ve ASPB `34,3 / 36,3 °C` eşikleri doğrulandı; serinleme CSV'si 403 olduğu için tesis verisi bekleniyor.
-   - **İstanbul · Noto · Buffalo · Kahramanmaraş** (`Kaynak kartı`): İBB 959/959 UAVT eşleşmesi, MLIT Noto 0112/0214 + USGS M7,5, NOAA Buffalo Aralık 2022 (56,6 cm günlük kar / 69 cm kar kalınlığı), Copernicus EMSR648. Sahte sonuç yok.
+   - **Noto · Buffalo · Kahramanmaraş** (`Kaynak kartı`): gerçek USGS M7,5 Noto ShakeMap (`load_shakemap()` testli), NOAA Buffalo Aralık 2022 (56,6 cm günlük kar / 69 cm kar kalınlığı), Copernicus EMSR648. Sahte sonuç yok.
 
 ### 1:30 – 2:00 · Kaynaktan karara ve Şehir eylem planı
 8. **1:30–1:45 · València haritası:** València kartında **`València haritasını ve eylem planını aç`** düğmesine tıkla → haritada taşkın alanı, kapalı yollar ve ilk onarımı (`Avinguda del País Valencià`) göster; bütçeyi `5 → 10` yap (`+37.547 → +38.449`).

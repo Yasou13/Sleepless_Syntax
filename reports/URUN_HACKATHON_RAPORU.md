@@ -98,7 +98,7 @@ Core nüfus: **33.452** (eşlenen 33.422, `unmapped` **30** — A7 testi). Tüm 
 | **Manisa merkez** | Deprem | `run_available` | `earthquake: READY` (`drought: DEGRADED`, `flood: MISSING`) | M6,5 Manisa Fayı, 30 dk, bütçe 5→10: **+670 → +1.590**; Ulupark haritada |
 | **Cape Town** | Kuraklık | `series_backtest` | `drought: DEGRADED` (yalnız seri) | 316 ay gerçek seri; baseline `persistence_seasonal` 36 ay MAE **4,65**, 108 ay alarm yakalama **%76,2**; TimesFM satırı yok |
 | **Barcelona** | Sıcak | `source_card` | `heat: MISSING` (tesis 403) | El Raval 31,4 / 35,5 / 37,3 °C + ASPB 34,3 / 36,3 °C doğrulandı; tesis verisi bekleniyor |
-| **İstanbul** | Deprem | `source_card` | `SOURCE_ONLY` | İBB 959/959 UAVT eşleşmesi doğrulandı; erişim hesabı yok |
+| **İstanbul (39 ilçe + Kadıköy–Üsküdar)** | Deprem | `run_available` | `earthquake: READY` (`drought: DEGRADED`, `heat: DEGRADED`) | 39/39 ilçe + 54/54 mahalle İBB bina katı/yaşı eşlendi; Mw 7,5 bina katı dahil kayıp **545.441** (yalnız GMPE: **53.748**); bütçe 5→10: **+3.830 → +5.914** |
 | **Noto** | Deprem | `source_card` | `SOURCE_ONLY` | MLIT 0112/0214 + USGS M7,5 ShakeMap doğrulandı |
 | **Buffalo** | Kar | `source_card` | `SOURCE_ONLY` | NOAA USW00014733 Aralık 2022 (56,6 cm / 69 cm) doğrulandı |
 | **Kahramanmaraş** | Deprem | `source_card` | `SOURCE_ONLY` | Copernicus EMSR648 ek bina hasarı referansı doğrulandı |

@@ -243,19 +243,20 @@ def earthquake_whatif(
     threshold_s: float = 600.0,
     budget_units: float = 5.0,
     seed: int = 42,
+    building_exposure: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Compare unmitigated vs retrofitted (bridges hardened / hospitals protected)
     under an expected or stronger-than-expected earthquake magnitude."""
     stressed_eq = copy.deepcopy(eq_scenario)
     stressed_eq["magnitude"] = round(min(9.5, max(3.0, float(eq_scenario["magnitude"]) + magnitude_delta)), 2)
 
-    sim_unmit = simulate(city, stressed_eq, realizations=realizations, seed=seed)
+    sim_unmit = simulate(city, stressed_eq, realizations=realizations, seed=seed, building_exposure=building_exposure)
     res_unmit = plan_robust(city, sim_unmit, budget_units=budget_units, threshold_s=threshold_s)
 
     mit_eq = copy.deepcopy(stressed_eq)
     if protect_hospitals:
         mit_eq["disabled_facility_ids"] = []
-    sim_mit = simulate(city, mit_eq, realizations=realizations, seed=seed)
+    sim_mit = simulate(city, mit_eq, realizations=realizations, seed=seed, building_exposure=building_exposure)
     if harden_bridges:
         bridge_segs = {
             d["physical_segment_id"]

@@ -115,6 +115,13 @@
         "label": { "type": "string" }
       }
     },
+    "map_layer": { "type": ["string", "null"] },
+    "map_bbox": {
+      "type": ["array", "null"],
+      "minItems": 4,
+      "maxItems": 4,
+      "items": { "type": "number" }
+    },
     "sources": {
       "type": "array",
       "minItems": 1,

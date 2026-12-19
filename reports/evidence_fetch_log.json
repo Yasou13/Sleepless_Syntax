@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-19T10:00:40+00:00",
+  "generated_at": "2026-12-19T10:38:38+00:00",
   "fetches": [
     {
       "id": "cape_town_storage",
@@ -92,7 +92,7 @@
     {
       "id": "barcelona_aspb_2025_pdf",
       "url": "https://www.aspb.cat/wp-content/uploads/2026/02/Mortalitat-atribuible-calor-Barcelona-2025.pdf",
-      "accessed_at": "2026-12-19T10:00:40+00:00",
+      "accessed_at": "2026-12-19T10:38:38+00:00",
       "status": 200,
       "bytes": 4685956,
       "sha256": "6c447613dce5874fd193212bb3f5def8a67c387bf82ad75a2eb949c93ddf16ab",

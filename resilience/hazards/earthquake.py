@@ -52,7 +52,7 @@ def load_scenarios(path: str | Path) -> list[dict[str, Any]]:
             sc = {"id": str(s["id"]), "magnitude": float(s["magnitude"]), "lon": float(s["lon"]),
                   "lat": float(s["lat"]), "depth_km": float(s.get("depth_km", 10.0)),
                   "source": str(s.get("source") or s.get("gerekce") or "unknown")}
-            for opt in ("label", "variant", "basis_card"):
+            for opt in ("label", "variant", "basis_card", "use_building_exposure", "debris"):
                 if s.get(opt) is not None:
                     sc[opt] = s[opt]
             if s.get("disabled_facility_ids"):
@@ -135,6 +135,55 @@ def shakemap_pga(shakemap: dict[str, Any], lon: float, lat: float) -> float:
     return 0.0
 
 
+def load_building_exposure(path: str | Path) -> dict[str, Any]:
+    """Load neighborhood/district building-stock exposure polygons (GeoJSON).
+
+    Each polygon carries aggregate floor-height shares (e.g. ``share_5plus_kat``),
+    building-age shares (``share_pre1980``), scenario damage ratio
+    (``severe_damage_ratio``) and composite ``debris_risk_index`` (0..1).
+    Neighborhood distributions are NEVER assigned to individual buildings; they
+    weight narrow-street debris closure probability at the corridor level.
+    """
+    from shapely.geometry import shape
+    from shapely.strtree import STRtree
+
+    from resilience.schema import read_json
+    doc = read_json(path)
+    geoms, props = [], []
+    for f in doc.get("features", []):
+        geom = shape(f["geometry"])
+        if geom.is_empty:
+            continue
+        p = dict(f.get("properties") or {})
+        if p.get("debris_risk_index") is None:
+            sh5 = float(p.get("share_5plus_kat") or 0.0)
+            pre = float(p.get("share_pre1980") or 0.0)
+            sev = float(p.get("severe_damage_ratio") or 0.0)
+            p["debris_risk_index"] = min(1.0, round(0.40 * sh5 + 0.30 * pre + 0.30 * min(1.0, sev * 5.0), 4))
+        geoms.append(geom)
+        props.append(p)
+    if not geoms:
+        raise ValueError("building_exposure has no valid polygon features")
+    return {
+        "geoms": geoms,
+        "props": props,
+        "tree": STRtree(geoms),
+        "source": Path(path).name,
+        "formula": doc.get("formula") or "0.40*share_5plus_kat + 0.30*share_pre1980 + 0.30*min(1, 5*severe_damage_ratio)",
+        "note": doc.get("note") or "Mahalle düzeyi bina katı/yaşı kırılganlık ağırlığı (SCENARIO, kalibre değil; tekil binaya atanmaz).",
+    }
+
+
+def exposure_for_point(exposure: dict[str, Any], lon: float, lat: float) -> dict[str, Any] | None:
+    """Return neighborhood exposure properties covering (lon, lat), or None."""
+    from shapely.geometry import Point
+    pt = Point(lon, lat)
+    for idx in exposure["tree"].query(pt):
+        if exposure["geoms"][idx].covers(pt):
+            return exposure["props"][idx]
+    return None
+
+
 def _segments(graph):
     """physical_segment_id -> (midpoint lon/lat, class, edges)."""
     segs: dict[str, dict[str, Any]] = {}
@@ -156,18 +205,23 @@ def _segments(graph):
 def simulate(city, eq: dict[str, Any], *, realizations: int = 30, seed: int = 42, network: str = "drive",
              include_roads: bool = True, bridge_cost: float = 5.0, road_cost: float = 1.0,
              slow_multiplier: float = 2.0, shakemap: dict[str, Any] | None = None, corr_km: float = 0.0,
-             debris: bool = False) -> dict[str, Any]:
+             debris: bool = False, building_exposure: dict[str, Any] | None = None) -> dict[str, Any]:
     """Seeded Monte Carlo: per realization a flood-format scenario with
     ``hazard_type: "earthquake"``; plus per-segment closure probability.
 
     shakemap: if given, its PGA field replaces the illustrative GMPE median.
     corr_km > 0: spatially correlated within-event term (segments in the same
     corr_km x corr_km block share half of the variance; separate seeded RNG).
-    debris: narrow streets can also be closed by debris (assumed fragility)."""
+    debris: narrow streets can also be closed by debris (assumed fragility).
+    building_exposure: optional neighborhood building-height/age/damage layer
+    (SCENARIO, uncalibrated) weighting narrow-street debris closure probability."""
     graph = city.graph(network)
     segs = _segments(graph)
     rng = random.Random(seed)
     order = sorted(segs)
+    seg_exp: dict[str, dict[str, Any] | None] = {}
+    if building_exposure is not None:
+        seg_exp = {s: exposure_for_point(building_exposure, segs[s]["lon"], segs[s]["lat"]) for s in order}
     if shakemap is not None:
         base_pga = {s: shakemap_pga(shakemap, segs[s]["lon"], segs[s]["lat"]) for s in order}
     else:
@@ -181,6 +235,8 @@ def simulate(city, eq: dict[str, Any], *, realizations: int = 30, seed: int = 42
         block_of = {s: (math.floor(segs[s]["lon"] / deg), math.floor(segs[s]["lat"] / deg)) for s in order}
     closed_count = {s: 0 for s in order}
     scenarios = []
+    narrow_hw = set(DEBRIS["highways"]) | {"tertiary", "tertiary_link"}
+    arterial_hw = {"secondary", "secondary_link", "primary", "primary_link"}
     for r in range(realizations):
         event_term = rng.gauss(0, sigma * 0.5)
         blocks = {b: block_rng.gauss(0, 1) for b in sorted(set(block_of.values()))}
@@ -194,7 +250,21 @@ def simulate(city, eq: dict[str, Any], *, realizations: int = 30, seed: int = 42
                 within = math.sqrt(0.5) * blocks[block_of[s]] + math.sqrt(0.5) * within
             pga = base_pga[s] * math.exp(event_term + sigma * 0.866 * within)
             p = damage_probabilities(pga, seg["cls"])
-            if debris and seg["cls"] == "road" and seg["highway"] in DEBRIS["highways"]:
+            exp = seg_exp.get(s)
+            if exp is not None and seg["cls"] == "road":
+                risk = max(0.0, min(1.0, float(exp.get("debris_risk_index") or 0.0)))
+                median_base, beta = DEBRIS["closed"]
+                # Higher 5+ floor share, pre-1980 share, and IBB severe damage ratio lower debris-closure PGA median
+                median_eff = median_base / (0.75 + 1.50 * risk)
+                if seg["highway"] in narrow_hw:
+                    p_debris = _NORMAL.cdf(math.log(max(pga, 1e-6) / median_eff) / beta)
+                    closed = 1 - (1 - p["closed"]) * (1 - p_debris)
+                    p = {"closed": closed, "slow": max(0.0, p["slow"] - (closed - p["closed"]))}
+                elif seg["highway"] in arterial_hw:
+                    p_debris = 0.35 * _NORMAL.cdf(math.log(max(pga, 1e-6) / (median_eff * 1.4)) / beta)
+                    closed = 1 - (1 - p["closed"]) * (1 - p_debris)
+                    p = {"closed": closed, "slow": max(0.0, p["slow"] - (closed - p["closed"]))}
+            elif debris and seg["cls"] == "road" and seg["highway"] in DEBRIS["highways"]:
                 median, beta = DEBRIS["closed"]
                 p_debris = _NORMAL.cdf(math.log(max(pga, 1e-6) / median) / beta)
                 closed = 1 - (1 - p["closed"]) * (1 - p_debris)
@@ -210,25 +280,53 @@ def simulate(city, eq: dict[str, Any], *, realizations: int = 30, seed: int = 42
                                 "multiplier": None if status == "closed" else slow_multiplier,
                                 "reopen_cost_units": cost,
                                 "reason": f"earthquake_{seg['cls']}_damage_{status}"})
+        assumptions = [
+            f"'Olursa' senaryosu M{eq['magnitude']:g}, derinlik {eq['depth_km']:g} km; tahmin değildir.",
+            f"GMPE {GMPE['status']}; kırılganlık parametreleri varsayımsal.",
+            f"Monte Carlo tekrar {r + 1}/{realizations}, seed={seed}.",
+        ]
+        if building_exposure is not None:
+            assumptions.append(building_exposure["note"])
         scenarios.append({
             "schema_version": SCHEMA_VERSION, "city_id": city.city_id,
             "scenario_id": f"{eq['id']}_r{r:03d}", "hazard_type": "earthquake", "kind": "SCENARIO",
             "network": network, "severity": None, "valid_time": None,
-            "assumptions": [f"'Olursa' senaryosu M{eq['magnitude']:g}, derinlik {eq['depth_km']:g} km; tahmin değildir.",
-                            f"GMPE {GMPE['status']}; kırılganlık parametreleri varsayımsal.",
-                            f"Monte Carlo tekrar {r + 1}/{realizations}, seed={seed}."],
+            "assumptions": assumptions,
             "source_refs": [{"id": eq["id"], "kind": "SCENARIO", "source": eq["source"]}],
             "edge_impacts": impacts,
             "disabled_facility_ids": list(eq.get("disabled_facility_ids") or []),
         })
-    prob = [{"physical_segment_id": s, "class": segs[s]["cls"], "median_pga_g": round(base_pga[s], 4),
-             "closure_probability": round(closed_count[s] / realizations, 4),
-             "lon": round(segs[s]["lon"], 5), "lat": round(segs[s]["lat"], 5)}
-            for s in order if closed_count[s] > 0 or segs[s]["cls"] == "bridge"]
+    prob = []
+    for s in order:
+        if closed_count[s] > 0 or segs[s]["cls"] == "bridge":
+            row = {"physical_segment_id": s, "class": segs[s]["cls"], "median_pga_g": round(base_pga[s], 4),
+                   "closure_probability": round(closed_count[s] / realizations, 4),
+                   "lon": round(segs[s]["lon"], 5), "lat": round(segs[s]["lat"], 5)}
+            exp = seg_exp.get(s)
+            if exp is not None:
+                row["neighborhood"] = exp.get("mahalle_adi")
+                row["district"] = exp.get("ilce_adi")
+                row["debris_risk_index"] = exp.get("debris_risk_index")
+                row["share_5plus_kat"] = exp.get("share_5plus_kat")
+                row["share_pre1980"] = exp.get("share_pre1980")
+            prob.append(row)
+    bexp_meta = None
+    if building_exposure is not None:
+        matched_segs = sum(1 for v in seg_exp.values() if v is not None)
+        bexp_meta = {
+            "status": "applied (SCENARIO, kalibre değil)",
+            "source": building_exposure["source"],
+            "formula": building_exposure["formula"],
+            "note": building_exposure["note"],
+            "matched_segments": matched_segs,
+            "total_segments": len(order),
+        }
     return {"kind": "SCENARIO", "scenario": eq, "realizations": realizations, "seed": seed,
             "gmpe": GMPE if shakemap is None else {**GMPE, "status": f"ShakeMap alanı kullanıldı ({shakemap['source']})"},
             "ground_motion": "shakemap" if shakemap is not None else "illustrative_gmpe",
-            "spatial_correlation_km": corr_km, "debris": debris, "fragility": {k: {s: list(v) for s, v in c.items()} for k, c in FRAGILITY.items()},
+            "spatial_correlation_km": corr_km, "debris": debris or (building_exposure is not None),
+            "building_exposure": bexp_meta,
+            "fragility": {k: {s: list(v) for s, v in c.items()} for k, c in FRAGILITY.items()},
             "segment_probabilities": prob, "scenarios": scenarios}
 
 
