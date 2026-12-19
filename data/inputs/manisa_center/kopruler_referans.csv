@@ -1,0 +1,4 @@
+bridge_id,name,lon,lat,crosses,road_name,notes,source
+mns_b01,D. D. Y. Üstgeçit 2,27.4798628,38.6145016,demiryolu,Manisa-Turgutlu Yolu (D250),Şehir Hastanesi ve doğu çıkışı ana erişim darboğazı,Google Maps
+mns_b02,Alparslan Türkeş Köprülü Kavşağı,27.3822169,38.6157052,yol,Mimar Sinan Bulvarı / Yunusemre,MCBÜ Hafsa Sultan Hastanesi ve batı çıkışı kavşağı,Google Maps
+mns_b03,Gediz Köprüsü,27.4429850,38.6457435,dere,Gediz Nehri / Kuzey Çıkışı,Gediz Nehri taşkın ve köprü hasar riski,Google Maps

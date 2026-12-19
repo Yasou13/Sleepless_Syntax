@@ -82,8 +82,16 @@ def test_bad_scenario_file(tmp_path):
         load_scenarios(p)
 
 
-def test_manisa_readiness_without_data_reports_missing():
-    report = city_readiness(ROOT / "configs" / "manisa_center.yaml")
+def test_manisa_readiness_without_data_reports_missing(tmp_path):
+    # Ortamdan bağımsız: gerçek Manisa paketi bu makinede üretilmiş olsa bile boş dizinlere bakar.
+    import yaml
+    cfg = yaml.safe_load((ROOT / "configs" / "manisa_center.yaml").read_text(encoding="utf-8"))
+    cfg["paths"] = {"raw_dir": str(tmp_path / "raw"), "cache_dir": str(tmp_path / "cache"),
+                    "processed_dir": str(tmp_path / "processed"), "inputs_dir": str(tmp_path / "inputs"),
+                    "reports_dir": str(tmp_path / "reports")}
+    cfg_path = tmp_path / "manisa_center.yaml"
+    cfg_path.write_text(yaml.safe_dump(cfg, allow_unicode=True), encoding="utf-8")
+    report = city_readiness(cfg_path)
     assert report["city_id"] == "manisa_center"
     assert report["modules"]["city"]["status"] == "MISSING"
     assert all(m["status"] == "MISSING" for m in report["modules"].values())

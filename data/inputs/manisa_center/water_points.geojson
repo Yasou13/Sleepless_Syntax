@@ -1,0 +1,119 @@
+{
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     27.42742,
+     38.61328
+    ]
+   },
+   "properties": {
+    "facility_id": "mns_wp01",
+    "type": "water_point_candidate",
+    "availability": "assumed",
+    "cost_units": 1.0,
+    "capacity": null,
+    "name": "Ulupark",
+    "source": "OpenStreetMap (ekip veri toplama 2026-12-19); park, Sehzadeler; Genis acik alan; sehir merkezi yaya ve tanker erisimi yuksek; resmi toplanma alani listesiyle dogrulanmadi"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     27.42697,
+     38.61085
+    ]
+   },
+   "properties": {
+    "facility_id": "mns_wp02",
+    "type": "water_point_candidate",
+    "availability": "assumed",
+    "cost_units": 1.0,
+    "capacity": null,
+    "name": "Sultan Camii Avlusu",
+    "source": "OpenStreetMap (ekip veri toplama 2026-12-19); cami_avlusu, Sehzadeler; Guney mahalleler icin merkezi dagitim noktasi; resmi toplanma alani listesiyle dogrulanmadi"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     27.43893,
+     38.62359
+    ]
+   },
+   "properties": {
+    "facility_id": "mns_wp03",
+    "type": "water_point_candidate",
+    "availability": "assumed",
+    "cost_units": 1.0,
+    "capacity": null,
+    "name": "Manisa 19 Mayis Stadyumu",
+    "source": "Google Maps (ekip veri toplama 2026-12-19); stadyum, Sehzadeler; Genis otopark ve acik alan; buyuk olcekli tanker erisimi; resmi toplanma alani listesiyle dogrulanmadi"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     27.39325,
+     38.61524
+    ]
+   },
+   "properties": {
+    "facility_id": "mns_wp04",
+    "type": "water_point_candidate",
+    "availability": "assumed",
+    "cost_units": 1.0,
+    "capacity": null,
+    "name": "Laleli Parki",
+    "source": "OpenStreetMap (ekip veri toplama 2026-12-19); park, Yunusemre; Laleli ve Mesir mahalleleri icin acil su noktasi; resmi toplanma alani listesiyle dogrulanmadi"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     27.38511,
+     38.63127
+    ]
+   },
+   "properties": {
+    "facility_id": "mns_wp05",
+    "type": "water_point_candidate",
+    "availability": "assumed",
+    "cost_units": 1.0,
+    "capacity": null,
+    "name": "Ataturk Kent Parki",
+    "source": "Google Maps (ekip veri toplama 2026-12-19); park, Yunusemre; Yunusemre en buyuk acik park alani; yuksek kapasite; resmi toplanma alani listesiyle dogrulanmadi"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     27.32843,
+     38.65117
+    ]
+   },
+   "properties": {
+    "facility_id": "mns_wp06",
+    "type": "water_point_candidate",
+    "availability": "assumed",
+    "cost_units": 1.0,
+    "capacity": null,
+    "name": "Muradiye Meydani",
+    "source": "OpenStreetMap (ekip veri toplama 2026-12-19); meydan, Yunusemre; Muradiye ve universite bolgesi acil su dagitim noktasi; resmi toplanma alani listesiyle dogrulanmadi"
+   }
+  }
+ ]
+}

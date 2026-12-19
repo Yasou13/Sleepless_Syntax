@@ -1,0 +1,279 @@
+{
+  "build_status": "ok",
+  "manifest": {
+    "schema_version": "2",
+    "city_id": "manisa_center",
+    "core_bbox": [
+      27.33,
+      38.57,
+      27.52,
+      38.67
+    ],
+    "crs": "EPSG:4326",
+    "population_year": 2025,
+    "datasets": [
+      {
+        "id": "earthquake_catalog",
+        "url": "https://earthquake.usgs.gov/earthquakes/search/",
+        "version": null,
+        "units": "degrees, km, magnitude",
+        "resolution": "epicenter points (catalog precision)",
+        "kind": "OBSERVED",
+        "license": "USGS üretimi veriler ABD kamu malı; USGS atfı ve üçüncü taraf koşulları geçerli.",
+        "sha256": "2f2846c461f4853284355746303ac0e628f5d8cc3509c2f601d3fb0750a7b429",
+        "status": "provided",
+        "limitations": [
+          "Kaynak ve çıktı koordinatları EPSG:4326; derinlik km cinsinden.",
+          "Yalnız verilen katalogdaki tarihsel episantr kayıtları; katalog dönemi ve tamlığı ayrıca doğrulanmalı.",
+          "Büyüklük türleri kaynakta bildirildiği gibi korunur; eşik yalnız betimsel bir sayım parametresidir.",
+          "Episantr noktaları yerel sarsıntı şiddeti, yol hasarı veya gelecek deprem tahmini göstermez."
+        ]
+      },
+      {
+        "id": "water_resources",
+        "url": null,
+        "version": null,
+        "units": "degrees, hm3, %",
+        "resolution": "point",
+        "kind": "OBSERVED",
+        "license": null,
+        "sha256": null,
+        "status": "missing",
+        "limitations": [
+          "Yerel olarak sağlanan kayıtlar; kaynak, kapsam ve hizmet ilişkisi ayrıca doğrulanmalı.",
+          "Ortalama yalnız gözlenen değerlerden hesaplanır; eksik dönemler doldurulmaz.",
+          "Kritik eşikler kullanıcı varsayımıdır; doluluk su kesintisi veya kuraklık tahmini değildir.",
+          "Konumlar EPSG:4326; share_pct kaynak beyanıdır.",
+          "Beklenen dosya bulunamadı: /home/yasin/Desktop/Sleepless_Syntax/data/raw/manisa_center/su_kaynaklari.csv"
+        ]
+      },
+      {
+        "id": "water_levels",
+        "url": null,
+        "version": null,
+        "units": "%, hm3, m",
+        "resolution": "source observation periods",
+        "kind": "OBSERVED",
+        "license": null,
+        "sha256": null,
+        "status": "missing",
+        "limitations": [
+          "Yerel olarak sağlanan kayıtlar; kaynak, kapsam ve hizmet ilişkisi ayrıca doğrulanmalı.",
+          "Ortalama yalnız gözlenen değerlerden hesaplanır; eksik dönemler doldurulmaz.",
+          "Kritik eşikler kullanıcı varsayımıdır; doluluk su kesintisi veya kuraklık tahmini değildir.",
+          "Beklenen dosya bulunamadı: /home/yasin/Desktop/Sleepless_Syntax/data/raw/manisa_center/baraj_doluluk.csv"
+        ]
+      },
+      {
+        "id": "worldpop_tur_2025_100m_constrained",
+        "url": "https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2025/TUR/v1/100m/constrained/tur_pop_2025_CN_100m_R2025A_v1.tif",
+        "version": "R2025A v1 alpha, year 2025",
+        "units": "persons per pixel",
+        "resolution": "100 m (3 arc-second)",
+        "kind": "MODEL_ESTIMATE",
+        "license": "CC BY 4.0 (WorldPop)",
+        "sha256": "dabb36ce32d839962aa521181f6c62be0c8a5114d2cbb3dd6efbf0bcfb2acdf8",
+        "status": "downloaded",
+        "limitations": [
+          "EPSG:4326; NoData oranı (AOI+buffer penceresi) 0.6890; NoData 0 sayılmadı.",
+          "Model tahmini (kişi/piksel), anlık nüfus değil.",
+          "sha256 tam dosya içindir."
+        ]
+      },
+      {
+        "id": "osm_osmnx_drive",
+        "url": "https://overpass-api.de/api",
+        "version": "OSM snapshot at fetch time",
+        "units": "m, s",
+        "resolution": "vector",
+        "kind": "OBSERVED",
+        "license": "ODbL 1.0, © OpenStreetMap contributors",
+        "sha256": "bd91a02008fa8acf6ea10fad7edbe3ab6853ebb77ad4c33d97e12c733c97297c",
+        "status": "downloaded",
+        "limitations": [
+          "Topluluk haritası; eksik/eski olabilir.",
+          "drive: maxspeed etiketi > highway tablosu {'motorway': 100.0, 'motorway_link': 60.0, 'trunk': 80.0, 'trunk_link': 50.0, 'primary': 50.0, 'primary_link': 40.0, 'secondary': 40.0, 'secondary_link': 30.0, 'tertiary': 30.0, 'tertiary_link': 30.0, 'unclassified': 30.0, 'residential': 25.0, 'living_street': 10.0, 'service': 15.0, 'road': 30.0} > fallback 30.0 km/h (OSMnx add_edge_speeds/add_edge_travel_times)"
+        ]
+      },
+      {
+        "id": "osm_osmnx_walk",
+        "url": "https://overpass-api.de/api",
+        "version": "OSM snapshot at fetch time",
+        "units": "m, s",
+        "resolution": "vector",
+        "kind": "OBSERVED",
+        "license": "ODbL 1.0, © OpenStreetMap contributors",
+        "sha256": "66a494d3561fe3d4c2dab3776aab0eb6b6354cc8996f97325ca9b1239213f920",
+        "status": "downloaded",
+        "limitations": [
+          "Topluluk haritası; eksik/eski olabilir.",
+          "walk: sabit 4.5 km/h"
+        ]
+      },
+      {
+        "id": "osm_osmnx_pois",
+        "url": "https://overpass-api.de/api",
+        "version": "OSM snapshot at fetch time",
+        "units": null,
+        "resolution": "vector",
+        "kind": "OBSERVED",
+        "license": "ODbL 1.0, © OpenStreetMap contributors",
+        "sha256": "a406596932753b0435dae9eaff8fac57a59b25f982923dab8d2afa8a82a89c00",
+        "status": "downloaded",
+        "limitations": [
+          "Hastane availability=assumed (açık/kapasite bilinmiyor).",
+          "Serinleme adayları hipotetiktir (cost_units varsayım); resmî sığınak değildir."
+        ]
+      },
+      {
+        "id": "hazards/earthquake/catalog.geojson",
+        "url": null,
+        "version": "2026-12-19",
+        "units": "degrees, km, magnitude",
+        "resolution": "epicenter points",
+        "kind": "OBSERVED",
+        "license": "USGS üretimi veriler ABD kamu malı; USGS atfı ve üçüncü taraf koşulları geçerli.",
+        "sha256": "f2282da04ee85084d0991f50e25ec3ec8923001e456448f0488a0992c604caac",
+        "status": "derived",
+        "limitations": [
+          "Kaynak ve çıktı koordinatları EPSG:4326; derinlik km cinsinden.",
+          "Yalnız verilen katalogdaki tarihsel episantr kayıtları; katalog dönemi ve tamlığı ayrıca doğrulanmalı.",
+          "Büyüklük türleri kaynakta bildirildiği gibi korunur; eşik yalnız betimsel bir sayım parametresidir.",
+          "Episantr noktaları yerel sarsıntı şiddeti, yol hasarı veya gelecek deprem tahmini göstermez."
+        ]
+      },
+      {
+        "id": "water_resources.json",
+        "url": null,
+        "version": "2026-12-19",
+        "units": "%, hm3, m",
+        "resolution": "source observation periods",
+        "kind": "OBSERVED",
+        "license": "türetilmiş; kaynak lisansları geçerli",
+        "sha256": "4856d0f276fa4aa4d2f4136b9b3f3da3e98ed7ef5326fb271234533f4705971f",
+        "status": "missing",
+        "limitations": [
+          "Yerel olarak sağlanan kayıtlar; kaynak, kapsam ve hizmet ilişkisi ayrıca doğrulanmalı.",
+          "Ortalama yalnız gözlenen değerlerden hesaplanır; eksik dönemler doldurulmaz.",
+          "Kritik eşikler kullanıcı varsayımıdır; doluluk su kesintisi veya kuraklık tahmini değildir."
+        ]
+      },
+      {
+        "id": "core.geojson",
+        "url": null,
+        "version": "2026-12-19",
+        "units": null,
+        "resolution": null,
+        "kind": "SCENARIO",
+        "license": "türetilmiş; kaynak lisansları geçerli",
+        "sha256": "444561d55fd8eacf639adf5356a4f3b29310a5e0ac802e158b046cae05bd69ca",
+        "status": "derived",
+        "limitations": []
+      },
+      {
+        "id": "drive.graphml",
+        "url": null,
+        "version": "2026-12-19",
+        "units": null,
+        "resolution": null,
+        "kind": "OBSERVED",
+        "license": "türetilmiş; kaynak lisansları geçerli",
+        "sha256": "834e188e1b4c4cc834189120db9090b504ba614264ea00385f72ff4c0b13af31",
+        "status": "derived",
+        "limitations": []
+      },
+      {
+        "id": "walk.graphml",
+        "url": null,
+        "version": "2026-12-19",
+        "units": null,
+        "resolution": null,
+        "kind": "OBSERVED",
+        "license": "türetilmiş; kaynak lisansları geçerli",
+        "sha256": "38b4279aac73285d91cb114ef722d1d9dbf604ac64dc1a2dee380afb021eaf17",
+        "status": "derived",
+        "limitations": []
+      },
+      {
+        "id": "demand.geojson",
+        "url": null,
+        "version": "2026-12-19",
+        "units": null,
+        "resolution": null,
+        "kind": "MODEL_ESTIMATE",
+        "license": "türetilmiş; kaynak lisansları geçerli",
+        "sha256": "54fe0b85234bda792a391ebc355bad1fe8c26604b75e542bfc509323658b2955",
+        "status": "derived",
+        "limitations": []
+      },
+      {
+        "id": "facilities.geojson",
+        "url": null,
+        "version": "2026-12-19",
+        "units": null,
+        "resolution": null,
+        "kind": "OBSERVED",
+        "license": "türetilmiş; kaynak lisansları geçerli",
+        "sha256": "a819f49f1b227cf02a2a29b2a66425cb60ebe1a39f854e00b367449f64081166",
+        "status": "derived",
+        "limitations": []
+      }
+    ],
+    "kind": "SCENARIO",
+    "buffer_m": 3000.0,
+    "metric_crs": "EPSG:32635",
+    "notes": [
+      "Core AOI demo dikdörtgenidir, idari sınır değildir.",
+      "Buffer 3000 m: yollar/tesisler buffer içinden de alındı; metrikler yalnız in_core=true hücreler içindir.",
+      "Veri yılları farklı olabilir: nüfus 2025 (model), OSM indirme anındaki harita. Sel kaynağı yok (MISSING).",
+      "Ağa bağlanamayan core nüfus oranı: drive 0.0072, walk 0.0081"
+    ]
+  },
+  "fetch_latest": {
+    "worldpop_tur_2025_100m_constrained": {
+      "status": "downloaded",
+      "url": "https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2025/TUR/v1/100m/constrained/tur_pop_2025_CN_100m_R2025A_v1.tif",
+      "time_utc": "2026-12-19T07:27:50Z",
+      "http_status": 200,
+      "bytes": 77387739,
+      "sha256": "dabb36ce32d839962aa521181f6c62be0c8a5114d2cbb3dd6efbf0bcfb2acdf8",
+      "error": null
+    },
+    "osm_osmnx_drive": {
+      "status": "downloaded",
+      "url": "https://overpass-api.de/api",
+      "time_utc": "2026-12-19T07:29:28Z",
+      "http_status": null,
+      "bytes": 8145397,
+      "sha256": "bd91a02008fa8acf6ea10fad7edbe3ab6853ebb77ad4c33d97e12c733c97297c",
+      "error": null
+    },
+    "osm_osmnx_walk": {
+      "status": "downloaded",
+      "url": "https://overpass-api.de/api",
+      "time_utc": "2026-12-19T07:32:38Z",
+      "http_status": null,
+      "bytes": 13447458,
+      "sha256": "66a494d3561fe3d4c2dab3776aab0eb6b6354cc8996f97325ca9b1239213f920",
+      "error": null
+    },
+    "osm_osmnx_pois": {
+      "status": "downloaded",
+      "url": "https://overpass-api.de/api",
+      "time_utc": "2026-12-19T07:33:53Z",
+      "http_status": null,
+      "bytes": 49015,
+      "sha256": "a406596932753b0435dae9eaff8fac57a59b25f982923dab8d2afa8a82a89c00",
+      "error": null
+    },
+    "flood": {
+      "status": "skipped",
+      "url": null,
+      "time_utc": "2026-12-19T07:33:53Z",
+      "http_status": null,
+      "bytes": null,
+      "sha256": null,
+      "error": null
+    }
+  }
+}

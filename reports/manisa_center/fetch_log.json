@@ -1,0 +1,74 @@
+[
+  {
+    "source_id": "worldpop_tur_2025_100m_constrained",
+    "url": "/vsicurl/https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2025/TUR/v1/100m/constrained/tur_pop_2025_CN_100m_R2025A_v1.tif",
+    "time_utc": "2026-12-19T07:27:00Z",
+    "http_status": null,
+    "bytes": null,
+    "sha256": null,
+    "status": "failed",
+    "path": null,
+    "error": "RasterioIOError: Range downloading not supported by this server!",
+    "note": "pencere okuma başarısız, tam indirme denenecek"
+  },
+  {
+    "source_id": "worldpop_tur_2025_100m_constrained",
+    "url": "https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2025/TUR/v1/100m/constrained/tur_pop_2025_CN_100m_R2025A_v1.tif",
+    "time_utc": "2026-12-19T07:27:50Z",
+    "http_status": 200,
+    "bytes": 77387739,
+    "sha256": "dabb36ce32d839962aa521181f6c62be0c8a5114d2cbb3dd6efbf0bcfb2acdf8",
+    "status": "downloaded",
+    "path": "/home/yasin/Desktop/Sleepless_Syntax/data/raw/manisa_center/tur_pop_2025_CN_100m_R2025A_v1.tif",
+    "error": null,
+    "note": "attempt 1"
+  },
+  {
+    "source_id": "osm_osmnx_drive",
+    "url": "https://overpass-api.de/api",
+    "time_utc": "2026-12-19T07:29:28Z",
+    "http_status": null,
+    "bytes": 8145397,
+    "sha256": "bd91a02008fa8acf6ea10fad7edbe3ab6853ebb77ad4c33d97e12c733c97297c",
+    "status": "downloaded",
+    "path": "/home/yasin/Desktop/Sleepless_Syntax/data/raw/manisa_center/osm_drive_raw.graphml",
+    "error": null,
+    "note": "OSMnx graph_from_polygon network_type=drive; 7539 düğüm, 20209 edge"
+  },
+  {
+    "source_id": "osm_osmnx_walk",
+    "url": "https://overpass-api.de/api",
+    "time_utc": "2026-12-19T07:32:38Z",
+    "http_status": null,
+    "bytes": 13447458,
+    "sha256": "66a494d3561fe3d4c2dab3776aab0eb6b6354cc8996f97325ca9b1239213f920",
+    "status": "downloaded",
+    "path": "/home/yasin/Desktop/Sleepless_Syntax/data/raw/manisa_center/osm_walk_raw.graphml",
+    "error": null,
+    "note": "OSMnx graph_from_polygon network_type=walk; 11133 düğüm, 32570 edge"
+  },
+  {
+    "source_id": "osm_osmnx_pois",
+    "url": "https://overpass-api.de/api",
+    "time_utc": "2026-12-19T07:33:53Z",
+    "http_status": null,
+    "bytes": 49015,
+    "sha256": "a406596932753b0435dae9eaff8fac57a59b25f982923dab8d2afa8a82a89c00",
+    "status": "downloaded",
+    "path": "/home/yasin/Desktop/Sleepless_Syntax/data/raw/manisa_center/osm_pois.geojson",
+    "error": null,
+    "note": "95 POI; etiketler {'amenity': ['community_centre', 'drinking_water', 'hospital', 'library', 'school', 'social_centre', 'townhall'], 'healthcare': ['hospital']}"
+  },
+  {
+    "source_id": "flood",
+    "url": null,
+    "time_utc": "2026-12-19T07:33:53Z",
+    "http_status": null,
+    "bytes": null,
+    "sha256": null,
+    "status": "skipped",
+    "path": null,
+    "error": null,
+    "note": "Config'te sel kaynağı yok; sel modülü hipotetik/yerel poligonla DEGRADED veya MISSING."
+  }
+]
