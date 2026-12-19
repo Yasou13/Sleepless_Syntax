@@ -1,17 +1,22 @@
-# Manisa merkez için ÖRNEK "olursa" deprem senaryoları. Deprem tahmini DEĞİLDİR.
-# Büyüklük, merkez ve derinlik ekip tarafından AFAD deprem kataloğu / Türkiye Deprem Tehlike Haritası
-# veya ESHM20 referans alınarak DOĞRULANMALI ya da değiştirilmelidir. Buradaki değerler yer tutucu
-# değil, varsayımsal planlama parametresidir ve raporda öyle etiketlenir.
+# Manisa merkez "olursa" deprem senaryolari. Deprem TAHMINI DEGILDIR.
+# Kaynak: ekip veri toplama (2026-12-19), KOERI 2020 Akhisar raporu, AFAD Manisa IRAP, AFAD TDTH
+# (PGA 0,475 g, DD-2), MTA Diri Fay Haritasi. Tum senaryolar "oneri" olarak isaretlidir.
 scenarios:
-  - id: manisa_m65_center
+  - id: manisa_m54_akhisar2020_tekrar
+    magnitude: 5.4
+    lon: 27.84
+    lat: 38.94
+    depth_km: 10.0
+    source: "22 Ocak 2020 Akhisar-Manisa (Mw 5.4) tarihsel referans depremi (KOERİ); Manisa merkezde yoğun hissedilen gerçek olayın tekrar senaryosu (öneri)"
+  - id: manisa_m65_manisa_fayi
     magnitude: 6.5
     lon: 27.43
     lat: 38.61
-    depth_km: 10
-    source: "Varsayımsal planlama senaryosu (şehir merkezine yakın sığ olay); AFAD/ESHM20 ile doğrulanmalı."
-  - id: manisa_m60_east
-    magnitude: 6.0
-    lon: 27.60
-    lat: 38.58
-    depth_km: 12
-    source: "Varsayımsal planlama senaryosu (doğu); AFAD/ESHM20 ile doğrulanmalı."
+    depth_km: 10.0
+    source: "Manisa Fayı / Gediz Grabeni güney kenarı üzerinde şehir merkezine doğrudan yakın senaryo; AFAD Manisa İRAP birinci derece deprem riski referansı (öneri)"
+  - id: manisa_m68_gediz_dogu
+    magnitude: 6.8
+    lon: 27.55
+    lat: 38.6
+    depth_km: 12.0
+    source: "Gediz Grabeni doğu-merkez segmenti üzerinde yüksek şiddetli stres testi senaryosu; hastane ve köprü erişim dayanıklılığı testi için (öneri)"

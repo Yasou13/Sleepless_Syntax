@@ -1,0 +1,73 @@
+{
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     27.4334,
+     38.61258
+    ]
+   },
+   "properties": {
+    "facility_id": "mns_c01",
+    "type": "cooling_existing",
+    "name": "Magnesia AVM",
+    "availability": "assumed",
+    "source": "OpenStreetMap (ekip veri toplama 2026-12-19); avm; işletme açık (acik_mi=true) ama resmî serinleme merkezi değil — klimalı kamusal alan varsayımı"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     27.38789,
+     38.62929
+    ]
+   },
+   "properties": {
+    "facility_id": "mns_c02",
+    "type": "cooling_existing",
+    "name": "45 Park AVM",
+    "availability": "assumed",
+    "source": "OpenStreetMap (ekip veri toplama 2026-12-19); avm; işletme açık (acik_mi=true) ama resmî serinleme merkezi değil — klimalı kamusal alan varsayımı"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     27.43753,
+     38.62264
+    ]
+   },
+   "properties": {
+    "facility_id": "mns_c03",
+    "type": "cooling_existing",
+    "name": "Manisa İl Halk Kütüphanesi",
+    "availability": "assumed",
+    "source": "Google Maps (ekip veri toplama 2026-12-19); kutuphane; işletme açık (acik_mi=true) ama resmî serinleme merkezi değil — klimalı kamusal alan varsayımı"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     27.42791,
+     38.6153
+    ]
+   },
+   "properties": {
+    "facility_id": "mns_c04",
+    "type": "cooling_existing",
+    "name": "Manisa Kültür Merkezi",
+    "availability": "assumed",
+    "source": "Google Maps (ekip veri toplama 2026-12-19); kultur_merkezi; işletme açık (acik_mi=true) ama resmî serinleme merkezi değil — klimalı kamusal alan varsayımı"
+   }
+  }
+ ]
+}

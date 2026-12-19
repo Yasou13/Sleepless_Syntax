@@ -2,43 +2,62 @@
   "schema_version": "2",
   "city_id": "manisa_center",
   "name": "Manisa Merkez",
-  "generated_at": "2026-12-19T01:37:42+00:00",
+  "generated_at": "2026-12-19T07:34:28+00:00",
   "kind": "SCENARIO",
   "modules": {
     "city": {
-      "status": "MISSING",
-      "reason": "Şehir paketi yüklenemedi: şehir paketi bulunamadı: data/processed/manisa_center. Önce `python scripts/build_city.py --city <config>` çalıştırın ya da fixture için data/fixtures/tiny_city kullanın.",
-      "needs": [
-        "python scripts/fetch_data.py --city <config>",
-        "python scripts/build_city.py --city <config>"
-      ]
+      "status": "READY",
+      "reason": null,
+      "needs": [],
+      "data_kinds": [
+        "MODEL_ESTIMATE",
+        "OBSERVED",
+        "SCENARIO"
+      ],
+      "counts": {
+        "drive_nodes": 7538,
+        "walk_nodes": 11127,
+        "demand_cells": 17851,
+        "facilities": 102
+      }
     },
     "flood": {
       "status": "MISSING",
-      "reason": "Şehir paketi yok; önce şehir verisi üretilmeli.",
+      "reason": "Sel olay ürünü veya yerel sel poligonu yok.",
       "needs": [
-        "şehir paketi"
+        "config sources.flood (CEMS) veya data/inputs/<city>/hazard_flood.geojson"
       ]
     },
     "earthquake": {
-      "status": "MISSING",
-      "reason": "Şehir paketi yok; önce şehir verisi üretilmeli.",
-      "needs": [
-        "şehir paketi"
-      ]
+      "status": "READY",
+      "reason": null,
+      "needs": [],
+      "data_kinds": [
+        "SCENARIO"
+      ],
+      "bridge_edges": 85
     },
     "heat": {
-      "status": "MISSING",
-      "reason": "Şehir paketi yok; önce şehir verisi üretilmeli.",
+      "status": "DEGRADED",
+      "reason": "Hücre bazlı ısı/kırılganlık verisi yok; üniform ağırlık (ağırlıklı kapsama = nüfus kapsaması).",
       "needs": [
-        "şehir paketi"
+        "urban_heat_grid.geojson"
+      ],
+      "candidates": 9,
+      "weighting": "uniform"
+    },
+    "greening": {
+      "status": "MISSING",
+      "reason": "Isı adası verisi (LST + NDVI) yok.",
+      "needs": [
+        "data/inputs/<city>/urban_heat_grid.geojson"
       ]
     },
     "drought": {
       "status": "MISSING",
-      "reason": "Şehir paketi yok; önce şehir verisi üretilmeli.",
+      "reason": "Aylık yağış serisi yok (run_scenarios Open-Meteo ERA5'i dener).",
       "needs": [
-        "şehir paketi"
+        "data/inputs/<city>/rainfall_monthly.csv veya Open-Meteo erişimi"
       ]
     }
   }
