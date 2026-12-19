@@ -82,3 +82,26 @@ def test_stale_saved_forecast_is_flagged_but_archive_is_not_stale():
     finally:
         old_path.unlink(missing_ok=True)
         archive_path.unlink(missing_ok=True)
+
+
+def test_city_picker_lists_configs_and_runs_selected_package(monkeypatch):
+    import app
+    monkeypatch.delenv("RESILIENCE_DATA_MODE", raising=False)
+    options = app.city_configs()
+    assert app.DEMO_LABEL in options and options[app.DEMO_LABEL] is None
+    names = {p.name for p in options.values() if p is not None}
+    assert {p.name for p in app.CONFIG_DIR.glob("*.yaml")} <= names  # every config is offered
+    grid_label = next(k for k, v in options.items() if v is not None and v.name == "grid_city.yaml")
+    assert "SYNTHETIC" in grid_label and "paket yok" not in grid_label
+    assert app.data_mode(options[grid_label]) == str(options[grid_label])
+    assert "CITY_MANIFEST_PATH" not in Path(app.__file__).read_text(encoding="utf-8")
+
+    app_path = Path(__file__).resolve().parents[1] / "app.py"
+    at = AppTest.from_file(str(app_path), default_timeout=120).run()
+    picker = next(s for s in at.selectbox if s.label.startswith("Şehir"))
+    assert grid_label in picker.options
+    picker.set_value(grid_label).run()
+    assert not at.exception, at.exception
+    metrics = {m.label: m.value for m in at.metric}
+    assert metrics["Core nüfus tahmini"] and metrics["Önce · hastaneye araç erişimi"].endswith("kişi")
+    assert any("SYNTHETIC test paketidir" in i.value for i in at.info)

@@ -35,7 +35,19 @@
       “senaryoda ek erişim kazanan tahmini nüfus”tur; kurtarılan kişi, önlenen ölüm veya hizmet garantisi değildir.</p>
     <p>Harita altlığı © OpenStreetMap contributors (ODbL). Diğer kaynaklar ve lisanslar: “Kaynaklar ve sınırlar”.</p>
   </footer>
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script>
+    // CDN Leaflet; on failure the local copy in vendor/leaflet/; if both fail app.js draws a plain SVG map.
+    window.leafletReady = new Promise(done => {
+      window.loadVendorLeaflet = () => {
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = "vendor/leaflet/leaflet.css";
+        document.head.appendChild(css);
+        const js = document.createElement("script"); js.src = "vendor/leaflet/leaflet.js";
+        js.onload = js.onerror = () => done(); document.body.appendChild(js);
+      };
+      window.leafletLoaded = () => done();
+    });
+  </script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="" onload="leafletLoaded()" onerror="loadVendorLeaflet()"></script>
   <script src="app.js"></script>
 </body>
 </html>

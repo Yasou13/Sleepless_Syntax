@@ -12,6 +12,7 @@ const METHOD_TEXT = { greedy: "Greedy (bizim yöntem)", random: "Rastgele (10 se
 const state = { index: null, city: null, cityId: null, cache: new Map(), maps: [] };
 
 const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => (root.querySelectorAll ? [...root.querySelectorAll(sel)] : []);
 function esc(v) {
   return String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
@@ -87,12 +88,16 @@ function describe(p) {
   }
   return parts.slice(0, 8).join("<br>");
 }
+const featureKey = p => (p && (p.intervention_id || p.facility_id)) || null;
+const HIGHLIGHT = { color: "#7c3aed", weight: 9, opacity: 1 };
 function makeMap(el, layers, bbox) {
+  // Returns { focus(key, label) }: zoom to and highlight the features of one plan step.
   state.maps.push(el);
   if (window.L) {
     const map = L.map(el, { preferCanvas: true });
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 18, attribution: "© OpenStreetMap contributors (ODbL)" }).addTo(map);
+    const byKey = new Map();
     for (const layer of layers) {
       if (!layer.data) continue;
       L.geoJSON(layer.data, {
@@ -101,13 +106,32 @@ function makeMap(el, layers, bbox) {
           radius: f.properties.layer === "epicenter" ? 9 : 5, weight: 1, color: "#222",
           fillColor: f.properties.layer === "epicenter" ? "#000" : (FAC_COLOR[f.properties.type] || "#999"),
           fillOpacity: 0.95 }),
-        onEachFeature: (f, l) => l.bindPopup(describe(f.properties)),
+        onEachFeature: (f, l) => {
+          l.bindPopup(describe(f.properties));
+          const k = featureKey(f.properties);
+          if (k) { if (!byKey.has(k)) byKey.set(k, []); byKey.get(k).push({ l, f, layer }); }
+        },
       }).addTo(map);
     }
     map.fitBounds([[bbox[1], bbox[0]], [bbox[3], bbox[2]]], { padding: [10, 10] });
-    return;
+    let lit = [];
+    return {
+      focus(key, label) {
+        for (const { l, f, layer } of lit) l.setStyle(l.setRadius ? { radius: 5, weight: 1, color: "#222" } : featureStyle(f, layer));
+        lit = byKey.get(key) || [];
+        if (!lit.length) return false;
+        for (const { l } of lit) {
+          l.setStyle(l.setRadius ? { radius: 10, weight: 3, color: HIGHLIGHT.color } : HIGHLIGHT);
+          if (l.bringToFront) l.bringToFront();
+        }
+        const group = L.featureGroup(lit.map(x => x.l));
+        map.fitBounds(group.getBounds(), { padding: [40, 40], maxZoom: 16 });
+        lit[0].l.bindPopup(`<strong>${esc(label || key)}</strong><br>${describe(lit[0].f.properties)}`).openPopup();
+        return true;
+      },
+    };
   }
-  svgMap(el, layers, bbox);
+  return svgMap(el, layers, bbox);
 }
 function svgMap(el, layers, bbox) {
   // Offline fallback (no tiles): equirectangular projection of the same layers.
@@ -116,22 +140,44 @@ function svgMap(el, layers, bbox) {
   const X = x => ((x - w + (e - w) * pad) / dx * W).toFixed(1), Y = y => (H - (y - s + (n - s) * pad) / dy * H).toFixed(1);
   const ring = r => r.map(c => `${X(c[0])},${Y(c[1])}`).join(" ");
   let out = "";
+  const extent = new Map();  // key -> [minX, minY, maxX, maxY] in SVG units
+  const grow = (k, cs) => {
+    if (!k) return;
+    const e = extent.get(k) || [Infinity, Infinity, -Infinity, -Infinity];
+    for (const c of cs) {
+      const x = +X(c[0]), y = +Y(c[1]);
+      e[0] = Math.min(e[0], x); e[1] = Math.min(e[1], y); e[2] = Math.max(e[2], x); e[3] = Math.max(e[3], y);
+    }
+    extent.set(k, e);
+  };
   for (const layer of layers) {
     for (const f of layer.data?.features || []) {
       const st = featureStyle(f, layer), g = f.geometry, color = st.color || "#666";
+      const k = featureKey(f.properties), dk = k ? ` data-key="${esc(k)}"` : "";
       if (g.type === "Point") {
-        out += `<circle cx="${X(g.coordinates[0])}" cy="${Y(g.coordinates[1])}" r="5" fill="${FAC_COLOR[f.properties.type] || "#000"}" stroke="#222"/>`;
+        grow(k, [g.coordinates]);
+        out += `<circle${dk} cx="${X(g.coordinates[0])}" cy="${Y(g.coordinates[1])}" r="5" fill="${FAC_COLOR[f.properties.type] || "#000"}" stroke="#222"/>`;
       } else if (g.type === "LineString" || g.type === "MultiLineString") {
         const lines = g.type === "LineString" ? [g.coordinates] : g.coordinates;
-        for (const l of lines) out += `<polyline points="${ring(l)}" fill="none" stroke="${color}" stroke-width="${st.weight || 1}"/>`;
+        for (const l of lines) { grow(k, l); out += `<polyline${dk} points="${ring(l)}" fill="none" stroke="${color}" stroke-width="${st.weight || 1}"/>`; }
       } else {
         const polys = g.type === "Polygon" ? [g.coordinates] : g.coordinates;
-        for (const p of polys) out += `<polygon points="${ring(p[0])}" fill="${st.fillColor || "none"}" fill-opacity="${st.fillOpacity ?? 0.3}" stroke="${st.stroke === false ? "none" : color}" stroke-width="1"/>`;
+        for (const p of polys) { grow(k, p[0]); out += `<polygon${dk} points="${ring(p[0])}" fill="${st.fillColor || "none"}" fill-opacity="${st.fillOpacity ?? 0.3}" stroke="${st.stroke === false ? "none" : color}" stroke-width="1"/>`; }
       }
     }
   }
   el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Harita (altlık haritasız çizim)">${out}</svg>
     <p class="small muted">Harita kütüphanesi yüklenemedi; altlıksız basit çizim gösteriliyor.</p>`;
+  return {
+    focus(key) {
+      const svg = el.querySelector ? el.querySelector("svg") : null, e = extent.get(key);
+      if (!svg || !e) return false;
+      for (const n of $$("[data-key]", svg)) n.classList.toggle("lit", n.getAttribute("data-key") === key);
+      const m = Math.max(40, (e[2] - e[0]) * 0.5, (e[3] - e[1]) * 0.5);
+      svg.setAttribute("viewBox", `${e[0] - m} ${e[1] - m} ${e[2] - e[0] + 2 * m} ${e[3] - e[1] + 2 * m}`);
+      return true;
+    },
+  };
 }
 function legend(items) {
   return `<div class="legend">${items.map(([c, t, pt]) => `<span class="${pt ? "pt" : ""}" style="--c:${c}">${esc(t)}</span>`).join("")}</div>`;
@@ -187,7 +233,8 @@ function planView(doc, plan, opts = {}) {
       f.utilization_ratio === null || f.utilization_ratio === undefined ? "—" : `${num1(f.utilization_ratio * 100)}%`]), [1, 2, 3])}
     <p class="small muted">Plan kapasiteyi kısıt olarak kullanmaz; bu tablo yalnız yük dağılımını gösterir.</p></details>` : "";
   return `${disabled}<div class="grid">${cards.join("")}</div>
-    <h3>Yol haritası (adım adım)</h3>${table(stepHeaders, steps.map(r => doc.hazard === "drought" ? r : r.slice(0, 7)), [3, 4, 5, 6])}
+    <h3>Yol haritası (adım adım)</h3><div class="steps">${table(stepHeaders, steps.map(r => doc.hazard === "drought" ? r : r.slice(0, 7)), [3, 4, 5, 6])}</div>
+    ${plan.steps.length ? `<p class="small muted">Bir adıma tıklayınca harita o müdahaleye yaklaşır ve vurgular.</p>` : ""}
     ${capHtml}
     <h3>Aynı bütçe ve aday havuzuyla yöntem kıyası</h3>
     ${table(["Yöntem", "Durum", "Ek erişim (kişi)", "Rastgele aralığı", "Harcanan"], comp, [2, 3, 4])}
@@ -208,7 +255,19 @@ async function planSection(root, doc, mapLayersFor, opts = {}) {
     const mapEl = $(`#${id}-map`, root);
     if (mapEl._leaflet_id && window.L) { mapEl.replaceWith(mapEl.cloneNode(false)); }
     const fresh = $(`#${id}-map`, root);
-    makeMap(fresh, await mapLayersFor(plan), state.city.bbox);
+    const handle = makeMap(fresh, await mapLayersFor(plan), state.city.bbox);
+    $$(`#${id}-body .steps tbody tr`, root).forEach((tr, i) => {
+      const step = plan.steps[i];
+      if (!step || !handle) return;
+      tr.tabIndex = 0;
+      tr.classList.add("clickable");
+      const go = () => {
+        for (const r of $$(`#${id}-body .steps tbody tr`, root)) r.classList.toggle("active", r === tr);
+        if (handle.focus(step.intervention_id, step.label) && fresh.scrollIntoView) fresh.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      };
+      tr.addEventListener("click", go);
+      tr.addEventListener("keydown", ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); go(); } });
+    });
   };
   bSel.addEventListener("change", render);
   tSel.addEventListener("change", render);
@@ -458,6 +517,7 @@ async function selectCity(cityId) {
 }
 
 async function init() {
+  if (window.leafletReady) await Promise.race([window.leafletReady, new Promise(r => setTimeout(r, 5000))]);
   try { state.index = await getJSON("index.json"); } catch (err) {
     $("#page").innerHTML = `<div class="missing">public/data/index.json bulunamadı (${esc(err.message)}). Önce
       <code>python scripts/export_web.py --city &lt;config&gt;</code> çalıştırın ve siteyi <code>python -m http.server -d web 8000</code> ile açın.</div>`;

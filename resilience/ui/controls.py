@@ -23,11 +23,15 @@ class DashboardControls:
     seed: int = 42
 
 
-def render_scenario_controls(st: Any) -> DashboardControls:
-    """Render sidebar controls; values are scenario inputs, not predictions."""
+def render_scenario_controls(st: Any, city_options: list[str] | None = None, default_index: int = 0) -> DashboardControls:
+    """Render sidebar controls; values are scenario inputs, not predictions.
+
+    city_options: labels built from configs/*.yaml (app.city_configs); the first
+    entry is used when none are given."""
     with st.sidebar:
         st.header("Senaryo kontrolleri")
-        city_label = st.selectbox("Pilot alan", ["València güneyi · demo AOI"])
+        options = city_options or ["València güneyi · demo AOI"]
+        city_label = st.selectbox("Şehir (configs/*.yaml)", options, index=min(default_index, len(options) - 1))
         weather_mode = st.selectbox("Hava verisi", [
             "Kaydedilmiş tahmin · FORECAST", "Offline demo · SYNTHETIC", "Canlı tahmin · Open-Meteo",
             "2025 yaz arşivi · Historical Forecast (network)", "Kaydedilmiş 2025 yaz arşivi · FORECAST",
