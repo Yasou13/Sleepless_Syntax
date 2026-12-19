@@ -13,6 +13,11 @@ karşılaştırmayı mümkün kılar. B2 dosyayı `load_official_facilities` ile
 doğrudan kabul eder. Orijinal config ve OSM paketi karşılaştırma için kullanılır.
 [B2 raporu](../../../reports/barcelona_ciutat_vella/b2_evidence.md).
 
+**B3 erişim ve optimizasyon:** `python scripts/run_barcelona_b3.py` ve
+`python scripts/render_barcelona_b3_maps.py` komutları iki şehir paketini aynı 97 adayla
+karşılaştırır. [B3 raporu](../../../reports/barcelona_ciutat_vella/b3_registry_evidence.md) ve
+[çevrimdışı haritalar](../../../reports/barcelona_ciutat_vella/b3_access_maps.html).
+
 B-3 için OSM relation 3765380 poligonu doğrulandı ve config içine işlendi. Mevcut B-3
 hesapları açık OSM alan proxy'leri ve varsayımsal adaylar kullanır. Belediyenin doğrudan
 Open Data dağıtımı ve resmî idari sınır dosyası erişim engeli nedeniyle eksiktir.

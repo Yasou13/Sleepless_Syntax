@@ -862,5 +862,24 @@
       "MODEL_ESTIMATE",
       "SCENARIO"
     ]
+  },
+  "b3_official_access_analysis": {
+    "status": "DEGRADED",
+    "analysis_status": "MET",
+    "manifest": "reports/barcelona_ciutat_vella/b3_analysis_manifest.json",
+    "manifest_sha256": "af99730953648aad0b035c14655a3eccfdb26d095295ddca6d232f24c6a131ae",
+    "results": "reports/barcelona_ciutat_vella/b3_registry_results.json",
+    "results_sha256": "ed543c6e241c71a1938c66bcdaa8d084e10187d8db4a5e6b381042e689740649",
+    "sensitivity": "reports/barcelona_ciutat_vella/b3_registry_sensitivity.json",
+    "roadmap": "reports/barcelona_ciutat_vella/b3_registry_roadmap.json",
+    "map": "reports/barcelona_ciutat_vella/b3_access_maps.html",
+    "primary_plans": 60,
+    "sensitivity_plans": 48,
+    "source_kinds": [
+      "MODEL_ESTIMATE",
+      "OBSERVED",
+      "SCENARIO"
+    ],
+    "legacy_proxy_retained": true
   }
 }

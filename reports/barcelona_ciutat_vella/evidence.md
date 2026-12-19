@@ -1,5 +1,9 @@
 # Barcelona · Ciutat Vella / El Raval — Kanıt raporu
 
+## B3 resmî tesis erişimi güncellemesi
+
+155 belediye kaynaklı kayıt ve önceki 73 OSM proxy bazında 5/10/15 dakikada aynı 97 adayla ortak motor çalıştırıldı. Sonuçlar 60 ana plan ve 48 duyarlılık planıdır. [B3 kanıtı](b3_registry_evidence.md), [erişim haritası](b3_access_maps.html), [sonuçlar](b3_registry_results.json), [manifest](b3_analysis_manifest.json). Tarih/saat açıklığı ve kapasite bilinmediğinden senaryo hazırlığı DEGRADED.
+
 ## B2 güncellemesi
 
 Resmî tesis varyantı mevcut v2 şehir paketi üzerinden üretildi. 155 resmî tesis ve 97 ortak aday aktif B2 paketindedir. 73 OSM proxy mevcut tesis karşılaştırma paketinde yer alır. [B2 kanıtı](b2_evidence.md), [QC](b2_qc.json), [manifest](b2_data_manifest.json), [üç rollü tesis katmanı](b2_facilities.geojson).

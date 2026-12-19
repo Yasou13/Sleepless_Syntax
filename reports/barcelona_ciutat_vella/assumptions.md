@@ -1,5 +1,7 @@
 # Barcelona Ciutat Vella — B-2/B-3 veri kapsamı
 
+- B3 resmî kayıt senaryosu, 155 kayıtlı tesisin kullanılabilir olduğunu varsayar. Ayrı 132 saat bilgili tesis ve 123 kapalı tesis kapsamı kontrolleri gerçek saat filtresi değildir. B2 yaya ağı, çekirdek nüfus ve tüm 97 OSM meydan adayı hem resmî hem proxy hesaplarında ortaktır. Bütçeler 0/1/3/5/10 senaryo birimi, her aday maliyeti 1 birim, eşikler 5/10/15 dakika. Birleşik LST/NDVI ağırlığı sabit referans değerlendirmesi olarak korunur, farklı ağırlık parametreleri bu referans ve gerçek kişi tahminiyle karşılaştırılır. Yüksek öncelik eşiği w ≥ 1,5 varsayımsaldır. Fiziksel uygulanabilirlik, kapasite ve gerçek sıcaklık düşüşü bilinmez. [B3 raporu](b3_registry_evidence.md).
+
 - B1 (19.12.2026): belediye tarafından kaynak olarak bildirilen Generalitat tesis kayıtları ve belediyenin kamuya açık detayları ayrı B2 girdisinde tutulur. Çekirdek OSM relation 3765380 ve EPSG:25831 mesafe hesabı kullanılır. Projenin mitre tamponunun dışa uzayan uçları 1500 m gerçek metrik uzaklıkla sınırlandırıldı. İki kaynağın noktaları 300 m üzerinde ayrışırsa kayıt B2 girdisinden çıkarıldı; çakışmayan kaynaklar korunur. Yayınlanmış kayıtlar saat, kapasite veya seçilen tarihte açıklık garantisi vermez. Ayrıntı [B1 raporunda](b1_evidence.md).
 
 - Belediye idari sınır ve iklim sığınağı katalogları için insan kontrolünde 403 Forbidden bildirildi. Portal URL'leri kayıtlı, tam dosya URL'leri bilinmiyor. B-3 OSM relation 3765380 kaynak poligonunu kullanır.
