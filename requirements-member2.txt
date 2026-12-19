@@ -1,0 +1,6 @@
+# Python 3.13 project environment; Streamlit 1.68.0 resolved in .venv.
+streamlit==1.68.0
+pytest==9.2.0
+requests==2.34.2
+pyproj==3.8.0
+shapely==2.2.0

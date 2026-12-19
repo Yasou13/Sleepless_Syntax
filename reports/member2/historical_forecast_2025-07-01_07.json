@@ -1,0 +1,57 @@
+{
+  "provider": "Open-Meteo",
+  "kind": "FORECAST",
+  "fetched_at": "2026-12-18T23:40:45.705982+00:00",
+  "forecast_timestamp": "unknown; archived runs are stitched into a continuous series",
+  "generationtime_ms": 0.2206563949584961,
+  "model": "unknown",
+  "model_resolution": "unknown",
+  "coordinates": {
+    "latitude": 39.459038,
+    "longitude": -0.45223618
+  },
+  "timezone": "Europe/Madrid",
+  "temperature_unit": "°C",
+  "precipitation_unit": "mm",
+  "daily": [
+    {
+      "date": "2025-07-01",
+      "temperature_2m_max": 34.3,
+      "precipitation_sum": 0.0
+    },
+    {
+      "date": "2025-07-02",
+      "temperature_2m_max": 34.6,
+      "precipitation_sum": 0.0
+    },
+    {
+      "date": "2025-07-03",
+      "temperature_2m_max": 31.9,
+      "precipitation_sum": 0.0
+    },
+    {
+      "date": "2025-07-04",
+      "temperature_2m_max": 33.3,
+      "precipitation_sum": 0.0
+    },
+    {
+      "date": "2025-07-05",
+      "temperature_2m_max": 31.5,
+      "precipitation_sum": 0.0
+    },
+    {
+      "date": "2025-07-06",
+      "temperature_2m_max": 32.9,
+      "precipitation_sum": 0.0
+    },
+    {
+      "date": "2025-07-07",
+      "temperature_2m_max": 30.7,
+      "precipitation_sum": 0.4
+    }
+  ],
+  "source_url": "https://open-meteo.com/en/docs/historical-forecast-api",
+  "attribution": "Weather data by Open-Meteo.com (CC BY 4.0)",
+  "stale": false,
+  "product": "HISTORICAL_FORECAST"
+}

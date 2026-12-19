@@ -6,7 +6,7 @@ Afet/iklim senaryolarında temel hizmet erişimini analiz eden ve sabit bütçey
 
 ```bash
 uv venv --python 3.12 .venv
-uv pip install --python .venv/bin/python -e '.[geo,dev]'
+uv pip install --python .venv/bin/python -e '.[geo,dev,climate-ui]'
 source .venv/bin/activate
 ```
 
@@ -40,3 +40,27 @@ layers = map_layers(city, sc)                        # dict[str, GeoJSON Feature
 - Testler (offline): `pytest -q tests/test_city*.py tests/test_flood*.py tests/test_contract.py`. Ağ testleri `@pytest.mark.network` ile işaretlenir, `--run-network` ile çalışır.
 - Varsayımlar ve kanıt: `reports/member1/assumptions.md`, `reports/member1/evidence.md`.
 - Atıf: yol ağı ve tesisler © OpenStreetMap contributors (ODbL); nüfus WorldPop (CC BY 4.0); sel kapsamı © European Union, Copernicus Emergency Management Service.
+
+## Heat scenario and dashboard (member 2)
+
+The project configuration supports Python 3.11 and 3.12. On Windows, install the project and dashboard extra in a separate environment:
+
+```powershell
+py -3.12 -m venv .venv-climate
+.venv-climate\Scripts\python.exe -m pip install -e ".[geo,dev,climate-ui]"
+.venv-climate\Scripts\python.exe -m streamlit run app.py
+```
+
+Run climate UI tests:
+
+```powershell
+.venv-climate\Scripts\python.exe -m pytest -q
+```
+
+Refresh Open-Meteo and Generalitat snapshots (internet required):
+
+```powershell
+.venv-climate\Scripts\python.exe scripts/acquire_climate_sources.py
+```
+
+The free Open-Meteo API is for non-commercial use. Heat access and centre-placement plans await integration with the city graph and optimizer; the dashboard shows these metrics as `unknown` until then. See `reports/member2/evidence.md` and `reports/member2/assumptions.md`.

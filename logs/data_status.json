@@ -1,0 +1,37 @@
+{
+  "schema_version": "2",
+  "acquired_at": "2026-12-18T23:40:44.893781+00:00",
+  "city_id": "valencia_south",
+  "datasets": [
+    {
+      "id": "WX_FORECAST",
+      "status": "available",
+      "kind": "FORECAST",
+      "path": "reports/member2/forecast_sample.json",
+      "sha256": "6cd5feadcf2c0ca72e9dc864f3a8dbe633e0a67a3a7b48dcf8d7f647dc9385db",
+      "record_count": 7,
+      "error": null
+    },
+    {
+      "id": "WX_HISTORICAL_FORECAST",
+      "status": "available",
+      "kind": "FORECAST",
+      "path": "reports/member2/historical_forecast_2025-07-01_07.json",
+      "sha256": "73966a5b7cc1e2241f4b16ef939056f31497f4373628ac804f999c9dc0dbdd5f",
+      "record_count": 7,
+      "error": null
+    },
+    {
+      "id": "CLIMATE_CENTRES",
+      "status": "available",
+      "kind": "OBSERVED",
+      "path": "data/processed/valencia_south/climate_facilities.geojson",
+      "sha256": "63dc7f935b46e9487e72c6b93eafc2d8db9c8f9e6895758858f102e751c87351",
+      "raw_path": "data/raw/climate_centres/catalog.csv",
+      "raw_sha256": "bf3d6348ce79412b92631c572f11da7f58b7c62ad87656f48a0b3ba59d99a605",
+      "record_count": 1,
+      "source_record_count": 24,
+      "error": null
+    }
+  ]
+}
