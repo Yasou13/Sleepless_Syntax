@@ -127,6 +127,8 @@ def calculate_access(city, graph, service_type, threshold_s) -> dict:
         facility_type, node_field = "cooling_existing", "walk_node_id"
     elif service_type in {"water", "water_point_existing"}:
         facility_type, node_field = "water_point_existing", "walk_node_id"
+    elif service_type in {"greening", "greening_existing"}:
+        facility_type, node_field = "greening_existing", "walk_node_id"
     else:
         raise ValueError(f"Unsupported service type: {service_type}")
 
@@ -223,3 +225,67 @@ def calculate_access(city, graph, service_type, threshold_s) -> dict:
         "units": {"population": "people", "travel_time": "seconds", "coverage": "fraction"},
         "warnings": sorted(warnings),
     }
+
+
+def facility_utilization(city, graph, service_type, threshold_s, cell_access) -> dict:
+    """Uncapacitated load report: every accessible cell is assigned to its nearest
+    active facility (reverse Dijkstra; ties -> lowest facility_id) and
+    ``utilization_ratio = assigned_pop_est / capacity`` is reported where capacity is
+    known. Facilities sharing a network node split that node's load evenly.
+    This does not change the plan; it only shows where the uncapacitated plan
+    would overload a facility."""
+    import heapq
+
+    facility_type, node_field = {
+        "hospital": ("hospital", "drive_node_id"), "cooling": ("cooling_existing", "walk_node_id"),
+        "water": ("water_point_existing", "walk_node_id"), "greening": ("greening_existing", "walk_node_id"),
+    }[service_type]
+    by_node = defaultdict(list)
+    for facility in _records(city, "facilities"):
+        node = _node_id(facility, node_field)
+        if (_field(facility, "type") == facility_type and _field(facility, "availability") in {"observed", "assumed"}
+                and node is not None and node in graph):
+            by_node[node].append(facility)
+    for node in by_node:
+        by_node[node].sort(key=lambda f: _field(f, "facility_id"))
+
+    best = {}
+    heap = [(0.0, min(_field(f, "facility_id") for f in fs), node, node) for node, fs in by_node.items()]
+    heapq.heapify(heap)
+    while heap:
+        dist, label, node, origin = heapq.heappop(heap)
+        if node in best:
+            continue
+        best[node] = origin
+        for pred, _, data in graph.in_edges(node, data=True):
+            if pred not in best:
+                nd = dist + float(data["travel_time_s"])
+                if nd <= threshold_s:
+                    heapq.heappush(heap, (nd, label, pred, origin))
+
+    load = defaultdict(float)
+    for cell in cell_access.values():
+        if cell.get("accessible") and cell.get("node_id") in best:
+            load[best[cell["node_id"]]] += float(cell["pop_est"])
+
+    rows, overloaded = [], []
+    for node, facilities in sorted(by_node.items(), key=lambda item: _field(item[1][0], "facility_id")):
+        share = load.get(node, 0.0) / len(facilities)
+        for facility in facilities:
+            capacity = _field(facility, "capacity")
+            ratio = share / capacity if capacity else None
+            fid = _field(facility, "facility_id")
+            rows.append({"facility_id": fid, "assigned_pop_est": share, "capacity": capacity,
+                         "utilization_ratio": ratio, "overloaded": bool(ratio is not None and ratio > 1)})
+            if ratio is not None and ratio > 1:
+                overloaded.append(fid)
+    known = sum(row["capacity"] is not None for row in rows)
+    warnings = []
+    if overloaded:
+        warnings.append(f"{len(overloaded)} facility(ies) would serve more people than their capacity "
+                        "(utilization_ratio > 1); the plan does not enforce capacity.")
+    if rows and known < len(rows):
+        warnings.append(f"Capacity unknown for {len(rows) - known} of {len(rows)} facilities; "
+                        "only assigned population is reported for them.")
+    return {"model": "nearest_facility_within_threshold_uncapacitated", "facilities": rows,
+            "overloaded_ids": overloaded, "capacity_known_count": known, "warnings": warnings}

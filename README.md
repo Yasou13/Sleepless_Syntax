@@ -25,6 +25,7 @@ and `docs/GERCEK_VERI_KOSUSU.md`.
 ```bash
 uv venv --python 3.12 .venv
 uv pip install --python .venv/bin/python -e '.[all]'        # veya sabit sürümler: -r requirements.txt -e .
+# Bağımlılıkların tek kaynağı pyproject.toml; requirements.txt yalnız kilit (sabit sürüm) dosyasıdır.
 source .venv/bin/activate
 
 pytest -q                                                    # tüm testler, offline

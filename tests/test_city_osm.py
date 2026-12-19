@@ -55,3 +55,25 @@ def test_same_name_far_apart_kept_and_unrelated_dropped():
 def test_empty_input():
     facs, stats = osm.facilities_from_pois(None, CFG)
     assert facs == [] and stats["input_features"] == 0
+
+
+def test_optional_water_candidate_tags():
+    cfg = {"facilities": {**CFG["facilities"], "water_candidate_tags": {"amenity": ["drinking_water", "school",
+                                                                                     "community_centre"]},
+                          "water_cost_units": 2.0}}
+    rows = [
+        {"element": "node", "id": 1, "amenity": "hospital", "name": "H", "geometry": Point(-0.40, 39.44)},
+        {"element": "node", "id": 3, "amenity": "school", "name": "S", "geometry": Point(-0.40, 39.45)},
+        {"element": "node", "id": 5, "amenity": "community_centre", "name": "C", "geometry": Point(-0.41, 39.45)},
+        {"element": "node", "id": 6, "amenity": "drinking_water", "name": None, "geometry": Point(-0.41, 39.46)},
+    ]
+    assert "drinking_water" in osm.poi_tags(cfg)["amenity"]
+    facs, stats = osm.facilities_from_pois(_gdf(rows), cfg)
+    types = {f.facility_id: f.type for f in facs}
+    assert types == {"osm_node_1": "hospital", "osm_node_3_wp": "water_point_candidate",
+                     "osm_node_5": "cooling_candidate", "osm_node_5_wp": "water_point_candidate",
+                     "osm_node_6_wp": "water_point_candidate"}
+    assert stats["water_candidates"] == 3
+    assert {f.cost_units for f in facs if f.type == "water_point_candidate"} == {2.0}
+    # without the option nothing changes
+    assert {f.facility_id for f in osm.facilities_from_pois(_gdf(rows), CFG)[0]} == {"osm_node_1", "osm_node_5"}

@@ -13,7 +13,7 @@ from typing import Any
 from resilience.schema import ContractError, read_json
 from resilience.sources.city import load_city, load_config
 
-MODULES = ("city", "flood", "earthquake", "heat", "drought")
+MODULES = ("city", "flood", "earthquake", "heat", "drought", "greening")
 
 
 def inputs_dir(cfg: dict[str, Any]) -> Path:
@@ -79,10 +79,25 @@ def city_readiness(config_path: str | Path, city=None) -> dict[str, Any]:
                                        data_kinds=["SCENARIO"], bridge_edges=bridges)
 
     cooling = city.facilities_of("cooling_candidate")
-    modules["heat"] = (_entry("READY", None, candidates=len(cooling),
-                              data_kinds=sorted({city.manifest.kind, "FORECAST"}))
-                       if cooling else _entry("MISSING", "Serinleme merkezi adayı yok.",
-                                              ["OSM aday tesisleri veya official_facilities.geojson"]))
+    heat_grid = (inp / "urban_heat_grid.geojson").exists()
+    if not cooling:
+        modules["heat"] = _entry("MISSING", "Serinleme merkezi adayı yok.",
+                                 ["OSM aday tesisleri veya official_facilities.geojson"])
+    elif heat_grid:
+        modules["heat"] = _entry("READY", None, candidates=len(cooling), weighting="cell_vulnerability",
+                                 data_kinds=sorted({city.manifest.kind, "FORECAST"}))
+    else:
+        modules["heat"] = _entry("DEGRADED", "Hücre bazlı ısı/kırılganlık verisi yok; üniform ağırlık "
+                                 "(ağırlıklı kapsama = nüfus kapsaması).", ["urban_heat_grid.geojson"],
+                                 candidates=len(cooling), weighting="uniform")
+    if not heat_grid:
+        modules["greening"] = _entry("MISSING", "Isı adası verisi (LST + NDVI) yok.",
+                                     ["data/inputs/<city>/urban_heat_grid.geojson"])
+    elif (inp / "greening_candidates.geojson").exists():
+        modules["greening"] = _entry("READY", None, data_kinds=["MODEL_ESTIMATE"])
+    else:
+        modules["greening"] = _entry("DEGRADED", "Aday alan dosyası yok; en sıcak hücrelerde varsayımsal "
+                                     "gölgelik adayları kullanılır.", ["greening_candidates.geojson"])
 
     rain = inp / "rainfall_monthly.csv"
     reservoirs = (inp / "reservoirs.csv").exists() and (inp / "reservoir_levels.csv").exists()

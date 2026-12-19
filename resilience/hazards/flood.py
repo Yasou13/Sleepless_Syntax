@@ -21,7 +21,7 @@ from typing import Any
 import numpy as np
 import shapely
 from shapely import STRtree, wkt
-from shapely.geometry import LineString
+from shapely.geometry import LineString, Point
 
 from resilience.geo.preprocess import DEFAULT_METRIC_CRS, transformer
 from resilience.schema import (
@@ -71,12 +71,19 @@ def build_flood_scenario(city: CityBundle, hazard_file: str | Path, severity: st
                          multiplier: dict[str, float] | None = None,
                          reopen_cost: dict[str, float] | None = None,
                          metric_crs: str | None = None, scenario_id: str | None = None,
-                         extent_ref: str | None = None) -> dict[str, Any]:
+                         extent_ref: str | None = None, bridge_policy: str = "slow",
+                         disable_flooded_facilities: bool = True) -> dict[str, Any]:
     """Sel kapsamı GeoJSON'undan (resilience.sources.flood.write_extent_geojson çıktısı)
     sözleşmeye uygun senaryo dict'i üretir ve validate_flood ile doğrular.
 
     seed kayıt içindir; hesapta rastgelelik yok (aynı girdi -> aynı JSON).
+
+    bridge_policy: "slow" (varsayılan; köprü/tünel kapatılmaz, yavaşlar) veya "close_on_high"
+    (high şiddette köprü/tünel de kapanabilir). disable_flooded_facilities: sel poligonu içinde
+    kalan hastaneler ``disabled_facility_ids`` olarak senaryo boyunca devre dışı sayılır.
     """
+    if bridge_policy not in ("slow", "close_on_high"):
+        raise ContractError(f"bilinmeyen bridge_policy: {bridge_policy!r}")
     th_all = thresholds or DEFAULT_THRESHOLDS
     if severity not in th_all:
         raise ContractError(f"bilinmeyen severity: {severity!r} ({sorted(th_all)})")
@@ -123,7 +130,7 @@ def build_flood_scenario(city: CityBundle, hazard_file: str | Path, severity: st
         if status == "open":
             continue
         reason = f"flood overlap f={f:.3f} ({severity})"
-        if seg_bridge[seg]:
+        if seg_bridge[seg] and not (bridge_policy == "close_on_high" and severity == "high"):
             status, reason = "slow", "bridge_or_tunnel_uncertain"
             counts["bridge_or_tunnel_uncertain"] += 1
         m = None if status == "closed" else round(float(mult["base"]) + float(mult["per_f"]) * f, 4)
@@ -139,6 +146,12 @@ def build_flood_scenario(city: CityBundle, hazard_file: str | Path, severity: st
             impacts.append({"u": u, "v": v, "key": k, "physical_segment_id": seg, "status": status,
                             "multiplier": m, "reopen_cost_units": c, "reason": reason})
 
+    disabled: list[str] = []
+    if disable_flooded_facilities and not flood_m.is_empty:
+        for fac in sorted(city.facilities_of("hospital"), key=lambda f: f.facility_id):
+            if flood_m.covers(Point(*tr.transform(fac.lon, fac.lat))):
+                disabled.append(fac.facility_id)
+
     src_kind = meta.get("kind")
     assumptions = [
         "kind=SCENARIO: gözlenen/hipotetik sel alanının yol ağına varsayımsal yansıması; "
@@ -150,7 +163,10 @@ def build_flood_scenario(city: CityBundle, hazard_file: str | Path, severity: st
         f"reopen_cost_units = max({cost['min_units']}, ceil(etkilenen_km*{cost['units_per_km']})), "
         "fiziksel segment başına; segmentin tüm yön/key kayıtlarında aynı.",
         "bridge/tunnel etiketli segmentler kapatılmaz: durumları bilinmiyor -> slow "
-        "(reason=bridge_or_tunnel_uncertain).",
+        "(reason=bridge_or_tunnel_uncertain)." if bridge_policy == "slow" else
+        "bridge_policy=close_on_high: high şiddette köprü/tünel diğer segmentler gibi kapanabilir.",
+        "Sel poligonu içindeki hastaneler senaryo boyunca devre dışı sayılır (disabled_facility_ids); "
+        "binanın gerçekten hizmet dışı kaldığının kanıtı değildir.",
         f"seed={seed} yalnız kayıt içindir; hesapta rastgelelik yok.",
     ]
     if src_kind == "OBSERVED":
@@ -179,10 +195,76 @@ def build_flood_scenario(city: CityBundle, hazard_file: str | Path, severity: st
         "seed": seed,
         "summary": {"segments_slow": counts["slow"], "segments_closed": counts["closed"],
                     "segments_bridge_or_tunnel_uncertain": counts["bridge_or_tunnel_uncertain"],
-                    "edges_listed": len(impacts)},
+                    "edges_listed": len(impacts), "hospitals_in_flood": len(disabled)},
         "assumptions": assumptions,
         "source_refs": [ref],
         "edge_impacts": impacts,
+        "disabled_facility_ids": disabled,
+        "facility_impacts": [{"facility_id": f, "status": "disabled", "reason": "inside_flood_extent"}
+                             for f in disabled],
+    }
+    validate_flood(FloodScenario.from_dict(sc), city)
+    return sc
+
+
+# Depth thresholds (m) for the raster adapter: vehicle -> depth at which a road is closed.
+DEPTH_CLOSE_M = {"car": 0.3, "ambulance": 0.6}
+
+
+def build_flood_scenario_from_depth(city: CityBundle, depth_tif: str | Path, *, vehicle: str = "car",
+                                    slow_min_m: float = 0.05, scenario_id: str | None = None,
+                                    source_kind: str = "MODEL_ESTIMATE", cost_units: float = 1.0) -> dict[str, Any]:
+    """Flood depth raster (meters, any CRS) -> network scenario.
+
+    Depth is sampled at each segment's midpoint: > DEPTH_CLOSE_M[vehicle] closed,
+    > slow_min_m slow (multiplier 1 + 2*depth/close), else open. Hospitals whose
+    point depth exceeds the closing depth are disabled. Thresholds are planning
+    assumptions (passable depth guidance), not observed closures.
+    """
+    import rasterio
+
+    if vehicle not in DEPTH_CLOSE_M:
+        raise ContractError(f"vehicle must be one of {sorted(DEPTH_CLOSE_M)}")
+    close_m = DEPTH_CLOSE_M[vehicle]
+    G = city.drive
+    with rasterio.open(depth_tif) as ds:
+        tr = transformer(CRS_EXPORT, ds.crs.to_string())
+        nodata = ds.nodata
+
+        def depth_at(lon: float, lat: float) -> float:
+            x, y = tr.transform(lon, lat)
+            row, col = ds.index(x, y)
+            if not (0 <= row < ds.height and 0 <= col < ds.width):
+                return 0.0
+            val = float(ds.read(1, window=((row, row + 1), (col, col + 1)))[0, 0])
+            return 0.0 if (nodata is not None and val == nodata) or not math.isfinite(val) else max(0.0, val)
+
+        seg_depth: dict[str, float] = {}
+        for u, v, k, d in G.edges(keys=True, data=True):
+            seg = d["physical_segment_id"]
+            mid = ((G.nodes[u]["x"] + G.nodes[v]["x"]) / 2, (G.nodes[u]["y"] + G.nodes[v]["y"]) / 2)
+            seg_depth[seg] = max(seg_depth.get(seg, 0.0), depth_at(*mid))
+        disabled = sorted(f.facility_id for f in city.facilities_of("hospital") if depth_at(f.lon, f.lat) > close_m)
+    impacts = []
+    for u, v, k, d in sorted(G.edges(keys=True, data=True), key=lambda e: (e[0], e[1], e[2])):
+        depth = seg_depth[d["physical_segment_id"]]
+        if depth <= slow_min_m:
+            continue
+        closed = depth > close_m
+        impacts.append({"u": u, "v": v, "key": k, "physical_segment_id": d["physical_segment_id"],
+                        "status": "closed" if closed else "slow",
+                        "multiplier": None if closed else round(1 + 2 * depth / close_m, 4),
+                        "reopen_cost_units": cost_units, "reason": f"depth {depth:.2f} m ({vehicle})"})
+    sc = {
+        "schema_version": SCHEMA_VERSION, "city_id": city.city_id,
+        "scenario_id": scenario_id or f"flood_depth_{vehicle}", "hazard_type": "flood", "kind": "SCENARIO",
+        "network": "drive", "severity": None, "valid_time": None,
+        "assumptions": [f"Derinlik eşiği: > {close_m} m kapalı ({vehicle}), > {slow_min_m} m yavaş; planlama varsayımı.",
+                        "Derinlik segment orta noktasından örneklendi; gerçek kapanma kaydı değildir."],
+        "source_refs": [{"id": Path(depth_tif).name, "kind": source_kind}],
+        "edge_impacts": impacts, "disabled_facility_ids": disabled,
+        "facility_impacts": [{"facility_id": f, "status": "disabled", "reason": "depth_above_threshold"}
+                             for f in disabled],
     }
     validate_flood(FloodScenario.from_dict(sc), city)
     return sc

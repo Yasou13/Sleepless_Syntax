@@ -128,3 +128,16 @@ def test_grid_inputs_load_as_synthetic():
     levels = load_reservoir_levels(INPUTS / "reservoir_levels.csv", load_reservoirs(INPUTS / "reservoirs.csv"))
     assert levels["kind"] == "SYNTHETIC" and levels["total_capacity_hm3"] == 160.0
     assert all(0 <= r["fill_pct"] <= 100 for r in levels["rows"])
+
+
+def test_holt_winters_and_noncommercial_flag(monkeypatch):
+    from resilience.forecast import HoltWintersForecaster
+    out = forecast_series(seasonal_series(), 6, forecaster=HoltWintersForecaster())
+    assert out["model"] == "holt_winters_damped"
+    truth = [v for _, v in seasonal_series(11)[-12:-6]]
+    assert max(abs(a - b) for a, b in zip(out["point"], truth)) < 3
+    monkeypatch.delenv("RESILIENCE_TIMESFM_ALLOW_NONCOMMERCIAL", raising=False)
+    with pytest.raises(TimesFMUnavailable, match="ticari olmayan"):
+        TimesFMForecaster()._load()
+    with pytest.raises(TimesFMUnavailable):
+        TimesFMForecaster(allow_noncommercial=True)._load()  # package not installed here
