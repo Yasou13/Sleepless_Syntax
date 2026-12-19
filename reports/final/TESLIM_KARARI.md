@@ -18,7 +18,7 @@ Komut: `pytest` (tam takım, `pyproject.toml` `-q`). Son koşu bu dalda:
 
 | Sonuç | Sayı |
 |---|---:|
-| Geçen | 596 |
+| Geçen | 603 |
 | Atlanan | 3 |
 | Başarısız | 0 |
 
@@ -27,12 +27,12 @@ ister; `test_city_build.py` yalnız Windows bellek sayacını sınar. Geçen tes
 
 A01–A04 ve B01–B11 tekrar testleri: `tests/test_final_reference.py`, `tests/test_final_claims.py`,
 `tests/test_method_report.py` (B06), `tests/test_live_platform.py` (B02, B03, B10, B11). C04–C09 karar akışı:
-`tests/test_decision_flow.py` (DOM taklidi, `node` gerekir).
+`tests/test_decision_flow.py` (DOM taklidi, `node` gerekir). Eleştiri düzeltmeleri: `tests/test_final_claims.py` görünür tüm sayfa, betik ve veri dosyalarında yasak ifade taraması yapar (O5).
 
 ## D02–D04 — Tarayıcı
 
 `CHROME_PATH=<chromium> node tests/final_browser_check.cjs` → `reports/screens/final/final_browser_check.json`.
-Headless Chromium, tüm `https://` istekleri engelli (240 istek engellendi), yerel statik sunucu.
+Headless Chromium, tüm `https://` istekleri engelli (241 istek engellendi), yerel statik sunucu.
 
 | Kontrol | Sonuç |
 |---|---|
@@ -40,10 +40,11 @@ Headless Chromium, tüm `https://` istekleri engelli (240 istek engellendi), yer
 | C02 düğme → panel, resmî kayıt, nüfus, bütçe 5, 5 dk | Geçti |
 | C04/C05 bütçe 3 → 5 → 0 → 5, eski nokta ve sayaç kalmıyor | Geçti (3, 5, 0, 5 aday) |
 | C06 amaç değişince bir yer “değişir” | Geçti |
+| D3 haritada aday tıklanınca listede seçiliyor | Geçti |
 | C07 yöntem kıyası | Geçti |
-| C08 A4 yazdırma tek sayfa, beş aday | Geçti (1 sayfa) |
+| C08 A4 yazdırma tek sayfa, beş aday (düğme ve Ctrl+P) | Geçti (1 sayfa) |
 | C09 yöntem sayfasından geri dönünce seçim korunuyor | Geçti |
-| D03 hızlı şehir değişimi ve başarısız istekten sonra doğru şehir | Geçti (statik sunucu) |
+| D03 hızlı şehir değişimi ve başarısız istekten sonra doğru şehir | Geçti (statik sunucu; seçici, adres ve ekran aynı şehirde, hata mesajı var) |
 | D04 390 px: yatay taşma 0 px, düğme klavyeyle odaklanıyor, liste haritanın dışında | Geçti |
 | JS istisnası | 0 |
 

@@ -7,6 +7,26 @@ duruyor**. Jüri bunları stüdyo, şehirler, yöntem ve öngörü sayfalarında
 Yeniden koşum (bu inceleme): `pytest` 599 test, 596 geçti, 3 atlandı, 0 hata. Çevrimdışı tarayıcı denetimi 10/10.
 Ek olarak 15 sayfa çevrimdışı tarandı (`/tmp` taraması): JS hatası 0, yatay taşma yok.
 
+## Düzeltme durumu (20 Aralık, kod dondurmadan önce)
+
+Tüm bulgular `feature/final-plan` dalında düzeltildi. Son koşu: `pytest` 603 geçti, 3 atlandı, 0 hata; tarayıcı
+denetimi 11/11 (yeni D3 kontrolü dahil); 15 sayfa taramasında JS hatası 0.
+
+| Bulgu | Düzeltme | Commit |
+|---|---|---|
+| K1 | Başarısız şehir yüklemesinde seçici geri alınır, hata mesajı çıkar; sıkı kontrol eski kodda düşüyor | `72a2543` |
+| Y1–Y5 | Saha emri, önleyici yatırım, canlı stüdyo ifadeleri kaldırıldı; stüdyo Mod 1 “olay sonrası onarım sırası (hazır plan)”; şehir kartında hava bilgisi kayıtlı ve tarihli | `ff0d6df` |
+| O1 | A02 planda kısmi işaretlendi | bu belgeyle |
+| O2 | Platform özeti, hazırlık kartları, ana sayfa ve öngörü sayıları veriden okunuyor | `e710011` |
+| O3 | Süre azalması için “tasarruf” kullanılmıyor | `ff0d6df` |
+| O4 | Paketsiz şehirde canlı ekip düğmesi gösterilmiyor | `e710011` |
+| O5 | Görünür tüm kaynaklarda yasak ifade taraması | `8bc57c2` |
+| O6 | Eski paket kaydı testi düşürmez, uyarı verir | `565ca66` |
+| O7 | Zorunlu adaylı plan çıktısında alanlar tutarlı | `e6625ec` |
+| D1–D6 | Panel menüsü, Ctrl+P özeti, harita → liste seçimi, MISSING sekmesi işaretli, ölü kod, TimesFM genellemesi | `b32688d` |
+
+Kalan sınır: D03 canlı motorlu sunucuda tekrarlanamadı (bu ortamda Manisa, İstanbul ve València paketleri yok).
+
 ## Kritik
 
 **K1 — D03 geçmiyor; başarısız istekte ekran yanlış şehirde kalıyor.** Panelde Barcelona açıkken Manisa seçilir ve
