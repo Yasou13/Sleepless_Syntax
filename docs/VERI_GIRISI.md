@@ -103,16 +103,56 @@ Birim "senaryo birimi"dir (ör. 1 birim = 1 ekip-gün). Sel maliyeti config'teki
 kuralıyla (etkilenen km) hesaplanır. Kaynak adayları: belediye birim fiyatları, Çevre, Şehircilik ve
 İklim Değişikliği Bakanlığı birim fiyat listeleri (doğrulanmalı). Yoksa config varsayılanları kullanılır.
 
-### `official_facilities.geojson` (opsiyonel) — sıcak hava, sel
-Point özellikleri: `facility_id`, `type` (`hospital` | `cooling_existing`), `name`, `availability`,
-`source`. València'da resmî iklim sığınakları `data/processed/valencia_south/climate_facilities.geojson`
-olarak panele bağlıdır; diğer şehirlerde bu dosyanın otomatik birleştirilmesi henüz yoktur (bkz.
-`reports/FINAL_REPORT.md` açık maddeler).
+### `official_facilities.geojson` (opsiyonel) — sıcak hava, sel, su
+Point özellikleri: `facility_id`, `type` (`hospital` | `cooling_existing` | `cooling_candidate` |
+`water_point_existing` | `water_point_candidate`), `name`, `availability` (observed|assumed|unknown),
+`capacity` (kişi, opsiyonel), `cost_units` (aday için), `source`. Şehir config ile yüklendiğinde
+(`load_city(configs/<city>.yaml)`) **her şehirde** otomatik olarak pakete eklenir ve ağa bağlanır; aynı
+`facility_id` varsa resmî kayıt OSM kaydının yerine geçer. `capacity` verilirse plan sonuçlarında tesis
+doluluğu (`utilization_ratio`) raporlanır; plan kapasiteyi kısıt olarak kullanmaz.
+
+### `urban_heat_grid.geojson` (opsiyonel) — sıcak hava ağırlığı, ısı adası ve ağaçlandırma
+Poligon (veya `cell_id` ile talep hücresine eşleşen) özellikleri: `cell_id` (opsiyonel), `lst_c`
+(yer yüzeyi sıcaklığı, °C), `ndvi` (−1…1), `impervious_pct` (0–100), `elderly_pct` (0–100).
+Öncelik skoru S = wH·H + wG·G + wV·V (H: sıcaklık aşımı, G: yeşil açığı, V: yaşlı oranı/yoğunluk;
+katsayılar config `uhi:` altında `w_heat`, `w_green`, `w_vuln`, `beta_elderly`). Skor °C tahmini değildir. Kaynak önerisi: Landsat 8/9 LST ve
+Sentinel‑2 NDVI (ör. Copernicus / USGS EarthExplorer), TÜİK adrese dayalı yaş dağılımı. Yoksa ısı modülü
+DEGRADED (üniform ağırlık), ağaçlandırma MISSING olur.
+
+### `greening_candidates.geojson` (opsiyonel) — ağaçlandırma / gölgelendirme
+Nokta veya poligon özellikleri: `facility_id`, `intervention` (`tree_corridor` | `shade_structure`),
+`name`, `cost_units`. Yoksa en yüksek öncelikli hücrelerden varsayımsal aday üretilir (DEGRADED).
+Kuraklık riski yüksekse plan, yoğun sulama isteyen türler yerine kuraklığa dayanıklı tür veya
+`shade_structure` önerisini uyarı olarak ekler.
+
+### `flood_depth.tif` (opsiyonel) — sel derinliği
+Tek bantlı raster, metre, herhangi bir CRS. `build_flood_scenario_from_depth(city, tif, vehicle=...)`
+segment orta noktasından derinliği okur: > 0,3 m otomobil için kapalı, > 0,6 m ambulans için kapalı
+(planlama varsayımı), arası yavaş. Derinliği eşiği aşan noktadaki hastaneler devre dışı sayılır.
+Poligon sel alanı (`hazard_flood.geojson`) ile yüksek şiddette köprü/tünel kapatma seçeneği:
+`build_flood_scenario(..., bridge_policy="close_on_high")`.
+
+### `shakemap.geojson` (opsiyonel) — deprem yer sarsıntısı
+USGS ShakeMap benzeri PGA alanı: kontur poligonları veya grid noktaları; özellik `pga_g` (g) veya
+`pga_pctg` / `value` (%g). `load_shakemap()` + `simulate(..., shakemap=...)` ile illüstratif GMPE yerine
+kullanılır. Ek seçenekler: `corr_km` (aynı blok içindeki segmentler ortak sarsıntı payı paylaşır) ve
+`debris=True` (dar sokaklarda — OSM `residential`, `living_street`, `service`, `unclassified` — moloz
+kapanması; kırılganlık varsayımsal).
+
+### OSM su noktası adayları (opsiyonel, config)
+```yaml
+facilities:
+  water_candidate_tags:
+    amenity: [drinking_water, school, community_centre]
+  water_cost_units: 1.0
+```
+`build_city` OSM sorgusuna bu etiketleri ekler ve `water_point_candidate` üretir (varsayımsal; doğrulanmalı).
 
 ## Hangi dosya hangi modülü açar
 | Modül | READY | DEGRADED | MISSING |
 |---|---|---|---|
 | Sel | config `sources.flood` (CEMS) ile üretilmiş senaryo | yalnız `hazard_flood.geojson` | ikisi de yok veya hastane yok |
 | Deprem | `earthquake_scenarios.yaml` + köprü etiketli yollar | senaryo var, köprü yok | senaryo dosyası yok |
-| Sıcak hava | serinleme adayı var | — | aday yok |
+| Sıcak hava | serinleme adayı + `urban_heat_grid.geojson` (hücre ağırlığı) | aday var, ısı ızgarası yok (üniform ağırlık) | aday yok |
+| Isı adası / ağaçlandırma | `urban_heat_grid.geojson` + `greening_candidates.geojson` | ısı ızgarası var, aday dosyası yok (sıcak hücrelerden aday) | ısı ızgarası yok |
 | Kuraklık ve su | yağış + baraj + su noktası adayı | yağış var; baraj veya aday yok | yağış yok (Open-Meteo da erişilemezse) |

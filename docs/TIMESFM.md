@@ -13,7 +13,7 @@ plan, sınamada en iyi çıkan modelle yapılır.
 |---|---|
 | Paket | `timesfm` 3.0.2 (PyPI), Python ≥ 3.10, kod lisansı Apache-2.0 |
 | Varsayılan checkpoint | `google/timesfm-3.0-pytorch` (Hugging Face) |
-| 3.0 ağırlık lisansı | `timesfm-non-commercial-license-v1.0`: **ticari olmayan, üretim dışı kullanım**. Hackathon prototipi için uygun; ticari kullanım için 2.5 ağırlıkları (Apache-2.0) seçilmeli. |
+| 3.0 ağırlık lisansı | `timesfm-non-commercial-license-v1.0`: **ticari olmayan, üretim dışı kullanım**. Kod bu ağırlıkları **yalnız açık bayrakla** yükler (aşağıya bakın); ticari kullanım için 2.5 ağırlıkları (Apache-2.0) seçilmeli. |
 | Çıktı | medyan tahmin + 9 desil (0.1 … 0.9) |
 | API (paket README'si) | `from timesfm3 import TimesFM3Evaluator, ModelConfig` → `predict_batch([seri], horizon=h, return_quantiles=True, use_symmetric_averaging=False)` |
 
@@ -33,9 +33,22 @@ python -c "from timesfm3 import TimesFM3Evaluator, ModelConfig; print('timesfm3 
 Kurulum veya indirme başarısız olursa kod durmaz: `TimesFMForecaster` net bir `TimesFMUnavailable`
 hatası verir, çıktılar baseline ile üretilir ve etiketlenir.
 
-2.5 ağırlıklarını (Apache-2.0) kullanmak isterseniz `resilience/forecast/__init__.py` içindeki
-`TimesFMForecaster(checkpoint=...)` çağrısına 2.5 checkpoint'ini verin; 2.5'in Python API'si farklıdır
-(`timesfm` modülü), adaptörün `_load` kısmının uyarlanması gerekir. Bu yol test edilmedi.
+### Lisans bayrağı ve checkpoint seçimi
+3.0 ağırlıkları ticari olmayan lisanslı olduğu için kod onları kendiliğinden yüklemez. İki yol var:
+
+```yaml
+# configs/<city>.yaml
+forecast:
+  timesfm_allow_noncommercial: true                 # 3.0 ağırlıkları (ticari olmayan, üretim dışı)
+  # ya da Apache-2.0 lisanslı 2.5:
+  # timesfm_checkpoint: google/timesfm-2.5-200m-pytorch
+```
+
+Aynı ayar ortam değişkeniyle de verilir: `RESILIENCE_TIMESFM_ALLOW_NONCOMMERCIAL=1` veya
+`RESILIENCE_TIMESFM_CHECKPOINT=google/timesfm-2.5-200m-pytorch`. Bayrak yoksa 3.0 için net bir
+`TimesFMUnavailable` ("ticari olmayan lisanslı…") verilir ve tahmin baseline modellerle yapılır.
+2.5 için `timesfm.TimesFM_2p5_200M_torch.from_pretrained(...)` yoluna giden ayrı bir adaptör var; bu
+ortamda ağırlık inemediği için **doğrulanmadı**, ilk koşuda kontrol edin.
 
 ## Kodda nerede
 - `resilience/forecast/__init__.py`
@@ -43,7 +56,9 @@ hatası verir, çıktılar baseline ile üretilir ve etiketlenir.
     çıktı `{"point", "quantiles", "dates", "model", "model_version", "kind": "FORECAST", "timesfm_ran"}`.
   - `TimesFMForecaster`, `ClimatologyForecaster` (ayın uzun dönem ortalaması), `SeasonalNaiveForecaster`
     (geçen yılın aynı ayı), `PersistenceSeasonalForecaster` (son değer + aynı mevsimde geçmiş ortalama
-    değişim; baraj gibi kalıcı seriler için).
+    değişim; baraj gibi kalıcı seriler için), `HoltWintersForecaster` (sönümlü trendli toplamsal
+    mevsimsel üstel düzeltme, ETS benzeri; katsayılar küçük bir ızgarada en düşük bir-adım hatasına göre
+    seçilir, sönüm 0,9). Hepsi aynı sınamaya girer; en düşük MAE'li model plana gider.
   - `backtest(...)`, `compare_forecasters(...)`: kayan başlangıçlı sınama.
 - `resilience/hazards/drought.py::drought_status`: yağış ve doluluk için önce sınama, sonra sınamada en
   düşük MAE'yi veren modelle 12 ay tahmin. Seçilen model çıktıda `model` alanındadır.
