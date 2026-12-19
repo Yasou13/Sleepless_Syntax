@@ -43,8 +43,10 @@ def test_dashboard_renders_from_recorded_snapshot_offline(monkeypatch):
     assert metrics["Önce · hastaneye araç erişimi"] == "250 kişi"
     assert metrics["Sel senaryosu sonrası"] == "170 kişi"
     assert metrics["Bütçe planı sonrası"] == "250 kişi"
-    # Isı planı henüz bağlanmadı (Faz 2): orada unknown kalır, uydurma sayı yok
-    assert any(value == "unknown" for value in metrics.values())
+    # Faz 2: ısı sekmesi gerçek plan() (heat) sonucunu okur; unknown kalmaz
+    assert metrics["Mevcut merkezlerle erişim"].endswith("kişi")
+    assert metrics["Aday planı sonrası ağırlıklı kapsama"].endswith("birim")
+    assert not any(value == "unknown" for value in metrics.values())
 
 
 def test_dashboard_budget_change_recomputes_plan(monkeypatch):

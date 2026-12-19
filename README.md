@@ -17,7 +17,7 @@ streamlit run app.py                                        # paket varsa Valèn
 ```
 
 - `RESILIENCE_DATA_MODE`: `auto` (varsayılan; `data/processed/valencia_south/` varsa onu kullanır) veya `fixture`.
-- Arayüzde **Sel erişim planı** sekmesi gerçek `plan()` sonucunu gösterir (önce / sel sonrası / plan sonrası, eşit bütçeli yöntem kıyası). Isı planı henüz arayüze bağlı değildir (`unknown`).
+- Arayüzde **Sel erişim planı** sekmesi gerçek `plan()` sonucunu gösterir (önce / sel sonrası / plan sonrası, eşit bütçeli yöntem kıyası). Isı sekmesi de gerçek `plan()` (heat) sonucunu gösterir; ağırlıklı kapsama kişi sayısı değildir.
 
 ## Karar motoru (kişi 3)
 

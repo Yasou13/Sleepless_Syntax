@@ -9,7 +9,10 @@ from pathlib import Path
 
 from resilience.hazards.heat import build_heat_scenario
 from resilience.optimize import plan
-from resilience.sources.city import load_city
+from dataclasses import replace
+
+from resilience.sources.city import load_city, load_flood_scenario
+from resilience.ui.map_data import flood_deck, map_layers
 from resilience.sources.weather import WeatherDataError, fetch_forecast, fetch_historical_forecast
 from resilience.ui.city_adapter import load_dashboard_city
 from resilience.ui.results import render_results
@@ -94,11 +97,27 @@ def flood_scenario_options(mode: str) -> dict[str, Path]:
 
 @_cache_resource
 def cached_flood_plan(mode: str, scenario_path: str, budget_units: int, threshold_min: int, seed: int) -> dict:
-    """Gerçek Kişi 3 plan() çağrısı; aynı girdiler için sonuç önbellekten gelir."""
+    """Gerçek plan() çağrısı (etkiye dayalı aday listesi + yol grubu); sonuç önbellekten gelir."""
     city = cached_fixture_city() if mode == "fixture" else cached_dashboard_city()[0]
     with open(scenario_path, encoding="utf-8") as stream:
         scenario = json.load(stream)
-    return plan(city, scenario, budget_units, threshold_min * 60, method="greedy", seed=seed)
+    return plan(city, scenario, budget_units, threshold_min * 60, method="greedy", seed=seed, grouping="road")
+
+
+def heat_plan_city(mode: str):
+    """Isı planı için şehir: fixture'da tiny_city, şehir kipinde resmî+OSM birleşik tesislerle paket."""
+    if mode == "fixture":
+        return cached_fixture_city()
+    city, facilities, _ = cached_dashboard_city()
+    return replace(city, facilities=facilities)
+
+
+def flood_map(mode: str, scenario_path: str, result: dict):
+    """Sel alanı, etkilenen yollar, seçilen müdahaleler ve hastaneler için pydeck haritası."""
+    city = cached_fixture_city() if mode == "fixture" else cached_dashboard_city()[0]
+    scenario = load_flood_scenario(scenario_path, city, validate=False)
+    chosen = {seg for gid in result["chosen_ids"] for seg in result.get("intervention_groups", {}).get(gid, [gid])}
+    return flood_deck(map_layers(city, scenario), chosen)
 
 
 def main() -> None:
@@ -196,8 +215,27 @@ def main() -> None:
                           for f in facilities if f.type in {"cooling_existing", "cooling_candidate"}],
                          use_container_width=True, hide_index=True)
         st.caption("Ağırlık gerçek kişi sayısı, sağlık riski veya tahmin doğruluğu değildir. Şehir çapında tek hava girdisi tüm hücrelere eşit uygulanır.")
-        render_access_comparison(st, "Sıcaklık · P1", controls.drive_threshold_min,
-                                 controls.walk_threshold_min, controls.budget_units)
+        heat_result = None
+        heat_threshold_min = FIXTURE_THRESHOLD_MIN if mode == "fixture" else controls.walk_threshold_min
+        if scenario is not None and scenario["candidate_facility_ids"]:
+            try:
+                heat_result = plan(heat_plan_city(mode), scenario, controls.budget_units,
+                                   heat_threshold_min * 60, method="greedy", seed=controls.seed)
+            except Exception as error:
+                st.error(f"Isı planı hesaplanamadı: {error}")
+        if heat_result is None:
+            render_access_comparison(st, "Sıcaklık · P1", controls.drive_threshold_min,
+                                     heat_threshold_min, controls.budget_units)
+        else:
+            render_access_comparison(
+                st, "Sıcaklık · P1", controls.drive_threshold_min, heat_threshold_min, controls.budget_units,
+                values=(heat_result["before"]["accessible_pop_est"],
+                        heat_result["before"]["weighted_accessible_pop_est"],
+                        heat_result["after"]["weighted_accessible_pop_est"]),
+                spent_units=heat_result["spent_units"])
+            st.info("Ağırlıklı kapsama boyutsuz öncelik birimidir, kişi sayısı değildir. "
+                    "Kişi olarak gösterilen yalnız mevcut merkezlere yürüme eşiğinde erişen tahmini nüfustur.")
+            render_results(heat_result, st)
 
     with flood_tab:
         options = flood_scenario_options(mode)
@@ -231,6 +269,18 @@ def main() -> None:
                             flood_result["after"]["accessible_pop_est"]),
                     spent_units=flood_result["spent_units"])
                 render_results(flood_result, st)
+                if flood_result.get("steps"):
+                    st.subheader("Onarım yol haritası (seçim sırası)")
+                    st.dataframe([{"Sıra": s["order"], "Müdahale": s["label"], "Tür": s["type"],
+                                   "Maliyet": s["cost_units"], "Ek erişim (kişi, senaryo)": round(s["gain_pop_est"]),
+                                   "Kümülatif (kişi)": round(s["cumulative_pop_est"])}
+                                  for s in flood_result["steps"]], hide_index=True, use_container_width=True)
+                try:
+                    st.pydeck_chart(flood_map(mode, str(options[scenario_name]), flood_result))
+                    st.caption("Harita: mavi sel alanı (varsa), turuncu yavaş / kırmızı kapalı yol, yeşil plan "
+                               "müdahalesi, beyaz nokta hastane. © OpenStreetMap contributors (ODbL).")
+                except Exception as error:
+                    st.warning(f"Harita çizilemedi: {error}")
         render_layer_legend(st, city_status["official_count"] if city_status else None,
                             city_connected=city is not None)
     with sources_tab:
