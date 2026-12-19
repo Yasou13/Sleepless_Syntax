@@ -248,23 +248,7 @@ def load_water_points(path, city, *, metric_crs: str = "EPSG:3857", snap_max_m: 
     Properties: facility_id, type (water_point_candidate|water_point_existing),
     availability, cost_units, capacity, name, source.
     """
-    from resilience.geo.preprocess import snap_facilities
-    from resilience.schema import Facility, read_json
-
-    out = []
-    for i, feature in enumerate(read_json(path).get("features", [])):
-        props = feature.get("properties") or {}
-        geometry = feature.get("geometry") or {}
-        if geometry.get("type") != "Point":
-            raise ValueError(f"water_points feature {i}: Point geometry required")
-        ftype = props.get("type", "water_point_candidate")
-        if ftype not in {"water_point_candidate", "water_point_existing"}:
-            raise ValueError(f"water_points feature {i}: invalid type {ftype!r}")
-        lon, lat = map(float, geometry["coordinates"][:2])
-        out.append(Facility(str(props.get("facility_id") or f"wp{i + 1}"), ftype, lon, lat, None, None,
-                            props.get("availability", "unknown" if ftype.endswith("candidate") else "assumed"),
-                            props.get("capacity"), props.get("cost_units"), str(props.get("source", "user")),
-                            props.get("name")))
-    snap_facilities(out, {"drive": city.drive, "walk": city.walk},
-                    {"drive": snap_max_m * 2, "walk": snap_max_m}, metric_crs)
-    return out
+    from resilience.sources.city import load_point_facilities
+    return load_point_facilities(path, city, allowed=("water_point_candidate", "water_point_existing"),
+                                 default_type="water_point_candidate", metric_crs=metric_crs,
+                                 snap_max_m=snap_max_m, label="wp")

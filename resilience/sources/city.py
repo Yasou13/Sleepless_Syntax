@@ -228,8 +228,52 @@ def resolve_city_dir(path: str | Path) -> Path:
     return p
 
 
+OFFICIAL_FACILITY_TYPES = ("hospital", "cooling_existing", "cooling_candidate",
+                           "water_point_existing", "water_point_candidate")
+
+
+def load_point_facilities(path: str | Path, city: CityBundle, *, allowed: tuple[str, ...], default_type: str,
+                          metric_crs: str = "EPSG:3857", snap_max_m: float = 300.0,
+                          label: str = "facilities") -> list[Facility]:
+    """Point GeoJSON -> snapped Facility records. Properties: facility_id, type, name,
+    availability, capacity, cost_units, source."""
+    from resilience.geo.preprocess import snap_facilities
+
+    out = []
+    for i, feature in enumerate(read_json(path).get("features", [])):
+        props = feature.get("properties") or {}
+        geometry = feature.get("geometry") or {}
+        if geometry.get("type") != "Point":
+            raise ValueError(f"{label} feature {i}: Point geometry required")
+        ftype = props.get("type", default_type)
+        if ftype not in allowed:
+            raise ValueError(f"{label} feature {i}: invalid type {ftype!r} (allowed: {', '.join(allowed)})")
+        lon, lat = map(float, geometry["coordinates"][:2])
+        out.append(Facility(str(props.get("facility_id") or f"{label}{i + 1}"), ftype, lon, lat, None, None,
+                            props.get("availability", "unknown" if ftype.endswith("candidate") else "assumed"),
+                            props.get("capacity"), props.get("cost_units"), str(props.get("source", "user")),
+                            props.get("name")))
+    if out:
+        snap_facilities(out, {"drive": city.drive, "walk": city.walk},
+                        {"drive": snap_max_m * 2, "walk": snap_max_m}, metric_crs)
+    return out
+
+
+def merge_official_facilities(city: CityBundle, path: str | Path, metric_crs: str = "EPSG:3857") -> CityBundle:
+    """Adds data/inputs/<city>/official_facilities.geojson to the bundle; an official
+    record replaces a bundle facility with the same facility_id."""
+    from dataclasses import replace
+    official = load_point_facilities(path, city, allowed=OFFICIAL_FACILITY_TYPES, default_type="cooling_existing",
+                                     metric_crs=metric_crs, label="official_")
+    ids = {f.facility_id for f in official}
+    return replace(city, facilities=[f for f in city.facilities if f.facility_id not in ids] + official)
+
+
 def load_city(path: str | Path, validate: bool = True) -> CityBundle:
-    """Şehir paketini yükler ve (varsayılan) sözleşmeye göre doğrular."""
+    """Şehir paketini yükler ve (varsayılan) sözleşmeye göre doğrular.
+
+    Config ile çağrılırsa ve inputs dizininde official_facilities.geojson varsa
+    resmî tesisler pakete eklenir (tüm şehirler için)."""
     root = resolve_city_dir(path)
     need = ["manifest.json", "core.geojson", "drive.graphml", "walk.graphml",
             "demand.geojson", "facilities.geojson"]
@@ -245,6 +289,12 @@ def load_city(path: str | Path, validate: bool = True) -> CityBundle:
         core=read_json(root / "core.geojson"),
         root=root,
     )
+    if Path(path).suffix in (".yaml", ".yml"):
+        cfg = load_config(path)
+        inp = Path(cfg["paths"].get("inputs_dir") or Path(cfg["_root"]) / "data" / "inputs" / cfg["city_id"])
+        if (inp / "official_facilities.geojson").exists():
+            city = merge_official_facilities(city, inp / "official_facilities.geojson",
+                                             cfg.get("metric_crs", "EPSG:3857"))
     if validate:
         validate_city(city)
     return city

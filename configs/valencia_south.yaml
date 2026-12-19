@@ -96,6 +96,10 @@ facilities:
   cooling_candidate_tags:
     amenity: [community_centre, library, townhall, social_centre]
   cooling_cost_units: 1.0
+  # Opsiyonel: kuraklıkta geçici su dağıtım noktası adayları (varsayımsal; doğrulanmalı)
+  water_candidate_tags:
+    amenity: [drinking_water, school, community_centre]
+  water_cost_units: 1.0
 
 flood:
   severities: [low, medium, high]

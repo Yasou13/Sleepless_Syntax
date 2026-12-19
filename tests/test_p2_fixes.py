@@ -170,3 +170,30 @@ def test_plans_report_capacity_utilization(grid):
     assert heat["chosen_ids"]
     assert sum(r["assigned_pop_est"] for r in heat["capacity_utilization"]["facilities"]) == pytest.approx(
         heat["after"]["accessible_pop_est"])
+
+
+def test_official_facilities_merged_for_any_city(tmp_path):
+    import shutil
+
+    import yaml
+    inputs = tmp_path / "inputs"
+    shutil.copytree(GRID / "inputs", inputs)
+    (inputs / "official_facilities.geojson").write_text(json.dumps({"type": "FeatureCollection", "features": [
+        {"type": "Feature", "properties": {"facility_id": "OFF_C1", "type": "cooling_existing", "availability": "observed",
+                                           "source": "SYNTHETIC official list"},
+         "geometry": {"type": "Point", "coordinates": [0.03, 0.03]}},
+        {"type": "Feature", "properties": {"facility_id": "H3", "type": "hospital", "name": "replaced"},
+         "geometry": {"type": "Point", "coordinates": [0.025, 0.03]}}]}))
+    cfg = yaml.safe_load((ROOT / "configs" / "grid_city.yaml").read_text())
+    cfg["paths"] = {"processed_dir": str(GRID), "inputs_dir": str(inputs)}
+    (tmp_path / "city.yaml").write_text(yaml.safe_dump(cfg))
+    city = load_city(tmp_path / "city.yaml")
+    by_id = {f.facility_id: f for f in city.facilities}
+    assert by_id["OFF_C1"].type == "cooling_existing" and by_id["OFF_C1"].walk_node_id is not None
+    assert by_id["H3"].name == "replaced" and sum(f.facility_id == "H3" for f in city.facilities) == 1
+    assert len(load_city(GRID).facilities) == len(city.facilities) - 1
+    bad = inputs / "official_facilities.geojson"
+    bad.write_text(json.dumps({"type": "FeatureCollection", "features": [
+        {"type": "Feature", "properties": {"type": "school"}, "geometry": {"type": "Point", "coordinates": [0, 0]}}]}))
+    with pytest.raises(ValueError):
+        load_city(tmp_path / "city.yaml")
