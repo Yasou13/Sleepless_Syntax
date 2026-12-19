@@ -85,6 +85,29 @@
         ]
       },
       {
+        "id": "landsat_c2_l2_urban_heat_grid",
+        "url": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LC09_L2SP_197031_20250815_02_T1",
+        "version": "LC09_L2SP_197031_20250815_02_T1 (2025-08-15T10:30:32Z)",
+        "units": "°C (LST), dimensionless -1..1 (NDVI)",
+        "resolution": "30 m (Landsat TIRS 100 m -> 30 m)",
+        "kind": "OBSERVED",
+        "license": "Public Domain / USGS Landsat Data Policy (STAC collection license: proprietary; https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits)",
+        "sha256": "dc3d22d364f70c488d0b3e9888dc6325bc9ca0ff7e4e791f3faa07ae4db328e3",
+        "status": "downloaded",
+        "limitations": [
+          "LST, uydu geçiş saatindeki yüzey sıcaklığıdır, hava sıcaklığı değildir",
+          "sahne tarihi 14-16 Ağustos 2025 olay gününü temsil etmez",
+          "LST ve NDVI uydu ölçümlerinden geri çıkarılan ürünlerdir; mahalle hava sıcaklığı ölçümü yapılmaz.",
+          "Öncelikli inceleme alanı skoru boyutsuz bir senaryodur; fiziksel müdahale veya sıcaklık düşüşü hesaplanmaz.",
+          "LST, uydu geçiş saatindeki yüzey sıcaklığıdır, hava sıcaklığı değildir.",
+          "Tek uydu geçişi anlık görüntüdür; 14-16 Ağustos 2025 sıcak hava olayının tamamını temsil etmez.",
+          "Landsat TIRS termal bandı 100 m doğal çözünürlüktür; USGS tarafından 30 m'ye yeniden örneklenmiştir.",
+          "Bulut ve gölge maskesi USGS Collection 2 Level-2 QA_PIXEL bitlerine (0..5) dayanır.",
+          "Nüfus kişi/piksel alan oranıyla paylaştırılır. Kısmi nüfus bilinen alt toplamdır.",
+          "Nüfus tamamen eksikse nüfus terimi bütün hücrelerde kullanılmaz."
+        ]
+      },
+      {
         "id": "worldpop_esp_2025_100m_constrained",
         "url": "https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2025/ESP/v1/100m/constrained/esp_pop_2025_CN_100m_R2025A_v1.tif",
         "version": "R2025A v1 alpha, year 2025",
@@ -192,23 +215,6 @@
         "limitations": [
           "OSM proxy tesisler ve senaryo adayları; resmî sığınak değildir."
         ]
-      },
-      {
-        "id": "landsat_c2_l2_urban_heat_grid",
-        "url": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LC09_L2SP_197031_20250815_02_T1",
-        "version": "LC09_L2SP_197031_20250815_02_T1 (2025-08-15T10:30:32Z)",
-        "units": "°C (LST), dimensionless -1..1 (NDVI)",
-        "resolution": "30 m (Landsat TIRS 100 m -> 30 m)",
-        "kind": "OBSERVED",
-        "license": "Public Domain / USGS Landsat Data Policy (STAC collection license: proprietary; https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits)",
-        "sha256": "dc3d22d364f70c488d0b3e9888dc6325bc9ca0ff7e4e791f3faa07ae4db328e3",
-        "status": "downloaded",
-        "limitations": [
-          "LST, uydu geçiş saatindeki yüzey sıcaklığıdır, hava sıcaklığı değildir.",
-          "Tek uydu geçişi anlık görüntüdür; 14-16 Ağustos 2025 sıcak hava olayının tamamını temsil etmez.",
-          "Landsat TIRS termal bandı 100 m doğal çözünürlüktür; USGS tarafından 30 m'ye yeniden örneklenmiştir.",
-          "Bulut ve gölge maskesi USGS Collection 2 Level-2 QA_PIXEL bitlerine (0..5) dayanır."
-        ]
       }
     ],
     "kind": "SCENARIO",
@@ -293,11 +299,20 @@
       "bytes": 451228,
       "sha256": "75ea3a7450c68d16e39f2030bdccaa46f0283b951d8a80eab6be445163608ac4",
       "error": null
+    },
+    "landsat_c2_l2_urban_heat_grid": {
+      "status": "downloaded",
+      "url": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LC09_L2SP_197031_20250815_02_T1",
+      "time_utc": "2026-12-19T12:51:26Z",
+      "http_status": null,
+      "bytes": 729832,
+      "sha256": "dc3d22d364f70c488d0b3e9888dc6325bc9ca0ff7e4e791f3faa07ae4db328e3",
+      "error": null
     }
   },
   "schema_version": "2",
   "city_id": "barcelona_ciutat_vella",
-  "generated_at": "2026-12-19T11:32:51Z",
+  "generated_at": "2026-12-19T13:00:28Z",
   "kind": "SCENARIO",
   "source_kinds": [
     "MODEL_ESTIMATE",
@@ -544,10 +559,16 @@
       "readiness": "READY",
       "reason": null,
       "limitations": [
+        "LST, uydu geçiş saatindeki yüzey sıcaklığıdır, hava sıcaklığı değildir",
+        "sahne tarihi 14-16 Ağustos 2025 olay gününü temsil etmez",
+        "LST ve NDVI uydu ölçümlerinden geri çıkarılan ürünlerdir; mahalle hava sıcaklığı ölçümü yapılmaz.",
+        "Öncelikli inceleme alanı skoru boyutsuz bir senaryodur; fiziksel müdahale veya sıcaklık düşüşü hesaplanmaz.",
         "LST, uydu geçiş saatindeki yüzey sıcaklığıdır, hava sıcaklığı değildir.",
         "Tek uydu geçişi anlık görüntüdür; 14-16 Ağustos 2025 sıcak hava olayının tamamını temsil etmez.",
         "Landsat TIRS termal bandı 100 m doğal çözünürlüktür; USGS tarafından 30 m'ye yeniden örneklenmiştir.",
-        "Bulut ve gölge maskesi USGS Collection 2 Level-2 QA_PIXEL bitlerine (0..5) dayanır."
+        "Bulut ve gölge maskesi USGS Collection 2 Level-2 QA_PIXEL bitlerine (0..5) dayanır.",
+        "Nüfus kişi/piksel alan oranıyla paylaştırılır. Kısmi nüfus bilinen alt toplamdır.",
+        "Nüfus tamamen eksikse nüfus terimi bütün hücrelerde kullanılmaz."
       ]
     }
   ],

@@ -84,6 +84,24 @@ function featureStyle(f, opts) {
   }
   if (p.status === "closed") return STYLE.closed;
   if (p.status === "slow") return STYLE.slow;
+  if (opts.uhiMode) {
+    const v = p[opts.uhiMode];
+    if (v === null || v === undefined) {
+      return { color: "#94a3b8", weight: 0.5, fillColor: "#cbd5e1", fillOpacity: 0.45 };
+    }
+    const st = opts.uhiStats || {};
+    const [lo, hi] = opts.uhiMode === "lst_c" ? [st.lst_min_c, st.lst_max_c]
+      : opts.uhiMode === "ndvi" ? [st.ndvi_min, st.ndvi_max]
+      : [st.priority_min, st.priority_max];
+    const span = (hi !== undefined && lo !== undefined && hi > lo) ? (hi - lo) : 1;
+    const t = Math.max(0, Math.min(1, (v - (lo ?? 0)) / span));
+    if (opts.uhiMode === "ndvi") {
+      const r = Math.round(217 - 196 * t), g = Math.round(160 - 32 * t + 40 * Math.sin(Math.PI * t)), b = Math.round(80 - 19 * t);
+      return { color: "#475569", weight: 0.4, fillColor: `rgb(${r},${Math.min(255, g)},${b})`, fillOpacity: 0.72 };
+    }
+    const r = Math.round(254 - 69 * t), g = Math.round(240 - 212 * t), b = Math.round(138 - 110 * t);
+    return { color: "#475569", weight: 0.4, fillColor: `rgb(${r},${g},${b})`, fillOpacity: 0.72 };
+  }
   if (p.heat_priority !== undefined) {
     const t = p.heat_priority;
     return { stroke: false, fillColor: `rgba(${Math.round(255)},${Math.round(220 - 190 * t)},${Math.round(120 - 110 * t)},0.6)`, fillOpacity: 1 };
@@ -455,6 +473,7 @@ async function pageHeat(main) {
       ["#13294b", "OSM AOI"], ["#2a9d8f", "Mevcut park/bahçe proxy", 1], ["#e9c46a", "Aday nokta", 1],
       ["#6b3fa0", "Önerilen gölge/ağaçlandırma noktası", 1],
       ...Object.entries(accessLabels).map(([k, label]) => [ACCESS_COLOR[k], label, 1])]) });
+    if (state.city.urban_heat_grid_layer) await renderUrbanHeatGrid(main, core);
     return;
   }
   const readiness = await cityJSON("readiness.json");
@@ -486,6 +505,59 @@ async function pageHeat(main) {
     return [{ data: hgrid }, { data: { ...gcand, features: gcand.features.map(f => ({ ...f, properties: { ...f.properties,
       type: chosen.has(f.properties.facility_id) ? "cooling_existing" : "cooling_candidate" } })) } }];
   }, { legend: legend([["rgba(255,60,20,.6)", "Isı önceliği yüksek"], ["rgba(255,210,110,.6)", "Düşük"], ["#2a9d8f", "Planda seçilen alan", 1], ["#e9c46a", "Aday alan", 1]]) });
+}
+
+async function renderUrbanHeatGrid(main, core) {
+  const uhi = await cityJSON(state.city.urban_heat_grid_layer);
+  const prov = uhi.provenance || {};
+  const s = prov.summary || {};
+  const sceneDate = prov.scene_date ? String(prov.scene_date).slice(0, 10) : "unknown";
+  const cloudLabel = prov.cloud_cover_pct !== null && prov.cloud_cover_pct !== undefined ? `%${num1(prov.cloud_cover_pct)}` : "unknown";
+  const lstRange = s.lst_min_c !== null && s.lst_max_c !== null ? `${num1(s.lst_min_c)}–${num1(s.lst_max_c)} °C` : "unknown";
+  const ndviRange = s.ndvi_min !== null && s.ndvi_max !== null ? `${num1(s.ndvi_min)}–${num1(s.ndvi_max)}` : "unknown";
+  const safeLimits = (prov.limitations || []).filter(t => !/sıcaklık düşüşü|önlenen ölüm|dikim noktası/i.test(t));
+  main.insertAdjacentHTML("beforeend", `<section id="uhi-inspection-section">
+    <h3>Öncelikli inceleme alanı (LST &amp; NDVI)</h3>
+    <p>${kindsLine(uhi.source_kinds)} ${badge("READY")}
+      <span class="small muted">Kaynak: ${esc(prov.sensor || "Landsat 9 C2 L2")} / Planetary Computer STAC · Sahne: ${esc(prov.scene_id || "unknown")} (${esc(sceneDate)}) · Çözünürlük: ${esc(prov.resolution || "30 m")} · Izgara: ${num(prov.cell_size_m || 100)} m · Bulut: ${esc(cloudLabel)}</span></p>
+    <div class="grid">
+      ${card("Öncelikli inceleme alanı", `${num(s.ranked_cells)} / ${num(s.cells)} hücre`, "SCENARIO · boyutsuz z-skor")}
+      ${card("Yüzey sıcaklığı (LST)", lstRange, `OBSERVED · medyan ${s.lst_median_c !== null ? num1(s.lst_median_c) + " °C" : "unknown"} · °C`)}
+      ${card("Yeşillik (NDVI)", ndviRange, `OBSERVED · medyan ${s.ndvi_median !== null ? num1(s.ndvi_median) : "unknown"} · −1..1`)}
+      ${card("Sahne tarihi", sceneDate, "anlık uydu geçişi · olay günü değil")}
+    </div>
+    <div class="controls"><label>Harita katmanı <select id="uhi-metric">
+      <option value="priority_score">Öncelikli inceleme alanı skoru (SCENARIO · boyutsuz)</option>
+      <option value="lst_c">Isı dağılımı — LST (°C · OBSERVED)</option>
+      <option value="ndvi">Yeşillik — NDVI (−1..1 · OBSERVED)</option>
+    </select></label></div>
+    <div id="uhi-map" class="map"></div>
+    <div id="uhi-legend"></div>
+    <ul class="tight small">${safeLimits.map(t => `<li>${esc(t)}</li>`).join("")}</ul>
+  </section>`);
+  const draw = () => {
+    const mode = $("#uhi-metric").value;
+    const host = $("#uhi-map");
+    host.innerHTML = "";
+    makeMap(host, [{ data: core }, { data: uhi, uhiMode: mode, uhiStats: s }], state.city.bbox);
+    const items = mode === "lst_c"
+      ? [["#b91c1c", `Yüksek LST (${s.lst_max_c !== null ? num1(s.lst_max_c) : "—"} °C · OBSERVED)`],
+         ["#f97316", "Orta LST (°C)"],
+         ["#fef08a", `Düşük LST (${s.lst_min_c !== null ? num1(s.lst_min_c) : "—"} °C)`],
+         ["#cbd5e1", "Eşik altı / maskeli hücre"]]
+      : mode === "ndvi"
+      ? [["#15803d", `Yüksek NDVI (${s.ndvi_max !== null ? num1(s.ndvi_max) : "—"} · OBSERVED)`],
+         ["#a3e635", "Orta NDVI (−1..1)"],
+         ["#d97706", `Düşük NDVI (${s.ndvi_min !== null ? num1(s.ndvi_min) : "—"})`],
+         ["#cbd5e1", "Eşik altı / maskeli hücre"]]
+      : [["#b91c1c", "Yüksek öncelikli inceleme alanı (SCENARIO · boyutsuz z-skor)"],
+         ["#f97316", "Orta öncelik skoru"],
+         ["#fef08a", "Düşük öncelik skoru"],
+         ["#cbd5e1", "Skor dışı / maskeli hücre"]];
+    $("#uhi-legend").innerHTML = legend([["#13294b", "OSM AOI"], ...items]);
+  };
+  $("#uhi-metric").addEventListener("change", draw);
+  draw();
 }
 
 async function pageDrought(main) {
