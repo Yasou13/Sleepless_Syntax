@@ -11,7 +11,7 @@ import geopandas as gpd
 import pytest
 from shapely.geometry import box
 
-from conftest import ROOT, load_build_module, make_raw_city
+from tests.conftest import ROOT, load_build_module, make_raw_city
 from resilience.schema import read_json
 from resilience.sources.city import flood_scenario_paths, load_city, load_config, load_flood_scenario
 from resilience.ui.map_data import map_layers

@@ -4,7 +4,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from conftest import write_raster
+from tests.conftest import write_raster
 from resilience.schema import ContractError
 from resilience.sources.population import aggregate_population, clip_population, population_cells
 
