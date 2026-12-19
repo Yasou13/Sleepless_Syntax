@@ -365,20 +365,54 @@ class _FloodSearch(_BudgetSearch):
             restore(working, candidate)
         return calculate_access(self.state.scenario_city or self.city, working.graph, "hospital", self.threshold_s)
 
+    def _reverse_adjacency(self):
+        """Static reverse adjacency of the disrupted graph (fastest parallel arc) plus,
+        per candidate, the reverse arcs its restoration adds back. Built once per search."""
+        if getattr(self, "_rev", None) is None:
+            rev = defaultdict(dict)
+            for u, v, data in self.state.graph.edges(data=True):
+                t = float(data["travel_time_s"])
+                if t < rev[v].get(u, math.inf):
+                    rev[v][u] = t
+            self._rev = {node: list(arcs.items()) for node, arcs in rev.items()}
+            self._extra = {}
+            for candidate, edges in self.state._original_edges.items():
+                extra = defaultdict(dict)
+                for u, v, _, data in edges:
+                    t = float(data["travel_time_s"])
+                    if t < extra[v].get(u, math.inf):
+                        extra[v][u] = t
+                self._extra[candidate] = extra
+        return self._rev, self._extra
+
     def objective(self, chosen_ids):
+        """Accessible population after restoring ``chosen_ids``: heap Dijkstra on the
+        static reverse adjacency with the restored arcs added (no graph copy or mutation).
+        Equals calculate_access's accessible_pop_est for the same restoration set."""
+        import heapq
+
         if not chosen_ids:
             return self.state.disrupted["accessible_pop_est"]
-        graph = self.state.graph
-        edges = [edge for candidate in sorted(chosen_ids) for edge in self.state._original_edges[candidate]]
-        saved = _apply_edges_temporarily(graph, edges)
-        try:
-            sources = [node for node in self.sources if node in graph]
-            reached = nx.multi_source_dijkstra_path_length(
-                graph.reverse(copy=False), sources, cutoff=self.threshold_s,
-                weight=_travel_time_weight(graph)) if sources else {}
-        finally:
-            _undo_edges(graph, saved)
-        return _population_sum(self.node_pop[node] for node in sorted(reached) if node in self.node_pop)
+        rev, extra_by_candidate = self._reverse_adjacency()
+        extra = defaultdict(list)
+        for candidate in chosen_ids:
+            for v, arcs in extra_by_candidate[candidate].items():
+                extra[v].extend(arcs.items())
+        cutoff = self.threshold_s
+        dist = {}
+        heap = [(0.0, node) for node in sorted(set(self.sources))]
+        heapq.heapify(heap)
+        while heap:
+            d, node = heapq.heappop(heap)
+            if node in dist:
+                continue
+            dist[node] = d
+            for arcs in (rev.get(node, ()), extra.get(node, ())):
+                for u, t in arcs:
+                    nd = d + t
+                    if nd <= cutoff and u not in dist:
+                        heapq.heappush(heap, (nd, u))
+        return _population_sum(self.node_pop[node] for node in sorted(dist) if node in self.node_pop)
 
 
 def _percentage(numerator, denominator):

@@ -1,0 +1,133 @@
+"""P2: flood depth adapter, bridge policy, earthquake ShakeMap / correlation / debris,
+graph pickle cache (all SYNTHETIC)."""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+from resilience.hazards import earthquake as eqmod
+from resilience.hazards.flood import build_flood_scenario, build_flood_scenario_from_depth
+from resilience.sources import city as city_mod
+from resilience.sources.city import load_city
+from tests.conftest import write_raster
+
+ROOT = Path(__file__).resolve().parents[1]
+GRID = ROOT / "data" / "fixtures" / "grid_city"
+
+
+@pytest.fixture(scope="module")
+def grid():
+    return load_city(GRID)
+
+
+def _depth_tif(tmp_path, depth):
+    # 0.0..0.06 deg box; west strip (lon < 0.019) at `depth` metres, rest dry
+    data = np.zeros((60, 60))
+    data[:, :20] = depth
+    return write_raster(tmp_path / "depth.tif", data, west=-0.001, north=0.0595, res=0.001)
+
+
+def test_depth_adapter_vehicle_thresholds(grid, tmp_path):
+    tif = _depth_tif(tmp_path, 0.4)
+    car = build_flood_scenario_from_depth(grid, tif, vehicle="car")
+    amb = build_flood_scenario_from_depth(grid, tif, vehicle="ambulance")
+    car_closed = {e["physical_segment_id"] for e in car["edge_impacts"] if e["status"] == "closed"}
+    amb_status = {e["status"] for e in amb["edge_impacts"]}
+    assert car_closed, "0.4 m > 0.3 m must close roads for cars"
+    assert amb_status == {"slow"}, "0.4 m < 0.6 m only slows ambulances"
+    # hospitals in the flooded half are disabled for cars, not for ambulances
+    assert car["disabled_facility_ids"] == ["H1", "H2"]
+    assert amb["disabled_facility_ids"] == []
+    # nothing east of the water line is touched
+    for e in car["edge_impacts"]:
+        assert min(grid.drive.nodes[e["u"]]["x"], grid.drive.nodes[e["v"]]["x"]) < 0.0195
+
+
+def test_depth_adapter_rejects_unknown_vehicle(grid, tmp_path):
+    with pytest.raises(Exception):
+        build_flood_scenario_from_depth(grid, _depth_tif(tmp_path, 0.4), vehicle="boat")
+
+
+def test_bridge_policy_close_on_high(grid):
+    hazard = GRID / "inputs" / "hazard_flood.geojson"
+    slow = build_flood_scenario(grid, hazard, "high")
+    close = build_flood_scenario(grid, hazard, "high", bridge_policy="close_on_high")
+    bridges = {d["physical_segment_id"] for *_, d in grid.drive.edges(data=True) if str(d.get("bridge", "")) not in ("", "False", "no", "None")}
+    status = lambda sc: {e["physical_segment_id"]: e["status"] for e in sc["edge_impacts"]}
+    hit = [s for s in status(slow) if s in bridges]
+    assert hit, "fixture flood must touch at least one bridge"
+    assert all(status(slow)[s] == "slow" for s in hit)
+    assert any(status(close)[s] == "closed" for s in hit)
+    # medium severity keeps bridges slow even with the option
+    med = build_flood_scenario(grid, hazard, "medium", bridge_policy="close_on_high")
+    assert all(e["status"] == "slow" for e in med["edge_impacts"] if e["physical_segment_id"] in bridges)
+    with pytest.raises(Exception):
+        build_flood_scenario(grid, hazard, "high", bridge_policy="always")
+
+
+def _eq():
+    return eqmod.load_scenarios(GRID / "inputs" / "earthquake_scenarios.yaml")[0]
+
+
+def _shakemap(tmp_path, pga_pctg):
+    box = [[[-1, -1], [1, -1], [1, 1], [-1, 1], [-1, -1]]]
+    path = tmp_path / "shakemap.geojson"
+    path.write_text(json.dumps({"type": "FeatureCollection", "features": [
+        {"type": "Feature", "properties": {"pga_pctg": pga_pctg}, "geometry": {"type": "Polygon", "coordinates": box}}]}))
+    return eqmod.load_shakemap(path)
+
+
+def test_shakemap_replaces_gmpe(grid, tmp_path):
+    strong = eqmod.simulate(grid, _eq(), realizations=5, shakemap=_shakemap(tmp_path, 90))
+    calm = eqmod.simulate(grid, _eq(), realizations=5, shakemap=_shakemap(tmp_path, 1))
+    assert strong["ground_motion"] == "shakemap"
+    assert {p["median_pga_g"] for p in strong["segment_probabilities"]} == {0.9}
+    closed = lambda sim: sum(e["status"] == "closed" for sc in sim["scenarios"] for e in sc["edge_impacts"])
+    assert closed(strong) > closed(calm)
+    # point grid: nearest point wins; outside every contour and no points -> 0
+    assert eqmod.shakemap_pga({"polygons": [], "points": []}, 0, 0) == 0.0
+
+
+def test_shakemap_requires_pga(tmp_path):
+    path = tmp_path / "bad.geojson"
+    path.write_text(json.dumps({"type": "FeatureCollection", "features": [
+        {"type": "Feature", "properties": {}, "geometry": {"type": "Point", "coordinates": [0, 0]}}]}))
+    with pytest.raises(ValueError):
+        eqmod.load_shakemap(path)
+
+
+def test_correlation_off_keeps_default_sequence(grid):
+    base = eqmod.simulate(grid, _eq(), realizations=4)
+    same = eqmod.simulate(grid, _eq(), realizations=4, corr_km=0.0)
+    corr = eqmod.simulate(grid, _eq(), realizations=4, corr_km=1.0)
+    assert base["scenarios"] == same["scenarios"]
+    assert corr["spatial_correlation_km"] == 1.0
+    assert corr["scenarios"] != base["scenarios"]
+    assert corr["scenarios"] == eqmod.simulate(grid, _eq(), realizations=4, corr_km=1.0)["scenarios"]
+
+
+def test_debris_only_adds_closures(grid, monkeypatch):
+    monkeypatch.setitem(eqmod.DEBRIS, "highways", ("local",))  # synthetic grid names narrow streets "local"
+    base = eqmod.simulate(grid, _eq(), realizations=6)
+    debris = eqmod.simulate(grid, _eq(), realizations=6, debris=True)
+    closed = lambda sim: {(sc["scenario_id"], e["physical_segment_id"]) for sc in sim["scenarios"]
+                          for e in sc["edge_impacts"] if e["status"] == "closed"}
+    assert closed(base) <= closed(debris)
+    assert len(closed(debris)) > len(closed(base))
+
+
+def test_graph_cache_roundtrip(tmp_path, monkeypatch):
+    monkeypatch.setattr(city_mod, "GRAPH_CACHE_MIN_BYTES", 0)
+    monkeypatch.setattr(city_mod, "GRAPH_CACHE_DIR", tmp_path / "cache")
+    monkeypatch.delenv(city_mod.GRAPH_CACHE_ENV, raising=False)
+    first = city_mod.read_graphml(GRID / "drive.graphml")
+    files = list((tmp_path / "cache").glob("*.pkl"))
+    assert len(files) == 1
+    second = city_mod.read_graphml(GRID / "drive.graphml")
+    assert sorted(first.edges(keys=True, data=True)) == sorted(second.edges(keys=True, data=True))
+    assert dict(first.nodes(data=True)) == dict(second.nodes(data=True))
+    monkeypatch.setenv(city_mod.GRAPH_CACHE_ENV, "0")
+    assert city_mod._graph_cache_path(GRID / "drive.graphml") is None

@@ -5,6 +5,7 @@ budget x threshold grid and write slim PlanResults under
 from __future__ import annotations
 
 import json
+import os
 from datetime import date, datetime, timezone
 from pathlib import Path
 from time import perf_counter
@@ -90,6 +91,11 @@ def run_scenarios(config_path: str | Path, out_root: str | Path | None = None, *
     from resilience.optimize import plan
 
     cfg = load_config(config_path)
+    fcfg = cfg.get("forecast") or {}
+    if fcfg.get("timesfm_checkpoint"):
+        os.environ["RESILIENCE_TIMESFM_CHECKPOINT"] = str(fcfg["timesfm_checkpoint"])
+    if fcfg.get("timesfm_allow_noncommercial"):
+        os.environ["RESILIENCE_TIMESFM_ALLOW_NONCOMMERCIAL"] = "1"
     city = load_city(config_path)
     readiness = city_readiness(config_path, city)
     root = Path(out_root or Path(cfg["_root"]) / "reports" / "scenarios") / city.city_id

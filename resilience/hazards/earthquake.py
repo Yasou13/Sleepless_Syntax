@@ -38,6 +38,9 @@ FRAGILITY = {
     "bridge": {"slow": (0.25, 0.6), "closed": (0.45, 0.6)},
     "road": {"slow": (0.60, 0.7), "closed": (1.20, 0.7)},
 }
+# Optional debris blockage of narrow streets (building collapse into the road); ASSUMED median/beta.
+DEBRIS = {"highways": ("residential", "living_street", "service", "unclassified"), "closed": (0.50, 0.6)}
+SHAKEMAP_SIGMA = 0.3  # residual scatter around a ShakeMap/scenario PGA field (ln units), assumed
 _NORMAL = NormalDist()
 
 
@@ -76,6 +79,40 @@ def damage_probabilities(pga_g: float, segment_class: str) -> dict[str, float]:
     return {"closed": p["closed"], "slow": max(0.0, p["slow"] - p["closed"])}
 
 
+def load_shakemap(path: str | Path) -> dict[str, Any]:
+    """ShakeMap-like PGA field (GeoJSON). Polygons (contours) or Points (grid) with
+    ``pga_g`` (g) or ``pga_pctg`` / ``value`` (%g, USGS contour convention)."""
+    from shapely.geometry import shape
+
+    from resilience.schema import read_json
+    polys, points = [], []
+    for i, f in enumerate(read_json(path).get("features", [])):
+        p = f.get("properties") or {}
+        if p.get("pga_g") is not None:
+            pga = float(p["pga_g"])
+        elif p.get("pga_pctg", p.get("value")) is not None:
+            pga = float(p.get("pga_pctg", p.get("value"))) / 100
+        else:
+            raise ValueError(f"shakemap feature {i}: pga_g, pga_pctg or value required")
+        geom = shape(f["geometry"])
+        (points if geom.geom_type == "Point" else polys).append((geom, pga))
+    if not polys and not points:
+        raise ValueError("shakemap has no features")
+    return {"polygons": polys, "points": points, "source": Path(path).name}
+
+
+def shakemap_pga(shakemap: dict[str, Any], lon: float, lat: float) -> float:
+    """Highest contour containing the point, else nearest grid point, else 0 (outside the field)."""
+    from shapely.geometry import Point
+    pt = Point(lon, lat)
+    inside = [pga for geom, pga in shakemap["polygons"] if geom.covers(pt)]
+    if inside:
+        return max(inside)
+    if shakemap["points"]:
+        return min(shakemap["points"], key=lambda gp: gp[0].distance(pt))[1]
+    return 0.0
+
+
 def _segments(graph):
     """physical_segment_id -> (midpoint lon/lat, class, edges)."""
     segs: dict[str, dict[str, Any]] = {}
@@ -89,31 +126,57 @@ def _segments(graph):
         xs, ys = zip(*seg.pop("pts"))
         seg["lon"], seg["lat"] = fmean(xs), fmean(ys)
         seg["cls"] = "bridge" if seg["bridge"] else "road"
+    for u, v, k, d in graph.edges(keys=True, data=True):
+        segs[d["physical_segment_id"]].setdefault("highway", str(d.get("highway", "")))
     return segs
 
 
 def simulate(city, eq: dict[str, Any], *, realizations: int = 30, seed: int = 42, network: str = "drive",
              include_roads: bool = True, bridge_cost: float = 5.0, road_cost: float = 1.0,
-             slow_multiplier: float = 2.0) -> dict[str, Any]:
+             slow_multiplier: float = 2.0, shakemap: dict[str, Any] | None = None, corr_km: float = 0.0,
+             debris: bool = False) -> dict[str, Any]:
     """Seeded Monte Carlo: per realization a flood-format scenario with
-    ``hazard_type: "earthquake"``; plus per-segment closure probability."""
+    ``hazard_type: "earthquake"``; plus per-segment closure probability.
+
+    shakemap: if given, its PGA field replaces the illustrative GMPE median.
+    corr_km > 0: spatially correlated within-event term (segments in the same
+    corr_km x corr_km block share half of the variance; separate seeded RNG).
+    debris: narrow streets can also be closed by debris (assumed fragility)."""
     graph = city.graph(network)
     segs = _segments(graph)
     rng = random.Random(seed)
     order = sorted(segs)
-    base_pga = {s: median_pga_g(eq["magnitude"], _haversine_km(eq["lon"], eq["lat"], segs[s]["lon"],
-                                                               segs[s]["lat"]), eq["depth_km"]) for s in order}
+    if shakemap is not None:
+        base_pga = {s: shakemap_pga(shakemap, segs[s]["lon"], segs[s]["lat"]) for s in order}
+    else:
+        base_pga = {s: median_pga_g(eq["magnitude"], _haversine_km(eq["lon"], eq["lat"], segs[s]["lon"],
+                                                                   segs[s]["lat"]), eq["depth_km"]) for s in order}
+    sigma = SHAKEMAP_SIGMA if shakemap is not None else GMPE["sigma"]
+    block_rng = random.Random(seed + 1_000_003)
+    block_of = {}
+    if corr_km > 0:
+        deg = corr_km / 111.0
+        block_of = {s: (math.floor(segs[s]["lon"] / deg), math.floor(segs[s]["lat"] / deg)) for s in order}
     closed_count = {s: 0 for s in order}
     scenarios = []
     for r in range(realizations):
-        event_term = rng.gauss(0, GMPE["sigma"] * 0.5)
+        event_term = rng.gauss(0, sigma * 0.5)
+        blocks = {b: block_rng.gauss(0, 1) for b in sorted(set(block_of.values()))}
         impacts = []
         for s in order:
             seg = segs[s]
             if seg["cls"] == "road" and not include_roads:
                 continue
-            pga = base_pga[s] * math.exp(event_term + rng.gauss(0, GMPE["sigma"] * 0.866))
+            within = rng.gauss(0, 1)
+            if block_of:
+                within = math.sqrt(0.5) * blocks[block_of[s]] + math.sqrt(0.5) * within
+            pga = base_pga[s] * math.exp(event_term + sigma * 0.866 * within)
             p = damage_probabilities(pga, seg["cls"])
+            if debris and seg["cls"] == "road" and seg["highway"] in DEBRIS["highways"]:
+                median, beta = DEBRIS["closed"]
+                p_debris = _NORMAL.cdf(math.log(max(pga, 1e-6) / median) / beta)
+                closed = 1 - (1 - p["closed"]) * (1 - p_debris)
+                p = {"closed": closed, "slow": max(0.0, p["slow"] - (closed - p["closed"]))}
             u = rng.random()
             status = "closed" if u < p["closed"] else "slow" if u < p["closed"] + p["slow"] else None
             if status is None:
@@ -140,7 +203,9 @@ def simulate(city, eq: dict[str, Any], *, realizations: int = 30, seed: int = 42
              "lon": round(segs[s]["lon"], 5), "lat": round(segs[s]["lat"], 5)}
             for s in order if closed_count[s] > 0 or segs[s]["cls"] == "bridge"]
     return {"kind": "SCENARIO", "scenario": eq, "realizations": realizations, "seed": seed,
-            "gmpe": GMPE, "fragility": {k: {s: list(v) for s, v in c.items()} for k, c in FRAGILITY.items()},
+            "gmpe": GMPE if shakemap is None else {**GMPE, "status": f"ShakeMap alanı kullanıldı ({shakemap['source']})"},
+            "ground_motion": "shakemap" if shakemap is not None else "illustrative_gmpe",
+            "spatial_correlation_km": corr_km, "debris": debris, "fragility": {k: {s: list(v) for s, v in c.items()} for k, c in FRAGILITY.items()},
             "segment_probabilities": prob, "scenarios": scenarios}
 
 

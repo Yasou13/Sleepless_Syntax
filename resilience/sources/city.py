@@ -34,12 +34,48 @@ _FLOAT_EDGE_ATTRS = ("length_m", "travel_time_s")
 # --------------------------------------------------------------------------- #
 # GraphML
 # --------------------------------------------------------------------------- #
+GRAPH_CACHE_ENV = "RESILIENCE_GRAPH_CACHE"   # "0" kapatır
+GRAPH_CACHE_MIN_BYTES = 2_000_000
+GRAPH_CACHE_DIR = Path(__file__).resolve().parents[2] / "data" / "cache" / "graphs"
+
+
+def _graph_cache_path(path: Path) -> Path | None:
+    """data/cache/graphs/<ad>-<boyut>-<mtime>.pkl; yalnız büyük dosyalarda ve env kapalı değilse."""
+    import os
+    if os.environ.get(GRAPH_CACHE_ENV, "1") == "0":
+        return None
+    st = path.stat()
+    if st.st_size < GRAPH_CACHE_MIN_BYTES:
+        return None
+    key = f"{path.parent.name}-{path.stem}-{st.st_size}-{int(st.st_mtime)}"
+    return GRAPH_CACHE_DIR / f"{key}.pkl"
+
+
 def read_graphml(path: str | Path) -> nx.MultiDiGraph:
     """GraphML'i yönlü MultiDiGraph olarak okur; ID/key string, sayısal alanlar float.
 
     OSMnx'in save_graphml çıktısı tüm alanları string yazar; burada sözleşme
-    alanları normalize edilir.
+    alanları normalize edilir. Büyük dosyalar için normalize edilmiş graf
+    data/cache/graphs/ altında pickle olarak önbelleğe alınır (dosya boyutu +
+    değişiklik zamanı anahtarlı; yalnız bu programın yazdığı dosya okunur).
     """
+    import pickle
+    path = Path(path)
+    cache = _graph_cache_path(path)
+    if cache is not None and cache.exists():
+        with cache.open("rb") as stream:
+            return pickle.load(stream)
+    G = _read_graphml_uncached(path)
+    if cache is not None:
+        cache.parent.mkdir(parents=True, exist_ok=True)
+        tmp = cache.with_suffix(".tmp")
+        with tmp.open("wb") as stream:
+            pickle.dump(G, stream, protocol=pickle.HIGHEST_PROTOCOL)
+        tmp.replace(cache)
+    return G
+
+
+def _read_graphml_uncached(path: Path) -> nx.MultiDiGraph:
     G = nx.read_graphml(path, node_type=str, edge_key_type=str, force_multigraph=True)
     if not G.is_directed():
         raise ContractError(f"{path}: yönlü graf bekleniyor")
