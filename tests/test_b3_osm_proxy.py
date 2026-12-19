@@ -87,11 +87,18 @@ def test_real_proxy_export_matches_audited_core_population_and_plans():
     assert all(core.buffer(.00001).covers(shape(f["geometry"])) for f in facilities)
     assert all(f["properties"]["source"] == "OSM_proxy" for f in facilities)
     assert {f["properties"]["kind"] for f in facilities} == {"OBSERVED", "SCENARIO"}
-    for result, plan in zip(results["plans"], plans["plans"]):
+    u4 = plans.get("u4_weighted_comparison")
+    for idx, (result, plan) in enumerate(zip(results["plans"], plans["plans"])):
         key = f'{result["threshold_s"]/60:g}|{result["budget_units"]:g}'
         gained = sum(f["properties"]["pop_est"] for f in coverage if f["properties"]["access_by_plan"][key] == "gained")
-        assert gained == pytest.approx(result["gain_pop_est"], abs=1e-6)
-        assert plan["after"]["accessible_pop_est"] == result["after_accessible_pop_est"]
+        if u4:
+            comp = u4["plan_comparisons"][idx]
+            assert comp["plan_a_uniform"]["after_accessible_pop_est"] if "after_accessible_pop_est" in comp["plan_a_uniform"] else comp["plan_a_uniform"]["accessible_pop_est"] == pytest.approx(result["after_accessible_pop_est"])
+            assert gained == pytest.approx(comp["plan_b_heat_weighted"]["gain_pop_est"], abs=1e-6)
+            assert plan["after"]["accessible_pop_est"] == pytest.approx(comp["plan_b_heat_weighted"]["accessible_pop_est"])
+        else:
+            assert gained == pytest.approx(result["gain_pop_est"], abs=1e-6)
+            assert plan["after"]["accessible_pop_est"] == result["after_accessible_pop_est"]
     assert {3, 5} <= {len(r["chosen_ids"]) for r in results["plans"] if r["threshold_s"] == 300}
     assert not (DATA / "scenarios/heat/heat/forecast.json").exists()
     assert read_json(DATA / "heat_context.json")["health_context"] == read_json(REPORTS / "heat_card.json")["health_context"]

@@ -213,3 +213,42 @@ def test_barcelona_u4_report_and_separate_web_export_strict_and_clean():
     for p in list(export_root.rglob("*.json")) + list(export_root.rglob("*.geojson")):
         assert p.stat().st_size <= MAX_BYTES, p.name
         dumps_strict(read_json(p))
+
+
+def test_barcelona_common_web_export_and_app_js_u4_integration():
+    import re
+
+    web_bcn = ROOT / "web" / "public" / "data" / "barcelona_ciutat_vella"
+    plans_doc = read_json(web_bcn / "scenarios" / "heat" / "heat" / "plans.json")
+    assert "u4_weighted_comparison" in plans_doc
+    u4 = plans_doc["u4_weighted_comparison"]
+    assert u4["weighting_mode"] == "heat_weighted"
+    assert u4["status"] == "DEGRADED"
+    assert len(u4["plan_comparisons"]) == len(plans_doc["plans"])
+    assert len(u4["sensitivity"]) >= 1
+    for p in list(web_bcn.rglob("*.json")) + list(web_bcn.rglob("*.geojson")):
+        assert p.stat().st_size <= MAX_BYTES, p.name
+        dumps_strict(read_json(p))
+
+    readiness = read_json(web_bcn / "readiness.json")
+    assert readiness["modules"]["heat"]["status"] == "DEGRADED"
+    assert readiness["modules"]["heat"]["weighting"] == "heat_weighted"
+    assert "Isı ağırlıklı (SCENARIO)" in readiness["modules"]["heat"]["reason"]
+
+    js = (ROOT / "web" / "app.js").read_text(encoding="utf-8")
+    assert "Isı ağırlıklı (SCENARIO, birimsiz) · DEGRADED (OSM proxy)" in js
+    match = re.search(r"function u4ComparisonHtml\(.*?\n\}\n", js, flags=re.S)
+    assert match, "u4ComparisonHtml fonksiyonu web/app.js içinde bulunamadı"
+    block = match.group(0)
+    for required in (
+        "Yalnız Nüfus (Plan A) vs. Isı Ağırlıklı (Plan B) Karşılaştırma ve Duyarlılık",
+        "Yüzey ısısı ve yeşillik eksikliği yüksek alanlara öncelik veren senaryo",
+        "Ortak aday sayısı",
+        "Değişen adaylar",
+        "Duyarlılık",
+        "flagged_demand_fraction",
+    ):
+        assert required in block, required
+    lower = block.lower()
+    for forbidden in ("kurak", "ısı adası riskini azalttık", "hayat kurtarır", "önlenen ölüm", "kurtarılan kişi"):
+        assert forbidden not in lower, forbidden
