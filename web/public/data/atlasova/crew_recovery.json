@@ -186,16 +186,17 @@
     },
     "repair_crew_hours": 2.23,
     "inspection_crew_hours": 0.5,
-    "estimated_dispatch_cost": 1179.0,
+    "estimated_dispatch_cost": null,
     "reconnected_pop_est": 10039.0,
     "recovery_pct": 100.0,
-    "cost_per_1000_reconnected": 117.5,
+    "cost_per_1000_reconnected": null,
     "person_minutes_saved_est": 165.6,
     "hours_to_80pct_recovery": 2.23,
     "efficiency_vs_random_x": null,
     "efficiency_vs_cheapest_x": null,
     "estimated_budget_saving_pct": null,
-    "note": "Birim ekip-saat ve mobilizasyon tarifeleri belediye planlama varsayımıdır; kurum tarifesine göre düzenlenebilir. Fiziksel erişim ve süre tasarrufu doğrudan ağ modelinden gelir."
+    "note": "Doğrulanmış belediye tarifesi yok; sonuç planlama birimi, ekip-saat ve kişi olarak verilir. Para tutarı yalnız kurum kendi tarifesini girdiğinde hesaplanır. Eşdeğer tasarruf iddiası yapılmaz.",
+    "tariff_status": "UNVERIFIED"
   },
   "city_id": "atlasova",
   "generated_at": "2026-12-19T16:00:29+00:00"

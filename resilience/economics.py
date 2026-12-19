@@ -5,9 +5,12 @@ person-minutes, crew-hours, and algorithm baseline comparisons) into editable
 planning cost & ROI indicators for municipal crisis desks and CAPEX/OPEX
 planning.
 
-All unit financial rates are explicit PLANNING_ASSUMPTION defaults that users
-can override to match local municipal tariffs (e.g., EUR or TRY per crew-hour).
-No observed financial loss or value-of-life claim is made.
+No verified municipal tariff exists in this repository, so by default no money
+amount and no "equivalent savings" figure is produced: results are reported in
+planning units (budget units, crew-hours, people). A currency cost is computed
+only when the caller supplies its own tariff (``tariff_status="USER_SUPPLIED"``).
+DEFAULT_RATES are kept only as a reference table for the UI and are never applied
+silently. No observed financial loss or value-of-life claim is made.
 """
 from __future__ import annotations
 
@@ -56,6 +59,7 @@ def estimate_plan_economics(
     """Compute transparent cost-efficiency and baseline advantage metrics."""
     cur = (currency or default_currency_for_city(city_id)).upper()
     rates = dict(DEFAULT_RATES.get(cur, DEFAULT_RATES["EUR"]))
+    user_tariff = any(v is not None and v > 0 for v in (repair_crew_hour_cost, inspection_crew_hour_cost, budget_unit_cost))
     if repair_crew_hour_cost is not None and repair_crew_hour_cost > 0:
         rates["repair_crew_hour"] = float(repair_crew_hour_cost)
     if inspection_crew_hour_cost is not None and inspection_crew_hour_cost > 0:
@@ -95,7 +99,11 @@ def estimate_plan_economics(
         effective_gain = gain
         person_minutes_saved = 0.0
 
-    cost_per_1000 = round(dispatch_cost / (effective_gain / 1000.0), 1) if effective_gain > 0 else None
+    if not user_tariff:
+        dispatch_cost = None
+    cost_per_1000 = (round(dispatch_cost / (effective_gain / 1000.0), 1)
+                     if dispatch_cost is not None and effective_gain > 0 else None)
+    gain_per_unit = round(effective_gain / float(spent_units), 1) if spent_units and float(spent_units) > 0 else None
 
     # Compare against baseline methods (random / cheapest) from plan() output.
     comp_map: dict[str, Any] = {}
@@ -111,12 +119,9 @@ def estimate_plan_economics(
     vs_random_x = round(gain / random_gain, 2) if (gain > 0 and random_gain is not None and random_gain > 0) else None
     vs_cheapest_x = round(gain / cheapest_gain, 2) if (gain > 0 and cheapest_gain is not None and cheapest_gain > 0) else None
 
-    # Equivalent budget savings vs random dispatch to reach the same reconnection.
+    # An "equivalent budget saving" needs the budget at which random reaches the same
+    # access; that is not measured here, so no saving percentage is reported.
     est_efficiency_saving_pct = None
-    if vs_random_x is not None and vs_random_x > 1.0:
-        est_efficiency_saving_pct = round((1.0 - 1.0 / vs_random_x) * 100.0, 1)
-    elif gain > 0 and random_gain == 0:
-        est_efficiency_saving_pct = 95.0
 
     # Hours to 80% of shift recovery (if crew timeline exists).
     hours_to_80pct = None
@@ -132,6 +137,9 @@ def estimate_plan_economics(
 
     return {
         "kind": "PLANNING_ASSUMPTION",
+        "tariff_status": "USER_SUPPLIED" if user_tariff else "UNVERIFIED",
+        "spent_planning_units": round(float(spent_units or 0.0), 2),
+        "gain_per_planning_unit": gain_per_unit,
         "currency": rates["currency"],
         "symbol": rates["symbol"],
         "cost_basis": cost_basis,
@@ -143,7 +151,7 @@ def estimate_plan_economics(
         },
         "repair_crew_hours": round(repair_h, 2),
         "inspection_crew_hours": round(inspect_h, 2),
-        "estimated_dispatch_cost": round(dispatch_cost, 0),
+        "estimated_dispatch_cost": round(dispatch_cost, 0) if dispatch_cost is not None else None,
         "reconnected_pop_est": round(effective_gain, 1),
         "recovery_pct": recovery_pct,
         "cost_per_1000_reconnected": cost_per_1000,
@@ -153,8 +161,8 @@ def estimate_plan_economics(
         "efficiency_vs_cheapest_x": vs_cheapest_x,
         "estimated_budget_saving_pct": est_efficiency_saving_pct,
         "note": (
-            "Birim ekip-saat ve mobilizasyon tarifeleri belediye planlama varsayımıdır; "
-            "kurum tarifesine göre düzenlenebilir. Fiziksel erişim ve süre tasarrufu doğrudan ağ modelinden gelir."
+            "Doğrulanmış belediye tarifesi yok; sonuç planlama birimi, ekip-saat ve kişi olarak verilir. "
+            "Para tutarı yalnız kurum kendi tarifesini girdiğinde hesaplanır. Eşdeğer tasarruf iddiası yapılmaz."
         ),
     }
 

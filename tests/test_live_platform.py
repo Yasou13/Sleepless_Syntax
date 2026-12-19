@@ -82,8 +82,17 @@ def test_economics_estimator_and_currencies():
     assert ec["currency"] == "EUR"
     assert ec["recovery_pct"] == 80.0
     assert ec["efficiency_vs_random_x"] == 4.0
-    assert ec["estimated_budget_saving_pct"] == 75.0
-    assert ec["cost_per_1000_reconnected"] == 600.0
+    # B03: no verified tariff -> no money amount and no "equivalent saving" claim.
+    assert ec["tariff_status"] == "UNVERIFIED"
+    assert ec["estimated_budget_saving_pct"] is None
+    assert ec["estimated_dispatch_cost"] is None and ec["cost_per_1000_reconnected"] is None
+    assert ec["gain_per_planning_unit"] == 2000.0
+    ec2 = estimate_plan_economics(city_id="valencia_south", gain_pop=10000, loss_pop=12500, spent_units=5,
+                                  step_count=3, comparisons={"random": {"gain_accessible_pop_est": 0}},
+                                  budget_unit_cost=1200)
+    assert ec2["tariff_status"] == "USER_SUPPLIED"
+    assert ec2["cost_per_1000_reconnected"] == 600.0
+    assert ec2["estimated_budget_saving_pct"] is None
 
 
 def test_crew_allocation_and_atlasova_crew_recovery():
@@ -98,7 +107,8 @@ def test_crew_allocation_and_atlasova_crew_recovery():
     assert res["work_package_count"] >= 2
     assert res["reconnected_population_est"] > 0
     assert res["makespan_h"] <= 8.0
-    assert res["economics"]["estimated_dispatch_cost"] > 0
+    assert res["economics"]["estimated_dispatch_cost"] is None
+    assert res["economics"]["tariff_status"] == "UNVERIFIED"
 
 
 def test_telemetry_alert_evaluation_and_snapshot():
@@ -151,7 +161,8 @@ def test_live_server_endpoints_end_to_end():
     p1 = json.loads(body)
     assert p1["mode"] == "live"
     assert p1["gain_pop_est"] > 9000
-    assert p1["economics"]["estimated_dispatch_cost"] > 0
+    assert p1["economics"]["tariff_status"] == "UNVERIFIED"
+    assert p1["economics"]["estimated_dispatch_cost"] is None
 
     # Pre-hardening ATL-S001 and ATL-S002 drops flood access loss to 0 and reports +10,039 protected!
     code, _, body = _asgi_request("POST", "/api/plan/live", {
@@ -163,6 +174,11 @@ def test_live_server_endpoints_end_to_end():
     assert p2["loss_pop_est"] == 0.0
     assert p2["unmitigated_loss_pop_est"] > 9000
     assert p2["mitigation_protected_pop_est"] > 9000
+    # B02: existing protection is not spending; new investment effect is zero.
+    assert p2["existing_protection"]["protected_pop_est"] > 9000
+    assert p2["existing_protection"]["spent_units"] == 0.0
+    assert p2["new_investment"] == {**p2["new_investment"], "spent_units": 0.0, "effect_pop_est": 0.0}
+    assert p2["economics"]["spent_planning_units"] == p2["spent_units"]
 
     # Live crew scheduling on Atlasova
     code, _, body = _asgi_request("POST", "/api/crew/live", {
@@ -188,6 +204,7 @@ def test_live_server_endpoints_end_to_end():
     })
     assert code == 200 and "text/csv" in hdrs.get("content-type", "")
     assert "Ekip 1" in csv_bytes.decode("utf-8")
+    assert "TATBIKAT TASLAGI" in csv_bytes.decode("utf-8").splitlines()[0]  # B11
 
     code, hdrs, gj_bytes = _asgi_request("POST", "/api/dispatch/export", {
         "format": "geojson", "city_id": "atlasova", "hazard": "flood",
@@ -196,6 +213,7 @@ def test_live_server_endpoints_end_to_end():
     assert code == 200 and "geo+json" in hdrs.get("content-type", "")
     gj = json.loads(gj_bytes)
     assert gj["type"] == "FeatureCollection" and len(gj["features"]) >= 1
+    assert gj["metadata"]["status"] == "DRILL_DRAFT"  # B11
 
     # Preparedness API & TimesFM 2.5 integration
     code, _, prep_bytes = _asgi_request("GET", "/api/preparedness")
@@ -228,3 +246,17 @@ def test_ongoru_page_and_preparedness_brief():
         subprocess.run(["node", "--check", str(ROOT / "web" / "ongoru.js")], check=True)
         subprocess.run(["node", "--check", str(ROOT / "web" / "studio.js")], check=True)
 
+
+
+def test_b10_missing_city_package_has_no_live_ops():
+    """B10: a city without its network package is listed as missing and refuses live ops."""
+    from resilience.server import city_package_ready
+    code, _, body = _asgi_request("GET", "/api/health")
+    health = json.loads(body)
+    missing = set(health["missing_package_cities"])
+    assert "atlasova" in health["live_cities"] and "atlasova" not in missing
+    for cid in missing:
+        assert not city_package_ready(cid)
+        code, _, body = _asgi_request("POST", "/api/plan/live", {"city_id": cid, "hazard": "earthquake", "budget": 5,
+                                                                 "threshold_min": 30})
+        assert code == 409 and json.loads(body)["code"] == "package_missing"
