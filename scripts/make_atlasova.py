@@ -53,6 +53,7 @@ def write_atlasova(out: Path = DEFAULT_OUT, n: int = atlasova.N_DEFAULT, seed: i
     write_json(atlasova.districts_geojson(n), inputs / "districts.geojson")
     write_json(atlasova.urban_heat_grid(city, n), inputs / "urban_heat_grid.geojson")
     write_json(atlasova.greening_candidates(n), inputs / "greening_candidates.geojson")
+    _write_csv(atlasova.COST_TABLE_ROWS, inputs / "intervention_costs.csv")
     (inputs / "earthquake_scenarios.yaml").write_text(
         "# Atlasova SYNTHETIC 'olursa' deprem senaryoları (A3); deprem tahmini değildir.\n"
         + yaml.safe_dump({"scenarios": atlasova.earthquake_scenarios(n)}, allow_unicode=True, sort_keys=False),

@@ -33,13 +33,41 @@ N_DEFAULT = 20
 RIVER_COL = 10
 CANAL_ROW = 10  # east-bank canal between row 9 and row 10
 
-# Stable shared entity IDs across all Atlasova hazards (§3.1)
-SEG_BRIDGE_KUZEY = "atl_bridge_kuzey"
-SEG_OVA_YAKLASIM = "atl_ova_yaklasim"
-SEG_BRIDGE_GUNEY = "atl_bridge_guney"
-HOSP_MERKEZ = "ATL_HOSP_MERKEZ"
-HOSP_YENI = "ATL_HOSP_YENI"
-HOSP_OVA = "ATL_HOSP_OVA"
+# Stable neutral entity IDs across all Atlasova hazards (D2: no semantic leakage in IDs;
+# readable names live in edge/facility `name` and step `label`).
+SEG_BRIDGE_KUZEY = "ATL-S001"
+SEG_OVA_YAKLASIM = "ATL-S002"
+SEG_BRIDGE_GUNEY = "ATL-S003"
+HOSP_MERKEZ = "ATL-H001"
+HOSP_YENI = "ATL-H002"
+HOSP_OVA = "ATL-H003"
+
+# Documented synthetic intervention cost table (SYNTHETIC; D2)
+COST_BRIDGE = 3.0
+COST_APPROACH = 1.0
+COST_STREET = 1.0
+COST_HOSP_TEMP = 4.0
+
+COST_TABLE_ROWS = [
+    {"intervention_type": "bridge", "label": "Köprü onarımı / geçiş açma", "cost_units": COST_BRIDGE,
+     "kind": "SYNTHETIC", "rationale": "Yapısal kontrol ve ağır ekipman gerektiren nehir geçidi (Kuzey/Güney Köprüsü)."},
+    {"intervention_type": "approach_road", "label": "Ana yaklaşım / bağlantı yolu", "cost_units": COST_APPROACH,
+     "kind": "SYNTHETIC", "rationale": "Köprüye bağlanan tek şeritli yaklaşım kesimi (seri darboğaz parçası)."},
+    {"intervention_type": "road_segment", "label": "Mahalle / ova içi sokak", "cost_units": COST_STREET,
+     "kind": "SYNTHETIC", "rationale": "Standart tahliye / enkaz temizliği gerektiren iç yol segmenti."},
+    {"intervention_type": "hospital_temp_access", "label": "Hastane geçici erişim düzenlemesi", "cost_units": COST_HOSP_TEMP,
+     "kind": "SYNTHETIC", "rationale": "Yalnız maliyet kataloğu referansı; bu senaryo optimizasyonunda uygulanmaz."},
+    {"intervention_type": "cooling_center", "label": "Serinleme merkezi adayı", "cost_units": 1.0,
+     "kind": "SYNTHETIC", "rationale": "Standart kamu binası açma 1 birim; büyük salon 2 birim."},
+    {"intervention_type": "water_point", "label": "Geçici su dağıtım noktası", "cost_units": 1.0,
+     "kind": "SYNTHETIC", "rationale": "Mobil tanker / çeşme noktası 1 birim; depo destekli nokta 2 birim."},
+    {"intervention_type": "greening", "label": "Gölgelik / ağaçlandırma koridoru", "cost_units": 1.0,
+     "kind": "SYNTHETIC", "rationale": "Gölgelik 1 birim; uzun ağaç koridoru 2 birim."},
+]
+COST_TABLE_NOTE = (
+    "Sentetik maliyet tablosu (SYNTHETIC): köprü 3 birim, yaklaşım yolu 1 birim (seri çift 3+1=4), "
+    "mahalle sokağı 1 birim, hastane geçici erişim düzenlemesi 4 birim (katalog referansı)."
+)
 
 
 def _xy(row: int, col: int) -> tuple[float, float]:
@@ -85,6 +113,7 @@ def build_atlasova(n: int = N_DEFAULT, *, seed: int = 101) -> CityBundle:
                 x, y = _xy(r, c)
                 G.add_node(f"n{r}_{c}", x=x, y=y)
 
+        seg_counter = 100
         for r in range(n):
             for c in range(n):
                 # Bridgehead node n5_10 is strictly a 2-neighbour serial link (n5_9 <-> n5_10 <-> n5_11)
@@ -111,7 +140,9 @@ def build_atlasova(n: int = N_DEFAULT, *, seed: int = 101) -> CityBundle:
                         else:
                             old_center = (5 <= c <= RIVER_COL - 2 and 3 <= r <= 14)
                             cls = "residential" if old_center else ("arterial" if r % 5 == 0 else "local")
-                            seg, name = f"atl_h_{r}_{c}", f"{_district_of(r, c)} Yatay {r}"
+                            seg_counter += 1
+                            seg = f"ATL-S{seg_counter:04d}"
+                            name = f"{_district_of(r, c)} Yatay {r}-{c}"
                         speed = WALK_MS if network == "walk" else DRIVE_KMH[cls] / 3.6
                         _add_edge(G, f"n{r}_{c}", f"n{r}_{c + 1}", segment=seg, name=name, cls=cls, speed_ms=speed)
 
@@ -125,8 +156,9 @@ def build_atlasova(n: int = N_DEFAULT, *, seed: int = 101) -> CityBundle:
                     old_center = (5 <= c <= RIVER_COL - 1 and 3 <= r <= 14)
                     cls = "living_street" if (old_center and c % 2 == 1) else ("arterial" if c % 5 == 0 else "local")
                     speed = WALK_MS if network == "walk" else DRIVE_KMH[cls] / 3.6
-                    _add_edge(G, f"n{r}_{c}", f"n{r + 1}_{c}", segment=f"atl_v_{r}_{c}",
-                              name=f"{_district_of(r, c)} Dikey {c}", cls=cls, speed_ms=speed)
+                    seg_counter += 1
+                    _add_edge(G, f"n{r}_{c}", f"n{r + 1}_{c}", segment=f"ATL-S{seg_counter:04d}",
+                              name=f"{_district_of(r, c)} Dikey {r}-{c}", cls=cls, speed_ms=speed)
         graphs[network] = G
 
     demand = []
@@ -158,9 +190,9 @@ def build_atlasova(n: int = N_DEFAULT, *, seed: int = 101) -> CityBundle:
         fac(HOSP_MERKEZ, "hospital", 8, 7, cap=4000, name="Atlasova Merkez Hastanesi"),
         fac(HOSP_YENI, "hospital", 12, 2, cap=5000, name="Yeni Yaka Bölge Hastanesi"),
         fac(HOSP_OVA, "hospital", 13, 14, cap=2500, name="Nehir Ovası Sağlık Tesisi"),
-        fac("ATL_SERIN_EX1", "cooling_existing", 5, 2, cap=800, name="Yeni Yaka Parkı Serinleme Merkezi"),
-        fac("ATL_SERIN_EX2", "cooling_existing", 16, 4, cap=600, name="Kuzey Sırtı Kültür Evi"),
-        fac("ATL_SU_EX1", "water_point_existing", 9, 6, cap=1200, name="Eski Merkez Çeşme İstasyonu"),
+        fac("ATL-CE01", "cooling_existing", 5, 2, cap=800, name="Yeni Yaka Parkı Serinleme Merkezi"),
+        fac("ATL-CE02", "cooling_existing", 16, 4, cap=600, name="Kuzey Sırtı Kültür Evi"),
+        fac("ATL-WE01", "water_point_existing", 9, 6, cap=1200, name="Eski Merkez Çeşme İstasyonu"),
     ]
     # Fixed deterministic candidate coordinates across all districts (including Eski Merkez vs Yeni Yaka for A4)
     cooling_locs = [
@@ -176,7 +208,7 @@ def build_atlasova(n: int = N_DEFAULT, *, seed: int = 101) -> CityBundle:
         (16, 8, 1.0, "Kuzey Sırtı İlkokulu (aday)"),
     ]
     for i, (r, c, cost, name) in enumerate(cooling_locs, start=1):
-        facilities.append(fac(f"ATL_SERIN_{i:02d}", "cooling_candidate", r, c, cost=cost, avail="unknown", name=name))
+        facilities.append(fac(f"ATL-C{i:03d}", "cooling_candidate", r, c, cost=cost, avail="unknown", name=name))
 
     water_locs = [
         (5, 13, 1.0, "Nehir Ovası Kuzey Su Noktası (aday)"),
@@ -191,7 +223,7 @@ def build_atlasova(n: int = N_DEFAULT, *, seed: int = 101) -> CityBundle:
         (17, 6, 1.0, "Kuzey Sırtı Su Tankeri Noktası (aday)"),
     ]
     for i, (r, c, cost, name) in enumerate(water_locs, start=1):
-        facilities.append(fac(f"ATL_SU_{i:02d}", "water_point_candidate", r, c, cost=cost, avail="unknown", name=name))
+        facilities.append(fac(f"ATL-W{i:03d}", "water_point_candidate", r, c, cost=cost, avail="unknown", name=name))
 
     w, s = _xy(1, 1)
     e, nn = _xy(n - 2, n - 2)
@@ -249,20 +281,27 @@ def _impacts_for_segments(city: CityBundle, seg_rules: dict[str, tuple[str, floa
     return impacts
 
 
+def _seg_between(city: CityBundle, u: str, v: str) -> str | None:
+    if city.drive.has_edge(u, v, "0"):
+        return city.drive.edges[u, v, "0"].get("physical_segment_id")
+    return None
+
+
 def flood_scenarios(city: CityBundle) -> list[dict[str, Any]]:
     """A1 Flood three variants (cok_iyi, orta [serial bottleneck], cok_kotu [hospital disabled])."""
     # 1. Cok iyi: limited floodplain slowdowns only
     rules_good = {
-        SEG_BRIDGE_KUZEY: ("slow", 1.8, 1.0, "SYNTHETIC sel (çok iyi): köprü geçişi yavaş"),
-        SEG_OVA_YAKLASIM: ("slow", 2.0, 1.0, "SYNTHETIC sel (çok iyi): ova yaklaşım yolu yavaş"),
-        SEG_BRIDGE_GUNEY: ("slow", 1.5, 1.0, "SYNTHETIC sel (çok iyi): güney geçidi yavaş"),
+        SEG_BRIDGE_KUZEY: ("slow", 1.8, COST_BRIDGE, "SYNTHETIC sel (çok iyi): köprü geçişi yavaş"),
+        SEG_OVA_YAKLASIM: ("slow", 2.0, COST_APPROACH, "SYNTHETIC sel (çok iyi): ova yaklaşım yolu yavaş"),
+        SEG_BRIDGE_GUNEY: ("slow", 1.5, COST_BRIDGE, "SYNTHETIC sel (çok iyi): güney geçidi yavaş"),
     }
     sc_good = {
         "schema_version": SCHEMA_VERSION, "city_id": city.city_id,
         "scenario_id": "atlasova_a1_sel_cok_iyi", "label": "A1 Sel · Çok iyi (elverişli)",
         "variant": "cok_iyi", "hazard_type": "flood", "kind": "SCENARIO", "network": "drive",
         "severity": "low", "valid_time": None,
-        "assumptions": ["SYNTHETIC: ovada sınırlı taşkın; geçitler yavaşlıyor, kapanan yol yok, tüm hastaneler açık."],
+        "assumptions": ["SYNTHETIC: ovada sınırlı taşkın; geçitler yavaşlıyor, kapanan yol yok, tüm hastaneler açık.",
+                        COST_TABLE_NOTE],
         "source_refs": [{"id": "atlasova_synthetic_generator", "kind": "SYNTHETIC", "url": None}],
         "edge_impacts": _impacts_for_segments(city, rules_good),
         "disabled_facility_ids": [], "facility_impacts": [],
@@ -270,78 +309,82 @@ def flood_scenarios(city: CityBundle) -> list[dict[str, Any]]:
             "variant_level": "cok_iyi",
             "decision_variable": "Taşkın yayılımı ve geçit kapanma durumu (düşük şiddet: yalnız yavaşlama)",
             "basis_type": "Sentetik elverişli referans",
-            "threshold_method": "Yavaşlama çarpanı 1,5–2,0×; kapalı segment 0; erişim eşiği sabit (5 dk araç)",
+            "threshold_method": "Yavaşlama çarpanı 1,5–2,0×; kapalı segment 0; erişim eşiği 5–15 dk araç",
+            "cost_table": COST_TABLE_NOTE,
             "real_reference": "València EMSR773 AOI03 düşük yol etki duyarlılığı (closed_f_min=null) — https://mapping.emergency.copernicus.eu/activations/EMSR773/",
             "transfer_to_atlasova": "Kapanma oluşmayan düşük taşkın duyarlılığı Atlasova Nehir Ovası geçitlerine aktarıldı; gerçek kişi sayısı taşınmadı.",
-            "model_rule": "Etkilenen geçitlerin seyahat süresi çarpılır; tüm hastaneler (ATL_HOSP_MERKEZ, ATL_HOSP_YENI, ATL_HOSP_OVA) açık kalır.",
+            "model_rule": f"Etkilenen geçitlerin seyahat süresi çarpılır; tüm hastaneler ({HOSP_MERKEZ}, {HOSP_YENI}, {HOSP_OVA}) açık kalır.",
             "synthetic_notice": "SYNTHETIC: gerçek olayın ölüm, hasar veya kişi sayısı Atlasova'ya taşınmaz.",
         },
     }
 
-    # 2. Orta (default): serial 2-segment bottleneck on Kuzey crossing + secondary floodplain closures
+    # 2. Orta (default): serial 2-segment bottleneck on Kuzey crossing (bridge 3 + approach 1 = 4) + interior streets (1)
     rules_med: dict[str, tuple[str, float | None, float, str]] = {
-        SEG_BRIDGE_KUZEY: ("closed", None, 1.0, "SYNTHETIC sel (orta): seri darboğaz 1/2 — Kuzey Köprüsü"),
-        SEG_OVA_YAKLASIM: ("closed", None, 1.0, "SYNTHETIC sel (orta): seri darboğaz 2/2 — Nehir Ovası Yaklaşım Yolu"),
-        SEG_BRIDGE_GUNEY: ("slow", 2.5, 2.0, "SYNTHETIC sel (orta): Güney Köprüsü yavaş"),
+        SEG_BRIDGE_KUZEY: ("closed", None, COST_BRIDGE, "SYNTHETIC sel (orta): seri darboğaz 1/2 — Kuzey Köprüsü"),
+        SEG_OVA_YAKLASIM: ("closed", None, COST_APPROACH, "SYNTHETIC sel (orta): seri darboğaz 2/2 — Nehir Ovası Yaklaşım Yolu"),
+        SEG_BRIDGE_GUNEY: ("slow", 2.5, COST_BRIDGE, "SYNTHETIC sel (orta): Güney Köprüsü yavaş"),
     }
-    # Add some interior floodplain closures in Nehir Ovasi Kuzey (cost 2-3) so budget 5 has multi-step choices
     for r in (2, 3, 7, 8):
-        seg = f"atl_h_{r}_13"
-        if any(d.get("physical_segment_id") == seg for *_, d in city.drive.edges(keys=True, data=True)):
-            rules_med[seg] = ("closed", None, 2.0, "SYNTHETIC sel (orta): Nehir Ovası iç sokak kapanması")
+        seg = _seg_between(city, f"n{r}_13", f"n{r}_14")
+        if seg:
+            rules_med[seg] = ("closed", None, COST_STREET, "SYNTHETIC sel (orta): Nehir Ovası iç sokak kapanması")
     sc_med = {
         "schema_version": SCHEMA_VERSION, "city_id": city.city_id,
         "scenario_id": "atlasova_a1_sel_orta", "label": "A1 Sel · Orta (referans · seri darboğaz)",
         "variant": "orta", "hazard_type": "flood", "kind": "SCENARIO", "network": "drive",
         "severity": "medium", "valid_time": None,
         "assumptions": [
-            "SYNTHETIC: Nehir Ovası Kuzey bağlantısında seri 2 segmentli darboğaz (Kuzey Köprüsü + Nehir Ovası Yaklaşım Yolu).",
+            "SYNTHETIC: Nehir Ovası Kuzey bağlantısında seri 2 segmentli darboğaz (Kuzey Köprüsü 3 birim + Nehir Ovası Yaklaşım Yolu 1 birim = 4 birim).",
             "Tek başına bir segmenti açmak erişimi geri getirmez; iki segment birlikte açılınca ova kuzeyi hastaneye bağlanır.",
             "Güney Köprüsü yavaşlayarak açık kalır; Nehir Ovası Sağlık Tesisi güney yakada açık.",
+            COST_TABLE_NOTE,
         ],
         "source_refs": [{"id": "atlasova_synthetic_generator", "kind": "SYNTHETIC", "url": None}],
         "edge_impacts": _impacts_for_segments(city, rules_med),
         "disabled_facility_ids": [], "facility_impacts": [],
         "basis_card": {
             "variant_level": "orta",
-            "decision_variable": "Kuzey geçidi seri kapanması (2 ardışık segment) ve ova içi yol kesintisi",
+            "decision_variable": "Kuzey geçidi seri kapanması (köprü 3 + yaklaşım 1 = 4 birim) ve ova içi sokak kesintileri (1 birim)",
             "basis_type": "Kaynakla ilişkili sentetik referans (seri darboğaz testi A1)",
-            "threshold_method": "2 ardışık kapalı segment (maliyet 1+1=2 birim); tek onarım etkisi = 0, ikili onarım > 0",
+            "threshold_method": "2 ardışık kapalı segment (3+1=4 birim); bütçe 2'de erişim = 0, bütçe 4'te ikili onarım > 0",
+            "cost_table": COST_TABLE_NOTE,
             "real_reference": "València 2024 DANA (AEMET raporu & CEMS EMSR773 AOI03 orta kural: closed f≥0,6) — https://www.aemet.es/es/conocermas/recursos_en_linea/publicaciones_y_estudios/estudios/detalles/episodio_dana_oct_nov24",
             "transfer_to_atlasova": "Köprü ve yaklaşım yolunun birlikte kesildiği koridor örüntüsü Atlasova'ya deterministik olarak kurgulandı.",
-            "model_rule": "Kapalı kenarlar graftan çıkarılır; greedy 2 adımlı çift ileri bakışla seri darboğazı birlikte açar.",
+            "model_rule": "Kapalı kenarlar graftan çıkarılır; greedy genişletilmiş çift ileri bakışla seri darboğazı birlikte açar (step_group ile işaretli).",
             "synthetic_notice": "SYNTHETIC: gerçek olayın ölüm, hasar veya kişi sayısı Atlasova'ya taşınmaz.",
         },
     }
 
-    # 3. Cok kotu: both crossings closed + ATL_HOSP_OVA disabled!
+    # 3. Cok kotu: both crossings closed (Kuzey 3+1=4, Guney 3) + HOSP_OVA disabled (scenario assumption)!
     rules_bad = dict(rules_med)
-    rules_bad[SEG_BRIDGE_GUNEY] = ("closed", None, 2.0, "SYNTHETIC sel (çok kötü): Güney Köprüsü kapalı")
+    rules_bad[SEG_BRIDGE_GUNEY] = ("closed", None, COST_BRIDGE, "SYNTHETIC sel (çok kötü): Güney Köprüsü kapalı")
     for r in (11, 12, 14):
-        seg = f"atl_h_{r}_12"
-        if any(d.get("physical_segment_id") == seg for *_, d in city.drive.edges(keys=True, data=True)):
-            rules_bad[seg] = ("closed", None, 2.0, "SYNTHETIC sel (çok kötü): Güney Ova taşkın kapanması")
+        seg = _seg_between(city, f"n{r}_12", f"n{r}_13")
+        if seg:
+            rules_bad[seg] = ("closed", None, COST_STREET, "SYNTHETIC sel (çok kötü): Güney Ova taşkın kapanması")
     sc_bad = {
         "schema_version": SCHEMA_VERSION, "city_id": city.city_id,
         "scenario_id": "atlasova_a1_sel_cok_kotu", "label": "A1 Sel · Çok kötü (stres · hastane devre dışı)",
         "variant": "cok_kotu", "hazard_type": "flood", "kind": "SCENARIO", "network": "drive",
         "severity": "high", "valid_time": None,
         "assumptions": [
-            "SYNTHETIC stres: her iki nehir geçidi kapalı ve Nehir Ovası Sağlık Tesisi (ATL_HOSP_OVA) taşkın nedeniyle devre dışı.",
+            f"SYNTHETIC stres: her iki nehir geçidi kapalı (Kuzey 3+1=4 birim, Güney 3 birim) ve Nehir Ovası Sağlık Tesisi ({HOSP_OVA}) senaryo varsayımı olarak devre dışı (yapısal model çıktısı değil).",
             "Devre dışı tesise giden yol erişim sayılmaz; doğu yaka batıdaki açık hastanelere köprü onarımıyla bağlanır.",
+            COST_TABLE_NOTE,
         ],
         "source_refs": [{"id": "atlasova_synthetic_generator", "kind": "SYNTHETIC", "url": None}],
         "edge_impacts": _impacts_for_segments(city, rules_bad),
         "disabled_facility_ids": [HOSP_OVA],
-        "facility_impacts": [{"facility_id": HOSP_OVA, "status": "disabled", "reason": "inside_flood_extent"}],
+        "facility_impacts": [{"facility_id": HOSP_OVA, "status": "disabled", "reason": "scenario_assumption_inside_flood_extent"}],
         "basis_card": {
             "variant_level": "cok_kotu",
-            "decision_variable": "İki nehir geçidinin birlikte kapanması + ATL_HOSP_OVA tesis devre dışı kalması",
+            "decision_variable": f"İki nehir geçidinin kapanması (Kuzey 3+1, Güney 3) + {HOSP_OVA} tesisinin senaryo varsayımıyla devre dışı kalması",
             "basis_type": "Sentetik stres testi",
-            "threshold_method": "Kuzey seri darboğaz (1+1) + Güney Köprüsü (2) kapalı; ATL_HOSP_OVA devre dışı",
+            "threshold_method": f"Kuzey seri darboğaz (3+1=4) + Güney Köprüsü (3) + iç sokaklar (1) kapalı; hastane devre dışı = senaryo varsayımı (yapısal model çıktısı değil)",
+            "cost_table": COST_TABLE_NOTE,
             "real_reference": "València EMSR773 yüksek etki duyarlılığı (closed f≥0,3) ve sel poligonu içi tesis kuralı",
             "transfer_to_atlasova": "Çift geçit kaybı ve taşkın alanı içi sağlık tesisi devre dışı kalması senaryosu.",
-            "model_rule": "disabled_facility_ids erişim kaynaklarından çıkarılır; doğu yakanın batıdaki ATL_HOSP_MERKEZ / ATL_HOSP_YENI hastanelerine bağlanması gerekir.",
+            "model_rule": f"disabled_facility_ids erişim kaynaklarından çıkarılır; doğu yakanın batıdaki {HOSP_MERKEZ} / {HOSP_YENI} hastanelerine bağlanması gerekir.",
             "synthetic_notice": "SYNTHETIC: gerçek olayın ölüm, hasar veya kişi sayısı Atlasova'ya taşınmaz.",
         },
     }
@@ -389,12 +432,14 @@ def earthquake_scenarios(n: int = N_DEFAULT) -> list[dict[str, Any]]:
             "label": "A3 Deprem · Orta (referans · M6,3 Eski Merkez)",
             "variant": "orta",
             "magnitude": 6.3, "lon": x_mid, "lat": y_mid, "depth_km": 10.0,
-            "source": "SYNTHETIC: Eski Merkez yakınında M6,3 'olursa' senaryosu; köprü ve dar sokak etkisi.",
+            "debris": True,
+            "source": "SYNTHETIC: Eski Merkez yakınında M6,3 'olursa' senaryosu; köprü ve dar sokak moloz etkisi.",
             "basis_card": {
                 "variant_level": "orta",
-                "decision_variable": "Eski Merkez yakınında M6,3 sarsıntı ve köprü/dar sokak kapanma olasılıkları",
+                "decision_variable": "Eski Merkez yakınında M6,3 sarsıntı ve köprü/dar sokak moloz kapanma olasılıkları",
                 "basis_type": "Kaynakla ilişkili sentetik referans",
-                "threshold_method": "M6,3 · derinlik 10 km · 20 Monte Carlo tekrarı · beklenen etki kısa listesi",
+                "threshold_method": "M6,3 · derinlik 10 km · 20 Monte Carlo tekrarı · dar sokak moloz kapanması açık",
+                "cost_table": COST_TABLE_NOTE,
                 "real_reference": "AFAD TDTH Manisa DD-2 PGA 0,475 g & Manisa M6,5 senaryosu — reports/MANISA_GERCEK_KOSU.md",
                 "transfer_to_atlasova": "Şehir merkezine yakın orta-şiddetli senaryonun köprü ve dar sokakları etkilemesi.",
                 "model_rule": "Monte Carlo gerçekleşmelerinde ortalama ek erişimi maksimize eden sağlam onarım sırası.",
@@ -403,19 +448,21 @@ def earthquake_scenarios(n: int = N_DEFAULT) -> list[dict[str, Any]]:
         },
         {
             "id": "atlasova_a3_deprem_cok_kotu",
-            "label": "A3 Deprem · Çok kötü (stres · M6,9 + hastane devre dışı)",
+            "label": "A3 Deprem · Çok kötü (stres · M6,9 + dar sokak molozu + hastane varsayımı)",
             "variant": "cok_kotu",
-            "magnitude": 6.9, "lon": x_bad, "lat": y_bad, "depth_km": 8.0,
+            "magnitude": 6.9, "lon": x_mid, "lat": y_mid, "depth_km": 7.0,
+            "debris": True,
             "disabled_facility_ids": [HOSP_OVA],
-            "source": "SYNTHETIC stres: Nehir Ovası yakınında sığ M6,9 + ATL_HOSP_OVA tesis hizmet kaybı.",
+            "source": f"SYNTHETIC stres: Eski Merkez–Ova sığ M6,9 + dar sokak moloz kapanması + {HOSP_OVA} devre dışı (senaryo varsayımı, yapısal model çıktısı değil).",
             "basis_card": {
                 "variant_level": "cok_kotu",
-                "decision_variable": "Sığ M6,9 sarsıntı + ATL_HOSP_OVA hastanesinin hizmet dışı kalması (A3 tesis testi)",
+                "decision_variable": f"Sığ M6,9 sarsıntı + Eski Merkez dar sokak moloz kapanması + {HOSP_OVA} devre dışı (senaryo varsayımı, yapısal model çıktısı değil)",
                 "basis_type": "Sentetik stres testi",
-                "threshold_method": "M6,9 · derinlik 8 km · ATL_HOSP_OVA devre dışı (disabled_facility_ids)",
+                "threshold_method": f"M6,9 · derinlik 7 km · dar sokak moloz kapanması (debris=true) · hastane devre dışı = senaryo varsayımı (yapısal model çıktısı değil)",
+                "cost_table": COST_TABLE_NOTE,
                 "real_reference": "AFAD/İBB-Kandilli büyük senaryo ve hastane işlevselliği sınırı (URUN_PLANI §4.2)",
-                "transfer_to_atlasova": "Devre dışı hastaneye giden yolun erişim sayılmadığını, alternatif açık hastanenin esas alındığını gösterir.",
-                "model_rule": "ATL_HOSP_OVA tüm tekrarlarda kaynak dışıdır; onarım yalnız açık hastanelere (ATL_HOSP_MERKEZ, ATL_HOSP_YENI) erişim kazandırır.",
+                "transfer_to_atlasova": "Depremde dar sokak moloz kapanması hem Eski Merkez'i hem doğu yakayı etkiler; devre dışı hastaneye giden yol erişim sayılmaz.",
+                "model_rule": f"{HOSP_OVA} senaryo varsayımıyla tüm tekrarlarda kaynak dışıdır (yapısal hasar modeli değildir); onarım yalnız açık hastanelere ({HOSP_MERKEZ}, {HOSP_YENI}) erişim kazandırır.",
                 "synthetic_notice": "SYNTHETIC: deprem tahmini değildir; gerçek bina yıkımı veya can kaybı hesaplanmaz.",
             },
         },
@@ -608,7 +655,7 @@ def greening_candidates(n: int = N_DEFAULT) -> dict[str, Any]:
     ]
     return {"type": "FeatureCollection", "kind": "SYNTHETIC", "features": [
         {"type": "Feature", "properties": {
-            "candidate_id": f"ATL_YESIL_{i:02d}", "name": name, "intervention_type": kind,
+            "candidate_id": f"ATL-G{i:03d}", "name": name, "intervention_type": kind,
             "area_m2": area, "cost_units": cost, "source": "SYNTHETIC"},
          "geometry": {"type": "Point", "coordinates": list(_xy(r, c))}}
         for i, (r, c, kind, area, cost, name) in enumerate(locs, start=1)
@@ -621,7 +668,7 @@ def build_atlasova_whatif(
     levels: dict[str, Any] | None = None,
     *,
     threshold_s: float = 600.0,
-    budget_units: float = 3.0,
+    budget_units: float = 4.0,
 ) -> dict[str, Any]:
     """Precompute Atlasova A2 interactive mitigation & stress matrix (1x vs 2x flood, 0.5x-2x rain)."""
     from resilience.whatif import drought_whatif, flood_whatif
@@ -639,7 +686,7 @@ def build_atlasova_whatif(
     mitigations = [
         {"id": "none", "label": "Önlem yok (mevcut durum)", "cost_note": "0 birim",
          "protected_segments": [], "protect_hospitals": False},
-        {"id": "kuzey_kopru", "label": "Kuzey geçidi yükseltildi", "cost_note": "2 birim ön yatırım",
+        {"id": "kuzey_kopru", "label": "Kuzey geçidi yükseltildi", "cost_note": "4 birim ön yatırım (köprü 3 + yaklaşım 1)",
          "protected_segments": [SEG_BRIDGE_KUZEY, SEG_OVA_YAKLASIM], "protect_hospitals": False},
         {"id": "hastane_koruma", "label": "Hastane taşkın bariyeri", "cost_note": "tesis koruması",
          "protected_segments": [], "protect_hospitals": True},

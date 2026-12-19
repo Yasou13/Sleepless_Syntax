@@ -165,7 +165,7 @@ def test_atlasova_flood_cok_kotu_greedy_matches_optimum_and_beats_baselines():
     scs = {s["scenario_id"]: s for s in atlasova.flood_scenarios(city)}
     sc = scs["atlasova_a1_sel_cok_kotu"]
     for thr in (5, 10, 15):
-        for budget in (2, 3, 5):
+        for budget in (2, 4, 6, 8):
             r = plan(city, sc, budget_units=budget, threshold_s=thr * 60, grouping="segment")
             comps = {c["method"]: c for c in r["comparisons"]}
             g = comps["greedy"]["gain_accessible_pop_est"]
@@ -174,3 +174,26 @@ def test_atlasova_flood_cok_kotu_greedy_matches_optimum_and_beats_baselines():
             ex = comps["exhaustive"]["gain_accessible_pop_est"]
             if ex > 0:
                 assert (ex - g) / ex <= 0.05
+
+
+def test_atlasova_all_exported_rows_fair_and_within_5pct_of_exhaustive():
+    import json
+    base = ROOT / "web" / "public" / "data" / "atlasova" / "scenarios"
+    checked = 0
+    for p in sorted(base.glob("*/*/plans.json")):
+        doc = json.loads(p.read_text(encoding="utf-8"))
+        for pl in doc["plans"]:
+            if pl["budget_units"] <= 0:
+                continue
+            checked += 1
+            comps = {c["method"]: c for c in pl["comparisons"]}
+            use_w = doc["hazard"] in {"heat", "drought", "greening"} and comps["greedy"].get("weighted_gain_accessible_pop_est") is not None
+            key = "weighted_gain_accessible_pop_est" if use_w else "gain_accessible_pop_est"
+            g = comps["greedy"][key]
+            assert g >= comps["cheapest"][key] - 1e-6, (doc["scenario_id"], pl["budget_units"], pl["threshold_min"])
+            assert g >= comps["random"][key] - 1e-6, (doc["scenario_id"], pl["budget_units"], pl["threshold_min"])
+            if comps.get("exhaustive", {}).get("status") == "complete":
+                ex = comps["exhaustive"][key]
+                if ex > 0:
+                    assert (ex - g) / ex <= 0.05, (doc["scenario_id"], pl["budget_units"], g, ex)
+    assert checked >= 80

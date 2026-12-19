@@ -10,8 +10,9 @@
   "severity": "high",
   "valid_time": null,
   "assumptions": [
-    "SYNTHETIC stres: her iki nehir geçidi kapalı ve Nehir Ovası Sağlık Tesisi (ATL_HOSP_OVA) taşkın nedeniyle devre dışı.",
-    "Devre dışı tesise giden yol erişim sayılmaz; doğu yaka batıdaki açık hastanelere köprü onarımıyla bağlanır."
+    "SYNTHETIC stres: her iki nehir geçidi kapalı (Kuzey 3+1=4 birim, Güney 3 birim) ve Nehir Ovası Sağlık Tesisi (ATL-H003) senaryo varsayımı olarak devre dışı (yapısal model çıktısı değil).",
+    "Devre dışı tesise giden yol erişim sayılmaz; doğu yaka batıdaki açık hastanelere köprü onarımıyla bağlanır.",
+    "Sentetik maliyet tablosu (SYNTHETIC): köprü 3 birim, yaklaşım yolu 1 birim (seri çift 3+1=4), mahalle sokağı 1 birim, hastane geçici erişim düzenlemesi 4 birim (katalog referansı)."
   ],
   "source_refs": [
     {
@@ -25,127 +26,127 @@
       "u": "n11_12",
       "v": "n11_13",
       "key": "0",
-      "physical_segment_id": "atl_h_11_12",
+      "physical_segment_id": "ATL-S0513",
       "status": "closed",
       "multiplier": null,
-      "reopen_cost_units": 2.0,
+      "reopen_cost_units": 1.0,
       "reason": "SYNTHETIC sel (çok kötü): Güney Ova taşkın kapanması"
     },
     {
       "u": "n11_13",
       "v": "n11_12",
       "key": "0",
-      "physical_segment_id": "atl_h_11_12",
+      "physical_segment_id": "ATL-S0513",
       "status": "closed",
       "multiplier": null,
-      "reopen_cost_units": 2.0,
+      "reopen_cost_units": 1.0,
       "reason": "SYNTHETIC sel (çok kötü): Güney Ova taşkın kapanması"
     },
     {
       "u": "n12_12",
       "v": "n12_13",
       "key": "0",
-      "physical_segment_id": "atl_h_12_12",
+      "physical_segment_id": "ATL-S0551",
       "status": "closed",
       "multiplier": null,
-      "reopen_cost_units": 2.0,
+      "reopen_cost_units": 1.0,
       "reason": "SYNTHETIC sel (çok kötü): Güney Ova taşkın kapanması"
     },
     {
       "u": "n12_13",
       "v": "n12_12",
       "key": "0",
-      "physical_segment_id": "atl_h_12_12",
+      "physical_segment_id": "ATL-S0551",
       "status": "closed",
       "multiplier": null,
-      "reopen_cost_units": 2.0,
+      "reopen_cost_units": 1.0,
       "reason": "SYNTHETIC sel (çok kötü): Güney Ova taşkın kapanması"
     },
     {
       "u": "n13_10",
       "v": "n13_9",
       "key": "0",
-      "physical_segment_id": "atl_bridge_guney",
+      "physical_segment_id": "ATL-S003",
       "status": "closed",
       "multiplier": null,
-      "reopen_cost_units": 2.0,
+      "reopen_cost_units": 3.0,
       "reason": "SYNTHETIC sel (çok kötü): Güney Köprüsü kapalı"
     },
     {
       "u": "n13_9",
       "v": "n13_10",
       "key": "0",
-      "physical_segment_id": "atl_bridge_guney",
+      "physical_segment_id": "ATL-S003",
       "status": "closed",
       "multiplier": null,
-      "reopen_cost_units": 2.0,
+      "reopen_cost_units": 3.0,
       "reason": "SYNTHETIC sel (çok kötü): Güney Köprüsü kapalı"
     },
     {
       "u": "n14_12",
       "v": "n14_13",
       "key": "0",
-      "physical_segment_id": "atl_h_14_12",
+      "physical_segment_id": "ATL-S0627",
       "status": "closed",
       "multiplier": null,
-      "reopen_cost_units": 2.0,
+      "reopen_cost_units": 1.0,
       "reason": "SYNTHETIC sel (çok kötü): Güney Ova taşkın kapanması"
     },
     {
       "u": "n14_13",
       "v": "n14_12",
       "key": "0",
-      "physical_segment_id": "atl_h_14_12",
+      "physical_segment_id": "ATL-S0627",
       "status": "closed",
       "multiplier": null,
-      "reopen_cost_units": 2.0,
+      "reopen_cost_units": 1.0,
       "reason": "SYNTHETIC sel (çok kötü): Güney Ova taşkın kapanması"
     },
     {
       "u": "n2_13",
       "v": "n2_14",
       "key": "0",
-      "physical_segment_id": "atl_h_2_13",
+      "physical_segment_id": "ATL-S0196",
       "status": "closed",
       "multiplier": null,
-      "reopen_cost_units": 2.0,
+      "reopen_cost_units": 1.0,
       "reason": "SYNTHETIC sel (orta): Nehir Ovası iç sokak kapanması"
     },
     {
       "u": "n2_14",
       "v": "n2_13",
       "key": "0",
-      "physical_segment_id": "atl_h_2_13",
+      "physical_segment_id": "ATL-S0196",
       "status": "closed",
       "multiplier": null,
-      "reopen_cost_units": 2.0,
+      "reopen_cost_units": 1.0,
       "reason": "SYNTHETIC sel (orta): Nehir Ovası iç sokak kapanması"
     },
     {
       "u": "n3_13",
       "v": "n3_14",
       "key": "0",
-      "physical_segment_id": "atl_h_3_13",
+      "physical_segment_id": "ATL-S0232",
       "status": "closed",
       "multiplier": null,
-      "reopen_cost_units": 2.0,
+      "reopen_cost_units": 1.0,
       "reason": "SYNTHETIC sel (orta): Nehir Ovası iç sokak kapanması"
     },
     {
       "u": "n3_14",
       "v": "n3_13",
       "key": "0",
-      "physical_segment_id": "atl_h_3_13",
+      "physical_segment_id": "ATL-S0232",
       "status": "closed",
       "multiplier": null,
-      "reopen_cost_units": 2.0,
+      "reopen_cost_units": 1.0,
       "reason": "SYNTHETIC sel (orta): Nehir Ovası iç sokak kapanması"
     },
     {
       "u": "n5_10",
       "v": "n5_11",
       "key": "0",
-      "physical_segment_id": "atl_ova_yaklasim",
+      "physical_segment_id": "ATL-S002",
       "status": "closed",
       "multiplier": null,
       "reopen_cost_units": 1.0,
@@ -155,17 +156,17 @@
       "u": "n5_10",
       "v": "n5_9",
       "key": "0",
-      "physical_segment_id": "atl_bridge_kuzey",
+      "physical_segment_id": "ATL-S001",
       "status": "closed",
       "multiplier": null,
-      "reopen_cost_units": 1.0,
+      "reopen_cost_units": 3.0,
       "reason": "SYNTHETIC sel (orta): seri darboğaz 1/2 — Kuzey Köprüsü"
     },
     {
       "u": "n5_11",
       "v": "n5_10",
       "key": "0",
-      "physical_segment_id": "atl_ova_yaklasim",
+      "physical_segment_id": "ATL-S002",
       "status": "closed",
       "multiplier": null,
       "reopen_cost_units": 1.0,
@@ -175,71 +176,72 @@
       "u": "n5_9",
       "v": "n5_10",
       "key": "0",
-      "physical_segment_id": "atl_bridge_kuzey",
+      "physical_segment_id": "ATL-S001",
       "status": "closed",
       "multiplier": null,
-      "reopen_cost_units": 1.0,
+      "reopen_cost_units": 3.0,
       "reason": "SYNTHETIC sel (orta): seri darboğaz 1/2 — Kuzey Köprüsü"
     },
     {
       "u": "n7_13",
       "v": "n7_14",
       "key": "0",
-      "physical_segment_id": "atl_h_7_13",
+      "physical_segment_id": "ATL-S0376",
       "status": "closed",
       "multiplier": null,
-      "reopen_cost_units": 2.0,
+      "reopen_cost_units": 1.0,
       "reason": "SYNTHETIC sel (orta): Nehir Ovası iç sokak kapanması"
     },
     {
       "u": "n7_14",
       "v": "n7_13",
       "key": "0",
-      "physical_segment_id": "atl_h_7_13",
+      "physical_segment_id": "ATL-S0376",
       "status": "closed",
       "multiplier": null,
-      "reopen_cost_units": 2.0,
+      "reopen_cost_units": 1.0,
       "reason": "SYNTHETIC sel (orta): Nehir Ovası iç sokak kapanması"
     },
     {
       "u": "n8_13",
       "v": "n8_14",
       "key": "0",
-      "physical_segment_id": "atl_h_8_13",
+      "physical_segment_id": "ATL-S0412",
       "status": "closed",
       "multiplier": null,
-      "reopen_cost_units": 2.0,
+      "reopen_cost_units": 1.0,
       "reason": "SYNTHETIC sel (orta): Nehir Ovası iç sokak kapanması"
     },
     {
       "u": "n8_14",
       "v": "n8_13",
       "key": "0",
-      "physical_segment_id": "atl_h_8_13",
+      "physical_segment_id": "ATL-S0412",
       "status": "closed",
       "multiplier": null,
-      "reopen_cost_units": 2.0,
+      "reopen_cost_units": 1.0,
       "reason": "SYNTHETIC sel (orta): Nehir Ovası iç sokak kapanması"
     }
   ],
   "disabled_facility_ids": [
-    "ATL_HOSP_OVA"
+    "ATL-H003"
   ],
   "facility_impacts": [
     {
-      "facility_id": "ATL_HOSP_OVA",
+      "facility_id": "ATL-H003",
       "status": "disabled",
-      "reason": "inside_flood_extent"
+      "reason": "scenario_assumption_inside_flood_extent"
     }
   ],
   "basis_card": {
     "variant_level": "cok_kotu",
-    "decision_variable": "İki nehir geçidinin birlikte kapanması + ATL_HOSP_OVA tesis devre dışı kalması",
+    "decision_variable": "İki nehir geçidinin kapanması (Kuzey 3+1, Güney 3) + ATL-H003 tesisinin senaryo varsayımıyla devre dışı kalması",
     "basis_type": "Sentetik stres testi",
-    "threshold_method": "Kuzey seri darboğaz (1+1) + Güney Köprüsü (2) kapalı; ATL_HOSP_OVA devre dışı",
+    "threshold_method": "Kuzey seri darboğaz (3+1=4) + Güney Köprüsü (3) + iç sokaklar (1) kapalı; hastane devre dışı = senaryo varsayımı (yapısal model çıktısı değil)",
+    "cost_table": "Sentetik maliyet tablosu (SYNTHETIC): köprü 3 birim, yaklaşım yolu 1 birim (seri çift 3+1=4), mahalle sokağı 1 birim, hastane geçici erişim düzenlemesi 4 birim (katalog referansı).",
     "real_reference": "València EMSR773 yüksek etki duyarlılığı (closed f≥0,3) ve sel poligonu içi tesis kuralı",
     "transfer_to_atlasova": "Çift geçit kaybı ve taşkın alanı içi sağlık tesisi devre dışı kalması senaryosu.",
-    "model_rule": "disabled_facility_ids erişim kaynaklarından çıkarılır; doğu yakanın batıdaki ATL_HOSP_MERKEZ / ATL_HOSP_YENI hastanelerine bağlanması gerekir.",
+    "model_rule": "disabled_facility_ids erişim kaynaklarından çıkarılır; doğu yakanın batıdaki ATL-H001 / ATL-H002 hastanelerine bağlanması gerekir.",
     "synthetic_notice": "SYNTHETIC: gerçek olayın ölüm, hasar veya kişi sayısı Atlasova'ya taşınmaz."
   }
 }

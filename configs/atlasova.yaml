@@ -25,9 +25,9 @@ earthquake:
   road_cost_units: 1.0
   time_budget_s: 30
 plan_grid:
-  budgets: [0, 1, 2, 3, 5, 10]
+  budgets: [0, 2, 4, 6, 8, 10]
   thresholds_min: [5, 10, 15]
-  default_budget: 3
+  default_budget: 4
   default_threshold_min: 10
   flood_grouping: segment
   time_budget_s: 15

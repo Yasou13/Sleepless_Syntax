@@ -63,14 +63,17 @@ def test_atlasova_a1_serial_bottleneck_single_zero_pair_positive():
     both = calculate_access(city, st2.graph, "hospital", 600)["accessible_pop_est"]
     assert both > base_pop + 5000
 
-    # Optimizer: budget 0 -> 0 steps (A7), budget 1 -> 0 gain, budget 2 -> restores the pair
+    # Optimizer: budget 0 -> 0 steps (A7), budget 2 -> 0 gain (bridge=3 + approach=1 = 4), budget 4 -> restores the pair
     res0 = plan(city, orta, budget_units=0, threshold_s=600, grouping="segment")
     assert res0["steps"] == [] and res0["spent_units"] == 0
-    res1 = plan(city, orta, budget_units=1, threshold_s=600, grouping="segment")
-    assert res1["gain_accessible_pop_est"] == 0
     res2 = plan(city, orta, budget_units=2, threshold_s=600, grouping="segment")
-    assert res2["gain_accessible_pop_est"] > 5000
-    assert set(res2["chosen_ids"]) == {atlasova.SEG_BRIDGE_KUZEY, atlasova.SEG_OVA_YAKLASIM}
+    assert res2["gain_accessible_pop_est"] == 0
+    res4 = plan(city, orta, budget_units=4, threshold_s=600, grouping="segment")
+    assert res4["gain_accessible_pop_est"] > 5000
+    assert set(res4["chosen_ids"]) == {atlasova.SEG_BRIDGE_KUZEY, atlasova.SEG_OVA_YAKLASIM}
+    # D2: documented synthetic cost table & neutral IDs
+    assert atlasova.SEG_BRIDGE_KUZEY == "ATL-S001"
+    assert (ROOT / "data" / "fixtures" / "atlasova" / "inputs" / "intervention_costs.csv").exists()
 
 
 def test_atlasova_a3_earthquake_disabled_hospital_not_counted():
@@ -81,15 +84,22 @@ def test_atlasova_a3_earthquake_disabled_hospital_not_counted():
     bad = eqs["atlasova_a3_deprem_cok_kotu"]
     assert atlasova.HOSP_OVA in bad["disabled_facility_ids"]
 
-    # Same epicenter/realizations WITH vs WITHOUT disabled hospital: disabling ATL_HOSP_OVA strictly drops access
-    sim_disabled = simulate(city, bad, realizations=5, seed=101)
+    # Same epicenter/realizations WITH vs WITHOUT disabled hospital: disabling HOSP_OVA strictly drops access
+    sim_disabled = simulate(city, bad, realizations=5, seed=101, debris=True)
     bad_open = {**bad, "disabled_facility_ids": []}
-    sim_open = simulate(city, bad_open, realizations=5, seed=101)
+    sim_open = simulate(city, bad_open, realizations=5, seed=101, debris=True)
 
-    res_disabled = plan_robust(city, sim_disabled, budget_units=5, threshold_s=600)
-    res_open = plan_robust(city, sim_open, budget_units=5, threshold_s=600)
+    res_disabled = plan_robust(city, sim_disabled, budget_units=6, threshold_s=600)
+    res_open = plan_robust(city, sim_open, budget_units=6, threshold_s=600)
     assert res_disabled["disabled_facility_ids"] == [atlasova.HOSP_OVA]
     assert res_disabled["disrupted"]["accessible_pop_est"] < res_open["disrupted"]["accessible_pop_est"]
+    # D2: A3 cok_kotu disrupted access differs from A1 cok_kotu (15,004) due to Eski Merkez debris closures
+    a1_bad = json.loads((ATLASOVA_WEB / "scenarios" / "flood" / "atlasova_a1_sel_cok_kotu" / "plans.json").read_text(encoding="utf-8"))
+    a3_bad = json.loads((ATLASOVA_WEB / "scenarios" / "earthquake" / "atlasova_a3_deprem_cok_kotu" / "plans.json").read_text(encoding="utf-8"))
+    a1_dis = next(p for p in a1_bad["plans"] if p["threshold_min"] == 10)["disrupted"]["accessible_pop_est"]
+    a3_dis = next(p for p in a3_bad["plans"] if p["threshold_min"] == 10)["disrupted"]["accessible_pop_est"]
+    assert a3_dis != a1_dis
+    assert "senaryo varsayımı" in bad["basis_card"]["threshold_method"].lower()
     # Even with zero road closures, disabling ATL_HOSP_OVA removes it as a valid access target
     st = prepare_flood(city, city.drive, [], 300, disabled_facility_ids=[atlasova.HOSP_OVA])
     assert st.disabled_facility_ids == (atlasova.HOSP_OVA,)

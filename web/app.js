@@ -261,7 +261,7 @@ function howCalculatedHtml(doc, plan) {
   return `<details class="how-panel"><summary>Nasıl hesaplandı? · yöntem kaydı (4 durak · ${esc(c.run_id || doc.generated_at)})</summary>
     <div class="how-stops">
       <div class="how-stop"><strong>1 · Girdi ve veri tarihi</strong><p>${esc(srcs)}</p><p class="muted">Türler: ${(doc.source_kinds || []).map(esc).join(", ")} · koşu: <code>${esc(c.run_id || doc.generated_at)}</code></p></div>
-      <div class="how-stop"><strong>2 · Yol / tesis etkisi</strong><p>${esc(impactNote)}</p>${plan.disabled_facility_ids?.length ? `<p class="muted">Devre dışı tesis: ${plan.disabled_facility_ids.map(esc).join(", ")}</p>` : ""}</div>
+      <div class="how-stop"><strong>2 · Yol / tesis etkisi</strong><p>${esc(impactNote)}</p>${plan.disabled_facility_ids?.length ? `<p class="muted">Devre dışı tesis (${plan.disabled_facility_ids.map(esc).join(", ")}): <strong>senaryo varsayımıdır (yapısal model çıktısı değildir)</strong>.</p>` : ""}</div>
       <div class="how-stop"><strong>3 · Erişim hesabı</strong><p>${esc(accessNote)}</p></div>
       <div class="how-stop"><strong>4 · Müdahale seçimi</strong><p>${esc(optNote)}</p><p class="muted"><a href="#kaynaklar">Tüm kaynak ve sınırları aç →</a></p></div>
     </div></details>`;
@@ -287,6 +287,7 @@ function basisCardHtml(bc, open = false) {
     ["Değişen değişken", bc.decision_variable],
     ["Dayanak türü", bc.basis_type],
     ["Eşik ve yöntem", bc.threshold_method],
+    ["Maliyet tablosu", bc.cost_table],
     ["Gerçek referans", bc.real_reference],
     ["Atlasova'ya aktarım", bc.transfer_to_atlasova],
     ["Model kuralı", bc.model_rule],
@@ -309,13 +310,13 @@ function renderHeroGuide() {
   const hasValencia = state.index?.cities?.some(c => c.city_id === "valencia_south");
   const steps = [
     { id: 1, title: "1 · Erişim kaybını gör", desc: "Atlasova orta sel: afet öncesi → sonrası fark", run: async () => {
-      if (hasAtlasova) { state.sel.case = "atlasova_a1_sel_orta"; state.sel.budget = 3; state.sel.threshold = 10; location.hash = "#sel"; await selectCity("atlasova", { preserveSelection: true }); }
+      if (hasAtlasova) { state.sel.case = "atlasova_a1_sel_orta"; state.sel.budget = 4; state.sel.threshold = 10; location.hash = "#sel"; await selectCity("atlasova", { preserveSelection: true }); }
     }},
-    { id: 2, title: "2 · Bütçeyi değiştir", desc: "Hazır bütçeyi 1 ↔ 3 değiştir; seri darboğaz ve KPI farkını gör", run: async () => {
-      if (hasAtlasova) { state.sel.case = "atlasova_a1_sel_orta"; state.sel.budget = state.sel.budget === 1 ? 3 : 1; state.sel.threshold = 10; location.hash = "#sel"; await selectCity("atlasova", { preserveSelection: true }); }
+    { id: 2, title: "2 · Bütçeyi değiştir", desc: "Hazır bütçeyi 2 ↔ 4 değiştir; seri darboğaz ve KPI farkını gör", run: async () => {
+      if (hasAtlasova) { state.sel.case = "atlasova_a1_sel_orta"; state.sel.budget = state.sel.budget === 2 ? 4 : 2; state.sel.threshold = 10; location.hash = "#sel"; await selectCity("atlasova", { preserveSelection: true }); }
     }},
     { id: 3, title: "3 · İlk müdahaleyi aç", desc: "Kuzey Köprüsü + yaklaşım yolunu haritada vurgula", run: async () => {
-      if (hasAtlasova) { state.sel.case = "atlasova_a1_sel_orta"; state.sel.budget = 3; state.sel.threshold = 10; state.sel.focus = "atl_bridge_kuzey"; location.hash = "#sel"; await selectCity("atlasova", { preserveSelection: true }); }
+      if (hasAtlasova) { state.sel.case = "atlasova_a1_sel_orta"; state.sel.budget = 4; state.sel.threshold = 10; state.sel.focus = "ATL-S001"; location.hash = "#sel"; await selectCity("atlasova", { preserveSelection: true }); }
     }},
     { id: 4, title: "4 · Neden bu düzey?", desc: "Dayanak kartı ve 4 duraklı hesap zincirini aç", run: () => {
       const d = $(".basis-card") || $(".how-panel");
@@ -391,7 +392,9 @@ function planView(doc, plan, opts = {}) {
     c.min_gain_accessible_pop_est !== null && c.min_gain_accessible_pop_est !== undefined
       ? `${num(c.min_gain_accessible_pop_est)} – ${num(c.max_gain_accessible_pop_est)}` : "",
     c.spent_units === null || c.spent_units === undefined ? "" : num1(c.spent_units)]);
-  const steps = plan.steps.map(s => [String(s.order), esc(s.label), esc(s.type), num1(s.cost_units), num(s.gain_pop_est),
+  const steps = plan.steps.map(s => [String(s.order),
+    `${esc(s.label)}${s.step_group ? ` <span class="badge">${esc(s.step_group)}</span>` : ""}`,
+    esc(s.type), num1(s.cost_units), num(s.gain_pop_est),
     num(s.cumulative_pop_est), num1(s.cumulative_cost), esc(doc.hazard === "drought" ? droughtDeadlineLabel(s, plan) : (s.deadline_month || ""))]);
   const stepHeaders = ["Sıra", "Müdahale", "Tür", "Maliyet", "Ek erişim (kişi)", "Kümülatif (kişi)", "Kümülatif maliyet"];
   if (doc.hazard === "drought") stepHeaders.push("En geç kurulum / alarm durumu");

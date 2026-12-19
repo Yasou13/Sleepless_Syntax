@@ -27,15 +27,19 @@ scenarios:
   lon: 0.02
   lat: 0.02
   depth_km: 10.0
+  debris: true
   source: 'SYNTHETIC: Eski Merkez yakınında M6,3 ''olursa'' senaryosu; köprü ve dar
-    sokak etkisi.'
+    sokak moloz etkisi.'
   basis_card:
     variant_level: orta
-    decision_variable: Eski Merkez yakınında M6,3 sarsıntı ve köprü/dar sokak kapanma
-      olasılıkları
+    decision_variable: Eski Merkez yakınında M6,3 sarsıntı ve köprü/dar sokak moloz
+      kapanma olasılıkları
     basis_type: Kaynakla ilişkili sentetik referans
-    threshold_method: M6,3 · derinlik 10 km · 20 Monte Carlo tekrarı · beklenen etki
-      kısa listesi
+    threshold_method: M6,3 · derinlik 10 km · 20 Monte Carlo tekrarı · dar sokak moloz
+      kapanması açık
+    cost_table: 'Sentetik maliyet tablosu (SYNTHETIC): köprü 3 birim, yaklaşım yolu
+      1 birim (seri çift 3+1=4), mahalle sokağı 1 birim, hastane geçici erişim düzenlemesi
+      4 birim (katalog referansı).'
     real_reference: AFAD TDTH Manisa DD-2 PGA 0,475 g & Manisa M6,5 senaryosu — reports/MANISA_GERCEK_KOSU.md
     transfer_to_atlasova: Şehir merkezine yakın orta-şiddetli senaryonun köprü ve
       dar sokakları etkilemesi.
@@ -43,27 +47,33 @@ scenarios:
       sağlam onarım sırası.
     synthetic_notice: 'SYNTHETIC: deprem tahmini değildir; kalibre yıkım modeli içermez.'
 - id: atlasova_a3_deprem_cok_kotu
-  label: A3 Deprem · Çok kötü (stres · M6,9 + hastane devre dışı)
+  label: A3 Deprem · Çok kötü (stres · M6,9 + dar sokak molozu + hastane varsayımı)
   variant: cok_kotu
   magnitude: 6.9
-  lon: 0.0325
-  lat: 0.03
-  depth_km: 8.0
+  lon: 0.02
+  lat: 0.02
+  depth_km: 7.0
+  debris: true
   disabled_facility_ids:
-  - ATL_HOSP_OVA
-  source: 'SYNTHETIC stres: Nehir Ovası yakınında sığ M6,9 + ATL_HOSP_OVA tesis hizmet
-    kaybı.'
+  - ATL-H003
+  source: 'SYNTHETIC stres: Eski Merkez–Ova sığ M6,9 + dar sokak moloz kapanması +
+    ATL-H003 devre dışı (senaryo varsayımı, yapısal model çıktısı değil).'
   basis_card:
     variant_level: cok_kotu
-    decision_variable: Sığ M6,9 sarsıntı + ATL_HOSP_OVA hastanesinin hizmet dışı kalması
-      (A3 tesis testi)
+    decision_variable: Sığ M6,9 sarsıntı + Eski Merkez dar sokak moloz kapanması +
+      ATL-H003 devre dışı (senaryo varsayımı, yapısal model çıktısı değil)
     basis_type: Sentetik stres testi
-    threshold_method: M6,9 · derinlik 8 km · ATL_HOSP_OVA devre dışı (disabled_facility_ids)
+    threshold_method: M6,9 · derinlik 7 km · dar sokak moloz kapanması (debris=true)
+      · hastane devre dışı = senaryo varsayımı (yapısal model çıktısı değil)
+    cost_table: 'Sentetik maliyet tablosu (SYNTHETIC): köprü 3 birim, yaklaşım yolu
+      1 birim (seri çift 3+1=4), mahalle sokağı 1 birim, hastane geçici erişim düzenlemesi
+      4 birim (katalog referansı).'
     real_reference: AFAD/İBB-Kandilli büyük senaryo ve hastane işlevselliği sınırı
       (URUN_PLANI §4.2)
-    transfer_to_atlasova: Devre dışı hastaneye giden yolun erişim sayılmadığını, alternatif
-      açık hastanenin esas alındığını gösterir.
-    model_rule: ATL_HOSP_OVA tüm tekrarlarda kaynak dışıdır; onarım yalnız açık hastanelere
-      (ATL_HOSP_MERKEZ, ATL_HOSP_YENI) erişim kazandırır.
+    transfer_to_atlasova: Depremde dar sokak moloz kapanması hem Eski Merkez'i hem
+      doğu yakayı etkiler; devre dışı hastaneye giden yol erişim sayılmaz.
+    model_rule: ATL-H003 senaryo varsayımıyla tüm tekrarlarda kaynak dışıdır (yapısal
+      hasar modeli değildir); onarım yalnız açık hastanelere (ATL-H001, ATL-H002)
+      erişim kazandırır.
     synthetic_notice: 'SYNTHETIC: deprem tahmini değildir; gerçek bina yıkımı veya
       can kaybı hesaplanmaz.'
