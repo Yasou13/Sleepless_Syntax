@@ -4,6 +4,7 @@
 const DATA = "public/data";
 const nf = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 0 });
 const nf1 = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 1 });
+const nf2 = new Intl.NumberFormat("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const pct = new Intl.NumberFormat("tr-TR", { style: "percent", maximumFractionDigits: 1 });
 const STATUS_TEXT = { READY: "✓ hazır", DEGRADED: "⚠ kısıtlı", MISSING: "✕ veri yok" };
 const MODULE_TEXT = { city: "Şehir verisi", flood: "Sel", earthquake: "Deprem", heat: "Sıcak hava", drought: "Kuraklık ve su",
@@ -18,6 +19,7 @@ function esc(v) {
 }
 const num = v => (v === null || v === undefined || Number.isNaN(v)) ? "unknown" : nf.format(v);
 const num1 = v => (v === null || v === undefined) ? "unknown" : nf1.format(v);
+const num2 = v => (v === null || v === undefined || Number.isNaN(v)) ? "unknown" : nf2.format(v);
 const frac = v => (v === null || v === undefined) ? "unknown" : pct.format(v);
 const badge = s => `<span class="badge ${esc(s)}">${esc(STATUS_TEXT[s] || s)}</span>`;
 
@@ -123,7 +125,9 @@ function makeMap(el, layers, bbox) {
   // Returns { focus(key, label) }: zoom to and highlight the features of one plan step.
   state.maps.push(el);
   if (window.L) {
+    if (el._resilienceMap) { el._resilienceMap.remove(); el._resilienceMap = null; }
     const map = L.map(el, { preferCanvas: true });
+    el._resilienceMap = map;
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 18, attribution: "© OpenStreetMap contributors (ODbL)" }).addTo(map);
     const byKey = new Map();
@@ -514,8 +518,15 @@ async function renderUrbanHeatGrid(main, core) {
   const sceneDate = prov.scene_date ? String(prov.scene_date).slice(0, 10) : "unknown";
   const cloudLabel = prov.cloud_cover_pct !== null && prov.cloud_cover_pct !== undefined ? `%${num1(prov.cloud_cover_pct)}` : "unknown";
   const lstRange = s.lst_min_c !== null && s.lst_max_c !== null ? `${num1(s.lst_min_c)}–${num1(s.lst_max_c)} °C` : "unknown";
-  const ndviRange = s.ndvi_min !== null && s.ndvi_max !== null ? `${num1(s.ndvi_min)}–${num1(s.ndvi_max)}` : "unknown";
-  const safeLimits = (prov.limitations || []).filter(t => !/sıcaklık düşüşü|önlenen ölüm|dikim noktası/i.test(t));
+  const ndviRange = s.ndvi_min !== null && s.ndvi_max !== null ? `${num2(s.ndvi_min)}–${num2(s.ndvi_max)}` : "unknown";
+  const seenLimits = new Set();
+  const safeLimits = (prov.limitations || []).filter(t => {
+    if (/sıcaklık düşüşü|önlenen ölüm|dikim noktası/i.test(t)) return false;
+    const norm = String(t).trim().replace(/[.!?]+$/, "").toLocaleLowerCase("tr-TR");
+    if (!norm || seenLimits.has(norm)) return false;
+    seenLimits.add(norm);
+    return true;
+  });
   main.insertAdjacentHTML("beforeend", `<section id="uhi-inspection-section">
     <h3>Öncelikli inceleme alanı (LST &amp; NDVI)</h3>
     <p>${kindsLine(uhi.source_kinds)} ${badge("READY")}
@@ -523,7 +534,7 @@ async function renderUrbanHeatGrid(main, core) {
     <div class="grid">
       ${card("Öncelikli inceleme alanı", `${num(s.ranked_cells)} / ${num(s.cells)} hücre`, "SCENARIO · boyutsuz z-skor")}
       ${card("Yüzey sıcaklığı (LST)", lstRange, `OBSERVED · medyan ${s.lst_median_c !== null ? num1(s.lst_median_c) + " °C" : "unknown"} · °C`)}
-      ${card("Yeşillik (NDVI)", ndviRange, `OBSERVED · medyan ${s.ndvi_median !== null ? num1(s.ndvi_median) : "unknown"} · −1..1`)}
+      ${card("Yeşillik (NDVI)", ndviRange, `OBSERVED · medyan ${s.ndvi_median !== null ? num2(s.ndvi_median) : "unknown"} · −1..1`)}
       ${card("Sahne tarihi", sceneDate, "anlık uydu geçişi · olay günü değil")}
     </div>
     <div class="controls"><label>Harita katmanı <select id="uhi-metric">
@@ -535,20 +546,33 @@ async function renderUrbanHeatGrid(main, core) {
     <div id="uhi-legend"></div>
     <ul class="tight small">${safeLimits.map(t => `<li>${esc(t)}</li>`).join("")}</ul>
   </section>`);
-  const draw = () => {
-    const mode = $("#uhi-metric").value;
-    const host = $("#uhi-map");
-    host.innerHTML = "";
-    makeMap(host, [{ data: core }, { data: uhi, uhiMode: mode, uhiStats: s }], state.city.bbox);
+  const host = $("#uhi-map");
+  let uhiGeoLayer = null;
+  if (window.L) {
+    if (host._resilienceMap) { host._resilienceMap.remove(); host._resilienceMap = null; }
+    const map = L.map(host, { preferCanvas: true });
+    host._resilienceMap = map;
+    state.maps.push(host);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 18, attribution: "© OpenStreetMap contributors (ODbL)" }).addTo(map);
+    if (core) L.geoJSON(core, { style: f => featureStyle(f, {}) }).addTo(map);
+    uhiGeoLayer = L.geoJSON(uhi, {
+      style: f => featureStyle(f, { uhiMode: $("#uhi-metric").value, uhiStats: s }),
+      onEachFeature: (f, l) => l.bindPopup(describe(f.properties)),
+    }).addTo(map);
+    const bbox = state.city.bbox;
+    map.fitBounds([[bbox[1], bbox[0]], [bbox[3], bbox[2]]], { padding: [10, 10] });
+  }
+  const updateLegend = mode => {
     const items = mode === "lst_c"
       ? [["#b91c1c", `Yüksek LST (${s.lst_max_c !== null ? num1(s.lst_max_c) : "—"} °C · OBSERVED)`],
          ["#f97316", "Orta LST (°C)"],
          ["#fef08a", `Düşük LST (${s.lst_min_c !== null ? num1(s.lst_min_c) : "—"} °C)`],
          ["#cbd5e1", "Eşik altı / maskeli hücre"]]
       : mode === "ndvi"
-      ? [["#15803d", `Yüksek NDVI (${s.ndvi_max !== null ? num1(s.ndvi_max) : "—"} · OBSERVED)`],
+      ? [["#15803d", `Yüksek NDVI (${s.ndvi_max !== null ? num2(s.ndvi_max) : "—"} · OBSERVED)`],
          ["#a3e635", "Orta NDVI (−1..1)"],
-         ["#d97706", `Düşük NDVI (${s.ndvi_min !== null ? num1(s.ndvi_min) : "—"})`],
+         ["#d97706", `Düşük NDVI (${s.ndvi_min !== null ? num2(s.ndvi_min) : "—"})`],
          ["#cbd5e1", "Eşik altı / maskeli hücre"]]
       : [["#b91c1c", "Yüksek öncelikli inceleme alanı (SCENARIO · boyutsuz z-skor)"],
          ["#f97316", "Orta öncelik skoru"],
@@ -556,8 +580,17 @@ async function renderUrbanHeatGrid(main, core) {
          ["#cbd5e1", "Skor dışı / maskeli hücre"]];
     $("#uhi-legend").innerHTML = legend([["#13294b", "OSM AOI"], ...items]);
   };
-  $("#uhi-metric").addEventListener("change", draw);
-  draw();
+  const update = () => {
+    const mode = $("#uhi-metric").value;
+    if (uhiGeoLayer) {
+      uhiGeoLayer.setStyle(f => featureStyle(f, { uhiMode: mode, uhiStats: s }));
+    } else {
+      svgMap(host, [{ data: core }, { data: uhi, uhiMode: mode, uhiStats: s }], state.city.bbox);
+    }
+    updateLegend(mode);
+  };
+  $("#uhi-metric").addEventListener("change", update);
+  update();
 }
 
 async function pageDrought(main) {

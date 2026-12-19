@@ -102,10 +102,16 @@ def test_ui_uhi_wording_and_all_barcelona_web_files_strict():
     block = match.group(0)
     for required in ("Öncelikli inceleme alanı", "LST", "NDVI", "OBSERVED", "SCENARIO", "Planetary Computer"):
         assert required in block, required
-    # Remove the filter regex line and verify rendered UI copy makes no forbidden claims
-    rendered = re.sub(r"const safeLimits = .*?;", "", block)
+    # Remove the filter line and verify rendered UI copy makes no forbidden claims
+    rendered = re.sub(r"if\s*\(/sıcaklık düşüşü.*?\)\s*return false;", "", block)
     for forbidden in ("sıcaklık düşüşü", "önlenen ölüm", "dikim noktası"):
         assert forbidden not in rendered.lower(), forbidden
+    # Verify Leaflet map is reused via setStyle (no innerHTML wipe breaking Leaflet container)
+    assert "uhiGeoLayer.setStyle" in block
+    assert "host.innerHTML" not in block
+    assert "_resilienceMap.remove()" in block
+    assert "num2(s.ndvi_min)" in block and "num2(s.ndvi_max)" in block
+    assert "seenLimits" in block
 
     for path in list(WEB_CITY.rglob("*.json")) + list(WEB_CITY.rglob("*.geojson")):
         assert path.stat().st_size <= MAX_BYTES, path.name
