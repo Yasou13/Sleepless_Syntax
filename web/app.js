@@ -451,7 +451,7 @@ function planView(doc, plan, opts = {}) {
     card("Plan sonrası erişen", `${num(plan.after.accessible_pop_est)} ${unit}`, "senaryo altında tahmin"),
     card("Senaryoda ek erişim kazanan tahmini nüfus", num(gain), "kurtarılan kişi değildir"),
     card("Ağırlıklı kapsama (plan sonrası)", frac(plan.after.weighted_coverage),
-      plan.weighting === "uniform" ? "üniform ağırlık (DEGRADED): nüfus kapsamasıyla aynı" : "hücre bazlı öncelik; kişi değildir"),
+      doc.u4_weighted_comparison ? "Isı ağırlıklı (SCENARIO, birimsiz) · DEGRADED (OSM proxy)" : plan.weighting === "uniform" ? "üniform ağırlık (DEGRADED): nüfus kapsamasıyla aynı" : "hücre bazlı öncelik; kişi değildir"),
     card("Kullanılan bütçe", `${num1(plan.spent_units)} / ${num1(plan.budget_units)}`, "senaryo birimi"),
   ] : sim ? [
     card("Önce: eşik içinde erişen", `${num(plan.before.accessible_pop_est)} kişi`, `toplam core nüfus ${num(plan.before.total_pop)}`),
@@ -501,7 +501,47 @@ function planView(doc, plan, opts = {}) {
     <p class="small muted"><strong>Model içi kıyas:</strong> aynı varsayımlar altında yöntemler arası fark. Gerçek olayla dış doğrulama değildir.
       Aday listesi politikası: ${esc(plan.shortlist_policy || "unknown")} · aday ${num(plan.candidate_count)} / ${num(plan.total_candidate_count)}.
       Greedy optimum garantisi vermez.</p>
-    ${plan.warnings?.length ? `<details><summary class="small">Uyarılar (${plan.warnings.length})</summary><ul class="tight small">${plan.warnings.map(w => `<li>${esc(w)}</li>`).join("")}</ul></details>` : ""}`;
+    ${plan.warnings?.length ? `<details><summary class="small">Uyarılar (${plan.warnings.length})</summary><ul class="tight small">${plan.warnings.map(w => `<li>${esc(w)}</li>`).join("")}</ul></details>` : ""}
+    ${doc.u4_weighted_comparison ? u4ComparisonHtml(doc.u4_weighted_comparison, plan) : ""}`;
+}
+function u4ComparisonHtml(u4, plan) {
+  const row = (u4.plan_comparisons || []).find(
+    r => Number(r.threshold_min) === Number(plan.threshold_min) && Number(r.budget_units) === Number(plan.budget_units)
+  );
+  if (!row) return "";
+  const sens = (u4.sensitivity || []).find(
+    s => Number(s.threshold_min) === Number(plan.threshold_min) && Number(s.budget_units) === Number(plan.budget_units)
+  );
+  const wm = u4.weight_metadata || {};
+  const p = wm.params || {};
+  const pa = row.plan_a_uniform || {};
+  const pb = row.plan_b_heat_weighted || {};
+  const bl = Object.fromEntries((pb.comparisons || []).map(c => [c.method, c]));
+  const signed = (v, fn) => (v === null || v === undefined ? "—" : `${v > 0 ? "+" : ""}${fn(v)}`);
+  const changed = (row.only_in_plan_a?.length || row.only_in_plan_b?.length)
+    ? `Plan A: ${row.only_in_plan_a.map(esc).join(", ") || "—"} → Plan B: ${row.only_in_plan_b.map(esc).join(", ") || "—"}`
+    : "İki plan aynı aday kümesini seçti.";
+  const bLen = (pb.chosen_ids || []).length;
+  const blText = bl.greedy && bl.random && bl.cheapest
+    ? `Greedy: ${num1(bl.greedy.weighted_gain_accessible_pop_est)} · Rastgele (10 seed ort.): ${num1(bl.random.weighted_gain_accessible_pop_est)} (${num1(bl.random.min_weighted_gain_accessible_pop_est)}–${num1(bl.random.max_weighted_gain_accessible_pop_est)}) · En ucuz: ${num1(bl.cheapest.weighted_gain_accessible_pop_est)}`
+    : "—";
+  const sensText = sens
+    ? `Yalnız LST ∩ Birleşik: ${sens.common_lst_vs_combined}/${sens.combined_chosen_ids.length} · Yalnız NDVI ∩ Birleşik: ${sens.common_ndvi_vs_combined}/${sens.combined_chosen_ids.length} · Yalnız LST ∩ Yalnız NDVI: ${sens.common_lst_vs_ndvi}/${sens.combined_chosen_ids.length} · Üçünde ortak: ${sens.common_all_three}/${sens.combined_chosen_ids.length}`
+    : "Bütçe 0 birim için aday seçimi yapılmadı.";
+  const sceneDate = wm.scene_date ? String(wm.scene_date).slice(0, 10) : "unknown";
+  return `<section class="u4-comparison" id="u4-comparison-card">
+    <h3>Yalnız Nüfus (Plan A) vs. Isı Ağırlıklı (Plan B) Karşılaştırma ve Duyarlılık</h3>
+    <p>${badge("SCENARIO")} ${badge("DEGRADED")} <span class="small muted">Yüzey ısısı ve yeşillik eksikliği yüksek alanlara öncelik veren senaryo (${esc(wm.params_label || "varsayımsal")} ağırlık parametreleri).</span></p>
+    <div class="grid">
+      ${card("Ortak aday sayısı", `${row.common_count} / ${bLen}`, `ortak aday havuzu: ${num(row.shared_candidate_count)}`)}
+      ${card("Nüfus kapsaması farkı (B − A)", `${signed(row.pop_gain_diff_b_minus_a, num1)} kişi`, `${signed(row.pop_coverage_diff_pp_b_minus_a, num2)} yp · A: ${num1(pa.gain_pop_est)} / B: ${num1(pb.gain_pop_est)}`)}
+      ${card("Isı ağırlıklı kapsama farkı (B − A)", `${signed(row.weighted_gain_diff_b_minus_a, num1)} birim`, `SCENARIO, birimsiz · ${signed(row.weighted_coverage_diff_pp_b_minus_a, num2)} yp`)}
+    </div>
+    <p class="small"><strong>Değişen adaylar:</strong> ${changed}</p>
+    <p class="small"><strong>Plan B baseline kıyası (SCENARIO, birimsiz):</strong> ${esc(blText)}</p>
+    <p class="small"><strong>Duyarlılık (LST / NDVI / birleşik ortak aday):</strong> ${esc(sensText)}</p>
+    <p class="small muted">Ağırlık (${esc(wm.params_label || "varsayımsal")}): w = clip(1 + a_lst·z(LST) + b_ndvi·(−z(NDVI)), w_min, w_max); a_lst=${num1(p.a_lst)}, b_ndvi=${num1(p.b_ndvi)}, w_min=${num1(p.w_min)}, w_max=${num1(p.w_max)} (nüfus ağırlığa dahil edilmez). Sahne: ${esc(sceneDate)} (anlık yüzey sıcaklığı, hava sıcaklığı değildir; düşük NDVI az bitki örtüsünü gösterir). Nötr (1,0) ağırlığa düşen bayraklı talep: %${num2((wm.flagged_demand_fraction || 0) * 100)} talep (${num(wm.flagged_demand_cells)}/${num(wm.core_demand_cells)}) / %${num2((wm.flagged_pop_fraction || 0) * 100)} nüfus (${num1(wm.flagged_pop_est)} kişi).</p>
+  </section>`;
 }
 async function planSection(root, doc, mapLayersFor, opts = {}) {
   const id = `p${Math.random().toString(36).slice(2, 8)}`;

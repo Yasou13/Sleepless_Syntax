@@ -487,10 +487,17 @@ class Exporter:
                         for cell in self.city.core_demand()]
             self.write(rel, self.fc(features, "SCENARIO", ["OBSERVED", "MODEL_ESTIMATE", "SCENARIO"],
                                     note="Core erişim senaryosu; temsil noktaları, kapasitesiz OSM proxy."), "geojson")
+            u4_comp = proxy.get("u4_weighted_comparison")
+            weighted_note = (
+                f"Isı ağırlıklı (SCENARIO): {u4_comp['ui_summary']}; {u4_comp['weighted_metric_label']}."
+                if u4_comp
+                else "Üniform ağırlık ve kapasitesiz OSM proxy erişim tahmini."
+            )
             self.write("scenarios/heat/heat/plans.json", self.plans_doc(
                 "heat", "heat", rows, access_basis="osm_proxy", access_layer=rel,
                 assumptions=proxy["scenario"]["assumptions"],
-                weighted_note="Üniform ağırlık ve kapasitesiz OSM proxy erişim tahmini."), "plans")
+                weighted_note=weighted_note,
+                **({"u4_weighted_comparison": u4_comp} if u4_comp else {})), "plans")
             return {"scenario_id": "heat", "access_basis": "osm_proxy", "access_layer": rel}
         fc = read_json(base / "forecast.json")
         self.write("scenarios/heat/heat/forecast.json", {

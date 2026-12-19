@@ -90,9 +90,16 @@ def test_previous_b1_b3_and_aspb_outputs_unchanged():
     b3 = read_json(REPORTS / "b3_access_results.json")
     plans = read_json(WEB_CITY / "scenarios" / "heat" / "heat" / "plans.json")
     assert len(b3["plans"]) == len(plans["plans"])
-    for expected, actual in zip(b3["plans"], plans["plans"]):
-        assert actual["after"]["accessible_pop_est"] == pytest.approx(expected["after_accessible_pop_est"])
-        assert actual["before"]["accessible_pop_est"] == pytest.approx(expected["baseline_accessible_pop_est"])
+    u4 = plans.get("u4_weighted_comparison")
+    for idx, (expected, actual) in enumerate(zip(b3["plans"], plans["plans"])):
+        if u4:
+            comp = u4["plan_comparisons"][idx]
+            assert comp["plan_a_uniform"]["accessible_pop_est"] == pytest.approx(expected["after_accessible_pop_est"])
+            assert actual["after"]["accessible_pop_est"] == pytest.approx(comp["plan_b_heat_weighted"]["accessible_pop_est"])
+            assert actual["before"]["accessible_pop_est"] == pytest.approx(expected["baseline_accessible_pop_est"])
+        else:
+            assert actual["after"]["accessible_pop_est"] == pytest.approx(expected["after_accessible_pop_est"])
+            assert actual["before"]["accessible_pop_est"] == pytest.approx(expected["baseline_accessible_pop_est"])
 
 
 def test_ui_uhi_wording_and_all_barcelona_web_files_strict():
