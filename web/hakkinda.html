@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hakkında — Resilience Atlas</title>
+  <meta name="description" content="Sleepless Syntax ekibi ve Resilience Atlas projesi.">
+  <link rel="stylesheet" href="site.css">
+</head>
+<body data-page="hakkinda">
+  <header class="bar">
+    <a class="bar-brand" href="index.html">Resilience Atlas</a>
+    <button class="bar-menu" type="button" aria-expanded="false" aria-controls="site-nav">Menü</button>
+    <nav id="site-nav" aria-label="Site">
+      <a href="atlasova.html">Atlasova</a>
+      <a href="sehirler.html">Gerçek şehirler</a>
+      <a href="plan.html">Planı dene</a>
+      <a href="yontem.html">Yöntem</a>
+      <a href="hakkinda.html" aria-current="page">Hakkında</a>
+      <a class="bar-cta" id="panel-link" href="panel.html">Panel</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="page-head">
+      <p class="eyebrow">Hakkında</p>
+      <h1>Sleepless Syntax</h1>
+      <p class="lead">Resilience Atlas, belediyelerin afet ve iklim planlama ekipleri için geliştirdiğimiz bir hackathon prototipi.</p>
+    </section>
+    <section class="about">
+      <div class="about-grid">
+        <div><h3>Kimin için?</h3><p>Belediye afet ve iklim planlama ekipleri, insani yardım lojistiği ve araştırmacılar. Ürün planlama ve karşılaştırma içindir; canlı acil durum yönlendirmesi yapmaz.</p></div>
+        <div><h3>Hangi hedefe?</h3><p>BM Sürdürülebilir Kalkınma Amaçları'ndan afetlerin etkisini azaltma (11.5) ve iklim risklerine dayanıklılık (13.1); destekleyici olarak sağlık, su ve eşitsizlik hedefleri.</p></div>
+        <div><h3>Ekip</h3><p>Üç kişilik ekip, işi üç hatta böldü: şehir verisi ve sel; iklim, sıcak hava ve arayüz; erişim hesabı ve onarım planı.</p></div>
+      </div>
+    </section>
+
+    <section class="run alt">
+      <div class="section-head">
+        <p class="eyebrow">Kendiniz çalıştırın</p>
+        <h2>İnternet olmadan da çalışır.</h2>
+        <p class="lead">Tüm veri depoda hazır. Proje klasöründe şu komutu çalıştırıp tarayıcıda yerel adresi açın:</p>
+      </div>
+      <pre class="code"><code>python -m http.server -d web 8080</code></pre>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-grid">
+      <div><strong>Resilience Atlas</strong><p>Afet ve iklim senaryolarında temel hizmet erişimi için karar destek prototipi. Acil durum navigasyonu değildir.</p></div>
+      <div><strong>Site</strong><p><a href="index.html">Ana sayfa</a> · <a href="atlasova.html">Atlasova</a> · <a href="sehirler.html">Gerçek şehirler</a> · <a href="plan.html">Planı dene</a> · <a href="yontem.html">Yöntem</a> · <a href="hakkinda.html">Hakkında</a> · <a href="panel.html">Panel</a></p></div>
+      <div><strong>Veri</strong><p>Sayılar yalnızca <code>public/data/</code> altındaki hesap çıktılarından okunur. Atlasova ve sayıları sentetiktir.
+        Gerçek şehirler: © OpenStreetMap contributors (ODbL), WorldPop (CC BY 4.0), Copernicus EMS ve kartlarda belirtilen diğer kaynaklar.</p></div>
+    </div>
+  </footer>
+
+  <script src="site.js"></script>
+</body>
+</html>

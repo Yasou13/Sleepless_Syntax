@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Yöntem — Resilience Atlas</title>
+  <meta name="description" content="Resilience Atlas'ın veri, hesap ve iddia sınırları.">
+  <link rel="stylesheet" href="site.css">
+</head>
+<body data-page="yontem">
+  <header class="bar">
+    <a class="bar-brand" href="index.html">Resilience Atlas</a>
+    <button class="bar-menu" type="button" aria-expanded="false" aria-controls="site-nav">Menü</button>
+    <nav id="site-nav" aria-label="Site">
+      <a href="atlasova.html">Atlasova</a>
+      <a href="sehirler.html">Gerçek şehirler</a>
+      <a href="plan.html">Planı dene</a>
+      <a href="yontem.html" aria-current="page">Yöntem</a>
+      <a href="hakkinda.html">Hakkında</a>
+      <a class="bar-cta" id="panel-link" href="panel.html">Panel</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="page-head">
+      <p class="eyebrow">Yöntem</p>
+      <h1>Sayılar nereden geliyor?</h1>
+      <p class="lead">Resilience Atlas bir tahmin makinesi değil, bir karşılaştırma aracı. Aynı veri, aynı kurallar ve aynı bütçeyle farklı onarım sıralarını yan yana koyar.</p>
+    </section>
+    <section class="method-page">
+      <ol class="method-list">
+        <li><h3>Şehri kur</h3><p>OpenStreetMap yol ağı yönlü bir graf olarak okunur. Tek yönlü yollar ve paralel kenarlar korunur. WorldPop nüfus tahmini ızgara hücrelerine dağıtılır; her hücre en yakın yol düğümüne bağlanır. Bağlanamayan nüfus “erişilemez” değil, “eşlenemedi” sayılır.</p></li>
+        <li><h3>Tehlikeyi ekle</h3><p>Sel için gözlenen taşkın alanı (ör. Copernicus EMS) yollarla kesiştirilir; yolun ne kadarının su altında kaldığına göre yol yavaşlar ya da kapanır. Deprem için büyüklük ve uzaklıktan yer sarsıntısı, ondan da her yolun kapanma olasılığı hesaplanır ve birçok olası sonuç denenir.</p></li>
+        <li><h3>Erişimi ölç</h3><p>Her hücreden en yakın hastaneye, serinleme merkezine ya da su noktasına seyahat süresi hesaplanır. Eşik süresi içinde ulaşan nüfus “erişen” sayılır. Kapasite bilinmediği için karşılanamayan talep hesaplanmaz.</p></li>
+        <li><h3>Onarım sırasını seç</h3><p>Bütçe içinde hangi yol kesimlerinin açılacağı seçilir. Önerilen yöntem her adımda en çok erişim kazandıran onarımı seçer ve birlikte açılması gereken parçaları birlikte değerlendirir. Aynı aday listesiyle “en ucuz önce”, rastgele seçim ve küçük örneklerde tam arama ile karşılaştırılır.</p></li>
+        <li><h3>Kanıtla sına</h3><p>Aynı akış gerçek şehirlerde çalıştırılır. Verisi eksik olan modül “sınırlı” ya da “eksik” diye işaretlenir; eksik veri uydurulmaz.</p></li>
+      </ol>
+    </section>
+
+    <section class="kinds alt">
+      <div class="section-head">
+        <p class="eyebrow">Veri türleri</p>
+        <h2>Her sayının bir etiketi var.</h2>
+      </div>
+      <div class="kind-grid">
+        <div><b>Gözlem</b><p>Ölçülmüş ya da kayda geçmiş veri: taşkın alanı, istasyon sıcaklığı, baraj doluluğu.</p></div>
+        <div><b>Model tahmini</b><p>Bir modelin ürettiği değer: hücre başına nüfus tahmini gibi.</p></div>
+        <div><b>Tahmin</b><p>İleriye dönük değer: hava ya da baraj doluluğu tahmini.</p></div>
+        <div><b>Senaryo</b><p>“Olursa” varsayımı: deprem senaryosu, yol kapanma kuralı.</p></div>
+        <div><b>Sentetik</b><p>Test için üretilmiş veri. Atlasova'nın tamamı bu türdendir.</p></div>
+      </div>
+    </section>
+    <!-- 6 · Sınırlar -->
+    <section id="sinirlar" class="limits">
+      <div class="section-head">
+        <p class="eyebrow">Dürüst olmak gerekirse</p>
+        <h2>Neyi iddia etmiyoruz.</h2>
+      </div>
+      <div class="limit-grid">
+        <div><h3>Navigasyon değil</h3><p>Afet anında rota vermez. Planlama ekiplerinin önceden karar vermesine yardım eder.</p></div>
+        <div><h3>Kurtarılan kişi değil</h3><p>Sonuçlar senaryoda hizmete yeniden ulaşan tahmini nüfustur. Ölüm, yaralanma veya hizmet garantisi hesaplanmaz.</p></div>
+        <div><h3>Deprem tahmini değil</h3><p>Deprem için yalnızca “olursa” senaryosu kurulur. Ne zaman olacağı söylenmez.</p></div>
+        <div><h3>Kapasite yok</h3><p>Hastane kapasitesi bilinmeden karşılanamayan talep hesaplanmaz. Ölçtüğümüz şey fiziksel erişimdir.</p></div>
+      </div>
+      <ul class="limit-notes" id="limit-notes"></ul>
+    </section>
+
+  </main>
+
+  <footer class="foot">
+    <div class="foot-grid">
+      <div><strong>Resilience Atlas</strong><p>Afet ve iklim senaryolarında temel hizmet erişimi için karar destek prototipi. Acil durum navigasyonu değildir.</p></div>
+      <div><strong>Site</strong><p><a href="index.html">Ana sayfa</a> · <a href="atlasova.html">Atlasova</a> · <a href="sehirler.html">Gerçek şehirler</a> · <a href="plan.html">Planı dene</a> · <a href="yontem.html">Yöntem</a> · <a href="hakkinda.html">Hakkında</a> · <a href="panel.html">Panel</a></p></div>
+      <div><strong>Veri</strong><p>Sayılar yalnızca <code>public/data/</code> altındaki hesap çıktılarından okunur. Atlasova ve sayıları sentetiktir.
+        Gerçek şehirler: © OpenStreetMap contributors (ODbL), WorldPop (CC BY 4.0), Copernicus EMS ve kartlarda belirtilen diğer kaynaklar.</p></div>
+    </div>
+  </footer>
+
+  <script src="site.js"></script>
+</body>
+</html>

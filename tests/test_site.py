@@ -1,0 +1,82 @@
+"""Website pages (web/*.html except panel.html): static checks, no browser."""
+from __future__ import annotations
+
+import json
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+WEB = ROOT / "web"
+DATA = WEB / "public" / "data"
+PAGES = ["index.html", "atlasova.html", "sehirler.html", "plan.html", "yontem.html", "hakkinda.html"]
+sys.path.insert(0, str(ROOT / "scripts"))
+
+
+@pytest.mark.parametrize("name", PAGES)
+def test_page_shell_links_and_no_fixed_numbers(name):
+    html = (WEB / name).read_text(encoding="utf-8")
+    assert 'lang="tr"' in html and 'src="site.js"' in html and 'href="site.css"' in html
+    assert "OpenStreetMap" in html and 'href="panel.html"' in html
+    assert not re.search(r"\d[\d.,]*\s*(kişi|birim|dk)", html), "HTML'de sabit sayı olmamalı"
+    for href in re.findall(r'href="([a-z]+\.html)', html):
+        assert (WEB / href).is_file(), href
+
+
+def test_panel_links_back_to_site():
+    assert 'href="index.html"' in (WEB / "panel.html").read_text(encoding="utf-8")
+
+
+def test_every_static_data_path_exists():
+    js = (WEB / "site.js").read_text(encoding="utf-8")
+    assert 'const DATA = "public/data"' in js
+    static = set(re.findall(r'getJSON\("([^"$]+)"\)', js))
+    assert {"site/atlasova_map.json", "atlasova/city.json", "evidence/index.json"} <= static
+    for rel in static:
+        assert (DATA / rel).is_file(), rel
+    city = json.loads((DATA / "atlasova" / "city.json").read_text(encoding="utf-8"))
+    for hazard in ("flood", "earthquake"):
+        for sc in city["scenarios"][hazard]:
+            for name in ("plans.json", "hazard.geojson"):
+                assert (DATA / "atlasova" / "scenarios" / hazard / sc["scenario_id"] / name).is_file()
+
+
+def test_real_city_maps_have_their_layers():
+    """The Gerçek şehirler page draws every READY flood/earthquake evidence run from its own export."""
+    index = json.loads((DATA / "evidence" / "index.json").read_text(encoding="utf-8"))
+    tabs = {"sel": "flood", "deprem": "earthquake"}
+    runs = 0
+    for c in index["cities"]:
+        ev = json.loads((DATA / c["file"]).read_text(encoding="utf-8"))
+        link = ev.get("app_link")
+        if not link or link["tab"] not in tabs or ev["module_status"] != "READY":
+            continue
+        runs += 1
+        base = DATA / link["city_id"]
+        for rel in ("city.json", "layers/core.geojson", "layers/roads_major.geojson", "layers/population_grid.geojson",
+                    "layers/facilities.geojson"):
+            assert (base / rel).is_file(), (link["city_id"], rel)
+        case = base / "scenarios" / tabs[link["tab"]] / link["case_id"]
+        assert (case / "plans.json").is_file() and (case / "hazard.geojson").is_file()
+    assert runs >= 1
+
+
+def test_map_export_matches_fixture():
+    from export_site_map import OUT, build
+
+    fresh, saved = build(), json.loads(OUT.read_text(encoding="utf-8"))
+    for doc in (fresh, saved):
+        doc.pop("generated_at")
+    assert fresh == saved, "python scripts/export_site_map.py ile yeniden üretin"
+    assert saved["kind"] == "SYNTHETIC" and len(saved["districts"]) == 5
+    assert {r["id"] for r in saved["roads"] if r["bridge"]} == {"ATL-S001", "ATL-S003"}
+    assert OUT.stat().st_size < 5_000_000
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node yok")
+def test_site_js_syntax():
+    subprocess.run(["node", "--check", str(WEB / "site.js")], check=True)

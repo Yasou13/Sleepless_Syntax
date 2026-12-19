@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Resilience Atlas — şehir eylem planı</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>Resilience Atlas</h1>
+      <p>Afet ve iklim senaryolarında temel hizmet erişimi · karar destek prototipi · acil durum navigasyonu değildir</p>
+    </div>
+    <div class="header-actions">
+      <a class="to-story" href="index.html">Ana siteye dön</a>
+      <label class="city-picker">Şehir
+        <select id="city-select" aria-label="Şehir seçimi"></select>
+      </label>
+    </div>
+  </header>
+  <div id="kind-banner" class="banner" hidden></div>
+  <section id="hero-guide" class="hero-guide" aria-label="Başlangıç rehberi"></section>
+  <nav id="tabs" aria-label="Sayfalar">
+    <a href="#genel" data-tab="genel">Genel bakış</a>
+    <a href="#sel" data-tab="sel">Sel</a>
+    <a href="#deprem" data-tab="deprem">Deprem</a>
+    <a href="#sicak" data-tab="sicak">Sıcak hava</a>
+    <a href="#kuraklik" data-tab="kuraklik">Kuraklık ve su</a>
+    <a href="#eylem" data-tab="eylem">Şehir eylem planı</a>
+    <a href="#kanit" data-tab="kanit">Gerçek şehirlerden kanıt</a>
+    <a href="#kaynaklar" data-tab="kaynaklar">Kaynaklar ve sınırlar</a>
+  </nav>
+  <main id="page" aria-live="polite">
+    <p class="muted">Veri yükleniyor…</p>
+  </main>
+  <footer>
+    <p>Sayılar yalnız <code>public/data/</code> altındaki hesap çıktılarından okunur. Kazançlar
+      “senaryoda ek erişim kazanan tahmini nüfus”tur; kurtarılan kişi, önlenen ölüm veya hizmet garantisi değildir.</p>
+    <p>Harita altlığı © OpenStreetMap contributors (ODbL). Diğer kaynaklar ve lisanslar: “Kaynaklar ve sınırlar”.</p>
+  </footer>
+  <script>
+    // CDN Leaflet; on failure the local copy in vendor/leaflet/; if both fail app.js draws a plain SVG map.
+    window.leafletReady = new Promise(done => {
+      window.loadVendorLeaflet = () => {
+        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = "vendor/leaflet/leaflet.css";
+        document.head.appendChild(css);
+        const js = document.createElement("script"); js.src = "vendor/leaflet/leaflet.js";
+        js.onload = js.onerror = () => done(); document.body.appendChild(js);
+      };
+      window.leafletLoaded = () => done();
+    });
+  </script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="" onload="leafletLoaded()" onerror="loadVendorLeaflet()"></script>
+  <script src="app.js"></script>
+</body>
+</html>
