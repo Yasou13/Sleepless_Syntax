@@ -2,11 +2,14 @@
 name = "resilience-atlas"
 version = "0.1.0"
 description = "Resilience Atlas: afet/iklim senaryolarında temel hizmet erişimi karar destek prototipi"
-requires-python = ">=3.11,<3.13"
+requires-python = ">=3.11,<3.14"
 dependencies = [
     "networkx>=3.3",
     "numpy>=2.0",
     "pyyaml>=6.0",
+    # Kişi 3: optimizer sonuç şeması ve benchmark ölçümü
+    "jsonschema>=4.20",
+    "psutil>=5.9",
 ]
 
 [project.optional-dependencies]
@@ -24,6 +27,8 @@ geo = [
 pbf = ["osmium>=4.0"]
 dev = ["pytest>=8"]
 climate-ui = ["streamlit==1.68.0"]
+# Tüm proje: pip install -e '.[all]'
+all = ["resilience-atlas[geo,dev,climate-ui]"]
 
 [build-system]
 requires = ["setuptools>=69"]
