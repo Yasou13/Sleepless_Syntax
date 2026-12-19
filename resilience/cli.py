@@ -6,7 +6,6 @@ import os
 import sys
 import tempfile
 from pathlib import Path
-
 import networkx as nx
 
 from resilience.evaluate import GAIN_LABEL, equity_proxy, sensitivity_analysis, stage_comparison, validate_report
@@ -17,66 +16,23 @@ DEFAULT_CITY = Path("configs/valencia_south.yaml")
 DEFAULT_REPORT = Path("reports/member3/demo_results.json")
 
 
+FIXTURE_DIR = Path(__file__).resolve().parents[1] / "data" / "fixtures" / "tiny_city"
+FIXTURE_SCENARIO = FIXTURE_DIR / "hazards" / "flood" / "tiny_flood.json"
+
+
+def _demo_regions(city):
+    """Demo aggregation only: west/east split of the SYNTHETIC fixture cells."""
+    return {cell.cell_id: "west_demo" if cell.lon < -0.395 else "east_demo" for cell in city.demand}
+
+
 def build_fixture():
-    """Construct the frozen SYNTHETIC v2 demo locally, without test or loader imports."""
-    coordinates = {
-        "A": (-0.41, 39.44), "B": (-0.40, 39.44), "C": (-0.39, 39.44),
-        "D": (-0.38, 39.44), "E": (-0.39, 39.45), "F": (-0.38, 39.45),
-    }
-    graph = nx.MultiDiGraph(kind="SYNTHETIC")
-    for node, (lon, lat) in coordinates.items():
-        graph.add_node(node, x=lon, y=lat)
-    edges = [
-        ("A", "B", "0", "AB", 120), ("B", "A", "0", "AB", 120),
-        ("B", "C", "0", "BC", 120), ("C", "B", "0", "BC", 120),
-        ("B", "C", "1", "BC_ALT", 360), ("C", "B", "1", "BC_ALT", 360),
-        ("C", "D", "0", "CD", 120), ("D", "C", "0", "CD", 120),
-        ("C", "E", "0", "CE", 120), ("E", "C", "0", "CE", 120),
-        ("E", "F", "0", "EF", 120),
-    ]
-    for u, v, key, segment, seconds in edges:
-        graph.add_edge(u, v, key=key, physical_segment_id=segment,
-                       travel_time_s=seconds, length_m=1000)
+    """Load the frozen SYNTHETIC v2 fixture through the shared Kişi 1 loader."""
+    from resilience.sources.city import load_city, load_flood_scenario
 
-    demand = []
-    for cell_id, node, pop in [("a", "A", 100), ("b", "B", 80), ("c", "C", 60),
-                               ("d", "D", 40), ("e", "E", 50), ("f", "F", 20), ("x", None, 10)]:
-        point = coordinates[node] if node is not None else (-0.42, 39.43)
-        status = "unmapped" if node is None else "mapped"
-        demand.append({"cell_id": cell_id, "pop_est": pop, "drive_node_id": node, "walk_node_id": node,
-                       "in_core": True, "snap_status": {"drive": status, "walk": status},
-                       "geometry": {"type": "Point", "coordinates": list(point)}})
-
-    facilities = []
-    for facility_id, node, facility_type in [("H1", "D", "hospital"), ("H2", "F", "hospital"),
-                                             ("K1", "B", "cooling_candidate"), ("K2", "E", "cooling_candidate")]:
-        facilities.append({"facility_id": facility_id, "type": facility_type, "drive_node_id": node,
-                           "walk_node_id": node, "availability": "assumed", "capacity": None,
-                           "cost_units": 1 if facility_type == "cooling_candidate" else None,
-                           "source": "SYNTHETIC", "geometry": {"type": "Point", "coordinates": list(coordinates[node])}})
-
-    closed = ["BC", "BC_ALT", "CE"]
-    city = {
-        "city_id": "tiny_city", "kind": "SYNTHETIC",
-        "manifest": {"schema_version": "2", "city_id": "tiny_city", "kind": "SYNTHETIC"},
-        "drive": graph, "walk": graph.copy(), "demand": demand, "facilities": facilities,
-        "flood_closed_segments": closed, "heat_weights": {cell["cell_id"]: 1.5 for cell in demand},
-        "heat_candidate_ids": ["K1", "K2"], "threshold_s": 300, "budget_units": 1, "seed": 42,
-    }
-    scenario = {
-        "schema_version": "2", "city_id": "tiny_city", "scenario_id": "synthetic_flood",
-        "hazard_type": "flood", "kind": "SCENARIO", "valid_time": "2025-01-01T00:00:00Z",
-        "assumptions": ["SYNTHETIC fixture, temsili zaman ve yol kapanma senaryosu"],
-        "source_refs": [{"kind": "SYNTHETIC"}],
-        "edge_impacts": [{"u": u, "v": v, "key": key, "physical_segment_id": segment,
-                          "status": "closed", "multiplier": None, "reopen_cost_units": 1,
-                          "reason": "SYNTHETIC fixture kapanma senaryosu"}
-                         for u, v, key, segment, _ in edges if segment in closed],
-    }
-    # Demo aggregation only: the frozen cells themselves are unchanged.
-    regions = {cell["cell_id"]: "west_demo" if cell["geometry"]["coordinates"][0] < -0.395 else "east_demo"
-               for cell in demand}
-    return city, scenario, regions
+    city = load_city(FIXTURE_DIR)
+    load_flood_scenario(FIXTURE_SCENARIO, city)  # sözleşme doğrulaması
+    scenario = json.loads(FIXTURE_SCENARIO.read_text(encoding="utf-8"))
+    return city, scenario, _demo_regions(city)
 
 
 def _fixture_inputs(reason):
@@ -90,11 +46,15 @@ def _load_inputs(city_path, scenario_path, force_fixture):
             raise ValueError("--fixture ve --scenario birlikte kullanılamaz")
         return _fixture_inputs("--fixture seçildi")
 
-    # The v2 convention uses data/processed/<city_id> for the city bundle.
+    # The v2 convention uses data/processed/<city_id>; configs may override paths.processed_dir.
     if city_path.is_dir():
         bundle = city_path
     elif city_path.name == "manifest.json":
         bundle = city_path.parent
+    elif city_path.suffix in (".yaml", ".yml") and city_path.is_file():
+        from resilience.sources.city import load_config
+        cfg = load_config(city_path)
+        bundle = Path(cfg.get("paths", {}).get("processed_dir") or Path("data/processed") / cfg["city_id"])
     else:
         bundle = Path("data/processed") / city_path.stem
     required = ("manifest.json", "core.geojson", "drive.graphml", "walk.graphml", "demand.geojson", "facilities.geojson")
@@ -119,7 +79,10 @@ def _load_inputs(city_path, scenario_path, force_fixture):
         if exc.name not in {"resilience.sources", "resilience.sources.city"}:
             raise
         return _fixture_inputs("Kişi 1 şehir loader'ı henüz mevcut değil")
+    from resilience.sources.city import load_flood_scenario
+
     city = load_city(bundle)
+    load_flood_scenario(scenario_path, city)  # sözleşme doğrulaması: edge'ler grafta, maliyetler tutarlı
     with scenario_path.open(encoding="utf-8") as stream:
         scenario = json.load(stream)
     return city, scenario, None, "city_bundle", None, str(scenario_path)
