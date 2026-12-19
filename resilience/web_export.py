@@ -18,6 +18,7 @@ from resilience.pipeline import plan_grid
 from resilience.readiness import inputs_dir
 from resilience.schema import dumps_strict, read_json
 from resilience.sources.city import load_city, load_config
+from resilience.sources.manifest import sha256_file
 
 EXPORT_VERSION = "1"
 MAX_BYTES = 5 * 1024 * 1024
@@ -55,13 +56,15 @@ class Exporter:
     def __init__(self, config_path: str | Path, out: str | Path, *, generated_at: str,
                  scenarios_root: str | Path | None = None):
         self.cfg = load_config(config_path)
-        self.city = load_city(config_path)
+        self.context_only = bool((self.cfg.get("web") or {}).get("heat_context_only"))
+        self.city = None if self.context_only else load_city(config_path)
+        self.city_id = self.cfg["city_id"] if self.city is None else self.city.city_id
         self.out = Path(out)
-        self.dir = self.out / self.city.city_id
+        self.dir = self.out / self.city_id
         self.generated_at = generated_at
-        self.src = Path(scenarios_root or Path(self.cfg["_root"]) / "reports" / "scenarios") / self.city.city_id
-        self.base_kinds = sorted({d.kind for d in self.city.manifest.datasets if d.status != "failed"}
-                                 | {self.city.manifest.kind})
+        self.src = Path(scenarios_root or Path(self.cfg["_root"]) / "reports" / "scenarios") / self.city_id
+        self.base_kinds = [] if self.city is None else sorted(
+            {d.kind for d in self.city.manifest.datasets if d.status != "failed"} | {self.city.manifest.kind})
         self.schemas = {p.name.split(".")[0]: json.loads(p.read_text(encoding="utf-8"))
                         for p in SCHEMA_DIR.glob("*.schema.json")}
         self.files: list[str] = []
@@ -70,7 +73,7 @@ class Exporter:
     def meta(self, kind: str, source_kinds, **provenance) -> dict[str, Any]:
         return {"schema_version": EXPORT_VERSION, "generated_at": self.generated_at, "kind": kind,
                 "source_kinds": sorted(set(source_kinds)),
-                "provenance": {"city_id": self.city.city_id, "generator": "scripts/export_web.py", **provenance}}
+                "provenance": {"city_id": self.city_id, "generator": "scripts/export_web.py", **provenance}}
 
     def write(self, rel: str, obj: dict[str, Any], schema: str) -> None:
         text = dumps_strict(obj, indent=None, separators=(",", ":"), sort_keys=True) + "\n"
@@ -329,7 +332,54 @@ class Exporter:
                 "has_plans": (base / "plans.json").exists()}
 
     # -------------------------------------------------------------- run
+    def heat_context(self) -> dict[str, Any]:
+        """Export B-1/B-2 reports without constructing a spatial city package."""
+        reports = Path(self.cfg["paths"]["reports_dir"])
+        readiness_path = Path(self.cfg["_root"]) / "reports" / "readiness" / f"{self.city_id}.json"
+        paths = {"heat_card": reports / "heat_card.json", "data_status": reports / "data_status.json",
+                 "readiness": readiness_path}
+        docs = {}
+        references = {}
+        for name, path in paths.items():
+            if not path.is_file():
+                raise ExportError(f"{name} raporu eksik: {path}")
+            doc = read_json(path)
+            if doc.get("schema_version") != "2" or doc.get("city_id") != self.city_id:
+                raise ExportError(f"{name}: şehir veya rapor sözleşmesi uyuşmuyor")
+            docs[name] = doc
+            references[name] = {"file": path.name, "schema_version": doc["schema_version"],
+                                "generated_at": doc["generated_at"], "sha256": sha256_file(path)}
+        card, status, readiness = docs["heat_card"], docs["data_status"], docs["readiness"]
+        observation = card["heat_observation"]
+        health = card["health_context"]
+        modules = dict(readiness["modules"])
+        for name, section in (("heat_observation", observation), ("health_context", health)):
+            modules[name] = {"status": section["status"], "reason": section.get("reason"),
+                             "needs": [], "data_kinds": section["source_kinds"]}
+        failures = [source for source in status["provenance"] if source["readiness"] == "MISSING"]
+        access = {**card["cooling_access"], "status": "MISSING",
+                  "city_data_status": status["status"],
+                  "reason": modules["city"].get("reason") or card["cooling_access"]["reason"],
+                  "source_failures": failures}
+        modules["heat"] = {"status": "MISSING", "reason": access["reason"],
+                           "needs": modules["heat"].get("needs", [])}
+        kinds = sorted(set(card["source_kinds"]) | set(status["source_kinds"]))
+        meta = self.meta("SCENARIO", kinds, reports=references)
+        self.write("readiness.json", {**meta, "modules": modules}, "readiness")
+        self.write("heat_context.json", {
+            **meta, "city_id": self.city_id, "name": self.cfg.get("name", self.city_id), "context_only": True,
+            "heat_observation": observation, "cooling_access": access, "health_context": health,
+            "sources": [*card["provenance"], *status["provenance"]],
+            "limitations": [*observation["limitations"], *health.get("limitations", []),
+                            status["coverage_scope"]["kpi_scope"],
+                            "Serinlemeye erişim için şehir paketi ve B-3 hesaplaması gerekli."],
+            "files": ["heat_context.json", "readiness.json"],
+        }, "heat_context")
+        return {"city_id": self.city_id, "files": sorted(self.files)}
+
     def run(self) -> dict[str, Any]:
+        if self.context_only:
+            return self.heat_context()
         if not self.src.exists():
             raise ExportError(f"{self.src} yok; önce scripts/run_scenarios.py çalıştırın")
         readiness = read_json(self.src / "readiness.json")
@@ -383,8 +433,19 @@ def update_index(out: Path, generated_at: str) -> dict[str, Any]:
         r = read_json(city_json.parent / "readiness.json")
         cities.append({"city_id": c["city_id"], "name": c["name"], "kind": c["kind"], "center": c["center"],
                        "readiness": {k: v["status"] for k, v in r["modules"].items()}})
+    context_kinds = set()
+    for context_path in sorted(out.glob("*/heat_context.json")):
+        if (context_path.parent / "city.json").exists():
+            continue  # Tam şehir export'u hazır olduğunda ayrı bağlam görünümünün yerini alır.
+        c = read_json(context_path)
+        r = read_json(context_path.parent / "readiness.json")
+        cities.append({"city_id": c["city_id"], "name": c["name"], "kind": c["kind"],
+                       "center": None, "context_only": True,
+                       "readiness": {k: v["status"] for k, v in r["modules"].items()}})
+        context_kinds.update(c["source_kinds"])
+    cities.sort(key=lambda c: c["city_id"])
     index = {"schema_version": EXPORT_VERSION, "generated_at": generated_at, "kind": "SCENARIO",
-             "source_kinds": sorted({c["kind"] for c in cities} | {"SCENARIO"}),
+             "source_kinds": sorted({c["kind"] for c in cities} | {"SCENARIO"} | context_kinds),
              "provenance": {"generator": "scripts/export_web.py"}, "cities": cities}
     schema = json.loads((SCHEMA_DIR / "index.schema.json").read_text(encoding="utf-8"))
     Draft202012Validator(schema).validate(index)

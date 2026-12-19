@@ -231,6 +231,7 @@ Zorunlu alanlar değişmedi; aşağıdakiler yalnız **eklenen** opsiyonel alan/
 | Config | `uhi`, `greening`, `forecast.timesfm_checkpoint`, `forecast.timesfm_allow_noncommercial`, `facilities.water_candidate_tags`, `facilities.water_cost_units` | hepsi opsiyonel |
 | Config (Barcelona) | `graph.networks`, `facilities.official_only`, `source_audit.blocked_sources` | yaya ağı, belgeli tesisler ve kaynak başarısızlığı raporu; onaylı AOI yoksa config `core_bbox: null`, v2 paket oluşturulmaz. |
 | Belgeli `facilities.geojson` | `kind`, `source_kinds`, `accessibility`, `source_date`, `active_season`, `days`, `hours`, `snap` | opsiyonel tesis özellikleri; kayıt bazlı kaynak ve ağ bağlantısı. |
+| Web export (Barcelona) | `web.heat_context_only`, index girdisinde `context_only`, `heat_context.json` | AOI/paket eksikken B-1/B-2 raporlarından gözlem ve sağlık bağlamı; erişim MISSING. Ayrı web şeması, v2 şehir paketi sözleşmesi korunur. |
 
 ---
 

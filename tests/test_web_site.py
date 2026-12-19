@@ -38,6 +38,12 @@ def test_static_paths_used_by_app_exist_in_committed_export():
     assert {"readiness.json", "action_plan.json", "layers/facilities.geojson"} <= static
     for city in index["cities"]:
         base = DATA / city["city_id"]
+        if city.get("context_only"):
+            assert city["center"] is None and (base / "heat_context.json").is_file()
+            assert (base / "readiness.json").is_file()
+            assert not (base / "city.json").exists() and not (base / "layers").exists()
+            assert not (base / "scenarios").exists() and not (base / "action_plan.json").exists()
+            continue
         meta = json.loads((base / "city.json").read_text(encoding="utf-8"))
         for rel in static:
             if rel.startswith("scenarios/heat") and not meta["scenarios"]["heat"]:

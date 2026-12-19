@@ -7,7 +7,7 @@ const nf1 = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 1 });
 const pct = new Intl.NumberFormat("tr-TR", { style: "percent", maximumFractionDigits: 1 });
 const STATUS_TEXT = { READY: "✓ hazır", DEGRADED: "⚠ kısıtlı", MISSING: "✕ veri yok" };
 const MODULE_TEXT = { city: "Şehir verisi", flood: "Sel", earthquake: "Deprem", heat: "Sıcak hava", drought: "Kuraklık ve su",
-  greening: "Ağaçlandırma ve gölgelendirme" };
+  greening: "Ağaçlandırma ve gölgelendirme", heat_observation: "Isı gözlemi", health_context: "Sağlık bağlamı" };
 const METHOD_TEXT = { greedy: "Greedy (bizim yöntem)", random: "Rastgele (10 seed ort.)", cheapest: "En ucuz önce", exhaustive: "Tam arama" };
 const state = { index: null, city: null, cityId: null, cache: new Map(), maps: [] };
 
@@ -48,6 +48,16 @@ function missingBox(module, readiness) {
 }
 function kindsLine(kinds) {
   return `<span class="small muted">Veri türleri: ${(kinds || []).map(k => `<span class="badge ${k === "SYNTHETIC" ? "SYNTHETIC" : ""}">${esc(k)}</span>`).join(" ")}</span>`;
+}
+
+function sourceLink(url, label) {
+  try {
+    const target = new URL(url);
+    if (target.protocol === "https:" || target.protocol === "http:") {
+      return `<a href="${esc(target.href)}" rel="noopener">${esc(label)}</a>`;
+    }
+  } catch (_) { /* Kaynak URL'si eksik veya geçersiz. */ }
+  return esc(label);
 }
 
 /* ------------------------------------------------------------------ maps */
@@ -299,6 +309,55 @@ function lineChart(el, series, opts = {}) {
 }
 
 /* ------------------------------------------------------------------ pages */
+function pageHeatContext(main) {
+  const { heat_observation: obs, cooling_access: access, health_context: health } = state.city;
+  const t = obs.thresholds;
+  const interval = health.confidence_interval_95;
+  const denied = new Set(access.source_failures.filter(s => s.http_status === 403).map(s => s.id));
+  const bothDenied = denied.has("bcn_administrative_boundaries") && denied.has("bcn_climate_refuges");
+  const observationSource = state.city.sources.find(s => s.id === "station_observations");
+  const limitList = limits => `<ul class="tight small">${(limits || []).map(l => `<li>${esc(l)}</li>`).join("")}</ul>`;
+  main.innerHTML = `<h2>${esc(state.city.name)}</h2>
+    <section class="context-section" aria-labelledby="heat-observation-heading">
+      <h2 id="heat-observation-heading">${esc(obs.heading)}</h2>
+      <h3>${esc(obs.title)}</h3>${badge(obs.status)} ${kindsLine(obs.source_kinds)}
+      <p class="small muted">İstasyon: ${esc(obs.station.name || "unknown")} · ${esc(obs.station.id || "unknown")}.
+        İstasyon konumu doğrulanmadığı için gözlemler tablo olarak gösterilir.</p>
+      ${observationSource?.limitations?.length ? `<p class="small muted">${esc(observationSource.limitations[0])}</p>` : ""}
+      ${obs.reason ? `<p class="warn">${esc(obs.reason)}</p>` : ""}
+      <div class="table-scroll">${table(["Gün", "Günlük maksimum", "Gözlem türü", "Sunum sınıfı", "Kaynak"],
+        obs.rows.map(r => [`${esc(r.date)} · ${esc(r.day_definition || "unknown")}`, `${num1(r.value)} ${esc(r.unit)}`,
+          esc(r.kind), r.classification ? `<strong>${esc(r.classification.label)}</strong> · ${esc(r.classification.kind)}` : "unknown",
+          sourceLink(r.source_url, "Meteocat XEMA")]), [1])}</div>
+      ${t ? `<p class="small"><strong>Sunum eşikleri · ${esc(t.kind)}</strong>:
+        ≤ ${num1(t.favorable_max)} ${esc(t.unit)} — ${esc(t.labels.favorable)};
+        &gt; ${num1(t.favorable_max)} – ≤ ${num1(t.reference_max)} ${esc(t.unit)} — ${esc(t.labels.reference)};
+        &gt; ${num1(t.reference_max)} ${esc(t.unit)} — ${esc(t.labels.stress)}.
+        ${sourceLink(t.source_url, "Eşik kaynağı (ASPB PDF)")}</p>` : ""}
+      <p>${esc(obs.classification_description)}</p>${limitList(obs.limitations)}
+    </section>
+    <section class="context-section" aria-labelledby="cooling-access-heading">
+      <h2 id="cooling-access-heading">${esc(access.heading)}</h2>
+      <div class="missing">${badge(access.status)} <strong>${esc(access.status)} · hesaplanamadı</strong>
+        <p>Şehir verisi durumu: ${esc(access.city_data_status)}. ${esc(access.reason)}</p>
+        ${bothDenied ? "<p>Resmî idari sınır ve iklim sığınağı verileri 403 Forbidden nedeniyle alınamadı.</p>" : ""}
+        <ul class="tight">${access.source_failures.map(s =>
+          `<li>${sourceLink(s.url, s.name || s.id)} — ${esc(s.reason)} (${esc(s.download_status)})</li>`).join("")}</ul>
+        <p>Onaylı çekirdek AOI ve belgeli iklim sığınakları sağlandığında serinlemeye erişim hesaplanabilir.</p>
+      </div>
+    </section>
+    <section class="context-section" aria-labelledby="health-context-heading">
+      <h2 id="health-context-heading">${esc(health.heading)}</h2>
+      ${badge(health.status)} ${kindsLine(health.source_kinds)}
+      ${health.status === "MISSING" ? `<p class="missing">${esc(health.reason || "Sağlık bağlamı eksik.")}</p>` :
+        `<div class="grid">${card(health.label, `${num(health.estimate_value)} ${health.unit}`,
+          `${health.period} · ${health.geographic_scope}`)}
+          ${card("%95 güven aralığı", interval ? `${num(interval[0])}–${num(interval[1])}` : "unknown", "MODEL_ESTIMATE")}</div>
+          <p>${sourceLink(health.source_url, "ASPB yayımlanmış rapor (PDF)")} · ${esc(health.note || "")}</p>
+          ${limitList(health.limitations)}`}
+    </section>`;
+}
+
 async function pageOverview(main) {
   const [readiness, pop, fac, roads, core] = await Promise.all([cityJSON("readiness.json"),
     cityJSON("layers/population_grid.geojson"), cityJSON("layers/facilities.geojson"),
@@ -493,20 +552,36 @@ async function pageSources(main) {
 
 const PAGES = { genel: pageOverview, sel: pageFlood, deprem: pageEarthquake, sicak: pageHeat, kuraklik: pageDrought, eylem: pageAction, kaynaklar: pageSources };
 
+async function renderPage(page, main) {
+  if (!state.city.context_only) return PAGES[page](main);
+  if (page === "genel" || page === "sicak") return pageHeatContext(main);
+  if (page === "kaynaklar") return pageSources(main);
+  const modules = { sel: "flood", deprem: "earthquake", kuraklik: "drought", eylem: "city" };
+  const label = page === "eylem" ? "Şehir eylem planı" : MODULE_TEXT[modules[page]];
+  const readiness = await cityJSON("readiness.json");
+  main.innerHTML = `<h2>${esc(label)}</h2>${missingBox(modules[page], readiness)}
+    <p><a href="#sicak">Isı gözlemi ve sağlık bağlamı</a></p>`;
+}
+
 async function route() {
   const tab = (location.hash || "#genel").slice(1);
   const page = PAGES[tab] ? tab : "genel";
   document.querySelectorAll("#tabs a").forEach(a => a.classList.toggle("active", a.dataset.tab === page));
   const main = $("#page");
   main.innerHTML = '<p class="muted">Yükleniyor…</p>';
-  try { await PAGES[page](main); } catch (err) {
+  try { await renderPage(page, main); } catch (err) {
     main.innerHTML = `<div class="missing">Bu sayfanın verisi okunamadı: ${esc(err.message)}. Önce <code>scripts/run_scenarios.py</code> ve <code>scripts/export_web.py</code> çalıştırın.</div>`;
   }
 }
 
+async function loadCityView(cityId) {
+  const entry = state.index.cities.find(c => c.city_id === cityId);
+  return getJSON(`${cityId}/${entry?.context_only ? "heat_context.json" : "city.json"}`);
+}
+
 async function selectCity(cityId) {
   state.cityId = cityId;
-  state.city = await getJSON(`${cityId}/city.json`);
+  state.city = await loadCityView(cityId);
   const banner = $("#kind-banner");
   banner.hidden = state.city.kind !== "SYNTHETIC";
   banner.textContent = "SENTETİK GÖSTERİM: bu şehir ve sayıları sentetik test verisidir; gerçek sonuç değildir.";
@@ -527,7 +602,7 @@ async function init() {
   const cities = [...state.index.cities].sort((a, b) => (a.kind === "SYNTHETIC") - (b.kind === "SYNTHETIC") || a.name.localeCompare(b.name, "tr"));
   sel.innerHTML = cities.map(c => `<option value="${esc(c.city_id)}">${esc(c.name)}${c.kind === "SYNTHETIC" ? " · sentetik" : ""}</option>`).join("");
   const wanted = new URL(location.href).searchParams.get("city");
-  sel.value = cities.some(c => c.city_id === wanted) ? wanted : cities[0].city_id;
+  sel.value = cities.some(c => c.city_id === wanted) ? wanted : (cities.find(c => !c.context_only) || cities[0]).city_id;
   sel.addEventListener("change", () => selectCity(sel.value));
   window.addEventListener("hashchange", route);
   await selectCity(sel.value);

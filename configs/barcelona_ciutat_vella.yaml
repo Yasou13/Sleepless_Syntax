@@ -8,6 +8,8 @@ buffer_m: 3000
 metric_crs: EPSG:25831
 export_crs: EPSG:4326
 timezone: Europe/Madrid
+web:
+  heat_context_only: true
 service_threshold_min: 30
 data_years_note: Nüfus 2025 model tahmini; OSM indirme anındaki harita. AOI onaylanana
   kadar nüfus/erişim hesaplanmaz.
