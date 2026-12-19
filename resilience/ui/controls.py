@@ -1,0 +1,86 @@
+"""Reusable Turkish dashboard controls and explicit unknown-result panels."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Any
+
+
+@dataclass(frozen=True)
+class DashboardControls:
+    city_label: str
+    weather_mode: str
+    heat_threshold_c: float
+    alpha: float
+    drive_threshold_min: int
+    walk_threshold_min: int
+    budget_units: int
+    seed: int = 42
+
+
+def render_scenario_controls(st: Any) -> DashboardControls:
+    """Render sidebar controls; values are scenario inputs, not predictions."""
+    with st.sidebar:
+        st.header("Senaryo kontrolleri")
+        city_label = st.selectbox("Pilot alan", ["València güneyi · demo AOI"])
+        weather_mode = st.selectbox("Hava verisi", [
+            "Kaydedilmiş tahmin · FORECAST", "Offline demo · SYNTHETIC", "Canlı tahmin · Open-Meteo",
+            "2025 yaz arşivi · Historical Forecast (network)", "Kaydedilmiş 2025 yaz arşivi · FORECAST",
+        ])
+        heat_threshold = st.slider("Isı senaryosu eşiği (°C)", 25, 45, 32)
+        alpha = st.slider("Öncelik ağırlığı şiddeti (alpha)", 0.0, 1.0, 0.5, 0.1)
+        drive_threshold = st.selectbox("Sel erişim eşiği (araçla, dakika)", [15, 30, 60], index=1)
+        walk_threshold = st.selectbox("Isı erişim eşiği (yürüyerek, dakika)", [10, 15, 20, 30], index=1)
+        budget = st.slider("Müdahale bütçesi (birim)", 0, 10, 1)
+        st.caption("Eşikler ve alpha kullanıcı senaryosu parametreleridir; tıbbi veya resmî standart değildir.")
+    return DashboardControls(city_label, weather_mode, float(heat_threshold), float(alpha),
+                             int(drive_threshold), int(walk_threshold), int(budget))
+
+
+def select_scenario_day(st: Any, forecast: dict[str, Any]) -> tuple[str, dict[str, Any]]:
+    """Select one valid forecast day and return a one-day input for the adapter."""
+    records = [row for row in forecast.get("daily", [])
+               if isinstance(row, dict) and row.get("date") and row.get("temperature_2m_max") is not None]
+    if not records:
+        st.warning("Bu forecast içinde senaryo günü seçilebilecek sıcaklık verisi yok.")
+        return "unknown", {**forecast, "daily": []}
+    dates = [row["date"] for row in records]
+    selected_date = st.selectbox("Isı senaryosu günü", dates)
+    selected = next(row for row in records if row["date"] == selected_date)
+    return selected_date, {**forecast, "daily": [selected]}
+
+
+def render_access_comparison(st: Any, hazard: str, drive_threshold_min: int,
+                             walk_threshold_min: int, budget_units: int) -> None:
+    """Show the required before/scenario/plan comparison without invented KPIs."""
+    st.subheader("Erişim karşılaştırması")
+    if hazard == "Sel · P0":
+        labels = ["Önce · hastaneye araç erişimi", "Sel senaryosu sonrası", "Bütçe planı sonrası"]
+        threshold = f"{drive_threshold_min} dakika araç eşiği"
+        missing = "Şehir grafı ve sel senaryosu bağlanınca hesaplanacak."
+    else:
+        labels = ["Mevcut merkezlerle erişim", "Isı senaryosu ağırlıklı kapsama", "Aday planı sonrası ağırlıklı kapsama"]
+        threshold = f"{walk_threshold_min} dakika yaya eşiği"
+        missing = "Resmî tesisler, walk graph ve merkez seçici bağlanınca hesaplanacak."
+    columns = st.columns(3)
+    for column, label in zip(columns, labels):
+        with column:
+            st.metric(label, "unknown")
+    if hazard == "Sel · P0":
+        st.caption(f"Objective: eşik içinde hastaneye erişebilen tahmini nüfus · {threshold}. {missing}")
+    else:
+        st.caption(f"Objective: boyutsuz öncelik ağırlıklı kapsama; gerçek kişi sayısı değildir · {threshold}. {missing}")
+    st.caption(f"Bütçe girdisi: {budget_units} birim. Planlayıcı yokken seçilen bütçe sonuç üretmez.")
+
+
+def render_layer_legend(st: Any, official_count: int | None = None) -> None:
+    """Text-and-symbol legend that remains meaningful while map layers are absent."""
+    st.subheader("Harita katmanları")
+    official_status = "download unavailable" if official_count is None else f"{official_count} registered · open state unknown"
+    st.markdown(
+        "■ Sel extent · **not connected**  \n"
+        "━ Roads / hospitals · **city bundle pending**  \n"
+        f"● Official climate spaces · **{official_status}**  \n"
+        "◇ Cooling candidates K1/K2 · **SYNTHETIC fixture**"
+    )
+    st.caption("Harita ve OSM atfı, kişi 1'in doğrulanmış map data layer'ı geldiğinde gösterilecek.")

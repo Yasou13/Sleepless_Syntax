@@ -1,0 +1,125 @@
+{
+  "schema_version": "2",
+  "city_id": "tiny_city",
+  "scenario_id": "heat-2025-07-01",
+  "hazard_type": "heat",
+  "kind": "SCENARIO",
+  "valid_time": {
+    "start": "2025-07-01",
+    "end": "2025-07-07"
+  },
+  "assumptions": [
+    "User-defined scenario threshold: 32 °C; not a medical threshold.",
+    "A single city-wide forecast is applied uniformly; no neighborhood temperature variation is inferred.",
+    "Priority weight is dimensionless and is not a person count, health outcome, or calibrated risk.",
+    "Cooling candidates and their availability/capacity require separate verification."
+  ],
+  "source_refs": [
+    "https://open-meteo.com/en/docs/historical-forecast-api"
+  ],
+  "forecast": {
+    "provider": "Open-Meteo",
+    "kind": "FORECAST",
+    "fetched_at": "2026-12-18T23:06:02.768488+00:00",
+    "forecast_timestamp": "unknown; archived runs are stitched into a continuous series",
+    "generationtime_ms": 55.765390396118164,
+    "model": "unknown",
+    "model_resolution": "unknown",
+    "coordinates": {
+      "latitude": 39.459038,
+      "longitude": -0.45223618
+    },
+    "timezone": "Europe/Madrid",
+    "temperature_unit": "°C",
+    "precipitation_unit": "mm",
+    "daily": [
+      {
+        "date": "2025-07-01",
+        "temperature_2m_max": 34.3,
+        "precipitation_sum": 0.0
+      },
+      {
+        "date": "2025-07-02",
+        "temperature_2m_max": 34.6,
+        "precipitation_sum": 0.0
+      },
+      {
+        "date": "2025-07-03",
+        "temperature_2m_max": 31.9,
+        "precipitation_sum": 0.0
+      },
+      {
+        "date": "2025-07-04",
+        "temperature_2m_max": 33.3,
+        "precipitation_sum": 0.0
+      },
+      {
+        "date": "2025-07-05",
+        "temperature_2m_max": 31.5,
+        "precipitation_sum": 0.0
+      },
+      {
+        "date": "2025-07-06",
+        "temperature_2m_max": 32.9,
+        "precipitation_sum": 0.0
+      },
+      {
+        "date": "2025-07-07",
+        "temperature_2m_max": 30.7,
+        "precipitation_sum": 0.4
+      }
+    ],
+    "source_url": "https://open-meteo.com/en/docs/historical-forecast-api",
+    "attribution": "Weather data by Open-Meteo.com (CC BY 4.0)",
+    "stale": false,
+    "product": "HISTORICAL_FORECAST",
+    "peak_temperature_c": 34.6
+  },
+  "scenario_parameters": {
+    "threshold_c": 32.0,
+    "alpha": 0.5,
+    "scale_c": 10.0,
+    "seed": 42
+  },
+  "input_kinds": {
+    "forecast": "FORECAST",
+    "demand": "SYNTHETIC",
+    "candidate_facilities": "SYNTHETIC"
+  },
+  "demand_weights": [
+    {
+      "cell_id": "a",
+      "weight": 1.1300000000000001
+    },
+    {
+      "cell_id": "b",
+      "weight": 1.1300000000000001
+    },
+    {
+      "cell_id": "c",
+      "weight": 1.1300000000000001
+    },
+    {
+      "cell_id": "d",
+      "weight": 1.1300000000000001
+    },
+    {
+      "cell_id": "e",
+      "weight": 1.1300000000000001
+    },
+    {
+      "cell_id": "f",
+      "weight": 1.1300000000000001
+    },
+    {
+      "cell_id": "x",
+      "weight": 1.1300000000000001
+    }
+  ],
+  "candidate_facility_ids": [
+    "K1",
+    "K2"
+  ],
+  "missing_demand_cell_ids": [],
+  "generated_at": "2026-12-18T23:29:23.777967+00:00"
+}

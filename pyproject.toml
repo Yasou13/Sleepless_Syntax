@@ -23,6 +23,7 @@ geo = [
 # Geofabrik PBF fallback'i için (OSMnx graph_from_pbf); yalnız Overpass erişilemezse gerekir
 pbf = ["osmium>=4.0"]
 dev = ["pytest>=8"]
+climate-ui = ["streamlit==1.68.0"]
 
 [build-system]
 requires = ["setuptools>=69"]
