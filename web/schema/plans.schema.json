@@ -1,0 +1,246 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://resilience-atlas.local/schema/plans.schema.json",
+  "title": "plans",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "generated_at",
+    "kind",
+    "source_kinds",
+    "provenance",
+    "city_id",
+    "hazard",
+    "scenario_id",
+    "plans",
+    "result_label"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string"
+    },
+    "generated_at": {
+      "type": "string",
+      "minLength": 10
+    },
+    "kind": {
+      "enum": [
+        "OBSERVED",
+        "MODEL_ESTIMATE",
+        "FORECAST",
+        "SCENARIO",
+        "SYNTHETIC"
+      ]
+    },
+    "source_kinds": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "OBSERVED",
+          "MODEL_ESTIMATE",
+          "FORECAST",
+          "SCENARIO",
+          "SYNTHETIC"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "provenance": {
+      "type": "object"
+    },
+    "city_id": {
+      "type": "string"
+    },
+    "hazard": {
+      "enum": [
+        "flood",
+        "earthquake",
+        "heat",
+        "drought"
+      ]
+    },
+    "scenario_id": {
+      "type": "string"
+    },
+    "result_label": {
+      "const": "senaryoda ek erişim kazanan tahmini nüfus"
+    },
+    "budgets": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      }
+    },
+    "thresholds_min": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      }
+    },
+    "plans": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "budget_units",
+          "threshold_min",
+          "spent_units",
+          "before",
+          "disrupted",
+          "after",
+          "comparisons",
+          "steps"
+        ],
+        "properties": {
+          "budget_units": {
+            "type": "number",
+            "minimum": 0
+          },
+          "threshold_min": {
+            "type": "number",
+            "minimum": 0
+          },
+          "spent_units": {
+            "type": "number",
+            "minimum": 0
+          },
+          "before": {
+            "type": "object",
+            "required": [
+              "accessible_pop_est",
+              "total_pop"
+            ],
+            "properties": {
+              "accessible_pop_est": {
+                "type": "number",
+                "minimum": 0
+              },
+              "total_pop": {
+                "type": "number",
+                "minimum": 0
+              }
+            }
+          },
+          "disrupted": {
+            "type": "object",
+            "required": [
+              "accessible_pop_est",
+              "total_pop"
+            ],
+            "properties": {
+              "accessible_pop_est": {
+                "type": "number",
+                "minimum": 0
+              },
+              "total_pop": {
+                "type": "number",
+                "minimum": 0
+              }
+            }
+          },
+          "after": {
+            "type": "object",
+            "required": [
+              "accessible_pop_est",
+              "total_pop"
+            ],
+            "properties": {
+              "accessible_pop_est": {
+                "type": "number",
+                "minimum": 0
+              },
+              "total_pop": {
+                "type": "number",
+                "minimum": 0
+              }
+            }
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "order",
+                "intervention_id",
+                "label",
+                "type",
+                "cost_units",
+                "gain_pop_est",
+                "cumulative_pop_est",
+                "cumulative_cost"
+              ],
+              "properties": {
+                "order": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "intervention_id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "label": {
+                  "type": "string"
+                },
+                "type": {
+                  "enum": [
+                    "road_segment",
+                    "road_segment_group",
+                    "cooling_center",
+                    "water_point"
+                  ]
+                },
+                "cost_units": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "gain_pop_est": {
+                  "type": "number"
+                },
+                "cumulative_pop_est": {
+                  "type": "number"
+                },
+                "cumulative_cost": {
+                  "type": "number"
+                },
+                "geometry_ref": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          },
+          "comparisons": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "method",
+                "status"
+              ],
+              "properties": {
+                "method": {
+                  "enum": [
+                    "greedy",
+                    "random",
+                    "cheapest",
+                    "exhaustive"
+                  ]
+                },
+                "status": {
+                  "enum": [
+                    "complete",
+                    "timeout",
+                    "skipped"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

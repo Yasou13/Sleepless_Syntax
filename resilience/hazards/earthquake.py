@@ -178,17 +178,21 @@ def _mean_metrics(metrics_list):
     return out
 
 
+def prepare_states(city, simulation: dict[str, Any], threshold_s: float) -> list:
+    """Disrupted graphs + before/disrupted access per realization (reusable across budgets)."""
+    return [prepare_flood(city, city.drive, sc["edge_impacts"], threshold_s) for sc in simulation["scenarios"]]
+
+
 def plan_robust(city, simulation: dict[str, Any], budget_units: float, threshold_s: float, *,
                 method: str = "greedy", seed: int = 42, max_candidates: int = 32,
-                time_budget_s: float = 20.0) -> dict[str, Any]:
+                time_budget_s: float = 20.0, states: list | None = None) -> dict[str, Any]:
     """Robust restoration order: greedy on mean gain across all realizations.
 
     Candidates = closed segments in any realization, ranked by how often they
     close (then ID); the same shortlist and costs are used by every method.
     """
     started = perf_counter()
-    graph = city.drive
-    states = [prepare_flood(city, graph, sc["edge_impacts"], threshold_s) for sc in simulation["scenarios"]]
+    states = states if states is not None else prepare_states(city, simulation, threshold_s)
     costs, freq = {}, {}
     for st in states:
         for c, cost in st.candidate_costs.items():

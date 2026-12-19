@@ -1,0 +1,347 @@
+"""Web export (MVP §6): deterministic JSON/GeoJSON for the static web site.
+
+Every JSON carries schema_version, generated_at, kind, source_kinds, provenance;
+coordinates are EPSG:4326 with 5 decimals; no NaN/Infinity; each file <= 5 MB;
+each file is validated against ``web/schema/*.schema.json``.
+"""
+from __future__ import annotations
+
+import json
+import math
+from collections import defaultdict
+from pathlib import Path
+from typing import Any
+
+from jsonschema import Draft202012Validator
+
+from resilience.pipeline import plan_grid
+from resilience.readiness import inputs_dir
+from resilience.schema import dumps_strict, read_json
+from resilience.sources.city import load_city, load_config
+
+EXPORT_VERSION = "1"
+MAX_BYTES = 5 * 1024 * 1024
+ROOT = Path(__file__).resolve().parents[1]
+SCHEMA_DIR = ROOT / "web" / "schema"
+MAJOR_HIGHWAYS = {"motorway", "motorway_link", "trunk", "trunk_link", "primary", "primary_link", "secondary",
+                  "secondary_link", "arterial"}
+
+
+class ExportError(ValueError):
+    pass
+
+
+def _r(x: float) -> float:
+    return round(float(x), 5)
+
+
+def _coords(geom: dict[str, Any]) -> dict[str, Any]:
+    def walk(c):
+        return [_r(c[0]), _r(c[1])] if isinstance(c[0], (int, float)) else [walk(x) for x in c]
+    return {"type": geom["type"], "coordinates": walk(geom["coordinates"])}
+
+
+def _edge_line(G, u, v, d) -> dict[str, Any]:
+    g = d.get("geometry")
+    if isinstance(g, str) and g:
+        from shapely import wkt
+        from shapely.geometry import mapping
+        return _coords(mapping(wkt.loads(g)))
+    return {"type": "LineString", "coordinates": [[_r(G.nodes[u]["x"]), _r(G.nodes[u]["y"])],
+                                                  [_r(G.nodes[v]["x"]), _r(G.nodes[v]["y"])]]}
+
+
+class Exporter:
+    def __init__(self, config_path: str | Path, out: str | Path, *, generated_at: str,
+                 scenarios_root: str | Path | None = None):
+        self.cfg = load_config(config_path)
+        self.city = load_city(config_path)
+        self.out = Path(out)
+        self.dir = self.out / self.city.city_id
+        self.generated_at = generated_at
+        self.src = Path(scenarios_root or Path(self.cfg["_root"]) / "reports" / "scenarios") / self.city.city_id
+        self.base_kinds = sorted({d.kind for d in self.city.manifest.datasets if d.status != "failed"}
+                                 | {self.city.manifest.kind})
+        self.schemas = {p.name.split(".")[0]: json.loads(p.read_text(encoding="utf-8"))
+                        for p in SCHEMA_DIR.glob("*.schema.json")}
+        self.files: list[str] = []
+
+    # -------------------------------------------------------------- helpers
+    def meta(self, kind: str, source_kinds, **provenance) -> dict[str, Any]:
+        return {"schema_version": EXPORT_VERSION, "generated_at": self.generated_at, "kind": kind,
+                "source_kinds": sorted(set(source_kinds)),
+                "provenance": {"city_id": self.city.city_id, "generator": "scripts/export_web.py", **provenance}}
+
+    def write(self, rel: str, obj: dict[str, Any], schema: str) -> None:
+        text = dumps_strict(obj, indent=None, separators=(",", ":"), sort_keys=True) + "\n"
+        if len(text.encode("utf-8")) > MAX_BYTES:
+            raise ExportError(f"{rel}: {len(text) / 1e6:.1f} MB > 5 MB")
+        errors = sorted(Draft202012Validator(self.schemas[schema]).iter_errors(json.loads(text)), key=str)
+        if errors:
+            e = errors[0]
+            raise ExportError(f"{rel}: schema {schema}: {'.'.join(map(str, e.absolute_path))}: {e.message}")
+        path = self.dir / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8", newline="\n")
+        self.files.append(rel)
+
+    def fc(self, features, kind, source_kinds, **prov) -> dict[str, Any]:
+        return {"type": "FeatureCollection", **self.meta(kind, source_kinds, **prov), "features": features}
+
+    # -------------------------------------------------------------- layers
+    def layers(self) -> dict[str, Any]:
+        city = self.city
+        self.write("layers/core.geojson", self.fc(
+            [{"type": "Feature", "properties": f.get("properties", {}), "geometry": _coords(f["geometry"])}
+             for f in city.core["features"]], "SCENARIO" if city.manifest.kind != "SYNTHETIC" else "SYNTHETIC",
+            self.base_kinds, note="Core AOI demo dikdörtgeni; idari sınır değildir."), "geojson")
+
+        cell_m = float((self.cfg.get("web") or {}).get("population_cell_m", 500))
+        lat0 = sum(city.manifest.core_bbox[1::2]) / 2
+        dx, dy = cell_m / (111_320 * math.cos(math.radians(lat0))), cell_m / 110_540
+        grid = defaultdict(float)
+        for c in city.core_demand():
+            grid[(math.floor(c.lon / dx), math.floor(c.lat / dy))] += c.pop_est
+        feats = []
+        for (i, j), pop in sorted(grid.items()):
+            w, s = i * dx, j * dy
+            feats.append({"type": "Feature", "properties": {"pop_est": round(pop, 2)}, "geometry": _coords(
+                {"type": "Polygon", "coordinates": [[[w, s], [w + dx, s], [w + dx, s + dy], [w, s + dy], [w, s]]]})})
+        total = sum(c.pop_est for c in city.core_demand())
+        exported = sum(f["properties"]["pop_est"] for f in feats)
+        if abs(total - exported) > max(1.0, 1e-6 * total):
+            raise ExportError(f"population grid mass not conserved: {total} vs {exported}")
+        pop_kind = "SYNTHETIC" if city.manifest.kind == "SYNTHETIC" else "MODEL_ESTIMATE"
+        self.write("layers/population_grid.geojson", self.fc(
+            feats, pop_kind, [pop_kind], cell_m=cell_m, core_total_pop=round(total, 2),
+            exported_total_pop=round(exported, 2), note="Core nüfus kütle korunarak grid'e toplandı."), "geojson")
+
+        fac_feats = [{"type": "Feature", "id": f.facility_id, "properties": {
+            "facility_id": f.facility_id, "type": f.type, "name": f.name, "availability": f.availability,
+            "cost_units": f.cost_units, "capacity": f.capacity, "source": f.source,
+            "snapped_walk": f.walk_node_id is not None, "snapped_drive": f.drive_node_id is not None},
+            "geometry": {"type": "Point", "coordinates": [_r(f.lon), _r(f.lat)]}} for f in city.facilities]
+        self.write("layers/facilities.geojson", self.fc(fac_feats, "OBSERVED" if pop_kind != "SYNTHETIC" else "SYNTHETIC",
+                                                         self.base_kinds), "geojson")
+
+        G = city.drive
+        seen, roads = set(), []
+        major = any(d.get("highway") in MAJOR_HIGHWAYS for *_, d in G.edges(keys=True, data=True))
+        for u, v, k, d in G.edges(keys=True, data=True):
+            seg = d["physical_segment_id"]
+            if seg in seen or (major and d.get("highway") not in MAJOR_HIGHWAYS):
+                continue
+            seen.add(seg)
+            roads.append({"type": "Feature", "properties": {"highway": d.get("highway"), "name": d.get("name")},
+                          "geometry": _edge_line(G, u, v, d)})
+        self.write("layers/roads_major.geojson", self.fc(roads, "OBSERVED" if pop_kind != "SYNTHETIC" else "SYNTHETIC",
+                                                          self.base_kinds, filter="major highways" if major else "all"),
+                   "geojson")
+        return {"population_total": total, "population_cells": len(feats), "roads": len(roads)}
+
+    # -------------------------------------------------------------- plans
+    @staticmethod
+    def plan_entry(row: dict[str, Any]) -> dict[str, Any]:
+        keep = ("accessible_pop_est", "total_pop", "mapped_pop", "unmapped_pop", "inaccessible_mapped_pop_est",
+                "coverage_all_core", "travel_time_reachable_s", "weighted_accessible_pop_est",
+                "weighted_total_pop_est", "weighted_coverage")
+        comps = []
+        for c in row["comparisons"]:
+            comps.append({k: c.get(k) for k in ("method", "status", "stop_reason", "spent_units",
+                                                "gain_accessible_pop_est", "min_gain_accessible_pop_est",
+                                                "max_gain_accessible_pop_est", "weighted_gain_accessible_pop_est",
+                                                "completed_runs", "chosen_ids", "runtime_s")})
+        return {
+            "budget_units": row["budget_units"], "threshold_min": round(row["threshold_s"] / 60, 3),
+            "spent_units": row["spent_units"], "status": row["status"], "chosen_ids": row["chosen_ids"],
+            "before": {k: row["before"].get(k) for k in keep},
+            "disrupted": {k: row["disrupted"].get(k) for k in keep},
+            "after": {k: row["after"].get(k) for k in keep},
+            "comparisons": comps, "steps": row.get("steps", []), "warnings": row.get("warnings", []),
+            "shortlist_policy": row.get("shortlist_policy"), "candidate_count": row.get("candidate_count"),
+            "total_candidate_count": row.get("total_candidate_count"),
+            "deadline_month": row.get("drought_deadline_month"),
+        }
+
+    def plans_doc(self, hazard: str, scenario_id: str, rows: list[dict[str, Any]], **extra) -> dict[str, Any]:
+        kinds = sorted({k for r in rows for k in r.get("source_kinds", [])} | {"SCENARIO"})
+        return {**self.meta("SCENARIO", kinds, source=f"reports/scenarios/{self.city.city_id}"),
+                "city_id": self.city.city_id, "hazard": hazard, "scenario_id": scenario_id,
+                "service_type": rows[0]["service_type"] if rows else None,
+                "budgets": sorted({r["budget_units"] for r in rows}),
+                "thresholds_min": sorted({round(r["threshold_s"] / 60, 3) for r in rows}),
+                "result_label": "senaryoda ek erişim kazanan tahmini nüfus",
+                "plans": [self.plan_entry(r) for r in rows], **extra}
+
+    def flood(self, sid: str) -> dict[str, Any]:
+        base = self.src / "flood" / sid
+        rows = read_json(base / "plans.json")
+        sc = read_json(base / "scenario.json")
+        G = self.city.graph(sc.get("network", "drive"))
+        groups = {}
+        for r in rows:
+            groups.update({seg: gid for gid, segs in (r.get("intervention_groups") or {}).items() for seg in segs})
+        seen, feats = set(), []
+        for e in sorted(sc["edge_impacts"], key=lambda x: (x["physical_segment_id"], x["u"], x["v"], x["key"])):
+            seg = e["physical_segment_id"]
+            if seg in seen or not G.has_edge(e["u"], e["v"], e["key"]):
+                continue
+            seen.add(seg)
+            d = G.edges[e["u"], e["v"], e["key"]]
+            feats.append({"type": "Feature", "id": seg, "properties": {
+                "physical_segment_id": seg, "intervention_id": groups.get(seg, seg), "status": e["status"],
+                "reopen_cost_units": e["reopen_cost_units"], "reason": e["reason"], "name": d.get("name")},
+                "geometry": _edge_line(G, e["u"], e["v"], d)})
+        extent = []
+        for ref in sc.get("source_refs", []):
+            rel = isinstance(ref, dict) and ref.get("extent_file")
+            if rel and self.city.root and (self.city.root / rel).exists():
+                from shapely.geometry import mapping, shape
+                for f in read_json(self.city.root / rel).get("features", []):
+                    g = shape(f["geometry"]).simplify(0.0002, preserve_topology=True)
+                    extent.append({"type": "Feature", "properties": {"layer": "flood_extent"}, "geometry": _coords(mapping(g))})
+        local = inputs_dir(self.cfg) / "hazard_flood.geojson"
+        if not extent and local.exists():
+            extent = [{"type": "Feature", "properties": {"layer": "flood_extent", **(f.get("properties") or {})},
+                       "geometry": _coords(f["geometry"])} for f in read_json(local).get("features", [])]
+        ref_kinds = [r.get("kind") for r in sc.get("source_refs", []) if isinstance(r, dict) and r.get("kind")]
+        self.write(f"scenarios/flood/{sid}/hazard.geojson",
+                   self.fc(extent + feats, "SCENARIO", ref_kinds + ["SCENARIO"], scenario_id=sid,
+                           assumptions=sc.get("assumptions", [])), "geojson")
+        self.write(f"scenarios/flood/{sid}/plans.json",
+                   self.plans_doc("flood", sid, rows, assumptions=sc.get("assumptions", [])), "plans")
+        return {"scenario_id": sid, "severity": sc.get("severity"), "source_kinds": ref_kinds}
+
+    def earthquake(self, sid: str) -> dict[str, Any]:
+        base = self.src / "earthquake" / sid
+        rows = read_json(base / "plans.json")
+        sim = read_json(base / "simulation.json")
+        G = self.city.drive
+        by_seg = {}
+        for u, v, k, d in G.edges(keys=True, data=True):
+            by_seg.setdefault(d["physical_segment_id"], (u, v, d))
+        feats = [{"type": "Feature", "properties": {"layer": "epicenter", "magnitude": sim["scenario"]["magnitude"],
+                                                    "depth_km": sim["scenario"]["depth_km"]},
+                  "geometry": {"type": "Point", "coordinates": [_r(sim["scenario"]["lon"]), _r(sim["scenario"]["lat"])]}}]
+        for p in sim["segment_probabilities"]:
+            if p["physical_segment_id"] not in by_seg:
+                continue
+            u, v, d = by_seg[p["physical_segment_id"]]
+            feats.append({"type": "Feature", "id": p["physical_segment_id"], "properties": {
+                "layer": "segment", "physical_segment_id": p["physical_segment_id"],
+                "intervention_id": p["physical_segment_id"], "class": p["class"],
+                "closure_probability": p["closure_probability"], "median_pga_g": p["median_pga_g"],
+                "name": d.get("name")}, "geometry": _edge_line(G, u, v, d)})
+        self.write(f"scenarios/earthquake/{sid}/hazard.geojson", self.fc(
+            feats, "SCENARIO", ["SCENARIO"], scenario_id=sid, realizations=sim["realizations"],
+            gmpe_status=sim["gmpe"]["status"]), "geojson")
+        self.write(f"scenarios/earthquake/{sid}/plans.json", self.plans_doc(
+            "earthquake", sid, rows, scenario=sim["scenario"], realizations=sim["realizations"],
+            gmpe=sim["gmpe"], fragility=sim["fragility"]), "plans")
+        return {"scenario_id": sid, "magnitude": sim["scenario"]["magnitude"]}
+
+    def heat(self) -> dict[str, Any]:
+        base = self.src / "heat" / "heat"
+        rows = read_json(base / "plans.json")
+        fc = read_json(base / "forecast.json")
+        self.write("scenarios/heat/heat/forecast.json", {
+            **self.meta(fc.get("kind", "FORECAST"), [fc.get("kind", "FORECAST")], provider=fc.get("provider"),
+                        model=fc.get("model"), fetched_at=fc.get("fetched_at"), note=fc.get("note")),
+            "daily": fc.get("daily", []), "temperature_unit": fc.get("temperature_unit", "°C")}, "forecast")
+        self.write("scenarios/heat/heat/plans.json", self.plans_doc(
+            "heat", "heat", rows, weighted_note="Ağırlıklı kapsama boyutsuz öncelik birimidir; kişi sayısı değildir."),
+            "plans")
+        return {"scenario_id": "heat", "forecast_kind": fc.get("kind")}
+
+    def drought(self) -> dict[str, Any] | None:
+        base = self.src / "drought" / "drought_water"
+        status = read_json(base / "status.json")
+        if status.get("readiness") == "MISSING":
+            return {"scenario_id": "drought_water", "readiness": "MISSING", "reason": status.get("reason")}
+        kinds = status.get("source_kinds", ["FORECAST"])
+        fc_doc = {**self.meta("FORECAST", kinds, readiness=status["readiness"]),
+                  **{k: status.get(k) for k in ("readiness", "reason", "rainfall", "spi", "rainfall_forecast",
+                                                "reservoir", "current_fill_pct", "current_month", "current_level",
+                                                "fill_forecast", "time_to_levels", "alarm_levels",
+                                                "alarm_levels_note")}}
+        self.write("scenarios/drought/drought_water/forecast.json", fc_doc, "forecast")
+        bt = {**self.meta("FORECAST", kinds),
+              "rainfall": status.get("rainfall_backtest"), "reservoir": status.get("fill_backtest"),
+              "note": "Kayan başlangıçlı sınama: her başlangıçta model yalnız geçmişi görür."}
+        self.write("scenarios/drought/drought_water/backtest.json", bt, "backtest")
+        if (base / "plans.json").exists():
+            self.write("scenarios/drought/drought_water/plans.json", self.plans_doc(
+                "drought", "drought_water", read_json(base / "plans.json"),
+                weighted_note="Ağırlık planlama seviyesini gösterir; litre/kişi veya kesinti tarihi değildir."),
+                "plans")
+        return {"scenario_id": "drought_water", "readiness": status["readiness"],
+                "has_plans": (base / "plans.json").exists()}
+
+    # -------------------------------------------------------------- run
+    def run(self) -> dict[str, Any]:
+        if not self.src.exists():
+            raise ExportError(f"{self.src} yok; önce scripts/run_scenarios.py çalıştırın")
+        readiness = read_json(self.src / "readiness.json")
+        stats = self.layers()
+        scenarios: dict[str, list] = {"flood": [], "earthquake": [], "heat": [], "drought": []}
+        for sid_dir in sorted((self.src / "flood").glob("*/plans.json")):
+            scenarios["flood"].append(self.flood(sid_dir.parent.name))
+        for sid_dir in sorted((self.src / "earthquake").glob("*/plans.json")):
+            scenarios["earthquake"].append(self.earthquake(sid_dir.parent.name))
+        if (self.src / "heat" / "heat" / "plans.json").exists():
+            scenarios["heat"].append(self.heat())
+        if (self.src / "drought" / "drought_water" / "status.json").exists():
+            scenarios["drought"].append(self.drought())
+        self.write("readiness.json", {**self.meta(readiness.get("kind", "SCENARIO"), self.base_kinds),
+                                      "modules": readiness["modules"]}, "readiness")
+        action = read_json(self.src / "action_plan.json")
+        action.update(self.meta("SCENARIO", action.get("source_kinds", ["SCENARIO"]),
+                                **action.get("provenance", {})))
+        self.write("action_plan.json", action, "action_plan")
+        city = self.city
+        w, s, e, n = city.manifest.core_bbox
+        pop = city.population_summary("drive")
+        snap = city.snap_summary("drive")
+        self.write("city.json", {
+            **self.meta(city.manifest.kind, self.base_kinds), "city_id": city.city_id,
+            "name": self.cfg.get("name", city.city_id), "bbox": [_r(w), _r(s), _r(e), _r(n)],
+            "center": [_r((w + e) / 2), _r((s + n) / 2)], "population_year": city.manifest.population_year,
+            "summary": {"core_total_pop": pop["total_pop"], "core_mapped_pop_drive": pop["mapped_pop"],
+                        "core_unmapped_pop_drive": pop["unmapped_pop"], "snap_drive": snap,
+                        "drive_nodes": len(city.drive), "drive_edges": city.drive.number_of_edges(),
+                        "walk_nodes": len(city.walk), "walk_edges": city.walk.number_of_edges(),
+                        "facility_counts": {t: len(city.facilities_of(t)) for t in sorted({f.type for f in city.facilities})},
+                        **stats},
+            "plan_grid": plan_grid(self.cfg), "scenarios": scenarios,
+            "sources": [{"id": d.id, "kind": d.kind, "url": d.url, "version": d.version, "license": d.license,
+                         "units": d.units, "resolution": d.resolution, "status": d.status,
+                         "limitations": d.limitations} for d in city.manifest.datasets],
+            "limitations": city.manifest.notes + [
+                "Sonuçlar senaryo altında tahmindir; gerçek olay anındaki erişim kaybı ölçümü değildir.",
+                "Kurtarılan kişi, önlenen ölüm veya hizmet garantisi iddia edilmez."],
+            "files": sorted(self.files)}, "city")
+        return {"city_id": city.city_id, "files": sorted(self.files)}
+
+
+def update_index(out: Path, generated_at: str) -> dict[str, Any]:
+    cities = []
+    for city_json in sorted(out.glob("*/city.json")):
+        c = read_json(city_json)
+        r = read_json(city_json.parent / "readiness.json")
+        cities.append({"city_id": c["city_id"], "name": c["name"], "kind": c["kind"], "center": c["center"],
+                       "readiness": {k: v["status"] for k, v in r["modules"].items()}})
+    index = {"schema_version": EXPORT_VERSION, "generated_at": generated_at, "kind": "SCENARIO",
+             "source_kinds": sorted({c["kind"] for c in cities} | {"SCENARIO"}),
+             "provenance": {"generator": "scripts/export_web.py"}, "cities": cities}
+    schema = json.loads((SCHEMA_DIR / "index.schema.json").read_text(encoding="utf-8"))
+    Draft202012Validator(schema).validate(index)
+    (out / "index.json").write_text(dumps_strict(index, indent=None, separators=(",", ":"), sort_keys=True) + "\n",
+                                    encoding="utf-8", newline="\n")
+    return index
+
+
+def export_city(config_path: str | Path, out: str | Path, *, generated_at: str,
+                scenarios_root: str | Path | None = None) -> dict[str, Any]:
+    result = Exporter(config_path, out, generated_at=generated_at, scenarios_root=scenarios_root).run()
+    update_index(Path(out), generated_at)
+    return result

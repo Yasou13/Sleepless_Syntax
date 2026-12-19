@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://resilience-atlas.local/schema/forecast.schema.json",
+  "title": "forecast",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "generated_at",
+    "kind",
+    "source_kinds",
+    "provenance"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string"
+    },
+    "generated_at": {
+      "type": "string",
+      "minLength": 10
+    },
+    "kind": {
+      "enum": [
+        "OBSERVED",
+        "MODEL_ESTIMATE",
+        "FORECAST",
+        "SCENARIO",
+        "SYNTHETIC"
+      ]
+    },
+    "source_kinds": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "OBSERVED",
+          "MODEL_ESTIMATE",
+          "FORECAST",
+          "SCENARIO",
+          "SYNTHETIC"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "provenance": {
+      "type": "object"
+    },
+    "daily": {
+      "type": "array"
+    },
+    "readiness": {
+      "enum": [
+        "READY",
+        "DEGRADED"
+      ]
+    },
+    "fill_forecast": {
+      "$ref": "#/$defs/fc"
+    },
+    "rainfall_forecast": {
+      "$ref": "#/$defs/fc"
+    }
+  },
+  "$defs": {
+    "fc": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "required": [
+        "kind",
+        "model",
+        "dates",
+        "point",
+        "quantiles"
+      ],
+      "properties": {
+        "kind": {
+          "const": "FORECAST"
+        },
+        "model": {
+          "type": "string"
+        },
+        "dates": {
+          "type": "array"
+        },
+        "point": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "quantiles": {
+          "type": "object"
+        }
+      }
+    }
+  }
+}

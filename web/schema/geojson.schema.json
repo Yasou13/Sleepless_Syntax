@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://resilience-atlas.local/schema/geojson.schema.json",
+  "title": "geojson",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "generated_at",
+    "kind",
+    "source_kinds",
+    "provenance",
+    "type",
+    "features"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string"
+    },
+    "generated_at": {
+      "type": "string",
+      "minLength": 10
+    },
+    "kind": {
+      "enum": [
+        "OBSERVED",
+        "MODEL_ESTIMATE",
+        "FORECAST",
+        "SCENARIO",
+        "SYNTHETIC"
+      ]
+    },
+    "source_kinds": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "OBSERVED",
+          "MODEL_ESTIMATE",
+          "FORECAST",
+          "SCENARIO",
+          "SYNTHETIC"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "provenance": {
+      "type": "object"
+    },
+    "type": {
+      "const": "FeatureCollection"
+    },
+    "features": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "type",
+          "geometry",
+          "properties"
+        ],
+        "properties": {
+          "type": {
+            "const": "Feature"
+          },
+          "properties": {
+            "type": "object"
+          },
+          "geometry": {
+            "type": "object",
+            "required": [
+              "type",
+              "coordinates"
+            ],
+            "properties": {
+              "type": {
+                "enum": [
+                  "Point",
+                  "LineString",
+                  "MultiLineString",
+                  "Polygon",
+                  "MultiPolygon"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

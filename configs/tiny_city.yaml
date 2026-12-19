@@ -1,0 +1,16 @@
+# SYNTHETIC tiny_city fixture (sözleşme v2 testleri; gerçek yer değildir).
+city_id: tiny_city
+name: "tiny_city (SYNTHETIC fixture)"
+kind: SYNTHETIC
+paths:
+  processed_dir: data/fixtures/tiny_city
+  inputs_dir: data/fixtures/tiny_city/inputs
+plan_grid:
+  budgets: [0, 1, 2, 3]
+  thresholds_min: [5]
+  default_budget: 1
+  default_threshold_min: 5
+heat:
+  thresholds_min: [5]
+web:
+  population_cell_m: 100
