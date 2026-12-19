@@ -66,6 +66,83 @@
     "result_label": {
       "const": "senaryoda ek erişim kazanan tahmini nüfus"
     },
+    "population_focus": {
+      "type": ["object", "null"],
+      "required": ["kind", "label", "total_population_est", "weighting_method", "scope_note"],
+      "properties": {
+        "kind": {"const": "OBSERVED"},
+        "source_id": {"type": ["string", "null"]},
+        "label": {"type": "string"},
+        "total_population_est": {"type": "number", "minimum": 0},
+        "source_population_year": {"type": ["integer", "null"]},
+        "weighting_method": {"type": "string"},
+        "facility_scope": {"type": "string"},
+        "scope_note": {"type": "string"},
+        "core_population_est": {"type": "number", "minimum": 0},
+        "active_hospital_count": {"type": "integer", "minimum": 0},
+        "weighted_cell_count": {"type": "integer", "minimum": 0},
+        "source_kinds": {"type": "array", "items": {"enum": ["MODEL_ESTIMATE", "OBSERVED", "SCENARIO"]}}
+      }
+    },
+    "flood_exposure_analysis": {
+      "type": ["object", "null"],
+      "required": [
+        "kind", "source_kinds", "population_focus", "budget_units", "threshold_min",
+        "before_accessible_pop_est", "disrupted_accessible_pop_est", "after_accessible_pop_est",
+        "scenario_access_loss_pop_est", "repair_access_gain_pop_est", "slower_route_population_est",
+        "no_route_population_est", "additional_travel_time_person_minutes_est", "cost_basis_note"
+      ],
+      "properties": {
+        "kind": {"const": "MODEL_ESTIMATE"},
+        "source_kinds": {"type": "array", "items": {"enum": ["MODEL_ESTIMATE", "OBSERVED", "SCENARIO"]}},
+        "population_focus": {"type": "object"},
+        "budget_units": {"type": "number", "minimum": 0},
+        "threshold_min": {"type": "number", "minimum": 0},
+        "before_accessible_pop_est": {"type": "number", "minimum": 0},
+        "disrupted_accessible_pop_est": {"type": "number", "minimum": 0},
+        "after_accessible_pop_est": {"type": "number", "minimum": 0},
+        "scenario_access_loss_pop_est": {"type": "number"},
+        "repair_access_gain_pop_est": {"type": "number"},
+        "population_est": {"type": "number", "minimum": 0},
+        "slower_route_population_est": {"type": "number", "minimum": 0},
+        "no_route_population_est": {"type": "number", "minimum": 0},
+        "additional_travel_time_person_minutes_est": {"type": "number", "minimum": 0},
+        "reconnected_population_est": {"type": ["number", "null"], "minimum": 0},
+        "reduced_travel_time_person_minutes_est": {"type": ["number", "null"], "minimum": 0},
+        "optimizer_status": {"enum": ["complete", "timeout"]},
+        "crew_recovery": {
+          "type": ["object", "null"],
+          "required": ["kind", "source_kinds", "status", "crew_count", "shift_hours", "assignments", "warnings"],
+          "properties": {
+            "kind": {"const": "MODEL_ESTIMATE"},
+            "source_kinds": {"type": "array", "items": {"enum": ["OBSERVED", "MODEL_ESTIMATE", "SCENARIO", "SYNTHETIC"]}},
+            "status": {"enum": ["complete", "timeout", "no_repair_candidates", "no_eligible_crew_tasks"]},
+            "crew_count": {"type": "integer", "minimum": 1},
+            "crew_allocation": {"type": "object", "properties": {"Damaged": {"type": "integer", "minimum": 0}, "Possibly damaged": {"type": "integer", "minimum": 0}}},
+            "destroyed_held_closed_count": {"type": "integer", "minimum": 0},
+            "destroyed_policy": {"type": "string"},
+            "possibly_damaged_policy": {"type": "string"},
+            "shift_hours": {"type": "number", "exclusiveMinimum": 0},
+            "budget_crew_hours": {"type": "number", "minimum": 0},
+            "spent_crew_hours": {"type": "number", "minimum": 0},
+            "candidate_count_total": {"type": "integer", "minimum": 0},
+            "candidate_count_shortlisted": {"type": "integer", "minimum": 0},
+            "work_package_count": {"type": "integer", "minimum": 0},
+            "before_accessible_pop_est": {"type": "number", "minimum": 0},
+            "disrupted_accessible_pop_est": {"type": "number", "minimum": 0},
+            "after_accessible_pop_est": {"type": "number", "minimum": 0},
+            "reconnected_population_est": {"type": "number", "minimum": 0},
+            "reduced_travel_time_person_minutes_est": {"type": "number"},
+            "shift_feasible": {"type": "boolean"},
+            "assignments": {"type": "array", "items": {"type": "object"}},
+            "selected_steps": {"type": "array", "items": {"type": "object"}},
+            "warnings": {"type": "array", "items": {"type": "string"}}
+          }
+        },
+        "selected_steps": {"type": "array"},
+        "cost_basis_note": {"type": "string"}
+      }
+    },
     "budgets": {
       "type": "array",
       "items": {

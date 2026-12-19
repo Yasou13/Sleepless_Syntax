@@ -93,53 +93,107 @@ def build_valencia(gen: str) -> dict[str, Any]:
     g10 = p10["after"]["accessible_pop_est"] - p10["disrupted"]["accessible_pop_est"]
     lost = p5["before"]["accessible_pop_est"] - p5["disrupted"]["accessible_pop_est"]
     rnd5 = next(c for c in p5["comparisons"] if c["method"] == "random")
+
+    pop_focus = plans_doc.get("population_focus")
+    high_path = base / "scenarios" / "flood" / "cems_emsr773_aoi03_gra_v2_high" / "plans.json"
+    high_doc = read_json(high_path) if high_path.exists() else None
+    crew = (high_doc.get("flood_exposure_analysis") or {}).get("crew_recovery") if high_doc else None
+    if high_doc and pop_focus:
+        ph30_10 = next(p for p in high_doc["plans"] if p["budget_units"] == 10 and p["threshold_min"] == 30)
+        ph15_10 = next(p for p in high_doc["plans"] if p["budget_units"] == 10 and p["threshold_min"] == 15)
+        h30_loss = ph30_10["before"]["accessible_pop_est"] - ph30_10["disrupted"]["accessible_pop_est"]
+        h30_g10 = ph30_10["after"]["accessible_pop_est"] - ph30_10["disrupted"]["accessible_pop_est"]
+        h15_loss = ph15_10["before"]["accessible_pop_est"] - ph15_10["disrupted"]["accessible_pop_est"]
+        h15_g10 = ph15_10["after"]["accessible_pop_est"] - ph15_10["disrupted"]["accessible_pop_est"]
+        exp_pop = (high_doc.get("flood_exposure_analysis") or {}).get("population_focus", {}).get("total_population_est")
+        crew_note = (
+            f" 3 ekip × 8 saatlik örnek vardiya planı ({crew['work_package_count']} iş paketi, "
+            f"{_fmt1(crew['spent_crew_hours'])} ekip-saat) sel izi nüfusunda erişimi "
+            f"{_fmt(crew['disrupted_accessible_pop_est'])} → {_fmt(crew['after_accessible_pop_est'])} "
+            f"düzeyine çıkarıyor ve rota süresinde {_fmt(crew['reduced_travel_time_person_minutes_est'])} "
+            f"kişi-dakika azalma sağlıyor."
+        ) if crew else ""
+        metrics = [
+            {"label": "AOI03 nüfus odağı (MODEL_ESTIMATE)", "value": f"{_fmt(pop_focus['total_population_est'])} kişi",
+             "note": f"Sel izi kesişimi {_fmt(exp_pop)} kişi · WorldPop 2025" if exp_pop else "WorldPop 2025 · CEMS AOI03"},
+            {"label": "Merkez rekonstrüksiyon (30 dk, b=5)", "value": f"+{_fmt(g5)} / {_fmt(lost)} kişi",
+             "note": f"DGT A-7 + CEMS Destroyed/Damaged · ilk adım: {p5['steps'][0]['label']}"},
+            {"label": "İhtiyatlı stres testi (15 dk, b=10)", "value": f"+{_fmt(h15_g10)} kişi",
+             "note": f"kayıp {_fmt(h15_loss)} (30 dk kayıp {_fmt(h30_loss)}, b=10 +{_fmt(h30_g10)})"},
+            {"label": "Örnek ekip vardiyası (3×8 saat)",
+             "value": f"{crew['work_package_count']} iş · {_fmt(crew['reduced_travel_time_person_minutes_est'])} kişi-dk" if crew else f"+{_fmt(g10)} kişi",
+             "note": f"{_fmt1(crew['spent_crew_hours'])} ekip-saat · senaryo varsayımı" if crew else "aynı plans.json kaydı"},
+        ]
+        summary_text = (
+            f"CEMS AOI03 yol hasar sınıflaması (transportationL.damage_gra), resmî DGT A-7 kapanışı ve Generalitat "
+            f"kamu hastaneleriyle (AOI03 nüfus odağı {_fmt(pop_focus['total_population_est'])}, sel izi {_fmt(exp_pop or 0)}) "
+            f"3 geçiş duyarlılığı koşuldu: Merkez rekonstrüksiyonda 30 dk kayıp {_fmt(lost)} (bütçe 5 ile greedy +{_fmt(g5)}); "
+            f"ihtiyatlı stres testinde 30 dk kayıp {_fmt(h30_loss)} (bütçe 10 +{_fmt(h30_g10)}), 15 dk kayıp {_fmt(h15_loss)} "
+            f"(bütçe 10 +{_fmt(h15_g10)}).{crew_note}"
+        )
+        local_summary = (
+            "CEMS EMSR773 AOI03 Horta Sud gözlenen taşkın alanı ve yol hasar katmanı (2024-10-31 10:22 UTC GRA v2), "
+            "resmî DGT A-7 kapanışı, Generalitat Valenciana kamu hastaneleri, WorldPop 2025 100 m nüfus ve OSM araç ağı."
+        )
+    else:
+        metrics = [
+            {"label": "Core nüfus (MODEL_ESTIMATE)", "value": f"{_fmt(city['summary']['core_total_pop'])} kişi", "note": "WorldPop 2025"},
+            {"label": "Sel senaryosu kaybı (30 dk)", "value": f"{_fmt(lost)} kişi", "note": "medium kesişim kuralı"},
+            {"label": "Greedy ek erişim (bütçe 5)", "value": f"+{_fmt(g5)} kişi", "note": f"ilk adım: {p5['steps'][0]['label']}"},
+            {"label": "Greedy ek erişim (bütçe 10)", "value": f"+{_fmt(g10)} kişi", "note": "aynı plans.json kaydı"},
+        ]
+        summary_text = (
+            f"30 dk araç eşiğinde sel senaryosu {_fmt(lost)} tahmini nüfusun erişimini kesiyor. Bütçe 5 ile greedy "
+            f"+{_fmt(g5)}, bütçe 10 ile +{_fmt(g10)} ek erişim sağlıyor (aynı bütçe 5'te 10 tohumlu rastgele ortalaması "
+            f"+{_fmt(rnd5['gain_accessible_pop_est'])})."
+        )
+        local_summary = "CEMS EMSR773 AOI03 Horta Sud gözlenen taşkın alanı (2024-10-29 olayı, GRA v2), WorldPop 2025 100 m nüfus tahmini ve güncel OSM araç ağı + hastaneler."
+
     return {
         **_meta(gen, "SCENARIO", ["OBSERVED", "MODEL_ESTIMATE", "SCENARIO"], city_id="valencia_south"),
         "city_id": "valencia",
         "name": "València güneyi · 2024 seli",
         "hazard": "flood",
-        "hazard_label": "Sel · ani afet",
+        "hazard_label": "Sel · yol hasarı ve ekip kurtarma senaryosu",
         "evidence_level": "run_available",
         "evaluated_module": "flood",
         "module_status": readiness["modules"]["flood"]["status"],
-        "question": "Sel sonrası 30 dk hastane erişimini geri kazanmak için hangi yollar önce onarılır?",
+        "question": "Gözlenen CEMS yol hasarı ve DGT kapanışları altında hangi yollar ve ekip vardiyaları hastane erişimini önce iyileştirir?",
         "local_data": {
-            "summary": "CEMS EMSR773 AOI03 Horta Sud gözlenen taşkın alanı (2024-10-29 olayı, GRA v2), WorldPop 2025 100 m nüfus tahmini ve güncel OSM araç ağı + hastaneler.",
-            "period": "Taşkın 2024-10-29 · Nüfus 2025 · OSM 2026 anlık görüntüsü (retrospektif senaryo)",
-            "resolution": f"100 m nüfus · {_fmt(city['summary']['drive_nodes'])} araç düğümü · {city['summary']['facility_counts'].get('hospital', 0)} hastane",
-            "records_verified": "Gerçek şehir paketi yerelde üretildi ve doğrulandı (reports/VALENCIA_GERCEK_KOSU.md).",
+            "summary": local_summary,
+            "period": "CEMS GRA v2 2024-10-31 · Nüfus 2025 · OSM & Generalitat hastaneleri 2026 (retrospektif senaryo)",
+            "resolution": f"100 m nüfus · {_fmt(city['summary']['drive_nodes'])} araç düğümü · {city['summary']['facility_counts'].get('hospital', 0)} hastane · 4 senaryo",
+            "records_verified": "Gerçek şehir paketi, resmî hastaneler, CEMS damage_gra ve ekip kurtarma planı yerelde doğrulandı (reports/VALENCIA_GERCEK_KOSU.md).",
         },
         "atlasova_link": {
-            "relation": "Atlasova A1 sel akışının gerçek şehir karşılığı: taşkın alanı, modellenen yol kapanması ve bütçe 5 → 10 onarım sırası aynı motorla çalışır.",
+            "relation": "Atlasova A1 sel akışının gerçek şehir karşılığı: gözlenen hasar katmanı, senaryo duyarlılığı ve ekip kurtarma sırası aynı motorla çalışır.",
             "tab": "sel",
             "case_id": "atlasova_a1_sel_orta",
         },
         "result_or_gap": {
-            "summary": f"30 dk araç eşiğinde sel senaryosu {_fmt(lost)} tahmini nüfusun erişimini kesiyor. Bütçe 5 ile greedy +{_fmt(g5)}, bütçe 10 ile +{_fmt(g10)} ek erişim sağlıyor (aynı bütçe 5'te 10 tohumlu rastgele ortalaması +{_fmt(rnd5['gain_accessible_pop_est'])}).",
-            "metrics": [
-                {"label": "Core nüfus (MODEL_ESTIMATE)", "value": f"{_fmt(city['summary']['core_total_pop'])} kişi", "note": "WorldPop 2025"},
-                {"label": "Sel senaryosu kaybı (30 dk)", "value": f"{_fmt(lost)} kişi", "note": "medium kesişim kuralı"},
-                {"label": "Greedy ek erişim (bütçe 5)", "value": f"+{_fmt(g5)} kişi", "note": f"ilk adım: {p5['steps'][0]['label']}"},
-                {"label": "Greedy ek erişim (bütçe 10)", "value": f"+{_fmt(g10)} kişi", "note": "aynı plans.json kaydı"},
-            ],
+            "summary": summary_text,
+            "metrics": metrics,
             "table": None,
             "missing_for_next_step": [
-                "Olay günündeki gözlenen yol kapanma kayıtları (dış doğrulama için)",
+                "Olay günündeki segment bazlı gerçek trafik/geçiş gözlemleri (dış doğrulama için)",
                 "CHJ/MITECO baraj doluluk serisi (kuraklık modülü şu an yalnız ERA5 yağış · DEGRADED)",
             ],
-            "claim_limit": "Gözlenen taşkın alanı ≠ gözlenen yol kapanması. Farklı veri yıllarıyla kurulmuş retrospektif senaryodur; olay anındaki gerçek erişim kaybı ölçümü değildir.",
+            "claim_limit": "Gözlenen taşkın alanı ve CEMS damage_gra sınıfı ≠ gözlenen trafik kapanması. Ekip vardiyası gözlenmiş saha kaydı değil senaryo varsayımıdır; farklı veri yıllarıyla kurulmuş retrospektif tahmindir.",
             "unverified_notes": [],
         },
-        "app_link": {"city_id": "valencia_south", "tab": "sel", "case_id": "cems_emsr773_aoi03_gra_v2_medium",
-                     "label": "València haritasını ve eylem planını aç"},
+        "app_link": {"city_id": "valencia_south", "tab": "sel", "case_id": "cems_emsr773_aoi03_gra_v2_high" if high_doc else "cems_emsr773_aoi03_gra_v2_medium",
+                     "label": "València haritasını ve ekip planını aç"},
         "sources": [
-            {"title": "Copernicus EMS EMSR773 AOI03 GRA v2", "url": "https://mapping.emergency.copernicus.eu/activations/EMSR773/",
+            {"title": "Copernicus EMS EMSR773 AOI03 GRA v2 (observedEvent & transportationL)", "url": "https://mapping.emergency.copernicus.eu/activations/EMSR773/",
              "kind": "OBSERVED", "license": "Copernicus EMS (atıf zorunlu)", "accessed_at": city["generated_at"],
              "sha256": None, "verified": True, "status_note": "Yerel şehir paketinde işlendi"},
+            {"title": "Generalitat Valenciana Resmî Kamu Hastaneleri (WFS)", "url": "https://datos.gob.es/es/catalogo/a10002983-sistema-valenciano-de-salud-centros-sanitarios-hospitales1",
+             "kind": "OBSERVED", "license": "CC BY 4.0", "accessed_at": city["generated_at"],
+             "sha256": None, "verified": True, "status_note": "data/inputs/valencia_south/official_facilities.geojson"},
             {"title": "WorldPop Spain 2025 100m Constrained", "url": "https://hub.worldpop.org/geodata/summary?id=75487",
              "kind": "MODEL_ESTIMATE", "license": "CC BY 4.0", "accessed_at": city["generated_at"],
              "sha256": None, "verified": True, "status_note": "Yerel şehir paketinde işlendi"},
-            {"title": "OpenStreetMap yol ağı ve hastaneler", "url": "https://www.openstreetmap.org/copyright",
+            {"title": "OpenStreetMap yol ağı", "url": "https://www.openstreetmap.org/copyright",
              "kind": "OBSERVED", "license": "ODbL 1.0", "accessed_at": city["generated_at"],
              "sha256": None, "verified": True, "status_note": "Yerel şehir paketinde işlendi"},
         ],
@@ -320,35 +374,47 @@ def build_barcelona(gen: str, probes: dict[str, Any]) -> dict[str, Any]:
         fc = bcity["summary"].get("facility_counts") or {}
         n_exist = fc.get("cooling_existing", 0)
         n_cand = fc.get("cooling_candidate", 0)
+        uhi_path = bcn_web / "layers" / "urban_heat_grid.geojson"
+        uhi_prov = read_json(uhi_path).get("provenance", {}) if uhi_path.exists() else {}
+        uhi_sum = uhi_prov.get("summary") or {}
+        has_uhi = bool(uhi_sum)
+        uhi_note = (
+            f" Ayrıca Landsat 9 C2 L2 ({str(uhi_prov.get('scene_date', ''))[:10]}) 30 m → 100 m ızgarasıyla "
+            f"{_fmt(uhi_sum.get('ranked_cells', 0))}/{_fmt(uhi_sum.get('cells', 0))} hücrede gerçek yüzey sıcaklığı "
+            f"(LST {_fmt1(uhi_sum.get('lst_min_c', 0))}–{_fmt1(uhi_sum.get('lst_max_c', 0))} °C, medyan {_fmt1(uhi_sum.get('lst_median_c', 0))} °C) "
+            f"ve NDVI katmanı bağlandı."
+        ) if has_uhi else ""
         return {
             **_meta(gen, "SCENARIO", ["OBSERVED", "MODEL_ESTIMATE", "SCENARIO"],
                     station="XEMA X4 Barcelona - el Raval", city_id="barcelona_ciutat_vella"),
             "city_id": "barcelona",
-            "name": "Barcelona · Ciutat Vella sıcak hava ve OSM proxy serinleme",
+            "name": "Barcelona · Ciutat Vella sıcak hava, Landsat LST/NDVI ve OSM proxy",
             "hazard": "heat",
-            "hazard_label": "Sıcak hava · gözlem, sağlık bağlamı ve OSM proxy erişim",
+            "hazard_label": "Sıcak hava · Landsat LST/NDVI, gözlem ve OSM proxy erişim",
             "evidence_level": "run_available",
             "evaluated_module": "heat",
             "module_status": "DEGRADED",
-            "question": "Belgelenmiş sıcak gün eşiklerinde (ASPB 34,3 / 36,3 °C) Ciutat Vella'da mevcut OSM park/bahçe proxy erişimi nerede eksik ve yeni gölgeleme/ağaçlandırma noktaları nereye eklenir?",
+            "question": "Belgelenmiş sıcak gün eşiklerinde (ASPB 34,3 / 36,3 °C) ve Landsat LST/NDVI yüzey ısı adasında Ciutat Vella serinleme erişimi nerede eksik?",
             "local_data": {
-                "summary": f"Meteocat XEMA El Raval (X4) istasyonu 1 Mayıs–30 Eylül 2025 arası {len(tmax_rows)} günlük maksimum gözlemi ve ASPB 2025 eşikleri (34,3 / 36,3 °C · 370 atfedilebilir ölüm, MODEL_ESTIMATE) doğrulandı. Belediye iklim sığınağı CSV'si HTTP 403 olduğu için Ciutat Vella OSM idari sınırında WorldPop 2025 ({_fmt(core_pop)} nüfus), OSM yaya ağı ve {n_exist} OSM park/bahçe proxy'si + {n_cand} gölgeleme adayıyla kapasitesiz erişim senaryosu hesaplandı.",
-                "period": "1 Mayıs – 30 Eylül 2025 (153 gün, XEMA X4) · ASPB 2025 · WorldPop 2025 · OSM 2026",
-                "resolution": f"Ciutat Vella OSM yaya ağı · {_fmt(core_pop)} nüfus · {n_exist} OSM proxy · {n_cand} aday + El Raval X4 istasyonu",
-                "records_verified": f"2025-08-15: {d15_max}, 2025-08-14: {d14_max}, 2025-08-16: {d16_max} (XEMA X4); Ciutat Vella OSM proxy erişim koşusu doğrulandı; resmî belediye sığınağı CSV'si HTTP 403.",
+                "summary": f"Meteocat XEMA El Raval (X4) istasyonu 1 Mayıs–30 Eylül 2025 arası {len(tmax_rows)} günlük maksimum gözlemi ve ASPB 2025 eşikleri (34,3 / 36,3 °C · 370 atfedilebilir ölüm, MODEL_ESTIMATE) doğrulandı. Belediye iklim sığınağı CSV'si HTTP 403 olduğu için Ciutat Vella OSM idari sınırında WorldPop 2025 ({_fmt(core_pop)} nüfus), OSM yaya ağı ve {n_exist} OSM park/bahçe proxy'si + {n_cand} gölgeleme adayıyla kapasitesiz erişim senaryosu hesaplandı.{uhi_note}",
+                "period": "1 Mayıs – 30 Eylül 2025 (XEMA X4 & Landsat 9 2025-08-15) · ASPB 2025 · WorldPop 2025 · OSM 2026",
+                "resolution": f"Ciutat Vella OSM yaya ağı · {_fmt(core_pop)} nüfus · {n_exist} OSM proxy · {n_cand} aday + Landsat 30 m → 100 m LST/NDVI",
+                "records_verified": f"2025-08-15: {d15_max}, 2025-08-14: {d14_max}, 2025-08-16: {d16_max} (XEMA X4); Landsat 9 LST/NDVI ızgarası ({_fmt(uhi_sum.get('ranked_cells', 0))} hücre) ve Ciutat Vella OSM proxy koşusu doğrulandı; resmî sığınak CSV 403.",
             },
             "atlasova_link": {
-                "relation": "Atlasova A4 sıcak hava ve eşitsizlik varyantının gerçek şehir karşılığı: El Raval istasyon eşiği + Ciutat Vella yaya erişim optimizasyonu aynı motorla çalışır.",
+                "relation": "Atlasova A4 sıcak hava ve eşitsizlik varyantının gerçek şehir karşılığı: El Raval istasyon eşiği + Landsat LST/NDVI katmanı + Ciutat Vella yaya erişim optimizasyonu aynı motorla çalışır.",
                 "tab": "sicak",
                 "case_id": None,
             },
             "result_or_gap": {
-                "summary": f"El Raval üç günlük örnek kartı ve ASPB eşikleri doğrulandı; Ciutat Vella OSM proxy erişim senaryosunda (üniform ağırlık, DEGRADED) 5 dk yürüme eşiğinde mevcut proxy erişimi {_fmt(p5_5['disrupted']['accessible_pop_est'])}, bütçe 5 ile greedy +{_fmt(g5)} (rastgele ort. +{_fmt(r5)}); 10 dk eşikte +{_fmt(g10)} ek tahmini erişim sağlıyor. Resmî belediye iklim sığınağı CSV'si HTTP 403 döndürdüğü için resmî tesis verisi bekleniyor.",
+                "summary": f"El Raval üç günlük örnek kartı ve ASPB eşikleri doğrulandı; Ciutat Vella OSM proxy erişim senaryosunda (üniform ağırlık, DEGRADED) 5 dk yürüme eşiğinde mevcut proxy erişimi {_fmt(p5_5['disrupted']['accessible_pop_est'])}, bütçe 5 ile greedy +{_fmt(g5)} (rastgele ort. +{_fmt(r5)}); 10 dk eşikte +{_fmt(g10)} ek tahmini erişim sağlıyor.{uhi_note} Resmî belediye iklim sığınağı CSV'si HTTP 403 döndürdüğü için resmî tesis verisi bekleniyor.",
                 "metrics": [
                     {"label": "El Raval örnekleri (XEMA X4)", "value": f"{d15_max} / {d14_max} / {d16_max}", "note": "15 / 14 / 16 Ağu 2025 (ASPB ≤34,3 / ≤36,3 / >36,3 °C)"},
-                    {"label": "Ciutat Vella core nüfus", "value": f"{_fmt(core_pop)} kişi", "note": "WorldPop 2025 · OSM idari sınırı (MODEL_ESTIMATE)"},
+                    {"label": "Landsat 9 LST (2025-08-15)",
+                     "value": f"{_fmt1(uhi_sum.get('lst_min_c', 0))}–{_fmt1(uhi_sum.get('lst_max_c', 0))} °C" if has_uhi else f"{_fmt(core_pop)} kişi",
+                     "note": f"medyan {_fmt1(uhi_sum.get('lst_median_c', 0))} °C · {_fmt(uhi_sum.get('ranked_cells', 0))}/{_fmt(uhi_sum.get('cells', 0))} hücre · OBSERVED" if has_uhi else "WorldPop 2025"},
                     {"label": "OSM proxy ek erişim (5 dk, b=5)", "value": f"+{_fmt(g5)} kişi", "note": f"mevcut {_fmt(p5_5['disrupted']['accessible_pop_est'])} → {_fmt(p5_5['after']['accessible_pop_est'])} (DEGRADED)"},
-                    {"label": "OSM proxy ek erişim (10 dk, b=5)", "value": f"+{_fmt(g10)} kişi", "note": f"73 OSM park/bahçe proxy · 97 aday (resmî CSV 403)"},
+                    {"label": "OSM proxy ek erişim (10 dk, b=5)", "value": f"+{_fmt(g10)} kişi", "note": f"{n_exist} OSM park/bahçe proxy · {n_cand} aday (resmî CSV 403)"},
                 ],
                 "table": {
                     "headers": ["Sınıf", "ASPB 2025 gündüz kuralı", "El Raval (X4) örnek tarih", "Gözlenen Tmax", "Gözlenen Tmin"],

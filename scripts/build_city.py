@@ -22,6 +22,9 @@ from typing import Any
 
 import networkx as nx
 
+if __package__ in (None, ""):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
 try:
     import resource
 except ImportError:  # Windows does not provide the POSIX resource module.
@@ -380,7 +383,7 @@ def build(cfg: dict[str, Any], *, with_flood: bool = True, qc: dict[str, Any] | 
                                            "snap", "source_url", "osm_tag", "limitation", "unmet_node_pop_est") if key in row})
             feature["properties"]["source_kinds"] = [row["kind"]]
         write_json(collection, facility_path)
-    city = load_city(out)
+    city = load_city(cfg.get("_config_path") or out)
     step("package", t0, out=str(out))
 
     if earthquake_layer is not None:
@@ -413,6 +416,18 @@ def build(cfg: dict[str, Any], *, with_flood: bool = True, qc: dict[str, Any] | 
         step("flood", t0, **flood_info)
 
     # 7) türetilmiş dosya kayıtları + son manifest ------------------------- #
+    inputs_dir = Path(cfg["paths"].get("inputs_dir") or Path(cfg["_root"]) / "data" / "inputs" / cfg["city_id"])
+    official_hospitals = inputs_dir / "official_facilities.geojson"
+    hospital_source = (cfg.get("sources") or {}).get("hospitals") or {}
+    if official_hospitals.exists():
+        records.append(dataset_record(
+            hospital_source.get("id", "official_hospitals"), kind="OBSERVED", status="downloaded",
+            url=hospital_source.get("url"), version=hospital_source.get("version"),
+            units=hospital_source.get("units", "hospital locations"),
+            resolution=hospital_source.get("resolution", "point locations"),
+            license=hospital_source.get("license", "CC BY 4.0"), path=official_hospitals,
+            limitations=["Official public-hospital locations; no event-time operational status or capacity.",
+                         "Only hospitals in the city core plus buffer were included."]))
     derived = [("core.geojson", "SCENARIO"), ("drive.graphml", "OBSERVED"), ("walk.graphml", "OBSERVED"),
                ("demand.geojson", "MODEL_ESTIMATE"), ("facilities.geojson", "OBSERVED")]
     derived += [(str(p.relative_to(out)), "SCENARIO") for p in sorted((out / "hazards").rglob("*.json"))]
@@ -440,7 +455,7 @@ def build(cfg: dict[str, Any], *, with_flood: bool = True, qc: dict[str, Any] | 
     city.manifest = build_manifest(cfg, records, population_year=pop_src.get("year"), notes=notes,
                                    kind=cfg.get("kind", "SCENARIO"))
     write_json(city.manifest.to_dict(), out / "manifest.json")
-    city = load_city(out)
+    city = load_city(cfg.get("_config_path") or out)
     for p in sorted((out / "hazards" / "flood").glob("*.json")):
         load_flood_scenario(p, city)
 
@@ -472,12 +487,23 @@ def build_floods(cfg: dict[str, Any], city: CityBundle, raw: Path, out: Path, co
     src = cfg["sources"]["flood"]
     zip_path = raw / "cems" / Path(src["url"]).name
     info: dict[str, Any] = {}
+    extent_feature_properties: list[dict[str, Any]] | None = None
     if zip_path.exists():
         gdf, meta = fl.read_observed_event(zip_path, raw / "cems" / "extracted",
                                            layer_pattern=src.get("layer_pattern", "observedEvent"),
                                            metric_crs=mcrs)
-        geoms = [g.intersection(buf_m) for g in gdf.geometry]
-        geoms = [g for g in geoms if not g.is_empty]
+        geoms = []
+        extent_feature_properties = []
+        for _, feature in gdf.iterrows():
+            geom = feature.geometry.intersection(buf_m)
+            if geom.is_empty:
+                continue
+            geoms.append(geom)
+            extent_feature_properties.append({
+                "layer": "flood_extent",
+                "notation": str(feature.get("notation")) if feature.get("notation") is not None else None,
+                "source_layer": Path(str(feature.get("_layer", ""))).name,
+            })
         valid_time = fl.guess_valid_time(meta)
         extent_meta = {"kind": "OBSERVED", "source_id": src["id"], "url": src["url"],
                        "product": src.get("version"), "license": src.get("license"),
@@ -493,6 +519,85 @@ def build_floods(cfg: dict[str, Any], city: CityBundle, raw: Path, out: Path, co
                                       license=src.get("license"), path=zip_path,
                                       limitations=["Gözlenen sel/iz alanı; yol kapanmasının kanıtı değildir.",
                                                    "Köprü/tünel durumu bilinmiyor."]))
+        from resilience.hazards.road_damage import has_cems_road_damage
+        if fcfg.get("scenario_mode") == "cems_road_damage" and has_cems_road_damage(zip_path):
+            from resilience.hazards.road_damage import build_road_scenario, crosswalk_damage, read_cems_road_damage
+
+            road_records, road_meta = read_cems_road_damage(zip_path, metric_crs=mcrs)
+            damage, match_meta = crosswalk_damage(city, road_records, metric_crs=mcrs,
+                                                 max_distance_m=float(fcfg.get("road_match_max_m", 15)))
+            road_source = {"id": src["id"] + "_transportationL", "kind": "OBSERVED",
+                           "source_id": src["id"], "url": src["url"], "product": src.get("version"),
+                           "license": src.get("license"), "valid_time": "2024-10-31",
+                           "layer": road_meta["layer"]}
+            closure_sources = fcfg.get("documented_closures", [])
+            extent_rel = f"hazards/flood_extent/{src['id']}.geojson"
+            fl.write_extent_geojson(geoms, out / extent_rel, extent_meta, mcrs, simplify_m=2.0,
+                                    feature_properties=extent_feature_properties)
+            aoi_wgs84, aoi_props = fl.read_cems_aoi(zip_path, "03")
+            aoi_metric = to_metric(aoi_wgs84, mcrs).intersection(core_m)
+            if aoi_metric.is_empty:
+                raise BuildError("CEMS AOI03 does not intersect configured core_bbox")
+            aoi_rel = f"hazards/flood_extent/{src['id']}_analysis_aoi.geojson"
+            aoi_meta = {"kind": "OBSERVED", "source_id": src["id"] + "_areaOfInterestA",
+                        "url": src["url"], "product": src.get("version"), "license": src.get("license"),
+                        "locality": aoi_props.get("locality", "Horta Sud"), "area_id": "03",
+                        "note": "Resmî CEMS AOI03 sınırı, yalnız mevcut core_bbox ile kesişen bölüm"}
+            fl.write_extent_geojson([aoi_metric], out / aoi_rel, aoi_meta, mcrs, simplify_m=2.0,
+                                    feature_properties=[{"layer": "analysis_aoi03", **aoi_props}])
+            source_refs = [road_source,
+                           {"id": src["id"] + "_observedEvent", "kind": "OBSERVED", "url": src["url"],
+                            "valid_time": valid_time, "extent_file": extent_rel, "layer": "flood_extent"},
+                           {"id": src["id"] + "_areaOfInterestA", "kind": "OBSERVED", "url": src["url"],
+                            "extent_file": aoi_rel, "layer": "analysis_aoi03", **aoi_props}]
+            if closure_sources:
+                source_refs.extend({"id": c["id"], "kind": "OBSERVED", "url": c["url"],
+                                    "valid_time": c["valid_time"], "note": c["reason"]}
+                                   for c in closure_sources)
+            flood_dir = out / "hazards" / "flood"
+            flood_dir.mkdir(parents=True, exist_ok=True)
+            # Remove only the former polygon-threshold scenarios for this CEMS product.
+            for pattern in ("cems_emsr773_aoi03_gra_v2_*.json", "valencia_road_*.json"):
+                for stale in flood_dir.glob(pattern):
+                    stale.unlink()
+            summaries = {}
+            for case in ("documented", "central", "cautious"):
+                scenario = build_road_scenario(city, damage, case=case, closures=closure_sources,
+                                               source_refs=source_refs, metric_crs=mcrs,
+                                               cost_per_km=float((fcfg.get("reopen_cost") or {}).get("units_per_km", 1)))
+                write_json(scenario, flood_dir / f"{scenario['scenario_id']}.json")
+                summaries[scenario["scenario_id"]] = scenario["summary"]
+
+            # Separate hospital outage sensitivity: only hospitals within observed water extent
+            # are disabled. This AOI currently has none; retain an explicit zero-effect scenario.
+            from shapely.geometry import Point
+            from shapely.ops import unary_union
+            flood_union = unary_union(list(gdf.geometry)) if len(gdf) else None
+            tr = __import__("resilience.geo.preprocess", fromlist=["transformer"]).transformer("EPSG:4326", mcrs)
+            disabled = []
+            if flood_union is not None and not flood_union.is_empty:
+                disabled = sorted(f.facility_id for f in city.facilities_of("hospital")
+                                  if flood_union.covers(Point(*tr.transform(f.lon, f.lat))))
+            hospital = build_road_scenario(city, damage, case="central", closures=closure_sources,
+                                           source_refs=source_refs, metric_crs=mcrs,
+                                           cost_per_km=float((fcfg.get("reopen_cost") or {}).get("units_per_km", 1)),
+                                           disabled_facility_ids=disabled)
+            hospital.update({"scenario_id": "valencia_hospital_outage_sensitivity",
+                             "scenario_label": "Ek · sel alanındaki hastaneler hizmet dışı",
+                             "scenario_group": "hospital_outage_sensitivity",
+                             "scenario_status": "ACTIVE" if disabled else "NO_FACILITIES_MATCHED",
+                             "hospital_outage_rule": "Yalnız gözlenen sel poligonu içindeki kayıtlı hastaneler devre dışı; poligon kesişimi gerçek kapanış kanıtı değil, duyarlılık varsayımıdır."})
+            hospital["summary"]["hospitals_disabled"] = len(disabled)
+            write_json(hospital, flood_dir / f"{hospital['scenario_id']}.json")
+            summaries[hospital["scenario_id"]] = hospital["summary"]
+            info.update(road_damage_source=road_meta, road_crosswalk=match_meta,
+                        documented_closures=closure_sources, road_scenarios=summaries)
+            records.append(dataset_record(src["id"] + "_transportationL", kind="OBSERVED", status="downloaded",
+                                          url=src["url"], version=src.get("version"), units="damage class per road",
+                                          resolution="vector", license=src.get("license"), path=zip_path,
+                                          limitations=["Hasar sınıfı geçiş/kapalı bilgisi değildir.",
+                                                       "OSM eşleştirmesi 15 m en yakın geometri; sınıf çatışmaları dışlanır."]))
+            return info
     else:
         poly = fl.synthetic_flood_polygon(core_m)
         geoms = [poly]
@@ -508,7 +613,8 @@ def build_floods(cfg: dict[str, Any], city: CityBundle, raw: Path, out: Path, co
                                       version=src.get("version"), license=src.get("license"),
                                       limitations=["İndirilemedi; yerine SYNTHETIC koridor kullanıldı."]))
     ext_rel = f"hazards/flood_extent/{extent_meta['source_id']}.geojson"
-    fl.write_extent_geojson(geoms, out / ext_rel, extent_meta, mcrs, simplify_m=2.0)
+    fl.write_extent_geojson(geoms, out / ext_rel, extent_meta, mcrs, simplify_m=2.0,
+                            feature_properties=extent_feature_properties)
     scen = {}
     flood_dir = out / "hazards" / "flood"
     flood_dir.mkdir(parents=True, exist_ok=True)

@@ -96,6 +96,12 @@ def _default_case(cfg: dict[str, Any], hazard: str) -> str | None:
     return None
 
 
+def _default_scenario(scenarios, severity):
+    """Choose the configured reference severity for the city-level action plan."""
+    return (next((sc for sc in scenarios if sc.get("scenario_case") == "central"), None)
+            or next((sc for sc in scenarios if sc.get("severity") == severity), scenarios[0] if scenarios else None))
+
+
 def _reconcile_readiness(readiness: dict[str, Any], *, flood_scenarios: list[str],
                          eq_scenarios: list[str], heat_ran: bool, heat_note: str | None,
                          drought_status: dict[str, Any] | None, drought_has_plans: bool,
@@ -183,6 +189,19 @@ def run_scenarios(config_path: str | Path, out_root: str | Path | None = None, *
         scenarios = []
         for p in sorted((city.root / "hazards" / "flood").glob("*.json")):
             scenarios.append(read_json(p))
+        active_ids = {sc["scenario_id"] for sc in scenarios}
+        old_outputs = root / "flood"
+        if old_outputs.exists():
+            for stale in old_outputs.iterdir():
+                if stale.is_dir() and stale.name not in active_ids:
+                    for filename in ("plans.json", "scenario.json"):
+                        generated = stale / filename
+                        if generated.is_file() and not generated.is_symlink():
+                            generated.unlink()
+                    try:
+                        stale.rmdir()
+                    except OSError:
+                        pass
         default_sev = (cfg.get("flood") or {}).get("default_severity")
         if default_sev and not (cfg.get("flood") or {}).get("all_severities"):
             chosen = [s for s in scenarios if s.get("severity") == default_sev]
@@ -192,14 +211,105 @@ def run_scenarios(config_path: str | Path, out_root: str | Path | None = None, *
             scenarios = [build_flood_scenario(city, inp / "hazard_flood.geojson", "medium",
                                               metric_crs=cfg.get("metric_crs"), scenario_id="local_hazard_flood")]
         default_fl = _default_case(cfg, "flood")
+        focus_city = city
+        population_focus = None
+        exposure_city = None
+        exposure_focus = None
+        aoi_ref = next((ref for sc in scenarios for ref in sc.get("source_refs", [])
+                        if isinstance(ref, dict) and ref.get("layer") == "analysis_aoi03"
+                        and ref.get("extent_file")), None)
+        flood_extent_ref = next((ref for sc in scenarios for ref in sc.get("source_refs", [])
+                                 if isinstance(ref, dict) and ref.get("layer") == "flood_extent"
+                                 and ref.get("extent_file")), None)
+        population_path = None
+        if aoi_ref is not None or flood_extent_ref is not None:
+            raw_dir = (cfg.get("paths") or {}).get("raw_dir")
+            population_source = (cfg.get("sources") or {}).get("population") or {}
+            population_url = population_source.get("url")
+            if raw_dir and population_url:
+                population_path = Path(raw_dir) / Path(population_url).name
+        if aoi_ref is not None and population_path is not None and population_path.is_file():
+            from resilience.hazards.population_focus import focus_population_on_polygon
+
+            focus_city, population_focus = focus_population_on_polygon(
+                city, city.root / aoi_ref["extent_file"], population_path,
+                metric_crs=cfg.get("metric_crs", "EPSG:25830"),
+                aggregate_factor=int((cfg.get("population") or {}).get("aggregate_factor", 1)))
+            log(f"[run] flood population focus: {population_focus['label']}, "
+                f"{population_focus['total_population_est']:.0f} tahmini kişi")
+        if flood_extent_ref is not None and population_path is not None and population_path.is_file():
+            from resilience.hazards.population_focus import focus_population_on_polygon
+
+            exposure_city, exposure_focus = focus_population_on_polygon(
+                city, city.root / flood_extent_ref["extent_file"], population_path,
+                metric_crs=cfg.get("metric_crs", "EPSG:25830"),
+                aggregate_factor=int((cfg.get("population") or {}).get("aggregate_factor", 1)),
+                focus_label="Gözlenen sel izi içinde tahmini nüfus · proje core kesişimi",
+                focus_scope_note=("CEMS AOI03 observedEventA_v2 Flooded area + Flood trace poligonlarının "
+                                  "yalnız mevcut core_bbox ile kesişimi. Sel alanında yaşama tahminidir; "
+                                  "erişim kaybı veya tahliye sayısı değildir."))
+            log(f"[run] observed flood footprint population: "
+                f"{exposure_focus['total_population_est']:.0f} tahmini kişi")
         for sc in scenarios:
-            rows = _run_grid(lambda b, t, sc=sc: plan(city, sc, b, t, grouping=grid.get("flood_grouping", "road"),
+            if sc.get("scenario_group") == "hospital_outage_sensitivity" and sc.get("scenario_status") == "NO_FACILITIES_MATCHED":
+                _write(root / "flood" / sc["scenario_id"] / "scenario.json", sc)
+                continue
+            rows = _run_grid(lambda b, t, sc=sc: plan(focus_city, sc, b, t, grouping=grid.get("flood_grouping", "road"),
                                                       time_budget_s=float(grid.get("time_budget_s", 10.0))),
                              budgets, thresholds)
+            if population_focus:
+                for row in rows:
+                    row["population_focus"] = population_focus
+            if exposure_city is not None and exposure_focus is not None:
+                from resilience.hazards.population_focus import summarize_access_impact
+
+                exposure_budget = float(grid["default_budget"])
+                exposure_threshold_s = float(grid["default_threshold_min"]) * 60.0
+                exposure_plan = plan(
+                    exposure_city, sc, exposure_budget, exposure_threshold_s,
+                    grouping=grid.get("flood_grouping", "road"),
+                    time_budget_s=float(grid.get("time_budget_s", 10.0)))
+                exposure_impact = summarize_access_impact(
+                    exposure_plan["before"], exposure_plan["disrupted"], exposure_plan["after"])
+                exposure_analysis = {
+                    "kind": "MODEL_ESTIMATE",
+                    "source_kinds": ["MODEL_ESTIMATE", "OBSERVED", "SCENARIO"],
+                    "population_focus": exposure_focus,
+                    "budget_units": exposure_budget,
+                    "threshold_min": exposure_threshold_s / 60.0,
+                    "before_accessible_pop_est": exposure_plan["before"]["accessible_pop_est"],
+                    "disrupted_accessible_pop_est": exposure_plan["disrupted"]["accessible_pop_est"],
+                    "after_accessible_pop_est": exposure_plan["after"]["accessible_pop_est"],
+                    "scenario_access_loss_pop_est": (exposure_plan["before"]["accessible_pop_est"]
+                                                       - exposure_plan["disrupted"]["accessible_pop_est"]),
+                    "repair_access_gain_pop_est": exposure_plan["gain_accessible_pop_est"],
+                    **exposure_impact,
+                    "optimizer_status": exposure_plan["status"],
+                    "selected_steps": exposure_plan["steps"],
+                    "cost_basis_note": ("Bütçe birimleri ekip sayısı veya ölçülmüş onarım saati değildir; "
+                                        "yol uzunluğundan türetilmiş planlama vekilidir."),
+                }
+                crew_cfg = ((cfg.get("flood") or {}).get("crew_recovery") or {})
+                if sc.get("scenario_case") == "cautious" and crew_cfg.get("kind") == "SCENARIO":
+                    from resilience.crew_recovery import optimize_crew_recovery
+
+                    exposure_analysis["crew_recovery"] = optimize_crew_recovery(
+                        exposure_city, sc,
+                        crew_count=int(crew_cfg.get("crew_count", 3)),
+                        crew_allocation=crew_cfg.get("crew_allocation"),
+                        shift_hours=float(crew_cfg.get("shift_hours", 8.0)),
+                        threshold_s=exposure_threshold_s,
+                        hours_per_km=crew_cfg.get("hours_per_km"),
+                        min_task_hours=float(crew_cfg.get("minimum_hours_per_segment", 0.5)),
+                        max_candidates=int(crew_cfg.get("max_candidates", 32)),
+                        time_budget_s=float(crew_cfg.get("time_budget_s", 30.0)),
+                        seed=int(crew_cfg.get("seed", 42)))
+                for row in rows:
+                    row["flood_exposure_analysis"] = exposure_analysis
             _write(root / "flood" / sc["scenario_id"] / "plans.json", rows)
             _write(root / "flood" / sc["scenario_id"] / "scenario.json", sc)
             hl = _headline(rows, grid, thresholds)
-            if default_fl and sc["scenario_id"] == default_fl:
+            if (default_fl and sc["scenario_id"] == default_fl) or (not default_fl and sc is _default_scenario(scenarios, default_sev)):
                 headline["flood"] = hl
             else:
                 headline.setdefault("flood", hl)

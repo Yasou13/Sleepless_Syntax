@@ -41,7 +41,7 @@ def _scenario_copy(graph):
     return disrupted
 
 
-def _apply_impacts(graph, edge_impacts):
+def _apply_impacts(graph, edge_impacts, *, include_slow_candidates=False):
     if not graph.is_directed() or not graph.is_multigraph():
         raise ValueError("Flood impacts require a directed MultiDiGraph")
 
@@ -49,6 +49,7 @@ def _apply_impacts(graph, edge_impacts):
     seen_edges = set()
     segment_costs = {}
     closed_segments = set()
+    slow_segments = set()
 
     for impact in edge_impacts:
         edge_id = tuple(_field(impact, name) for name in ("u", "v", "key"))
@@ -90,8 +91,10 @@ def _apply_impacts(graph, edge_impacts):
             disrupted.edges[edge_id]["travel_time_s"] = _nonnegative(
                 seconds * multiplier, f"slowed travel_time_s for edge {edge_id}"
             )
+            slow_segments.add(segment_id)
 
-    candidate_costs = {segment: segment_costs[segment] for segment in sorted(closed_segments)}
+    candidates = closed_segments | (slow_segments if include_slow_candidates else set())
+    candidate_costs = {segment: segment_costs[segment] for segment in sorted(candidates)}
     return disrupted, candidate_costs
 
 
@@ -113,7 +116,8 @@ def _without_facilities(city, disabled):
             "facilities": [f for f in _records(city, "facilities") if _field(f, "facility_id") not in disabled]}
 
 
-def prepare_flood(city, graph, edge_impacts, threshold_s, disabled_facility_ids=()) -> FloodState:
+def prepare_flood(city, graph, edge_impacts, threshold_s, disabled_facility_ids=(), *,
+                  include_slow_candidates=False) -> FloodState:
     """Build a restorable scenario and measure before/disrupted hospital access.
 
     A physical segment with at least one closed edge is a restoration candidate.
@@ -121,7 +125,8 @@ def prepare_flood(city, graph, edge_impacts, threshold_s, disabled_facility_ids=
     segment ID, including edges whose weights were slowed by the scenario.
     """
     before = calculate_access(city, graph, "hospital", threshold_s)
-    disrupted_graph, costs = _apply_impacts(graph, edge_impacts)
+    disrupted_graph, costs = _apply_impacts(graph, edge_impacts,
+                                            include_slow_candidates=include_slow_candidates)
     disabled = tuple(sorted(set(disabled_facility_ids or ())))
     known = {_field(f, "facility_id") for f in _records(city, "facilities")}
     if set(disabled) - known:
@@ -207,14 +212,20 @@ class _FloodSearch(_BudgetSearch):
 
     lookahead = 2
 
-    def __init__(self, city, state, threshold_s, budget_units, candidates, *, shortlist_order=None):
+    def __init__(self, city, state, threshold_s, budget_units, candidates, *,
+                 shortlist_order=None, objective_mode="access"):
         self.city = city
         self.state = state
         self.threshold_s = threshold_s
+        if objective_mode not in {"access", "capped_travel_time"}:
+            raise ValueError(f"Unsupported flood objective: {objective_mode}")
+        self.objective_mode = objective_mode
         self.node_pop = _core_node_population(state.before)
         self.sources = list(state.disrupted["active_facility_nodes"])
+        initial_value = (state.disrupted["accessible_pop_est"] if objective_mode == "access"
+                         else self.objective(frozenset()))
         super().__init__(budget_units, {candidate: state.candidate_costs[candidate] for candidate in candidates},
-                         state.disrupted["accessible_pop_est"], shortlist_order=shortlist_order)
+                         initial_value, shortlist_order=shortlist_order)
 
     def after_graph(self, chosen_ids):
         if not chosen_ids:
@@ -257,7 +268,7 @@ class _FloodSearch(_BudgetSearch):
         Equals calculate_access's accessible_pop_est for the same restoration set."""
         import heapq
 
-        if not chosen_ids:
+        if not chosen_ids and self.objective_mode == "access":
             return self.state.disrupted["accessible_pop_est"]
         rev, extra_by_candidate = self._reverse_adjacency()
         extra = defaultdict(list)
@@ -278,7 +289,16 @@ class _FloodSearch(_BudgetSearch):
                     nd = d + t
                     if nd <= cutoff and u not in dist:
                         heapq.heappush(heap, (nd, u))
-        return _population_sum(self.node_pop[node] for node in sorted(dist) if node in self.node_pop)
+        if self.objective_mode == "access":
+            return _population_sum(self.node_pop[node] for node in sorted(dist) if node in self.node_pop)
+        # Lexicographic approximation: first maximize population within the
+        # threshold, then prefer shorter routes. The coverage bonus exceeds
+        # the largest possible aggregate in-threshold travel-time term.
+        coverage_bonus = 2.0 * cutoff * (sum(self.node_pop.values()) + 1.0)
+        return _population_sum(
+            self.node_pop[node] * (coverage_bonus + cutoff - dist[node])
+            for node in sorted(dist) if node in self.node_pop
+        )
 
 
 def _shortest_path_tree(graph, sources, cutoff, extra_cost=None):

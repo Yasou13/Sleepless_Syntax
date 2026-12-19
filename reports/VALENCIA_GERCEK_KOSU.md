@@ -1,5 +1,8 @@
 # València gerçek veri koşusu — 20 Aralık 2026
 
+Bu belge önceki Linux koşusunun ölçümlerini kaydeder. Güncel çalışma alanında yeniden kurulan şehir paketi,
+readiness ve web çıktısının esas alınacak ölçümleri `reports/FINAL_REPORT.md` §9 altında yer alır.
+
 Makine: Intel Core i7-1165G7, 14 GB RAM, Linux, Python 3.12. Kod: `main` @ `28d6c83` + bu branch'teki düzeltmeler.
 Komutlar: `docs/GERCEK_VERI_KOSUSU.md` §2 (`--no-timesfm`). Veri türleri: nüfus MODEL_ESTIMATE (WorldPop 2025),
 yol/tesis OBSERVED (OSM, 2026-12-18 anlık görüntüsü), sel alanı OBSERVED (CEMS EMSR773 AOI03 GRA v2, 2024 olayı),
