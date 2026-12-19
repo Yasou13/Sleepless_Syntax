@@ -22,7 +22,7 @@ WORLDPOP = ("https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/20
             "{iso}_pop_2025_CN_100m_R2025A_v1.tif")
 
 
-def build_config(city_id: str, name: str, bbox: list[float], country: str, metric_crs: str,
+def build_config(city_id: str, name: str, bbox: list[float] | None, country: str, metric_crs: str,
                  timezone: str) -> dict:
     cfg = yaml.safe_load(TEMPLATE_CONFIG.read_text(encoding="utf-8"))
     iso = country.upper()
@@ -44,7 +44,9 @@ def main(argv=None, root: Path = ROOT) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--city-id", required=True)
     parser.add_argument("--name", required=True)
-    parser.add_argument("--bbox", required=True, nargs=4, type=float, metavar=("W", "S", "E", "N"))
+    aoi = parser.add_mutually_exclusive_group(required=True)
+    aoi.add_argument("--bbox", nargs=4, type=float, metavar=("W", "S", "E", "N"))
+    aoi.add_argument("--missing-aoi", action="store_true", help="Onaylanmış AOI yok; çekirdek sınırı null bırak.")
     parser.add_argument("--country", required=True, help="ISO3, ör. TUR, ESP")
     parser.add_argument("--metric-crs", required=True, help="yerel metrik CRS, ör. EPSG:32635")
     parser.add_argument("--timezone", default="Europe/Istanbul")
@@ -52,9 +54,10 @@ def main(argv=None, root: Path = ROOT) -> int:
     args = parser.parse_args(argv)
     if not re.fullmatch(r"[a-z][a-z0-9_]{1,40}", args.city_id):
         parser.error("--city-id: küçük harf, rakam ve _ (ör. izmir_karsiyaka)")
-    w, s, e, n = args.bbox
-    if not (-180 <= w < e <= 180 and -90 <= s < n <= 90):
-        parser.error("--bbox geçersiz: W < E ve S < N olmalı (EPSG:4326)")
+    if args.bbox is not None:
+        w, s, e, n = args.bbox
+        if not (-180 <= w < e <= 180 and -90 <= s < n <= 90):
+            parser.error("--bbox geçersiz: W < E ve S < N olmalı (EPSG:4326)")
     if not re.fullmatch(r"[A-Za-z]{3}", args.country):
         parser.error("--country: ISO3 kodu (ör. TUR)")
     out = root / "configs" / f"{args.city_id}.yaml"

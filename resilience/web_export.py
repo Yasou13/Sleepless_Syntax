@@ -18,6 +18,7 @@ from resilience.pipeline import plan_grid
 from resilience.readiness import inputs_dir
 from resilience.schema import dumps_strict, read_json
 from resilience.sources.city import load_city, load_config
+from resilience.sources.manifest import sha256_file
 
 EXPORT_VERSION = "1"
 MAX_BYTES = 5 * 1024 * 1024
@@ -55,13 +56,15 @@ class Exporter:
     def __init__(self, config_path: str | Path, out: str | Path, *, generated_at: str,
                  scenarios_root: str | Path | None = None):
         self.cfg = load_config(config_path)
-        self.city = load_city(config_path)
+        self.context_only = bool((self.cfg.get("web") or {}).get("heat_context_only"))
+        self.city = None if self.context_only else load_city(config_path)
+        self.city_id = self.cfg["city_id"] if self.city is None else self.city.city_id
         self.out = Path(out)
-        self.dir = self.out / self.city.city_id
+        self.dir = self.out / self.city_id
         self.generated_at = generated_at
-        self.src = Path(scenarios_root or Path(self.cfg["_root"]) / "reports" / "scenarios") / self.city.city_id
-        self.base_kinds = sorted({d.kind for d in self.city.manifest.datasets if d.status != "failed"}
-                                 | {self.city.manifest.kind})
+        self.src = Path(scenarios_root or Path(self.cfg["_root"]) / "reports" / "scenarios") / self.city_id
+        self.base_kinds = [] if self.city is None else sorted(
+            {d.kind for d in self.city.manifest.datasets if d.status != "failed"} | {self.city.manifest.kind})
         self.schemas = {p.name.split(".")[0]: json.loads(p.read_text(encoding="utf-8"))
                         for p in SCHEMA_DIR.glob("*.schema.json")}
         self.files: list[str] = []
@@ -70,7 +73,7 @@ class Exporter:
     def meta(self, kind: str, source_kinds, **provenance) -> dict[str, Any]:
         return {"schema_version": EXPORT_VERSION, "generated_at": self.generated_at, "kind": kind,
                 "source_kinds": sorted(set(source_kinds)),
-                "provenance": {"city_id": self.city.city_id, "generator": "scripts/export_web.py", **provenance}}
+                "provenance": {"city_id": self.city_id, "generator": "scripts/export_web.py", **provenance}}
 
     def write(self, rel: str, obj: dict[str, Any], schema: str) -> None:
         text = dumps_strict(obj, indent=None, separators=(",", ":"), sort_keys=True) + "\n"
@@ -91,10 +94,12 @@ class Exporter:
     # -------------------------------------------------------------- layers
     def layers(self) -> dict[str, Any]:
         city = self.city
+        proxy = bool(self.cfg.get("facilities", {}).get("osm_proxy"))
+        core_kind = "SYNTHETIC" if city.manifest.kind == "SYNTHETIC" else "OBSERVED" if self.cfg["sources"].get("osm_boundary") else "SCENARIO"
         self.write("layers/core.geojson", self.fc(
             [{"type": "Feature", "properties": f.get("properties", {}), "geometry": _coords(f["geometry"])}
-             for f in city.core["features"]], "SCENARIO" if city.manifest.kind != "SYNTHETIC" else "SYNTHETIC",
-            self.base_kinds, note="Core AOI demo dikdörtgeni; idari sınır değildir."), "geojson")
+             for f in city.core["features"]], core_kind,
+            self.base_kinds, note="OSM idari ilişki poligonu; belediye kaynağı 403." if proxy else "Core AOI demo dikdörtgeni; idari sınır değildir."), "geojson")
 
         cell_m = float((self.cfg.get("web") or {}).get("population_cell_m", 500))
         lat0 = sum(city.manifest.core_bbox[1::2]) / 2
@@ -140,19 +145,32 @@ class Exporter:
             "availability": f.availability, "cost_units": f.cost_units, "capacity": f.capacity, "source": f.source,
             "snapped_walk": f.walk_node_id is not None, "snapped_drive": f.drive_node_id is not None},
             "geometry": {"type": "Point", "coordinates": [_r(f.lon), _r(f.lat)]}} for f in city.facilities]
-        self.write("layers/facilities.geojson", self.fc(fac_feats, "OBSERVED" if pop_kind != "SYNTHETIC" else "SYNTHETIC",
+        if proxy:
+            original = {f["properties"]["facility_id"]: f["properties"]
+                        for f in read_json(city.root / "facilities.geojson")["features"]}
+            for f in fac_feats:
+                p = original[f["properties"]["facility_id"]]
+                f["properties"].update({k: p[k] for k in ("kind", "source_kinds", "source_url", "osm_tag", "limitation")
+                                        if k in p})
+        self.write("layers/facilities.geojson", self.fc(fac_feats, "SCENARIO" if proxy else "OBSERVED" if pop_kind != "SYNTHETIC" else "SYNTHETIC",
                                                          self.base_kinds), "geojson")
 
-        G = city.drive
+        G = city.walk if proxy else city.drive
         seen, roads = set(), []
-        major = any(d.get("highway") in MAJOR_HIGHWAYS for *_, d in G.edges(keys=True, data=True))
+        major = not proxy and any(d.get("highway") in MAJOR_HIGHWAYS for *_, d in G.edges(keys=True, data=True))
+        if proxy:
+            from shapely.geometry import shape
+            core_geom = shape(city.core["features"][0]["geometry"])
         for u, v, k, d in G.edges(keys=True, data=True):
             seg = d["physical_segment_id"]
             if seg in seen or (major and d.get("highway") not in MAJOR_HIGHWAYS):
                 continue
             seen.add(seg)
+            line = _edge_line(G, u, v, d)
+            if proxy and not core_geom.intersects(shape(line)):
+                continue
             roads.append({"type": "Feature", "properties": {"highway": d.get("highway"), "name": d.get("name")},
-                          "geometry": _edge_line(G, u, v, d)})
+                          "geometry": line})
         self.write("layers/roads_major.geojson", self.fc(roads, "OBSERVED" if pop_kind != "SYNTHETIC" else "SYNTHETIC",
                                                           self.base_kinds, filter="major highways" if major else "all"),
                    "geojson")
@@ -332,6 +350,21 @@ class Exporter:
     def heat(self) -> dict[str, Any]:
         base = self.src / "heat" / "heat"
         rows = read_json(base / "plans.json")
+        if (base / "proxy_access.json").exists():
+            proxy = read_json(base / "proxy_access.json")
+            rel = "scenarios/heat/heat/access.geojson"
+            features = [{"type": "Feature", "id": cell.cell_id,
+                         "properties": {"cell_id": cell.cell_id, "pop_est": cell.pop_est,
+                                        "access_by_plan": {key: status[cell.cell_id] for key, status in proxy["maps"].items()}},
+                         "geometry": {"type": "Point", "coordinates": [_r(cell.lon), _r(cell.lat)]}}
+                        for cell in self.city.core_demand()]
+            self.write(rel, self.fc(features, "SCENARIO", ["OBSERVED", "MODEL_ESTIMATE", "SCENARIO"],
+                                    note="Core erişim senaryosu; temsil noktaları, kapasitesiz OSM proxy."), "geojson")
+            self.write("scenarios/heat/heat/plans.json", self.plans_doc(
+                "heat", "heat", rows, access_basis="osm_proxy", access_layer=rel,
+                assumptions=proxy["scenario"]["assumptions"],
+                weighted_note="Üniform ağırlık ve kapasitesiz OSM proxy erişim tahmini."), "plans")
+            return {"scenario_id": "heat", "access_basis": "osm_proxy", "access_layer": rel}
         fc = read_json(base / "forecast.json")
         self.write("scenarios/heat/heat/forecast.json", {
             **self.meta(fc.get("kind", "FORECAST"), [fc.get("kind", "FORECAST")], provider=fc.get("provider"),
@@ -432,11 +465,63 @@ class Exporter:
         return unresolved
 
     # -------------------------------------------------------------- run
+    def heat_context(self, *, full: bool = False) -> dict[str, Any]:
+        """Export B-1/B-2 reports without constructing a spatial city package."""
+        reports = Path(self.cfg["paths"]["reports_dir"])
+        readiness_path = Path(self.cfg["_root"]) / "reports" / "readiness" / f"{self.city_id}.json"
+        paths = {"heat_card": reports / "heat_card.json", "data_status": reports / "data_status.json",
+                 "readiness": readiness_path}
+        docs = {}
+        references = {}
+        for name, path in paths.items():
+            if not path.is_file():
+                raise ExportError(f"{name} raporu eksik: {path}")
+            doc = read_json(path)
+            if doc.get("schema_version") != "2" or doc.get("city_id") != self.city_id:
+                raise ExportError(f"{name}: şehir veya rapor sözleşmesi uyuşmuyor")
+            docs[name] = doc
+            references[name] = {"file": path.name, "schema_version": doc["schema_version"],
+                                "generated_at": doc["generated_at"], "sha256": sha256_file(path)}
+        card, status, readiness = docs["heat_card"], docs["data_status"], docs["readiness"]
+        observation = card["heat_observation"]
+        health = card["health_context"]
+        modules = dict(readiness["modules"])
+        for name, section in (("heat_observation", observation), ("health_context", health)):
+            modules[name] = {"status": section["status"], "reason": section.get("reason"),
+                             "needs": [], "data_kinds": section["source_kinds"]}
+        failures = [source for source in status["provenance"] if source["readiness"] == "MISSING"]
+        access = {**card["cooling_access"], "status": modules["heat"]["status"] if full else "MISSING",
+                  "city_data_status": status["status"],
+                  "reason": (modules["heat"].get("reason") if full else modules["city"].get("reason")) or card["cooling_access"]["reason"],
+                  "source_failures": failures}
+        if full:
+            access["source_kinds"] = ["OBSERVED", "MODEL_ESTIMATE", "SCENARIO"]
+        else:
+            modules["heat"] = {"status": "MISSING", "reason": access["reason"],
+                               "needs": modules["heat"].get("needs", [])}
+        kinds = sorted(set(card["source_kinds"]) | set(status["source_kinds"]))
+        meta = self.meta("SCENARIO", kinds, reports=references)
+        self.write("readiness.json", {**meta, "modules": modules}, "readiness")
+        self.write("heat_context.json", {
+            **meta, "city_id": self.city_id, "name": self.cfg.get("name", self.city_id), "context_only": not full,
+            "heat_observation": observation, "cooling_access": access, "health_context": health,
+            "sources": [*card["provenance"], *status["provenance"]],
+            "limitations": [*observation["limitations"], *health.get("limitations", []),
+                            status["coverage_scope"]["kpi_scope"],
+                            "OSM proxy erişimi; resmî sığınak listesi 403." if full else
+                            "Serinlemeye erişim için şehir paketi ve B-3 hesaplaması gerekli."],
+            "files": ["heat_context.json", "readiness.json"],
+        }, "heat_context")
+        return {"city_id": self.city_id, "files": sorted(self.files)}
+
     def run(self) -> dict[str, Any]:
+        if self.context_only:
+            return self.heat_context()
         if not self.src.exists():
             raise ExportError(f"{self.src} yok; önce scripts/run_scenarios.py çalıştırın")
         readiness = read_json(self.src / "readiness.json")
         run_summary = read_json(self.src / "run_summary.json") if (self.src / "run_summary.json").exists() else {}
+        proxy = bool(self.cfg.get("facilities", {}).get("osm_proxy"))
         stats = self.layers()
         scenarios: dict[str, list] = {"flood": [], "earthquake": [], "heat": [], "drought": [], "greening": []}
         for sid_dir in sorted((self.src / "flood").glob("*/plans.json")):
@@ -449,8 +534,11 @@ class Exporter:
             scenarios["drought"].append(self.drought())
         if (self.src / "greening" / "greening" / "plans.json").exists():
             scenarios["greening"].append(self.greening())
-        self.write("readiness.json", {**self.meta(readiness.get("kind", "SCENARIO"), self.base_kinds),
-                                      "modules": readiness["modules"]}, "readiness")
+        if proxy:
+            self.heat_context(full=True)
+        else:
+            self.write("readiness.json", {**self.meta(readiness.get("kind", "SCENARIO"), self.base_kinds),
+                                          "modules": readiness["modules"]}, "readiness")
         action = read_json(self.src / "action_plan.json")
         action.update(self.meta("SCENARIO", action.get("source_kinds", ["SCENARIO"]),
                                 **action.get("provenance", {})))
@@ -465,9 +553,16 @@ class Exporter:
         self.validate_geometry_refs()
         city = self.city
         w, s, e, n = city.manifest.core_bbox
-        pop = city.population_summary("drive")
-        snap = city.snap_summary("drive")
+        network = "walk" if proxy else "drive"
+        pop = city.population_summary(network)
+        snap = city.snap_summary(network)
         run_id = f"{city.city_id}-{self.generated_at[:19].replace(':', '')}"
+        sources = [{"id": d.id, "kind": d.kind, "url": d.url, "version": d.version, "license": d.license,
+                    "units": d.units, "resolution": d.resolution, "status": d.status,
+                    "limitations": d.limitations} for d in city.manifest.datasets]
+        if proxy:
+            contextual = read_json(self.dir / "heat_context.json")
+            sources = list({s["id"]: s for s in [*sources, *contextual["sources"]]}.values())
         self.write("city.json", {
             **self.meta(city.manifest.kind, self.base_kinds, run_id=run_id), "city_id": city.city_id,
             "run_id": run_id, "has_whatif": has_whatif,
@@ -475,8 +570,8 @@ class Exporter:
             "name": self.cfg.get("name", city.city_id), "bbox": [_r(w), _r(s), _r(e), _r(n)],
             "center": [_r((w + e) / 2), _r((s + n) / 2)], "population_year": city.manifest.population_year,
             "default_cases": self._default_cases(scenarios),
-            "summary": {"core_total_pop": pop["total_pop"], "core_mapped_pop_drive": pop["mapped_pop"],
-                        "core_unmapped_pop_drive": pop["unmapped_pop"], "snap_drive": snap,
+            "summary": {"core_total_pop": pop["total_pop"], f"core_mapped_pop_{network}": pop["mapped_pop"],
+                        f"core_unmapped_pop_{network}": pop["unmapped_pop"], f"snap_{network}": snap,
                         "drive_nodes": len(city.drive), "drive_edges": city.drive.number_of_edges(),
                         "walk_nodes": len(city.walk), "walk_edges": city.walk.number_of_edges(),
                         "facility_counts": {t: len(city.facilities_of(t)) for t in sorted({f.type for f in city.facilities})},
@@ -484,9 +579,8 @@ class Exporter:
             "plan_grid": plan_grid(self.cfg), "scenarios": scenarios,
             "run_params": {"use_timesfm": run_summary.get("use_timesfm"),
                            "intervention_costs": run_summary.get("intervention_costs") or {}},
-            "sources": [{"id": d.id, "kind": d.kind, "url": d.url, "version": d.version, "license": d.license,
-                         "units": d.units, "resolution": d.resolution, "status": d.status,
-                         "limitations": d.limitations} for d in city.manifest.datasets],
+            "sources": sources,
+            **({"heat_context_file": "heat_context.json", "network": "walk"} if proxy else {}),
             "limitations": city.manifest.notes + [
                 "Sonuçlar senaryo altında tahmindir; gerçek olay anındaki erişim kaybı ölçümü değildir.",
                 "Kurtarılan kişi, önlenen ölüm veya hizmet garantisi iddia edilmez."],
@@ -496,13 +590,26 @@ class Exporter:
 
 def update_index(out: Path, generated_at: str) -> dict[str, Any]:
     cities = []
+    context_kinds = set()
     for city_json in sorted(out.glob("*/city.json")):
         c = read_json(city_json)
         r = read_json(city_json.parent / "readiness.json")
         cities.append({"city_id": c["city_id"], "name": c["name"], "kind": c["kind"], "center": c["center"],
                        "readiness": {k: v["status"] for k, v in r["modules"].items()}})
+        if c.get("heat_context_file"):
+            context_kinds.update(c["source_kinds"])
+    for context_path in sorted(out.glob("*/heat_context.json")):
+        if (context_path.parent / "city.json").exists():
+            continue  # Tam şehir export'u hazır olduğunda ayrı bağlam görünümünün yerini alır.
+        c = read_json(context_path)
+        r = read_json(context_path.parent / "readiness.json")
+        cities.append({"city_id": c["city_id"], "name": c["name"], "kind": c["kind"],
+                       "center": None, "context_only": True,
+                       "readiness": {k: v["status"] for k, v in r["modules"].items()}})
+        context_kinds.update(c["source_kinds"])
+    cities.sort(key=lambda c: c["city_id"])
     index = {"schema_version": EXPORT_VERSION, "generated_at": generated_at, "kind": "SCENARIO",
-             "source_kinds": sorted({c["kind"] for c in cities} | {"SCENARIO"}),
+             "source_kinds": sorted({c["kind"] for c in cities} | {"SCENARIO"} | context_kinds),
              "provenance": {"generator": "scripts/export_web.py"}, "cities": cities}
     schema = json.loads((SCHEMA_DIR / "index.schema.json").read_text(encoding="utf-8"))
     Draft202012Validator(schema).validate(index)

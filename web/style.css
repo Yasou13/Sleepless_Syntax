@@ -49,6 +49,9 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-sp
 .legend span.pt::before { width: 10px; height: 10px; border-radius: 50%; border: 1px solid #333; }
 .warn { background: #fff7e6; border: 1px solid #f0d49a; padding: .5rem .7rem; border-radius: 6px; font-size: .88rem; }
 .missing { background: #fdeeee; border: 1px solid #f1c2c2; padding: .7rem .9rem; border-radius: 6px; }
+.context-section { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 1rem; margin: 1rem 0; }
+.context-section h3 { margin-top: .5rem; }
+.table-scroll { overflow-x: auto; }
 ul.tight { margin: .3rem 0; padding-left: 1.2rem; }
 .chart { width: 100%; height: 260px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; }
 .btn { display: inline-block; padding: .35rem .7rem; border-radius: 5px; border: 1px solid var(--accent); background: var(--accent); color: #fff; font: inherit; font-size: .86rem; cursor: pointer; text-decoration: none; }

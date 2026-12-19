@@ -1,0 +1,4 @@
+date,station_id,station_name,variable_code,variable_name,value,unit,day_definition,sample_count,quality_flag,source_url,accessed_at,note,kind
+2000-07-01,SYN1,Sentetik istasyon,,Günlük maksimum hava sıcaklığı,34.3,°C,UTC,,passed,https://example.invalid/synthetic/1,2000-07-04,SYNTHETIC,SYNTHETIC
+2000-07-02,SYN1,Sentetik istasyon,,Günlük maksimum hava sıcaklığı,36.3,°C,UTC,,passed,https://example.invalid/synthetic/2,2000-07-04,SYNTHETIC,SYNTHETIC
+2000-07-03,SYN1,Sentetik istasyon,,Günlük maksimum hava sıcaklığı,36.4,°C,UTC,,passed,https://example.invalid/synthetic/3,2000-07-04,SYNTHETIC,SYNTHETIC

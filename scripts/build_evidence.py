@@ -302,6 +302,96 @@ def build_barcelona(gen: str, probes: dict[str, Any]) -> dict[str, Any]:
     pr_x4 = probes.get("barcelona_el_raval_2025", {})
     pr_sh = probes.get("barcelona_shelters_bcn", {})
     aspb_sha = _sha(RAW_DIR / "aspb_2025.pdf")
+
+    bcn_web = ROOT / "web" / "public" / "data" / "barcelona_ciutat_vella"
+    has_run = (bcn_web / "city.json").exists() and (bcn_web / "scenarios" / "heat" / "heat" / "plans.json").exists()
+    if has_run:
+        bcity = read_json(bcn_web / "city.json")
+        bplans = read_json(bcn_web / "scenarios" / "heat" / "heat" / "plans.json")
+        p5_5 = next((p for p in bplans["plans"] if p["threshold_min"] == 5 and p["budget_units"] == 5), bplans["plans"][-1])
+        p10_5 = next((p for p in bplans["plans"] if p["threshold_min"] == 10 and p["budget_units"] == 5), bplans["plans"][-1])
+        def _cg(pl: dict[str, Any], method: str) -> float:
+            return float(next(c["gain_accessible_pop_est"] for c in pl["comparisons"] if c["method"] == method))
+
+        g5 = _cg(p5_5, "greedy")
+        g10 = _cg(p10_5, "greedy")
+        r5 = _cg(p5_5, "random")
+        core_pop = bcity["summary"]["core_total_pop"]
+        fc = bcity["summary"].get("facility_counts") or {}
+        n_exist = fc.get("cooling_existing", 0)
+        n_cand = fc.get("cooling_candidate", 0)
+        return {
+            **_meta(gen, "SCENARIO", ["OBSERVED", "MODEL_ESTIMATE", "SCENARIO"],
+                    station="XEMA X4 Barcelona - el Raval", city_id="barcelona_ciutat_vella"),
+            "city_id": "barcelona",
+            "name": "Barcelona · Ciutat Vella sıcak hava ve OSM proxy serinleme",
+            "hazard": "heat",
+            "hazard_label": "Sıcak hava · gözlem, sağlık bağlamı ve OSM proxy erişim",
+            "evidence_level": "run_available",
+            "evaluated_module": "heat",
+            "module_status": "DEGRADED",
+            "question": "Belgelenmiş sıcak gün eşiklerinde (ASPB 34,3 / 36,3 °C) Ciutat Vella'da mevcut OSM park/bahçe proxy erişimi nerede eksik ve yeni gölgeleme/ağaçlandırma noktaları nereye eklenir?",
+            "local_data": {
+                "summary": f"Meteocat XEMA El Raval (X4) istasyonu 1 Mayıs–30 Eylül 2025 arası {len(tmax_rows)} günlük maksimum gözlemi ve ASPB 2025 eşikleri (34,3 / 36,3 °C · 370 atfedilebilir ölüm, MODEL_ESTIMATE) doğrulandı. Belediye iklim sığınağı CSV'si HTTP 403 olduğu için Ciutat Vella OSM idari sınırında WorldPop 2025 ({_fmt(core_pop)} nüfus), OSM yaya ağı ve {n_exist} OSM park/bahçe proxy'si + {n_cand} gölgeleme adayıyla kapasitesiz erişim senaryosu hesaplandı.",
+                "period": "1 Mayıs – 30 Eylül 2025 (153 gün, XEMA X4) · ASPB 2025 · WorldPop 2025 · OSM 2026",
+                "resolution": f"Ciutat Vella OSM yaya ağı · {_fmt(core_pop)} nüfus · {n_exist} OSM proxy · {n_cand} aday + El Raval X4 istasyonu",
+                "records_verified": f"2025-08-15: {d15_max}, 2025-08-14: {d14_max}, 2025-08-16: {d16_max} (XEMA X4); Ciutat Vella OSM proxy erişim koşusu doğrulandı; resmî belediye sığınağı CSV'si HTTP 403.",
+            },
+            "atlasova_link": {
+                "relation": "Atlasova A4 sıcak hava ve eşitsizlik varyantının gerçek şehir karşılığı: El Raval istasyon eşiği + Ciutat Vella yaya erişim optimizasyonu aynı motorla çalışır.",
+                "tab": "sicak",
+                "case_id": None,
+            },
+            "result_or_gap": {
+                "summary": f"El Raval üç günlük örnek kartı ve ASPB eşikleri doğrulandı; Ciutat Vella OSM proxy erişim senaryosunda (üniform ağırlık, DEGRADED) 5 dk yürüme eşiğinde mevcut proxy erişimi {_fmt(p5_5['disrupted']['accessible_pop_est'])}, bütçe 5 ile greedy +{_fmt(g5)} (rastgele ort. +{_fmt(r5)}); 10 dk eşikte +{_fmt(g10)} ek tahmini erişim sağlıyor. Resmî belediye iklim sığınağı CSV'si HTTP 403 döndürdüğü için resmî tesis verisi bekleniyor.",
+                "metrics": [
+                    {"label": "El Raval örnekleri (XEMA X4)", "value": f"{d15_max} / {d14_max} / {d16_max}", "note": "15 / 14 / 16 Ağu 2025 (ASPB ≤34,3 / ≤36,3 / >36,3 °C)"},
+                    {"label": "Ciutat Vella core nüfus", "value": f"{_fmt(core_pop)} kişi", "note": "WorldPop 2025 · OSM idari sınırı (MODEL_ESTIMATE)"},
+                    {"label": "OSM proxy ek erişim (5 dk, b=5)", "value": f"+{_fmt(g5)} kişi", "note": f"mevcut {_fmt(p5_5['disrupted']['accessible_pop_est'])} → {_fmt(p5_5['after']['accessible_pop_est'])} (DEGRADED)"},
+                    {"label": "OSM proxy ek erişim (10 dk, b=5)", "value": f"+{_fmt(g10)} kişi", "note": f"73 OSM park/bahçe proxy · 97 aday (resmî CSV 403)"},
+                ],
+                "table": {
+                    "headers": ["Sınıf", "ASPB 2025 gündüz kuralı", "El Raval (X4) örnek tarih", "Gözlenen Tmax", "Gözlenen Tmin"],
+                    "rows": [
+                        ["Çok iyi · elverişli", "≤ 34,3 °C", "2025-08-15", d15_max, d15_min],
+                        ["Orta · referans", "34,3 °C < Tmax ≤ 36,3 °C", "2025-08-14", d14_max, d14_min],
+                        ["Çok kötü · stres", "> 36,3 °C", "2025-08-16", d16_max, d16_min],
+                    ],
+                },
+                "missing_for_next_step": [
+                    "Resmî belediye iklim sığınağı kataloğu ve çalışma saatleri (HTTP 403 nedeniyle açık veri dosyası bekleniyor)",
+                    "Hücre bazlı sıcaklık (LST/UHI) ve mahalle kırılganlık katmanı (mevcut koşu üniform ağırlıklı DEGRADED)",
+                ],
+                "claim_limit": "OSM park/bahçe proxy'si resmî iklim sığınağı yerine geçmez; kapasite ve serinletme etkisi doğrulanmamıştır. Tek istasyon gözlemi mahalle sıcaklık haritası değildir. ASPB 2025'teki 370 ölüm şehir geneli epidemiyolojik tahmindir (MODEL_ESTIMATE).",
+                "unverified_notes": [
+                    "Meteocat 2026 gece yoğun ısı eşiği (27,0 °C) ve TEMOB 1987–2016 / 73 mahalle ayrıntısı planda yazıyor; bu koşuda Meteocat statik HTML'inde tablo doğrudan doğrulanamadı."
+                ],
+            },
+            "app_link": {
+                "city_id": "barcelona_ciutat_vella",
+                "tab": "sicak",
+                "case_id": "heat",
+                "label": "Barcelona haritasını ve ısı erişimini aç",
+            },
+            "sources": [
+                {"title": "XEMA Günlük Gözlemler (Barcelona - el Raval X4, 7bvh-jvq2)",
+                 "url": "https://analisi.transparenciacatalunya.cat/d/7bvh-jvq2", "kind": "OBSERVED",
+                 "license": "Generalitat de Catalunya Open Data", "accessed_at": pr_x4.get("accessed_at"),
+                 "sha256": pr_x4.get("sha256"), "verified": True, "status_note": f"HTTP 200 · {len(tmax_rows)} gün (May-Eyl 2025)"},
+                {"title": "ASPB 2025 Isıya Atfedilebilir Mortalite Raporu (PDF)",
+                 "url": "https://www.aspb.cat/wp-content/uploads/2026/02/Mortalitat-atribuible-calor-Barcelona-2025.pdf",
+                 "kind": "MODEL_ESTIMATE", "license": "ASPB kamu yayını", "accessed_at": gen,
+                 "sha256": aspb_sha, "verified": bool(aspb_sha), "status_note": "34,3 °C, 36,3 °C ve 370 tahmini PDF'ten doğrulandı"},
+                {"title": "OpenStreetMap Ciutat Vella Yaya Ağı ve Park/Bahçe Proxy + WorldPop 2025",
+                 "url": "https://www.openstreetmap.org/copyright", "kind": "OBSERVED",
+                 "license": "ODbL 1.0 / CC BY 4.0", "accessed_at": bcity.get("generated_at"),
+                 "sha256": None, "verified": True, "status_note": f"Ciutat Vella OSM proxy koşusu ({n_exist} proxy · {n_cand} aday)"},
+                {"title": "Barcelona Serinleme Merkezleri Kataloğu",
+                 "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/refugis-climatics/resource/",
+                 "kind": "OBSERVED", "license": "CC BY 4.0 (Ajuntament de Barcelona)", "accessed_at": pr_sh.get("accessed_at"),
+                 "sha256": None, "verified": False, "status_note": "HTTP 403 Forbidden — erişim engeli aşılmadı"},
+            ],
+        }
     return {
         **_meta(gen, "OBSERVED", ["OBSERVED", "MODEL_ESTIMATE"], station="XEMA X4 Barcelona - el Raval"),
         "city_id": "barcelona",

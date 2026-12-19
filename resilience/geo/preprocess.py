@@ -13,7 +13,7 @@ import numpy as np
 from pyproj import Transformer
 import shapely
 from shapely import STRtree, points
-from shapely.geometry import Polygon, box
+from shapely.geometry import Polygon, box, shape
 
 from resilience.schema import CRS_EXPORT, NETWORKS, ContractError, DemandCell, Facility
 
@@ -38,9 +38,18 @@ def check_lonlat_bbox(bbox: Sequence[float]) -> list[float]:
     return [w, s, e, n]
 
 
-def core_polygon(cfg: dict[str, Any]) -> Polygon:
-    """Core AOI dikdörtgeni, EPSG:4326."""
-    return box(*check_lonlat_bbox(cfg["core_bbox"]))
+def core_polygon(cfg: dict[str, Any]):
+    """Core AOI, EPSG:4326; varsa kaynak poligonu, yoksa konfigürasyon bbox'ı."""
+    if cfg.get("core_bbox") is None:
+        raise ContractError("Onaylı çekirdek AOI (core_bbox) eksik; nüfus ve yol verisi kapsamı tanımsız.")
+    bounds = check_lonlat_bbox(cfg["core_bbox"])
+    if cfg.get("core_geometry") is None:
+        return box(*bounds)
+    geom = shape(cfg["core_geometry"])
+    if (geom.geom_type not in {"Polygon", "MultiPolygon"} or geom.is_empty or not geom.is_valid
+            or not all(math.isclose(a, b, abs_tol=1e-7) for a, b in zip(geom.bounds, bounds))):
+        raise ContractError("core_geometry geçerli, core_bbox ile uyumlu Polygon/MultiPolygon olmalı")
+    return geom
 
 
 def _reproject(geom: Any, src: str, dst: str) -> Any:

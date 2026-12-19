@@ -255,7 +255,38 @@ def run_scenarios(config_path: str | Path, out_root: str | Path | None = None, *
         _write(root / "greening" / "heat_priority.json", priority)
 
     # ---------------- heat ------------------------------------------------- #
-    if mods["heat"]["status"] in {"READY", "DEGRADED"}:
+    proxy_access = bool((cfg.get("heat") or {}).get("osm_proxy_access"))
+    if proxy_access and mods["heat"]["status"] in {"READY", "DEGRADED"}:
+        from resilience.hazards.osm_proxy_access import run_proxy_access
+
+        t0 = perf_counter()
+        h_thresholds = cfg["heat"]["thresholds_min"]
+        scenario, results, maps = run_proxy_access(city, budgets, h_thresholds,
+                                                   time_budget_s=float(grid.get("time_budget_s", 30)))
+        rows = [slim_plan(result) for result in results]
+        _write(root / "heat" / "heat" / "plans.json", rows)
+        _write(root / "heat" / "heat" / "proxy_access.json",
+               {"scenario": scenario, "maps": maps})
+        headline["heat"] = _headline(rows, grid, h_thresholds)
+        summary["modules"]["heat"] = {"thresholds_min": h_thresholds, "seconds": round(perf_counter() - t0, 2),
+                                      "access_basis": "osm_proxy", "note": scenario["assumptions"]}
+        report = {"schema_version": "2", "city_id": city.city_id, "kind": "SCENARIO",
+                  "generated_at": datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
+                  "provenance": {"source_refs": scenario["source_refs"], "plan_method": "greedy",
+                                 "candidate_policy": "same shortlist and unit cost for all methods", "seed": 42},
+                  "source_kinds": sorted({k for r in rows for k in r["source_kinds"]}),
+                  "status": "DEGRADED", "scenario": scenario["assumptions"],
+                  "plans": [{"budget_units": r["budget_units"], "threshold_s": r["threshold_s"],
+                             "status": r["status"], "chosen_ids": r["chosen_ids"], "spent_units": r["spent_units"],
+                             "total_pop": r["before"]["total_pop"], "mapped_pop": r["before"]["mapped_pop"],
+                             "unmapped_pop": r["before"]["unmapped_pop"],
+                             "baseline_accessible_pop_est": r["before"]["accessible_pop_est"],
+                             "after_accessible_pop_est": r["after"]["accessible_pop_est"],
+                             "gain_pop_est": r["after"]["accessible_pop_est"] - r["before"]["accessible_pop_est"],
+                             "comparisons": r["comparisons"]} for r in rows]}
+        _write(Path(cfg["paths"]["reports_dir"]) / "b3_access_results.json", report)
+        log(f"[run] heat OSM proxy: {summary['modules']['heat']['seconds']} s")
+    elif not proxy_access and mods["heat"]["status"] in {"READY", "DEGRADED"}:
         from resilience.hazards.heat import build_heat_scenario
         t0 = perf_counter()
         hcfg = cfg.get("heat") or {}
@@ -296,7 +327,7 @@ def run_scenarios(config_path: str | Path, out_root: str | Path | None = None, *
 
     # ---------------- drought / water ------------------------------------- #
     status = None
-    if mods["drought"]["status"] in {"READY", "DEGRADED"} or not (inp / "rainfall_monthly.csv").exists():
+    if mods["drought"]["status"] in {"READY", "DEGRADED"} or (not proxy_access and not (inp / "rainfall_monthly.csv").exists()):
         from resilience.hazards.drought import (attach_deadlines, build_drought_scenario, drought_status,
                                                 load_water_points)
         from resilience.sources.rainfall import (RainfallDataError, fetch_openmeteo_monthly, load_rainfall_csv,
