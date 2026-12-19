@@ -73,14 +73,17 @@ def render_access_comparison(st: Any, hazard: str, drive_threshold_min: int,
     st.caption(f"Bütçe girdisi: {budget_units} birim. Planlayıcı yokken seçilen bütçe sonuç üretmez.")
 
 
-def render_layer_legend(st: Any, official_count: int | None = None) -> None:
+def render_layer_legend(st: Any, official_count: int | None = None,
+                        city_connected: bool = False) -> None:
     """Text-and-symbol legend that remains meaningful while map layers are absent."""
     st.subheader("Harita katmanları")
     official_status = "download unavailable" if official_count is None else f"{official_count} registered · open state unknown"
+    road_status = "city bundle loaded; map rendering pending" if city_connected else "city bundle unavailable"
+    candidate_status = "OSM candidates loaded; plan pending" if city_connected else "SYNTHETIC fixture"
     st.markdown(
-        "■ Sel extent · **not connected**  \n"
-        "━ Roads / hospitals · **city bundle pending**  \n"
+        "■ Sel extent · **map layer pending**  \n"
+        f"━ Roads / hospitals · **{road_status}**  \n"
         f"● Official climate spaces · **{official_status}**  \n"
-        "◇ Cooling candidates K1/K2 · **SYNTHETIC fixture**"
+        f"◇ Cooling candidates · **{candidate_status}**"
     )
-    st.caption("Harita ve OSM atfı, kişi 1'in doğrulanmış map data layer'ı geldiğinde gösterilecek.")
+    st.caption("OSM attribution: © OpenStreetMap contributors, ODbL. Harita çizimi city bundle katman adaptörüyle eklenecek.")
