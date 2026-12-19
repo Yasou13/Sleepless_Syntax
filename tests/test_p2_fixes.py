@@ -207,3 +207,15 @@ def test_optimize_split_keeps_public_imports():
     import resilience.search as se
     assert opt.plan is pl.plan and opt.prepare_flood is fo.prepare_flood
     assert opt._BudgetSearch is se._BudgetSearch and opt._plan_heat is cov._plan_heat
+
+
+def test_dense_grid_plan_completes():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("bench_dense_grid", ROOT / "scripts" / "bench_dense_grid.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    from resilience.optimize import plan
+    city, scenario = mod.dense_city(40)
+    res = plan(city, scenario, 6, 900, time_budget_s=10, grouping="road")
+    greedy = next(r for r in res["comparisons"] if r["method"] == "greedy")
+    assert greedy["status"] == "complete" and greedy["gain_accessible_pop_est"] > 0
