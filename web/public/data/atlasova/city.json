@@ -1,1 +1,217 @@
-{"bbox":[0.0025,0.0025,0.045,0.045],"center":[0.02375,0.02375],"city_id":"atlasova","default_cases":{"drought":"drought_water","earthquake":"atlasova_a3_deprem_orta","flood":"atlasova_a1_sel_orta","greening":"greening","heat":"heat"},"files":["action_plan.json","layers/core.geojson","layers/facilities.geojson","layers/heat_priority_grid.geojson","layers/population_grid.geojson","layers/roads_major.geojson","readiness.json","scenarios/drought/drought_water/backtest.json","scenarios/drought/drought_water/forecast.json","scenarios/drought/drought_water/plans.json","scenarios/earthquake/atlasova_a3_deprem_cok_iyi/hazard.geojson","scenarios/earthquake/atlasova_a3_deprem_cok_iyi/plans.json","scenarios/earthquake/atlasova_a3_deprem_cok_kotu/hazard.geojson","scenarios/earthquake/atlasova_a3_deprem_cok_kotu/plans.json","scenarios/earthquake/atlasova_a3_deprem_orta/hazard.geojson","scenarios/earthquake/atlasova_a3_deprem_orta/plans.json","scenarios/flood/atlasova_a1_sel_cok_iyi/hazard.geojson","scenarios/flood/atlasova_a1_sel_cok_iyi/plans.json","scenarios/flood/atlasova_a1_sel_cok_kotu/hazard.geojson","scenarios/flood/atlasova_a1_sel_cok_kotu/plans.json","scenarios/flood/atlasova_a1_sel_orta/hazard.geojson","scenarios/flood/atlasova_a1_sel_orta/plans.json","scenarios/greening/greening/candidates.geojson","scenarios/greening/greening/plans.json","scenarios/heat/heat/forecast.json","scenarios/heat/heat/plans.json","whatif.json"],"generated_at":"2026-12-19T11:16:23+00:00","has_building_exposure":false,"has_whatif":true,"kind":"SYNTHETIC","limitations":["Atlasova prototipi · sentetik (URUN_PLANI §3.1): tek ortak envanter üzerinde A1 sel, A3 deprem, A4 sıcak ve A5 kuraklık.","Sonuçlar senaryo altında tahmindir; gerçek olay anındaki erişim kaybı ölçümü değildir.","Kurtarılan kişi, önlenen ölüm veya hizmet garantisi iddia edilmez."],"name":"Atlasova prototipi · sentetik","plan_grid":{"budgets":[0,2,4,6,8,10],"default_budget":4,"default_threshold_min":10,"flood_grouping":"segment","thresholds_min":[5,10,15],"time_budget_s":15},"population_year":null,"provenance":{"city_id":"atlasova","generator":"scripts/export_web.py","run_id":"atlasova-2026-12-19T111623"},"run_id":"atlasova-2026-12-19T111623","run_params":{"intervention_costs":{"approach_road":1.0,"bridge":3.0,"cooling_center":1.0,"greening":1.0,"hospital_temp_access":4.0,"road_segment":1.0,"water_point":1.0},"use_timesfm":false},"scenarios":{"drought":[{"has_plans":true,"readiness":"READY","scenario_id":"drought_water"}],"earthquake":[{"label":"A3 Deprem · Çok iyi (elverişli · M5,2 uzak)","magnitude":5.2,"scenario_id":"atlasova_a3_deprem_cok_iyi","variant":"cok_iyi"},{"label":"A3 Deprem · Çok kötü (stres · M6,9 + dar sokak molozu + hastane varsayımı)","magnitude":6.9,"scenario_id":"atlasova_a3_deprem_cok_kotu","variant":"cok_kotu"},{"label":"A3 Deprem · Orta (referans · M6,3 Eski Merkez)","magnitude":6.3,"scenario_id":"atlasova_a3_deprem_orta","variant":"orta"}],"flood":[{"label":"A1 Sel · Çok iyi (elverişli)","scenario_id":"atlasova_a1_sel_cok_iyi","severity":"low","source_kinds":["SYNTHETIC"],"variant":"cok_iyi"},{"label":"A1 Sel · Çok kötü (stres · hastane devre dışı)","scenario_id":"atlasova_a1_sel_cok_kotu","severity":"high","source_kinds":["SYNTHETIC"],"variant":"cok_kotu"},{"label":"A1 Sel · Orta (referans · seri darboğaz)","scenario_id":"atlasova_a1_sel_orta","severity":"medium","source_kinds":["SYNTHETIC"],"variant":"orta"}],"greening":[{"candidates":8,"drought_conflict":true,"scenario_id":"greening"}],"heat":[{"forecast_kind":"SYNTHETIC","scenario_id":"heat"}]},"schema_version":"1","source_kinds":["SYNTHETIC"],"sources":[{"id":"atlasova_synthetic_generator","kind":"SYNTHETIC","license":"CC0 (generated)","limitations":["SYNTHETIC: gerçek şehir adı taşımaz; sayılar gösterim ve yöntem kıyaslaması içindir."],"resolution":"0.0025 deg grid (~278 m)","status":"generated","units":"persons per cell","url":null,"version":"seed=101, n=20, v1"}],"summary":{"core_mapped_pop_drive":33422.0,"core_total_pop":33452.0,"core_unmapped_pop_drive":30.0,"drive_edges":1428,"drive_nodes":400,"facility_counts":{"cooling_candidate":10,"cooling_existing":2,"hospital":3,"water_point_candidate":10,"water_point_existing":1},"has_building_exposure":false,"population_cells":111,"population_total":33452.0,"roads":118,"snap_drive":{"snapped_pop":33422.0,"too_far_pop":30.0,"total_pop":33452.0,"unmapped_pop":0.0},"walk_edges":1428,"walk_nodes":400}}
+{
+  "bbox": [
+    0.0025,
+    0.0025,
+    0.045,
+    0.045
+  ],
+  "center": [
+    0.02375,
+    0.02375
+  ],
+  "city_id": "atlasova",
+  "default_cases": {
+    "drought": "drought_water",
+    "earthquake": "atlasova_a3_deprem_orta",
+    "flood": "atlasova_a1_sel_orta",
+    "greening": "greening",
+    "heat": "heat"
+  },
+  "files": [
+    "action_plan.json",
+    "capacity_analysis.json",
+    "compound_hazard.json",
+    "layers/core.geojson",
+    "layers/facilities.geojson",
+    "layers/heat_priority_grid.geojson",
+    "layers/population_grid.geojson",
+    "layers/roads_major.geojson",
+    "readiness.json",
+    "scenarios/drought/drought_water/backtest.json",
+    "scenarios/drought/drought_water/forecast.json",
+    "scenarios/drought/drought_water/plans.json",
+    "scenarios/earthquake/atlasova_a3_deprem_cok_iyi/hazard.geojson",
+    "scenarios/earthquake/atlasova_a3_deprem_cok_iyi/plans.json",
+    "scenarios/earthquake/atlasova_a3_deprem_cok_kotu/hazard.geojson",
+    "scenarios/earthquake/atlasova_a3_deprem_cok_kotu/plans.json",
+    "scenarios/earthquake/atlasova_a3_deprem_orta/hazard.geojson",
+    "scenarios/earthquake/atlasova_a3_deprem_orta/plans.json",
+    "scenarios/flood/atlasova_a1_sel_cok_iyi/hazard.geojson",
+    "scenarios/flood/atlasova_a1_sel_cok_iyi/plans.json",
+    "scenarios/flood/atlasova_a1_sel_cok_kotu/hazard.geojson",
+    "scenarios/flood/atlasova_a1_sel_cok_kotu/plans.json",
+    "scenarios/flood/atlasova_a1_sel_orta/hazard.geojson",
+    "scenarios/flood/atlasova_a1_sel_orta/plans.json",
+    "scenarios/greening/greening/candidates.geojson",
+    "scenarios/greening/greening/plans.json",
+    "scenarios/heat/heat/forecast.json",
+    "scenarios/heat/heat/plans.json",
+    "whatif.json"
+  ],
+  "generated_at": "2026-12-19T11:16:23+00:00",
+  "has_building_exposure": false,
+  "has_whatif": true,
+  "kind": "SYNTHETIC",
+  "limitations": [
+    "Atlasova prototipi · sentetik (URUN_PLANI §3.1): tek ortak envanter üzerinde A1 sel, A3 deprem, A4 sıcak ve A5 kuraklık.",
+    "Sonuçlar senaryo altında tahmindir; gerçek olay anındaki erişim kaybı ölçümü değildir.",
+    "Kurtarılan kişi, önlenen ölüm veya hizmet garantisi iddia edilmez."
+  ],
+  "name": "Atlasova prototipi · sentetik",
+  "plan_grid": {
+    "budgets": [
+      0,
+      2,
+      4,
+      6,
+      8,
+      10
+    ],
+    "default_budget": 4,
+    "default_threshold_min": 10,
+    "flood_grouping": "segment",
+    "thresholds_min": [
+      5,
+      10,
+      15
+    ],
+    "time_budget_s": 15
+  },
+  "population_year": null,
+  "provenance": {
+    "city_id": "atlasova",
+    "generator": "scripts/export_web.py",
+    "run_id": "atlasova-2026-12-19T111623"
+  },
+  "run_id": "atlasova-2026-12-19T111623",
+  "run_params": {
+    "intervention_costs": {
+      "approach_road": 1.0,
+      "bridge": 3.0,
+      "cooling_center": 1.0,
+      "greening": 1.0,
+      "hospital_temp_access": 4.0,
+      "road_segment": 1.0,
+      "water_point": 1.0
+    },
+    "use_timesfm": false
+  },
+  "scenarios": {
+    "drought": [
+      {
+        "has_plans": true,
+        "readiness": "READY",
+        "scenario_id": "drought_water"
+      }
+    ],
+    "earthquake": [
+      {
+        "label": "A3 Deprem · Çok iyi (elverişli · M5,2 uzak)",
+        "magnitude": 5.2,
+        "scenario_id": "atlasova_a3_deprem_cok_iyi",
+        "variant": "cok_iyi"
+      },
+      {
+        "label": "A3 Deprem · Çok kötü (stres · M6,9 + dar sokak molozu + hastane varsayımı)",
+        "magnitude": 6.9,
+        "scenario_id": "atlasova_a3_deprem_cok_kotu",
+        "variant": "cok_kotu"
+      },
+      {
+        "label": "A3 Deprem · Orta (referans · M6,3 Eski Merkez)",
+        "magnitude": 6.3,
+        "scenario_id": "atlasova_a3_deprem_orta",
+        "variant": "orta"
+      }
+    ],
+    "flood": [
+      {
+        "label": "A1 Sel · Çok iyi (elverişli)",
+        "scenario_id": "atlasova_a1_sel_cok_iyi",
+        "severity": "low",
+        "source_kinds": [
+          "SYNTHETIC"
+        ],
+        "variant": "cok_iyi"
+      },
+      {
+        "label": "A1 Sel · Çok kötü (stres · hastane devre dışı)",
+        "scenario_id": "atlasova_a1_sel_cok_kotu",
+        "severity": "high",
+        "source_kinds": [
+          "SYNTHETIC"
+        ],
+        "variant": "cok_kotu"
+      },
+      {
+        "label": "A1 Sel · Orta (referans · seri darboğaz)",
+        "scenario_id": "atlasova_a1_sel_orta",
+        "severity": "medium",
+        "source_kinds": [
+          "SYNTHETIC"
+        ],
+        "variant": "orta"
+      }
+    ],
+    "greening": [
+      {
+        "candidates": 8,
+        "drought_conflict": true,
+        "scenario_id": "greening"
+      }
+    ],
+    "heat": [
+      {
+        "forecast_kind": "SYNTHETIC",
+        "scenario_id": "heat"
+      }
+    ]
+  },
+  "schema_version": "1",
+  "source_kinds": [
+    "SYNTHETIC"
+  ],
+  "sources": [
+    {
+      "id": "atlasova_synthetic_generator",
+      "kind": "SYNTHETIC",
+      "license": "CC0 (generated)",
+      "limitations": [
+        "SYNTHETIC: gerçek şehir adı taşımaz; sayılar gösterim ve yöntem kıyaslaması içindir."
+      ],
+      "resolution": "0.0025 deg grid (~278 m)",
+      "status": "generated",
+      "units": "persons per cell",
+      "url": null,
+      "version": "seed=101, n=20, v1"
+    }
+  ],
+  "summary": {
+    "core_mapped_pop_drive": 33422.0,
+    "core_total_pop": 33452.0,
+    "core_unmapped_pop_drive": 30.0,
+    "drive_edges": 1428,
+    "drive_nodes": 400,
+    "facility_counts": {
+      "cooling_candidate": 10,
+      "cooling_existing": 2,
+      "hospital": 3,
+      "water_point_candidate": 10,
+      "water_point_existing": 1
+    },
+    "has_building_exposure": false,
+    "population_cells": 111,
+    "population_total": 33452.0,
+    "roads": 118,
+    "snap_drive": {
+      "snapped_pop": 33422.0,
+      "too_far_pop": 30.0,
+      "total_pop": 33452.0,
+      "unmapped_pop": 0.0
+    },
+    "walk_edges": 1428,
+    "walk_nodes": 400
+  },
+  "capacity_analysis": "capacity_analysis.json",
+  "compound_hazard": "compound_hazard.json"
+}

@@ -317,20 +317,27 @@ const engineState = { live: false, checked: false, telemetry: null };
 
 async function detectLiveEngine() {
   const pill = $("#engine-pill");
-  try {
-    const ctl = new AbortController();
-    const timer = setTimeout(() => ctl.abort(), 1600);
-    const res = await fetch("/api/health", { signal: ctl.signal });
-    clearTimeout(timer);
-    if (res.ok) {
-      const info = await res.json();
-      if (info && info.ok) {
-        engineState.live = true;
-        engineState.info = info;
+  const isStaticHost = location.protocol === "file:" || /(?:github\.io|netlify\.app|vercel\.app|pages\.dev)$/i.test(location.hostname);
+  const cached = (() => { try { return sessionStorage.getItem("resilience_live_engine"); } catch { return null; } })();
+  if (!isStaticHost && cached !== "static") {
+    try {
+      const ctl = new AbortController();
+      const timer = setTimeout(() => ctl.abort(), 1600);
+      const res = await fetch("/api/health", { signal: ctl.signal });
+      clearTimeout(timer);
+      if (res.ok) {
+        const info = await res.json();
+        if (info && info.ok) {
+          engineState.live = true;
+          engineState.info = info;
+        }
+      } else {
+        try { sessionStorage.setItem("resilience_live_engine", "static"); } catch { /* ignore */ }
       }
+    } catch (_) {
+      engineState.live = false;
+      try { sessionStorage.setItem("resilience_live_engine", "static"); } catch { /* ignore */ }
     }
-  } catch (_) {
-    engineState.live = false;
   }
   engineState.checked = true;
   if (pill) {
@@ -1134,6 +1141,7 @@ const caseName = (id, plans) => plans?.label
   || id;
 function shortCase(id, label) {
   if (label) { const [head, rest] = label.split("·").map(t => t.trim()); return head.length < 4 && rest ? cap(rest) : head; }
+  if (!label && id === "heat") return "OSM proxy";
   const m = /_m(\d)(\d)_?(.*)$/.exec(id);
   if (!m) return id;
   const TR = { dogu: "doğu", bati: "batı", guney: "güney", fayi: "fayı", senaryosu: "senaryosu" };
@@ -1142,12 +1150,12 @@ function shortCase(id, label) {
 }
 const DAMAGE_TR = { "Possibly damaged": "muhtemel hasarlı", Damaged: "hasarlı", Destroyed: "yıkılmış" };
 
-function heatNote(city) {
+function heatNote(city, registry = false) {
   const m = city.urban_heat_grid_meta || {};
   const day = m.scene_date ? new Date(m.scene_date).toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" }) : "";
   return `Isı: ${m.sensor ? m.sensor.split(" (")[0].replace(" OLI/TIRS", "") : "uydu"}, ${day} geçişi (gözlem). Bu yüzey sıcaklığıdır, hava sıcaklığı değildir. `
     + "Öncelik skoru sıcaklık, yeşil alan ve nüfusu varsayımsal ağırlıklarla birleştirir (senaryo). "
-    + "Serinleme noktaları OpenStreetMap'teki park ve meydanlardır, resmî iklim sığınağı değildir.";
+    + (registry ? "Belediye kaynaklı resmî tesisler kullanılabilir varsayılır; kapasite ve fiilî açıklık bilinmiyor." : "Serinleme noktaları OpenStreetMap'teki park ve meydan proxy'leridir.");
 }
 
 async function realCities(base, mode = "real") {
@@ -1178,7 +1186,10 @@ async function realCities(base, mode = "real") {
     const c = entry.city_id, root = `${c}/scenarios/${entry.hazard}/${caseId}`;
     const [plans, hazard] = await Promise.all([getJSON(`${root}/plans.json`),
       entry.hazard === "heat" ? Promise.resolve({ features: [] }) : getJSON(`${root}/hazard.geojson`)]);
-    return { plans, hazard };
+    const registry = entry.hazard === "heat" && caseId === "registry";
+    const heatFacilities = entry.hazard === "heat" ? await getJSON(`${c}/${registry ? "scenarios/heat/registry/facilities.geojson" : "layers/facilities.geojson"}`) : null;
+    if(registry) heatFacilities.features=heatFacilities.features.filter(f=>f.properties.facility_role!=="osm_proxy");
+    return { plans, hazard, registry, ...(heatFacilities ? {fac:heatFacilities}: {}) };
   }
   async function load(entry) {
     const c = entry.city_id;
@@ -1231,12 +1242,14 @@ async function realCities(base, mode = "real") {
   async function showCase(my = token) {
     const d = state.data;
     frame.classList.add("loading");
-    const { plans, hazard } = await loadCase(d.entry, state.caseId);
+    const loaded = await loadCase(d.entry, state.caseId);
+    const { plans, hazard } = loaded;
     if (my !== token) return;
     frame.classList.remove("loading");
-    Object.assign(d, { plans, hazard });
+    Object.assign(d, loaded);
     const ths = [...new Set(plans.plans.map(p => p.threshold_min))];
     if (!ths.includes(state.threshold)) state.threshold = ths.includes(d.city.plan_grid.default_threshold_min) ? d.city.plan_grid.default_threshold_min : ths[0];
+    if (!plans.budgets.includes(state.budget)) state.budget = plans.budgets.includes(d.city.plan_grid.default_budget) ? d.city.plan_grid.default_budget : plans.budgets[0];
     d.plan = pickPlan(plans, state.budget, state.threshold);
     map = makeMap($("#real-svg"), state.bounds);
     if (d.entry.city_id === "atlasova") drawAtlasovaBase(map, base, { labels: false }); else drawRealBase(map, d.roads, d.pop, d.core);
@@ -1279,7 +1292,7 @@ async function realCities(base, mode = "real") {
     const chosen = new Set(d.plan.chosen_ids || []);
     for (const f of d.fac.features) {
       const t = f.properties.type;
-      if (t === "cooling_existing") map.site(f.geometry.coordinates, "cooling", { state: "", title: "Mevcut park ya da meydan (serinleme noktası, OSM)" });
+      if (t === "cooling_existing") map.site(f.geometry.coordinates, "cooling", { state: "", title: d.registry ? `Resmî kayıtlı merkez: ${f.properties.name||""}` : "Mevcut OSM proxy serinleme noktası" });
       else if (withPlan && t === "cooling_candidate" && chosen.has(f.properties.facility_id)) map.site(f.geometry.coordinates, "cooling", { state: "chosen", title: `Önerilen yeni serinleme noktası${f.properties.name && !f.properties.name.startsWith("osm_") ? ": " + f.properties.name : ""}` });
     }
   }
@@ -1342,8 +1355,8 @@ async function realCities(base, mode = "real") {
       const s = city.urban_heat_grid_meta?.summary || {};
       kpis = `
         <div class="kpi" data-stage="before"><span>Uydu yüzey sıcaklığı aralığı</span><b>${NUM1.format(s.lst_min_c)}–${NUM1.format(s.lst_max_c)}°</b></div>
-        <div class="kpi" data-stage="event"><span>Şu an ${num(plan.threshold_min)} dk yürüyüşle park ya da meydana ulaşan</span><b>${num(plan.before.accessible_pop_est)}</b></div>
-        <div class="kpi gain" data-stage="plan"><span>${num(plan.budget_units)} yeni noktayla ek ulaşan</span><b>+${num(gain)}</b></div>`;
+        <div class="kpi" data-stage="event"><span>${num(plan.threshold_min)} dk içinde ${d.registry ? "resmî merkeze" : "proxy noktasına"} erişen tahmini kişi</span><b>${num(plan.before.accessible_pop_est)}</b></div>
+        <div class="kpi gain" data-stage="plan"><span>${num(plan.spent_units)} birim harcama · ${num(plan.chosen_ids.length)} yeni nokta · ek erişim tahmini</span><b>+${num(gain)}</b></div>`;
     } else {
       kpis = `
         <div class="kpi" data-stage="before"><span>Olaydan önce ${num(plan.threshold_min)} dk içinde hastaneye ulaşan</span><b>${num(plan.before.accessible_pop_est)}</b></div>
@@ -1369,8 +1382,9 @@ async function realCities(base, mode = "real") {
       ${focus ? `<p class="muted small">Hesap alanı: ${esc(focus.label)}, tahmini ${num(focus.total_population_est)} kişi.</p>` : ""}
       <h3 class="small">${stepsTitle} <span class="muted">· tıklayınca harita yakınlaşır</span></h3>
       <ol class="real-steps">${plan.steps.slice(0, 5).map(s => `<li tabindex="0" data-id="${esc(s.intervention_id)}">${esc(stepName(s).replace(/ noktasını aç$/, ""))} <span class="muted">· +${num(s.gain_pop_est)}</span></li>`).join("") || `<li class="muted">${loss > 0 ? "Bu bütçe yetmiyor." : "Bu senaryoda erişim kaybı yok, onarım gerekmiyor."}</li>`}</ol>
-      <p class="muted small">${hz === "heat" ? esc(heatNote(city)) + " " : ""}${hz === "earthquake" ? esc(epicenterNote(hazard, state.bounds)) + " " : ""}${esc(claim || "")}</p>
+      <p class="muted small">${hz === "heat" ? esc(heatNote(city,d.registry)) + " " : ""}${hz === "earthquake" ? esc(epicenterNote(hazard, state.bounds)) + " " : ""}${esc(claim || "")}</p>
       ${period ? `<p class="muted small">Veri: ${esc(period)}</p>` : ""}
+      <p class="small muted">${hz === "heat" ? "Bütçe: aday başına varsayımsal senaryo birimi; gerçek maliyet ve saha uygunluğu bilinmiyor." : "Bütçe birimi para değildir; yol uzunluğundan türetilen planlama birimidir."}</p>
       <div class="studio-actions" style="margin-top:10px">
         ${hz !== "heat" ? `<a class="btn-sm primary" href="plan.html?city=${encodeURIComponent(entry.city_id)}">Canlı Stüdyoda Test Et →</a>` : ""}
         ${e && e.app_link ? `<a class="btn-sm" href="${esc(panelUrl({ city: e.app_link.city_id, case: state.caseId, budget: plan.budget_units, threshold: plan.threshold_min }) + "#" + e.app_link.tab)}">Analist Paneli</a>` : ""}
@@ -1606,7 +1620,7 @@ async function realCities(base, mode = "real") {
       items = stage === "before" ? [[is3d ? "#c9783e" : "rgba(220,70,30,.6)", is3d ? "Sütun yüksekliği: yüzey sıcaklığı" : "Uydu yüzey sıcaklığı (koyu = sıcak)"]]
         : stage === "event" ? [["rgba(150,40,90,.7)", "Isı önceliği (sıcak, az yeşil, kalabalık)"]]
           : [["#16857a", "Önerilen yeni nokta", true]];
-      items.push(["hollow:#16857a", "Mevcut park ya da meydan", true]);
+      items.push(["hollow:#16857a", state.data.registry ? "Resmî kayıtlı merkez" : "Mevcut OSM proxy", true]);
     } else {
       items = [[is3d ? "#8c96ad" : "rgba(150,120,90,.45)", is3d ? "Sütun yüksekliği: nüfus" : "Nüfus (koyu = kalabalık)"]];
       if (stage !== "before") items.push(...(hz === "flood"

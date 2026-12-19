@@ -1,0 +1,191 @@
+{
+  "080193|BOTIGA_CONSUM_AVINGUDA_DE_ROMA": {
+    "url": "https://www.barcelona.cat/barcelona-pel-clima/ca/projectes-i-accions/accions-concretes/xarxa-de-refugis-climatics/llistat-refugis/supermercat-consum-avinguda-roma-99400783483",
+    "index_url": "https://www.barcelona.cat/barcelona-pel-clima/ca/api/guia/show_more/node/146?pg=search&xout=json2&ajax=search&sort=popularity,desc&c=0000148414646&districtstr=Eixample&entity_type=node&from=60&idma=ca&nr=10&varids=100097,100098,16,400,410,412,441,468,479",
+    "index_sha256": "523c40f6e5a243a847d1fc55e7979691b7af0550956f608fbdfda8dedf7a6215",
+    "list_name": "Supermercat Consum *Avinguda Roma",
+    "list_address": "Avinguda de Roma 32 - 34, (Eixample)",
+    "registry_address": "Avinguda de Roma, 32",
+    "match_basis": "Belediye ilçe listesindeki tesis adı ve adresi elle karşılaştırıldı; ayrıca koordinat farkı sınanır."
+  },
+  "080193|BOTIGA_CONSUM_AVINGUDA_ICARIA": {
+    "url": "https://www.barcelona.cat/barcelona-pel-clima/ca/projectes-i-accions/accions-concretes/xarxa-de-refugis-climatics/llistat-refugis/supermercat-consum-av-icaria-99400783492",
+    "index_url": "https://www.barcelona.cat/barcelona-pel-clima/ca/api/guia/show_more/node/146?pg=search&xout=json2&ajax=search&sort=popularity,desc&c=0000148414646&districtstr=Sant Martí&entity_type=node&from=40&idma=ca&nr=10&varids=100097,100098,16,400,410,412,441,468,479",
+    "index_sha256": "b54ef31bcd5540a8606f07ae4209c8f02f364d3a8ccb2f2b85efe5adeceb0a8d",
+    "list_name": "Supermercat Consum *Av. Icària",
+    "list_address": "Avinguda d'Icària 164, (Sant Martí)",
+    "registry_address": "Avinguda Icària, 164",
+    "match_basis": "Belediye ilçe listesindeki tesis adı ve adresi elle karşılaştırıldı; ayrıca koordinat farkı sınanır."
+  },
+  "080193|BOTIGA_CONSUM_COMPTE_BORRELL": {
+    "url": "https://www.barcelona.cat/barcelona-pel-clima/ca/projectes-i-accions/accions-concretes/xarxa-de-refugis-climatics/llistat-refugis/supermercat-consum-borrell-99400783490",
+    "index_url": "https://www.barcelona.cat/barcelona-pel-clima/ca/api/guia/show_more/node/146?pg=search&xout=json2&ajax=search&sort=popularity,desc&c=0000148414646&districtstr=Eixample&entity_type=node&from=60&idma=ca&nr=10&varids=100097,100098,16,400,410,412,441,468,479",
+    "index_sha256": "523c40f6e5a243a847d1fc55e7979691b7af0550956f608fbdfda8dedf7a6215",
+    "list_name": "Supermercat Consum *Borrell",
+    "list_address": "Carrer del Comte Borrell 9 - 15, (Eixample)",
+    "registry_address": "Carrer del Comte Borrell, 13",
+    "match_basis": "Belediye ilçe listesindeki tesis adı ve adresi elle karşılaştırıldı; ayrıca koordinat farkı sınanır."
+  },
+  "080193|BOTIGA_CONSUM_COMTE_D_URGELL": {
+    "url": "https://www.barcelona.cat/barcelona-pel-clima/ca/projectes-i-accions/accions-concretes/xarxa-de-refugis-climatics/llistat-refugis/supermercat-consum-comte-d-urgell-99400111303",
+    "index_url": "https://www.barcelona.cat/barcelona-pel-clima/ca/api/guia/show_more/node/146?pg=search&xout=json2&ajax=search&sort=popularity,desc&c=0000148414646&districtstr=Eixample&entity_type=node&from=60&idma=ca&nr=10&varids=100097,100098,16,400,410,412,441,468,479",
+    "index_sha256": "523c40f6e5a243a847d1fc55e7979691b7af0550956f608fbdfda8dedf7a6215",
+    "list_name": "Supermercat Consum *Comte d'Urgell",
+    "list_address": "Carrer del Comte d'Urgell 87, (Eixample)",
+    "registry_address": "Carrer del Comte d'Urgell, 87",
+    "match_basis": "Belediye ilçe listesindeki tesis adı ve adresi elle karşılaştırıldı; ayrıca koordinat farkı sınanır."
+  },
+  "080193|BOTIGA_CONSUM_D_ENTENCA": {
+    "url": "https://www.barcelona.cat/barcelona-pel-clima/ca/projectes-i-accions/accions-concretes/xarxa-de-refugis-climatics/llistat-refugis/supermercat-consum-entenca-99400783488",
+    "index_url": "https://www.barcelona.cat/barcelona-pel-clima/ca/api/guia/show_more/node/146?pg=search&xout=json2&ajax=search&sort=popularity,desc&c=0000148414646&districtstr=Eixample&entity_type=node&from=60&idma=ca&nr=10&varids=100097,100098,16,400,410,412,441,468,479",
+    "index_sha256": "523c40f6e5a243a847d1fc55e7979691b7af0550956f608fbdfda8dedf7a6215",
+    "list_name": "Supermercat Consum *Entença",
+    "list_address": "Carrer d'Entença 28, (Eixample)",
+    "registry_address": "Carrer d'Entença, 28",
+    "match_basis": "Belediye ilçe listesindeki tesis adı ve adresi elle karşılaştırıldı; ayrıca koordinat farkı sınanır."
+  },
+  "080193|BOTIGA_CONSUM_VILLARROEL": {
+    "url": "https://www.barcelona.cat/barcelona-pel-clima/ca/projectes-i-accions/accions-concretes/xarxa-de-refugis-climatics/llistat-refugis/supermercat-consum-villarroel-99400783494",
+    "index_url": "https://www.barcelona.cat/barcelona-pel-clima/ca/api/guia/show_more/node/146?pg=search&xout=json2&ajax=search&sort=popularity,desc&c=0000148414646&districtstr=Eixample&entity_type=node&from=60&idma=ca&nr=10&varids=100097,100098,16,400,410,412,441,468,479",
+    "index_sha256": "523c40f6e5a243a847d1fc55e7979691b7af0550956f608fbdfda8dedf7a6215",
+    "list_name": "Supermercat Consum *Villarroel",
+    "list_address": "Carrer de Villarroel 15, (Eixample)",
+    "registry_address": "Carrer Villarroel, 15",
+    "match_basis": "Belediye ilçe listesindeki tesis adı ve adresi elle karşılaştırıldı; ayrıca koordinat farkı sınanır."
+  },
+  "080193|BRACAFE": {
+    "url": "https://www.barcelona.cat/barcelona-pel-clima/ca/projectes-i-accions/accions-concretes/xarxa-de-refugis-climatics/llistat-refugis/cafeteria-bracafe-comte-d-urgell-75990127852",
+    "index_url": "https://www.barcelona.cat/barcelona-pel-clima/ca/api/guia/show_more/node/146?pg=search&xout=json2&ajax=search&sort=popularity,desc&c=0000148414646&districtstr=Eixample&entity_type=node&from=0&idma=ca&nr=10&varids=100097,100098,16,400,410,412,441,468,479",
+    "index_sha256": "b9e12b46a81897bcc5ad166a37210711282e635cb476c86d2e7b51812809c1a4",
+    "list_name": "Cafeteria Bracafé *Comte d'Urgell",
+    "list_address": "Carrer del Comte d'Urgell 35, (Eixample)",
+    "registry_address": "C. del Comte d'Urgell, 35",
+    "match_basis": "Belediye ilçe listesindeki tesis adı ve adresi elle karşılaştırıldı; ayrıca koordinat farkı sınanır."
+  },
+  "080193|C4_OPTICS_L_ANTIGA_ESQUERRA": {
+    "url": "https://www.barcelona.cat/barcelona-pel-clima/ca/projectes-i-accions/accions-concretes/xarxa-de-refugis-climatics/llistat-refugis/optica-c4-optics-eixample-75990291997",
+    "index_url": "https://www.barcelona.cat/barcelona-pel-clima/ca/api/guia/show_more/node/146?pg=search&xout=json2&ajax=search&sort=popularity,desc&c=0000148414646&districtstr=Eixample&entity_type=node&from=40&idma=ca&nr=10&varids=100097,100098,16,400,410,412,441,468,479",
+    "index_sha256": "9b2a3cc060c9310fea228543f66283f24adc6f98484f7903f98e46f1adcb101b",
+    "list_name": "Òptica C4 Òptics *Eixample",
+    "list_address": "Carrer d'Aribau 17, (Eixample)",
+    "registry_address": "C. d'Aribau, 17",
+    "match_basis": "Belediye ilçe listesindeki tesis adı ve adresi elle karşılaştırıldı; ayrıca koordinat farkı sınanır."
+  },
+  "080193|CAIXAFORUM_BARCELONA": {
+    "url": "https://www.barcelona.cat/barcelona-pel-clima/ca/projectes-i-accions/accions-concretes/xarxa-de-refugis-climatics/llistat-refugis/caixaforum-barcelona-99322140211",
+    "index_url": "https://www.barcelona.cat/barcelona-pel-clima/ca/api/guia/show_more/node/146?pg=search&xout=json2&ajax=search&sort=popularity,desc&c=0000148414646&districtstr=Sants-Montjuïc&entity_type=node&from=0&idma=ca&nr=10&varids=100097,100098,16,400,410,412,441,468,479",
+    "index_sha256": "9cad65a546cdf5dfdd4d06f17801df20bf3ecff6b29750171c4f615dc7e6b7fa",
+    "list_name": "CaixaForum Barcelona",
+    "list_address": "Avinguda de Francesc Ferrer i Guàrdia 6 - 8, (Sants-Montjuïc)",
+    "registry_address": "Av. de Francesc Ferrer i Guàrdia, 6 - 8",
+    "match_basis": "Belediye ilçe listesindeki tesis adı ve adresi elle karşılaştırıldı; ayrıca koordinat farkı sınanır."
+  },
+  "080193|CAN_LECOMTE_FORMATGES_I_VINS": {
+    "url": "https://www.barcelona.cat/barcelona-pel-clima/ca/projectes-i-accions/accions-concretes/xarxa-de-refugis-climatics/llistat-refugis/botiga-can-lecomte-formatges-i-vins-99400787907",
+    "index_url": "https://www.barcelona.cat/barcelona-pel-clima/ca/api/guia/show_more/node/146?pg=search&xout=json2&ajax=search&sort=popularity,desc&c=0000148414646&districtstr=Eixample&entity_type=node&from=50&idma=ca&nr=10&varids=100097,100098,16,400,410,412,441,468,479",
+    "index_sha256": "17d0231bd1ae052fdc3db539163d81b1cdab81e70ed4854a619c035c1d1fd189",
+    "list_name": "Botiga Can Lecomte Formatges i vins",
+    "list_address": "Carrer de Manso 60, (Eixample)",
+    "registry_address": "C. de Manso, 60",
+    "match_basis": "Belediye ilçe listesindeki tesis adı ve adresi elle karşılaştırıldı; ayrıca koordinat farkı sınanır."
+  },
+  "080193|FARMACIA_MARTA_IBANEZ_GIMENO": {
+    "url": "https://www.barcelona.cat/barcelona-pel-clima/ca/projectes-i-accions/accions-concretes/xarxa-de-refugis-climatics/llistat-refugis/farmacia-ibanez-gimeno-75990060310",
+    "index_url": "https://www.barcelona.cat/barcelona-pel-clima/ca/api/guia/show_more/node/146?pg=search&xout=json2&ajax=search&sort=popularity,desc&c=0000148414646&districtstr=Eixample&entity_type=node&from=60&idma=ca&nr=10&varids=100097,100098,16,400,410,412,441,468,479",
+    "index_sha256": "523c40f6e5a243a847d1fc55e7979691b7af0550956f608fbdfda8dedf7a6215",
+    "list_name": "Farmàcia Ibañez Gimeno",
+    "list_address": "Avinguda Diagonal 319, (Eixample)",
+    "registry_address": "Av. Diagonal, 319",
+    "match_basis": "Belediye ilçe listesindeki tesis adı ve adresi elle karşılaştırıldı; ayrıca koordinat farkı sınanır."
+  },
+  "080193|FARMACIA_NEUS_COLOMER": {
+    "url": "https://www.barcelona.cat/barcelona-pel-clima/ca/projectes-i-accions/accions-concretes/xarxa-de-refugis-climatics/llistat-refugis/farmacia-colomer-mendez-75990069902",
+    "index_url": "https://www.barcelona.cat/barcelona-pel-clima/ca/api/guia/show_more/node/146?pg=search&xout=json2&ajax=search&sort=popularity,desc&c=0000148414646&districtstr=Eixample&entity_type=node&from=40&idma=ca&nr=10&varids=100097,100098,16,400,410,412,441,468,479",
+    "index_sha256": "9b2a3cc060c9310fea228543f66283f24adc6f98484f7903f98e46f1adcb101b",
+    "list_name": "Farmàcia Colomer Méndez",
+    "list_address": "Gran Via de les Corts Catalanes 424, (Eixample)",
+    "registry_address": "G.V. de les Corts Catalanes, 424",
+    "match_basis": "Belediye ilçe listesindeki tesis adı ve adresi elle karşılaştırıldı; ayrıca koordinat farkı sınanır."
+  },
+  "080193|FEDERACIO_D_ASSOCIACIONS_DE_COMERCIANTS_I_VEINS_SANT_ANTONI_COMERC": {
+    "url": "https://www.barcelona.cat/barcelona-pel-clima/ca/projectes-i-accions/accions-concretes/xarxa-de-refugis-climatics/llistat-refugis/federacio-d-associacions-de-comerciants-i-veins-sant-antoni-comerc-312160804",
+    "index_url": "https://www.barcelona.cat/barcelona-pel-clima/ca/api/guia/show_more/node/146?pg=search&xout=json2&ajax=search&sort=popularity,desc&c=0000148414646&districtstr=Eixample&entity_type=node&from=50&idma=ca&nr=10&varids=100097,100098,16,400,410,412,441,468,479",
+    "index_sha256": "17d0231bd1ae052fdc3db539163d81b1cdab81e70ed4854a619c035c1d1fd189",
+    "list_name": "Federació d'Associacions de Comerciants i Veïns Sant Antoni Comerç",
+    "list_address": "Carrer de Manso 36, (Eixample)",
+    "registry_address": "C. de Manso, 36",
+    "match_basis": "Belediye ilçe listesindeki tesis adı ve adresi elle karşılaştırıldı; ayrıca koordinat farkı sınanır."
+  },
+  "080193|FUNDACIO_FOTO_COLECTANIA": {
+    "url": "https://www.barcelona.cat/barcelona-pel-clima/ca/projectes-i-accions/accions-concretes/xarxa-de-refugis-climatics/llistat-refugis/fundacio-privada-foto-colectania-75990704278",
+    "index_url": "https://www.barcelona.cat/barcelona-pel-clima/ca/api/guia/show_more/node/146?pg=search&xout=json2&ajax=search&sort=popularity,desc&c=0000148414646&districtstr=Ciutat Vella&entity_type=node&from=20&idma=ca&nr=10&varids=100097,100098,16,400,410,412,441,468,479",
+    "index_sha256": "44b1055d728097847f7ef6a5b98dbe933cb037af8318e2c7929cd81298e81920",
+    "list_name": "Fundació Privada Foto Colectania",
+    "list_address": "Passeig de Picasso 14, (Ciutat Vella)",
+    "registry_address": "Pg. Picasso 14",
+    "match_basis": "Belediye ilçe listesindeki tesis adı ve adresi elle karşılaştırıldı; ayrıca koordinat farkı sınanır."
+  },
+  "080193|LA_CREMA_LAB_S_L": {
+    "url": "https://www.barcelona.cat/barcelona-pel-clima/ca/projectes-i-accions/accions-concretes/xarxa-de-refugis-climatics/llistat-refugis/botiga-la-crema-concept-store-99400787914",
+    "index_url": "https://www.barcelona.cat/barcelona-pel-clima/ca/api/guia/show_more/node/146?pg=search&xout=json2&ajax=search&sort=popularity,desc&c=0000148414646&districtstr=Eixample&entity_type=node&from=50&idma=ca&nr=10&varids=100097,100098,16,400,410,412,441,468,479",
+    "index_sha256": "17d0231bd1ae052fdc3db539163d81b1cdab81e70ed4854a619c035c1d1fd189",
+    "list_name": "Botiga La Crema Concept Store",
+    "list_address": "Carrer del Marquès de Campo Sagrado 13 - 15, (Eixample)",
+    "registry_address": "C. Marquès de Campo Sagrado, 13",
+    "match_basis": "Belediye ilçe listesindeki tesis adı ve adresi elle karşılaştırıldı; ayrıca koordinat farkı sınanır."
+  },
+  "080193|MUSEU_PICASSO_BARCELONA": {
+    "url": "https://www.barcelona.cat/barcelona-pel-clima/ca/projectes-i-accions/accions-concretes/xarxa-de-refugis-climatics/llistat-refugis/museu-picasso-92086001333",
+    "index_url": "https://www.barcelona.cat/barcelona-pel-clima/ca/api/guia/show_more/node/146?pg=search&xout=json2&ajax=search&sort=popularity,desc&c=0000148414646&districtstr=Ciutat Vella&entity_type=node&from=0&idma=ca&nr=10&varids=100097,100098,16,400,410,412,441,468,479",
+    "index_sha256": "733209ec012253c3ed7290c5b0f2be1a50b453cbc6d53f025a605e93334d70ac",
+    "list_name": "Museu Picasso",
+    "list_address": "Carrer de Montcada 15-23, (Ciutat Vella)",
+    "registry_address": "C. de Montcada, 15 - 23",
+    "match_basis": "Belediye ilçe listesindeki tesis adı ve adresi elle karşılaştırıldı; ayrıca koordinat farkı sınanır."
+  },
+  "080193|OFICINA_DE_TURISME_DE_CATALUNYA_A_BARCELONA": {
+    "url": "https://www.barcelona.cat/barcelona-pel-clima/ca/projectes-i-accions/accions-concretes/xarxa-de-refugis-climatics/llistat-refugis/oficina-de-turisme-de-catalunya-a-barcelona-palau-de-mar-99400063661",
+    "index_url": "https://www.barcelona.cat/barcelona-pel-clima/ca/api/guia/show_more/node/146?pg=search&xout=json2&ajax=search&sort=popularity,desc&c=0000148414646&districtstr=Ciutat Vella&entity_type=node&from=0&idma=ca&nr=10&varids=100097,100098,16,400,410,412,441,468,479",
+    "index_sha256": "733209ec012253c3ed7290c5b0f2be1a50b453cbc6d53f025a605e93334d70ac",
+    "list_name": "Oficina de Turisme de Catalunya a Barcelona - Palau de Mar",
+    "list_address": "Plaça de Pau Vila 1 - 5, (Ciutat Vella)",
+    "registry_address": "Plaça de Pau Vila, 3",
+    "match_basis": "Belediye ilçe listesindeki tesis adı ve adresi elle karşılaştırıldı; ayrıca koordinat farkı sınanır."
+  },
+  "080193|PETIT_GEGANT_ROBA": {
+    "url": "https://www.barcelona.cat/barcelona-pel-clima/ca/projectes-i-accions/accions-concretes/xarxa-de-refugis-climatics/llistat-refugis/botiga-petit-gegant-99400787917",
+    "index_url": "https://www.barcelona.cat/barcelona-pel-clima/ca/api/guia/show_more/node/146?pg=search&xout=json2&ajax=search&sort=popularity,desc&c=0000148414646&districtstr=Eixample&entity_type=node&from=50&idma=ca&nr=10&varids=100097,100098,16,400,410,412,441,468,479",
+    "index_sha256": "17d0231bd1ae052fdc3db539163d81b1cdab81e70ed4854a619c035c1d1fd189",
+    "list_name": "Botiga Petit Gegant",
+    "list_address": "Carrer del Parlament 6, (Eixample)",
+    "registry_address": "C. del Parlament, 6",
+    "match_basis": "Belediye ilçe listesindeki tesis adı ve adresi elle karşılaştırıldı; ayrıca koordinat farkı sınanır."
+  },
+  "080193|SANTA_ANTONIA_VESTITS": {
+    "url": "https://www.barcelona.cat/barcelona-pel-clima/ca/projectes-i-accions/accions-concretes/xarxa-de-refugis-climatics/llistat-refugis/botiga-santa-antonia-99400787916",
+    "index_url": "https://www.barcelona.cat/barcelona-pel-clima/ca/api/guia/show_more/node/146?pg=search&xout=json2&ajax=search&sort=popularity,desc&c=0000148414646&districtstr=Eixample&entity_type=node&from=50&idma=ca&nr=10&varids=100097,100098,16,400,410,412,441,468,479",
+    "index_sha256": "17d0231bd1ae052fdc3db539163d81b1cdab81e70ed4854a619c035c1d1fd189",
+    "list_name": "Botiga Santa Antònia",
+    "list_address": "Carrer de Manso 37, (Eixample)",
+    "registry_address": "C. de Manso, 37",
+    "match_basis": "Belediye ilçe listesindeki tesis adı ve adresi elle karşılaştırıldı; ayrıca koordinat farkı sınanır."
+  },
+  "080193|SERRALLERIA_SOYMA_SEGURITY_SERVICE": {
+    "url": "https://www.barcelona.cat/barcelona-pel-clima/ca/projectes-i-accions/accions-concretes/xarxa-de-refugis-climatics/llistat-refugis/serralleria-soyma-99400419021",
+    "index_url": "https://www.barcelona.cat/barcelona-pel-clima/ca/api/guia/show_more/node/146?pg=search&xout=json2&ajax=search&sort=popularity,desc&c=0000148414646&districtstr=Eixample&entity_type=node&from=50&idma=ca&nr=10&varids=100097,100098,16,400,410,412,441,468,479",
+    "index_sha256": "17d0231bd1ae052fdc3db539163d81b1cdab81e70ed4854a619c035c1d1fd189",
+    "list_name": "Serralleria Soyma",
+    "list_address": "Carrer del Parlament 35, (Eixample)",
+    "registry_address": "C. del Parlament, 35",
+    "match_basis": "Belediye ilçe listesindeki tesis adı ve adresi elle karşılaştırıldı; ayrıca koordinat farkı sınanır."
+  },
+  "080193|XARCUTERIA_SUBIRATS": {
+    "url": "https://www.barcelona.cat/barcelona-pel-clima/ca/projectes-i-accions/accions-concretes/xarxa-de-refugis-climatics/llistat-refugis/xarcuteria-subirats-99400787913",
+    "index_url": "https://www.barcelona.cat/barcelona-pel-clima/ca/api/guia/show_more/node/146?pg=search&xout=json2&ajax=search&sort=popularity,desc&c=0000148414646&districtstr=Eixample&entity_type=node&from=50&idma=ca&nr=10&varids=100097,100098,16,400,410,412,441,468,479",
+    "index_sha256": "17d0231bd1ae052fdc3db539163d81b1cdab81e70ed4854a619c035c1d1fd189",
+    "list_name": "Xarcuteria Subirats",
+    "list_address": "Carrer de Sepúlveda 167, (Eixample)",
+    "registry_address": "C. de Sepúlveda, 167",
+    "match_basis": "Belediye ilçe listesindeki tesis adı ve adresi elle karşılaştırıldı; ayrıca koordinat farkı sınanır."
+  }
+}

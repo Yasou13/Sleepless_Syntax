@@ -166,7 +166,7 @@ def test_uhi_score_components_and_bounds(grid):
 
 def test_heat_weights_vary_per_cell_only_with_vulnerability(grid):
     city, priority = grid
-    forecast = json.loads((ROOT / "data" / "fixtures" / "member2" / "heat_forecast.json").read_text())
+    forecast = json.loads((ROOT / "data" / "fixtures" / "member2" / "heat_forecast.json").read_text(encoding="utf-8"))
     ids = [c.cell_id for c in city.core_demand()]
     cands = [f.facility_id for f in city.facilities_of("cooling_candidate")]
     uniform = build_heat_scenario({"city_id": city.city_id}, forecast, 20, demand_ids=ids, candidate_ids=cands)

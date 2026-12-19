@@ -1,1 +1,227 @@
-{"city_id":"barcelona_ciutat_vella","generated_at":"2026-12-19T13:01:41+00:00","kind":"SCENARIO","missing_modules":{"drought":{"needs":["data/inputs/<city>/rainfall_monthly.csv veya Open-Meteo erişimi"],"reason":"Aylık yağış serisi yok (run_scenarios Open-Meteo ERA5'i dener).","status":"MISSING"},"earthquake":{"needs":["hastane tesisleri"],"reason":"Hastane yok.","status":"MISSING"},"flood":{"needs":["hastane tesisleri"],"reason":"Hastane yok (OSM amenity=hospital).","status":"MISSING"},"greening":{"data_kinds":["MODEL_ESTIMATE","OBSERVED","SCENARIO"],"grid":{"cell_size_m":100.0,"cells":547,"expected_path":"data/inputs/barcelona_ciutat_vella/urban_heat_grid.geojson","format":"urban_heat_grid_u1","kind":"SCENARIO","ranked_cells":515,"reason":null,"sha256":"dc3d22d364f70c488d0b3e9888dc6325bc9ca0ff7e4e791f3faa07ae4db328e3","size_bytes":729832,"source_kinds":["MODEL_ESTIMATE","OBSERVED"],"status":"READY","warnings":[]},"needs":[],"reason":"Öncelikli inceleme alanı grid katmanı hazır.","scope":"inspection_only","status":"READY"}},"preparedness":[{"hazard":"heat","label":"Sıcak hava","method":"greedy","mode":"single_scenario","scenario_id":"heat","service_type":"cooling","source_kinds":["MODEL_ESTIMATE","OBSERVED","SCENARIO"],"steps":[{"cost_units":1.0,"cumulative_cost":1.0,"cumulative_pop_est":3250.624786376953,"deadline":"sıcak sezon öncesi (tarih kullanıcı tarafından belirlenir)","gain_pop_est":3250.624786376953,"geometry_ref":"layers/facilities.geojson#osm_way_20351277","intervention_id":"osm_way_20351277","label":"Plaça de les Beates noktasını aç","note":null,"order":1,"priority":false,"scenarios":["heat"],"type":"cooling_center"},{"cost_units":1.0,"cumulative_cost":2.0,"cumulative_pop_est":5617.286514282227,"deadline":"sıcak sezon öncesi (tarih kullanıcı tarafından belirlenir)","gain_pop_est":2366.6617279052734,"geometry_ref":"layers/facilities.geojson#osm_way_249408855","intervention_id":"osm_way_249408855","label":"Plaça del Pedró noktasını aç","note":null,"order":2,"priority":false,"scenarios":["heat"],"type":"cooling_center"},{"cost_units":1.0,"cumulative_cost":3.0,"cumulative_pop_est":8631.7229347229,"deadline":"sıcak sezon öncesi (tarih kullanıcı tarafından belirlenir)","gain_pop_est":3014.436420440674,"geometry_ref":"layers/facilities.geojson#osm_way_126596684","intervention_id":"osm_way_126596684","label":"Plaça de la Barceloneta noktasını aç","note":null,"order":3,"priority":false,"scenarios":["heat"],"type":"cooling_center"},{"cost_units":1.0,"cumulative_cost":4.0,"cumulative_pop_est":11004.936115264893,"deadline":"sıcak sezon öncesi (tarih kullanıcı tarafından belirlenir)","gain_pop_est":2373.213180541992,"geometry_ref":"layers/facilities.geojson#osm_way_20355807","intervention_id":"osm_way_20355807","label":"Plaça de les Olles noktasını aç","note":null,"order":4,"priority":false,"scenarios":["heat"],"type":"cooling_center"},{"cost_units":1.0,"cumulative_cost":5.0,"cumulative_pop_est":12979.292845726013,"deadline":"sıcak sezon öncesi (tarih kullanıcı tarafından belirlenir)","gain_pop_est":1974.3567304611206,"geometry_ref":"layers/facilities.geojson#osm_relation_21279781","intervention_id":"osm_relation_21279781","label":"Plaça del Mar noktasını aç","note":null,"order":5,"priority":false,"scenarios":["heat"],"type":"cooling_center"}],"warnings":["Capacity unknown for 78 of 78 facilities; only assigned population is reported for them.","Exhaustive search skipped because the shortlist exceeds 12 candidates.","Heat before/disrupted both represent existing-only access under the same walk network and priority weights.","Selected cooling candidates are hypothetically available in the optimized scenario.","Some facilities are treated as available by assumption.","Uncapacitated scenario: facility capacities and operational suitability are not modeled.","Weighted population measures priority units; unweighted estimates report population separately."]}],"provenance":{"budget_policy":"per_hazard_no_sharing","city_id":"barcelona_ciutat_vella","generator":"resilience.action_plan.build_action_plan","inputs":["heat"]},"response":[],"schema_version":"1","source_kinds":["MODEL_ESTIMATE","OBSERVED","SCENARIO"],"totals":{"combined_note":"Maliyetler müdahale türüne göre ayrı gösterilir; farklı tür birimleri tek bir toplamda birleştirilmez. Tehlikeler arası bütçe paylaşımı yapılmadı.","per_hazard":{"heat":{"budget_units":5.0,"gain_pop_est":12979.292845726013,"spent_units":5.0,"threshold_s":300.0}},"spent_by_type":{"cooling_center":{"cost_units":5.0,"steps":5}}},"warnings":["Bütçe tehlikeler arasında paylaştırılmadı; her plan kendi bütçesiyle hesaplandı. Birleşik toplam yalnız bilgi amaçlıdır; ortak bütçe optimizasyonu yapılmadı.","Kazançlar 'senaryoda ek erişim kazanan tahmini nüfus'tur; kurtarılan kişi veya hizmet garantisi değildir."],"water_alarm_deadline":null}
+{
+  "city_id": "barcelona_ciutat_vella",
+  "generated_at": "2026-12-19T13:01:41+00:00",
+  "kind": "SCENARIO",
+  "missing_modules": {
+    "drought": {
+      "needs": [
+        "data/inputs/<city>/rainfall_monthly.csv veya Open-Meteo erişimi"
+      ],
+      "reason": "Aylık yağış serisi yok (run_scenarios Open-Meteo ERA5'i dener).",
+      "status": "MISSING"
+    },
+    "earthquake": {
+      "needs": [
+        "hastane tesisleri"
+      ],
+      "reason": "Hastane yok.",
+      "status": "MISSING"
+    },
+    "flood": {
+      "needs": [
+        "hastane tesisleri"
+      ],
+      "reason": "Hastane yok (OSM amenity=hospital).",
+      "status": "MISSING"
+    },
+    "greening": {
+      "data_kinds": [
+        "MODEL_ESTIMATE",
+        "OBSERVED",
+        "SCENARIO"
+      ],
+      "grid": {
+        "cell_size_m": 100.0,
+        "cells": 547,
+        "expected_path": "data/inputs/barcelona_ciutat_vella/urban_heat_grid.geojson",
+        "format": "urban_heat_grid_u1",
+        "kind": "SCENARIO",
+        "ranked_cells": 515,
+        "reason": null,
+        "sha256": "dc3d22d364f70c488d0b3e9888dc6325bc9ca0ff7e4e791f3faa07ae4db328e3",
+        "size_bytes": 729832,
+        "source_kinds": [
+          "MODEL_ESTIMATE",
+          "OBSERVED"
+        ],
+        "status": "READY",
+        "warnings": []
+      },
+      "needs": [],
+      "reason": "Öncelikli inceleme alanı grid katmanı hazır.",
+      "scope": "inspection_only",
+      "status": "READY"
+    }
+  },
+  "preparedness": [
+    {
+      "hazard": "heat",
+      "label": "Sıcak hava · resmî serinleme merkezleri",
+      "method": "greedy",
+      "mode": "single_scenario",
+      "scenario_id": "registry",
+      "service_type": "cooling",
+      "source_kinds": [
+        "MODEL_ESTIMATE",
+        "OBSERVED",
+        "SCENARIO"
+      ],
+      "steps": [
+        {
+          "order": 1,
+          "intervention_id": "osm_relation_21213760",
+          "label": "Plaça de les Drassanes noktasını aç",
+          "type": "cooling_center",
+          "cost_units": 1.0,
+          "gain_pop_est": 567.5334968566895,
+          "cumulative_pop_est": 567.5334968566895,
+          "weighted_gain": 567.5334968566895,
+          "cumulative_weighted": 567.5334968566895,
+          "cumulative_cost": 1.0,
+          "geometry_ref": "scenarios/heat/registry/facilities.geojson#osm_relation_21213760",
+          "reference_heat_gain_units": 783.9228703565896,
+          "cumulative_reference_heat_gain_units": 783.9228703565896,
+          "deadline": "sıcak sezon öncesi (tarih kullanıcı tarafından belirlenir)",
+          "note": null,
+          "priority": false,
+          "scenarios": [
+            "registry"
+          ]
+        },
+        {
+          "order": 2,
+          "intervention_id": "osm_relation_305087",
+          "label": "Plaça de la Vila de Madrid noktasını aç",
+          "type": "cooling_center",
+          "cost_units": 1.0,
+          "gain_pop_est": 462.6974182128906,
+          "cumulative_pop_est": 1030.23091506958,
+          "weighted_gain": 462.6974182128906,
+          "cumulative_weighted": 1030.23091506958,
+          "cumulative_cost": 2.0,
+          "geometry_ref": "scenarios/heat/registry/facilities.geojson#osm_relation_305087",
+          "reference_heat_gain_units": 642.1740727023862,
+          "cumulative_reference_heat_gain_units": 1426.0969430589757,
+          "deadline": "sıcak sezon öncesi (tarih kullanıcı tarafından belirlenir)",
+          "note": null,
+          "priority": false,
+          "scenarios": [
+            "registry"
+          ]
+        },
+        {
+          "order": 3,
+          "intervention_id": "osm_relation_21279781",
+          "label": "Plaça del Mar noktasını aç",
+          "type": "cooling_center",
+          "cost_units": 1.0,
+          "gain_pop_est": 393.1813449859619,
+          "cumulative_pop_est": 1423.412260055542,
+          "weighted_gain": 393.1813449859619,
+          "cumulative_weighted": 1423.412260055542,
+          "cumulative_cost": 3.0,
+          "geometry_ref": "scenarios/heat/registry/facilities.geojson#osm_relation_21279781",
+          "reference_heat_gain_units": 402.79457536828704,
+          "cumulative_reference_heat_gain_units": 1828.8915184272628,
+          "deadline": "sıcak sezon öncesi (tarih kullanıcı tarafından belirlenir)",
+          "note": null,
+          "priority": false,
+          "scenarios": [
+            "registry"
+          ]
+        },
+        {
+          "order": 4,
+          "intervention_id": "osm_way_57683714",
+          "label": "Plaça de Correus noktasını aç",
+          "type": "cooling_center",
+          "cost_units": 1.0,
+          "gain_pop_est": 295.95666694641113,
+          "cumulative_pop_est": 1719.3689270019531,
+          "weighted_gain": 295.95666694641113,
+          "cumulative_weighted": 1719.3689270019531,
+          "cumulative_cost": 4.0,
+          "geometry_ref": "scenarios/heat/registry/facilities.geojson#osm_way_57683714",
+          "reference_heat_gain_units": 383.4409384748142,
+          "cumulative_reference_heat_gain_units": 2212.332456902077,
+          "deadline": "sıcak sezon öncesi (tarih kullanıcı tarafından belirlenir)",
+          "note": null,
+          "priority": false,
+          "scenarios": [
+            "registry"
+          ]
+        },
+        {
+          "order": 5,
+          "intervention_id": "osm_way_74070545",
+          "label": "Plaça de Charles Darwin noktasını aç",
+          "type": "cooling_center",
+          "cost_units": 1.0,
+          "gain_pop_est": 256.42528533935547,
+          "cumulative_pop_est": 1975.7942123413086,
+          "weighted_gain": 256.42528533935547,
+          "cumulative_weighted": 1975.7942123413086,
+          "cumulative_cost": 5.0,
+          "geometry_ref": "scenarios/heat/registry/facilities.geojson#osm_way_74070545",
+          "reference_heat_gain_units": 326.38110871391837,
+          "cumulative_reference_heat_gain_units": 2538.7135656159953,
+          "deadline": "sıcak sezon öncesi (tarih kullanıcı tarafından belirlenir)",
+          "note": null,
+          "priority": false,
+          "scenarios": [
+            "registry"
+          ]
+        }
+      ],
+      "warnings": [
+        "Capacity unknown for 160 of 160 facilities; only assigned population is reported for them.",
+        "DEGRADED: uniform priority weights; weighted coverage ranks exactly like population coverage.",
+        "Exhaustive search skipped because the shortlist exceeds 12 candidates.",
+        "Heat before/disrupted both represent existing-only access under the same walk network and priority weights.",
+        "Heat forecast provenance is unknown.",
+        "Selected cooling candidates are hypothetically available in the optimized scenario.",
+        "Some facilities are treated as available by assumption.",
+        "Uncapacitated scenario: facility capacities and operational suitability are not modeled.",
+        "Weighted population measures priority units; unweighted estimates report population separately."
+      ]
+    }
+  ],
+  "provenance": {
+    "budget_policy": "per_hazard_no_sharing",
+    "city_id": "barcelona_ciutat_vella",
+    "generator": "resilience.action_plan.build_action_plan",
+    "inputs": [
+      "heat/registry"
+    ],
+    "access_basis": "official_registry"
+  },
+  "response": [],
+  "schema_version": "1",
+  "source_kinds": [
+    "MODEL_ESTIMATE",
+    "OBSERVED",
+    "SCENARIO"
+  ],
+  "totals": {
+    "combined_note": "Maliyetler müdahale türüne göre ayrı gösterilir; farklı tür birimleri tek bir toplamda birleştirilmez. Tehlikeler arası bütçe paylaşımı yapılmadı.",
+    "per_hazard": {
+      "heat": {
+        "budget_units": 5.0,
+        "gain_pop_est": 1975.7942123413086,
+        "spent_units": 5.0,
+        "threshold_s": 300.0
+      }
+    },
+    "spent_by_type": {
+      "cooling_center": {
+        "cost_units": 5.0,
+        "steps": 5
+      }
+    }
+  },
+  "warnings": [
+    "Bütçe tehlikeler arasında paylaştırılmadı; her plan kendi bütçesiyle hesaplandı. Birleşik toplam yalnız bilgi amaçlıdır; ortak bütçe optimizasyonu yapılmadı.",
+    "Kazançlar 'senaryoda ek erişim kazanan tahmini nüfus'tur; kurtarılan kişi veya hizmet garantisi değildir."
+  ],
+  "water_alarm_deadline": null
+}

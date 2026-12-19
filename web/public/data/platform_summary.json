@@ -1,6 +1,6 @@
 {
   "schema_version": "1",
-  "generated_at": "2026-12-19T16:01:18+00:00",
+  "generated_at": "2026-12-19T18:05:27+00:00",
   "real_interactive_cities": 5,
   "evidence_cities_total": 8,
   "hazards_supported": 4,
@@ -10,6 +10,6 @@
   "cape_town_dam_months": 316,
   "max_efficiency_multiplier_vs_random": 7.27,
   "real_city_max_multiplier_vs_random": 7.05,
-  "optimization_rows_checked": 266,
-  "greedy_ge_random_rows": 266
+  "optimization_rows_checked": 278,
+  "greedy_ge_random_rows": 278
 }

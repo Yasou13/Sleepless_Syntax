@@ -1,0 +1,3722 @@
+{
+  "schema_version": "1",
+  "generated_at": "2026-12-19T18:36:14Z",
+  "city_id": "barcelona_ciutat_vella",
+  "kind": "SCENARIO",
+  "status": "DEGRADED",
+  "source_kinds": [
+    "MODEL_ESTIMATE",
+    "OBSERVED",
+    "SCENARIO"
+  ],
+  "provenance": {
+    "source": "b6_multidate_results.json",
+    "results_sha256": "c56aecffa91a03a9f7aa9d48c60ee5fa5335a8fd09fdc7d7adae852c4f0117d0",
+    "manifest_sha256": "ff0e39bbcd4327fa65dd656fc882bdad574afbc504dec3da875ac0cc47704449",
+    "stac_api_url": "https://planetarycomputer.microsoft.com/api/stac/v1",
+    "collection": "landsat-c2-l2",
+    "license": "Public Domain / USGS Landsat Data Policy (STAC collection license: proprietary; https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits)"
+  },
+  "access_basis": "official_registry",
+  "capacity_model": "uncapacitated",
+  "datetime_range": "2025-06-01/2025-09-30",
+  "preserved_single_date_reference": {
+    "scene_id": "LC09_L2SP_197031_20250815_02_T1",
+    "file": "data/inputs/barcelona_ciutat_vella/urban_heat_grid.geojson",
+    "sha256": "c0746cce812c9861ad303077d37c34d37c1c250cf596e1fec9c9d3c9d6025699",
+    "preserved_unmodified": true
+  },
+  "scene_summary": {
+    "total_stac_items": 29,
+    "eligible_scene_count": 18,
+    "excluded_scene_cloud_count": 7,
+    "excluded_local_cloud_count": 4,
+    "failed_count": 0,
+    "eligible_scene_ids": [
+      "LC08_L2SP_198031_20250611_02_T1",
+      "LC08_L2SP_197031_20250620_02_T1",
+      "LC08_L2SP_198031_20250627_02_T1",
+      "LC09_L2SP_197031_20250628_02_T1",
+      "LC08_L2SP_197031_20250706_02_T1",
+      "LC08_L2SP_198031_20250713_02_T1",
+      "LC09_L2SP_197031_20250714_02_T1",
+      "LC09_L2SP_198031_20250721_02_T1",
+      "LC08_L2SP_198031_20250729_02_T1",
+      "LC09_L2SP_198031_20250806_02_T1",
+      "LC08_L2SP_197031_20250807_02_T1",
+      "LC08_L2SP_198031_20250814_02_T1",
+      "LC09_L2SP_197031_20250815_02_T1",
+      "LC09_L2SP_198031_20250822_02_T1",
+      "LC08_L2SP_197031_20250823_02_T1",
+      "LC08_L2SP_198031_20250830_02_T1",
+      "LC09_L2SP_197031_20250831_02_T1",
+      "LC09_L2SP_198031_20250923_02_T1"
+    ],
+    "eligible_date_range": [
+      "2025-06-11T10:36:13Z",
+      "2025-09-23T10:36:54Z"
+    ],
+    "min_aoi_valid_cell_fraction": 0.7
+  },
+  "composite_summary": {
+    "total_cells": 547,
+    "valid_lst_cells": 545,
+    "valid_ndvi_cells": 545,
+    "valid_both_cells": 545,
+    "persistent_heat_island_cells": 118,
+    "persistent_high_lst_cells": 7,
+    "lst_median_c_stats": {
+      "min": 27.548683508369002,
+      "median": 40.791045582101376,
+      "mean": 39.540580365439176,
+      "max": 44.08579788746658,
+      "std": 3.363744554287387,
+      "iqr": 3.7640206980283892,
+      "range": 16.53711437909758
+    },
+    "lst_std_c_stats": {
+      "min": 0.9470735223624702,
+      "median": 3.672029671604118,
+      "mean": 3.3492387385108096,
+      "max": 4.626409743480959,
+      "std": 0.8072929885714268,
+      "iqr": 1.247478628774823,
+      "range": 3.679336221118489
+    },
+    "lst_iqr_c_stats": {
+      "min": 0.6878260463665171,
+      "median": 4.443637923932307,
+      "mean": 4.075491349235509,
+      "max": 6.497416795368075,
+      "std": 1.2102641866474078,
+      "iqr": 1.9859054645141399,
+      "range": 5.809590749001558
+    },
+    "ndvi_median_stats": {
+      "min": -0.0770536441811379,
+      "median": 0.14909131813755805,
+      "mean": 0.18774971822348305,
+      "max": 0.7100940100057584,
+      "std": 0.12522354929894977,
+      "iqr": 0.11661093650294041,
+      "range": 0.7871476541868964
+    }
+  },
+  "persistence_definition": {
+    "high_priority_weight_threshold": 1.5,
+    "persistence_ratio_threshold": 0.75,
+    "lst_high_z_threshold": 1.0,
+    "min_valid_scenes": 3
+  },
+  "weight_formula": "w_cell = clip(1.0 + a_lst * z(LST) + b_ndvi * (-z(NDVI)), w_min, w_max)",
+  "composite_plans": [
+    {
+      "threshold_min": 5,
+      "threshold_s": 300,
+      "budget_units": 1,
+      "spent_units": 1.0,
+      "chosen_ids": [
+        "osm_relation_1714642"
+      ],
+      "before_accessible_pop_est": 79641.28927952051,
+      "after_accessible_pop_est": 80185.45390850306,
+      "gain_pop_est": 544.164628982544,
+      "own_heat_gain_units": 907.3167650676478,
+      "composite_ref_heat_gain_units": 907.3167650676478,
+      "single_ref_heat_gain_units": 892.3196779358237,
+      "random_mean_gain_pop_est": 63.0139663696289,
+      "random_min_gain_pop_est": 0.0,
+      "random_max_gain_pop_est": 462.6974182128906,
+      "random_mean_composite_heat_units": 89.43303300131228,
+      "cheapest_gain_pop_est": 0.0,
+      "cheapest_composite_heat_units": 0.0,
+      "steps": [
+        {
+          "order": 1,
+          "intervention_id": "osm_relation_1714642",
+          "label": "Plaça del Portal de la Pau noktasını aç",
+          "cost_units": 1.0,
+          "gain_pop_est": 544.164628982544,
+          "cumulative_pop_est": 544.164628982544
+        }
+      ]
+    },
+    {
+      "threshold_min": 5,
+      "threshold_s": 300,
+      "budget_units": 3,
+      "spent_units": 3.0,
+      "chosen_ids": [
+        "osm_relation_1714642",
+        "osm_relation_305087",
+        "osm_relation_21279781"
+      ],
+      "before_accessible_pop_est": 79641.28927952051,
+      "after_accessible_pop_est": 81041.33267170191,
+      "gain_pop_est": 1400.0433921813965,
+      "own_heat_gain_units": 1982.8483349827875,
+      "composite_ref_heat_gain_units": 1982.8483349827875,
+      "single_ref_heat_gain_units": 1937.2883260065037,
+      "random_mean_gain_pop_est": 161.5227159500122,
+      "random_min_gain_pop_est": 0.0,
+      "random_max_gain_pop_est": 462.6974182128906,
+      "random_mean_composite_heat_units": 224.79026447109499,
+      "cheapest_gain_pop_est": 391.0095558166504,
+      "cheapest_composite_heat_units": 612.7017650490016,
+      "steps": [
+        {
+          "order": 1,
+          "intervention_id": "osm_relation_1714642",
+          "label": "Plaça del Portal de la Pau noktasını aç",
+          "cost_units": 1.0,
+          "gain_pop_est": 544.164628982544,
+          "cumulative_pop_est": 544.164628982544
+        },
+        {
+          "order": 2,
+          "intervention_id": "osm_relation_305087",
+          "label": "Plaça de la Vila de Madrid noktasını aç",
+          "cost_units": 1.0,
+          "gain_pop_est": 462.6974182128906,
+          "cumulative_pop_est": 1006.8620471954346
+        },
+        {
+          "order": 3,
+          "intervention_id": "osm_relation_21279781",
+          "label": "Plaça del Mar noktasını aç",
+          "cost_units": 1.0,
+          "gain_pop_est": 393.1813449859619,
+          "cumulative_pop_est": 1400.0433921813965
+        }
+      ]
+    },
+    {
+      "threshold_min": 5,
+      "threshold_s": 300,
+      "budget_units": 5,
+      "spent_units": 5.0,
+      "chosen_ids": [
+        "osm_relation_1714642",
+        "osm_relation_305087",
+        "osm_relation_21279781",
+        "osm_way_57683714",
+        "osm_way_74070545"
+      ],
+      "before_accessible_pop_est": 79641.28927952051,
+      "after_accessible_pop_est": 81593.71462398767,
+      "gain_pop_est": 1952.425344467163,
+      "own_heat_gain_units": 2718.0222321024194,
+      "composite_ref_heat_gain_units": 2718.0222321024194,
+      "single_ref_heat_gain_units": 2647.110373195223,
+      "random_mean_gain_pop_est": 369.7435585260391,
+      "random_min_gain_pop_est": 167.44224548339844,
+      "random_max_gain_pop_est": 523.6412048339844,
+      "random_mean_composite_heat_units": 502.53166920750084,
+      "cheapest_gain_pop_est": 391.0095558166504,
+      "cheapest_composite_heat_units": 612.7017650490016,
+      "steps": [
+        {
+          "order": 1,
+          "intervention_id": "osm_relation_1714642",
+          "label": "Plaça del Portal de la Pau noktasını aç",
+          "cost_units": 1.0,
+          "gain_pop_est": 544.164628982544,
+          "cumulative_pop_est": 544.164628982544
+        },
+        {
+          "order": 2,
+          "intervention_id": "osm_relation_305087",
+          "label": "Plaça de la Vila de Madrid noktasını aç",
+          "cost_units": 1.0,
+          "gain_pop_est": 462.6974182128906,
+          "cumulative_pop_est": 1006.8620471954346
+        },
+        {
+          "order": 3,
+          "intervention_id": "osm_relation_21279781",
+          "label": "Plaça del Mar noktasını aç",
+          "cost_units": 1.0,
+          "gain_pop_est": 393.1813449859619,
+          "cumulative_pop_est": 1400.0433921813965
+        },
+        {
+          "order": 4,
+          "intervention_id": "osm_way_57683714",
+          "label": "Plaça de Correus noktasını aç",
+          "cost_units": 1.0,
+          "gain_pop_est": 295.95666694641113,
+          "cumulative_pop_est": 1696.0000591278076
+        },
+        {
+          "order": 5,
+          "intervention_id": "osm_way_74070545",
+          "label": "Plaça de Charles Darwin noktasını aç",
+          "cost_units": 1.0,
+          "gain_pop_est": 256.42528533935547,
+          "cumulative_pop_est": 1952.425344467163
+        }
+      ]
+    },
+    {
+      "threshold_min": 5,
+      "threshold_s": 300,
+      "budget_units": 10,
+      "spent_units": 10.0,
+      "chosen_ids": [
+        "osm_relation_1714642",
+        "osm_relation_305087",
+        "osm_relation_21279781",
+        "osm_way_57683714",
+        "osm_way_74070545",
+        "osm_way_1221716986",
+        "osm_relation_21213760",
+        "osm_way_132418434",
+        "osm_way_19910099",
+        "osm_relation_21282016"
+      ],
+      "before_accessible_pop_est": 79641.28927952051,
+      "after_accessible_pop_est": 82371.5462244153,
+      "gain_pop_est": 2730.2569448947906,
+      "own_heat_gain_units": 3562.315490614026,
+      "composite_ref_heat_gain_units": 3562.315490614026,
+      "single_ref_heat_gain_units": 3477.8750600579338,
+      "random_mean_gain_pop_est": 630.4529167413712,
+      "random_min_gain_pop_est": 295.95666694641113,
+      "random_max_gain_pop_est": 938.7531969547272,
+      "random_mean_composite_heat_units": 856.8162284511898,
+      "cheapest_gain_pop_est": 811.0910949707031,
+      "cheapest_composite_heat_units": 1183.730117376661,
+      "steps": [
+        {
+          "order": 1,
+          "intervention_id": "osm_relation_1714642",
+          "label": "Plaça del Portal de la Pau noktasını aç",
+          "cost_units": 1.0,
+          "gain_pop_est": 544.164628982544,
+          "cumulative_pop_est": 544.164628982544
+        },
+        {
+          "order": 2,
+          "intervention_id": "osm_relation_305087",
+          "label": "Plaça de la Vila de Madrid noktasını aç",
+          "cost_units": 1.0,
+          "gain_pop_est": 462.6974182128906,
+          "cumulative_pop_est": 1006.8620471954346
+        },
+        {
+          "order": 3,
+          "intervention_id": "osm_relation_21279781",
+          "label": "Plaça del Mar noktasını aç",
+          "cost_units": 1.0,
+          "gain_pop_est": 393.1813449859619,
+          "cumulative_pop_est": 1400.0433921813965
+        },
+        {
+          "order": 4,
+          "intervention_id": "osm_way_57683714",
+          "label": "Plaça de Correus noktasını aç",
+          "cost_units": 1.0,
+          "gain_pop_est": 295.95666694641113,
+          "cumulative_pop_est": 1696.0000591278076
+        },
+        {
+          "order": 5,
+          "intervention_id": "osm_way_74070545",
+          "label": "Plaça de Charles Darwin noktasını aç",
+          "cost_units": 1.0,
+          "gain_pop_est": 256.42528533935547,
+          "cumulative_pop_est": 1952.425344467163
+        },
+        {
+          "order": 6,
+          "intervention_id": "osm_way_1221716986",
+          "label": "Plaça de Las Golondrinas noktasını aç",
+          "cost_units": 1.0,
+          "gain_pop_est": 244.91593956947327,
+          "cumulative_pop_est": 2197.3412840366364
+        },
+        {
+          "order": 7,
+          "intervention_id": "osm_relation_21213760",
+          "label": "Plaça de les Drassanes noktasını aç",
+          "cost_units": 1.0,
+          "gain_pop_est": 225.11779594421387,
+          "cumulative_pop_est": 2422.45907998085
+        },
+        {
+          "order": 8,
+          "intervention_id": "osm_way_132418434",
+          "label": "Plaça de l'Odissea noktasını aç",
+          "cost_units": 1.0,
+          "gain_pop_est": 174.7593994140625,
+          "cumulative_pop_est": 2597.2184793949127
+        },
+        {
+          "order": 9,
+          "intervention_id": "osm_way_19910099",
+          "label": "Plaça de la Mercè noktasını aç",
+          "cost_units": 1.0,
+          "gain_pop_est": 76.4157485961914,
+          "cumulative_pop_est": 2673.634227991104
+        },
+        {
+          "order": 10,
+          "intervention_id": "osm_relation_21282016",
+          "label": "Plaça de la Rosa dels Vents noktasını aç",
+          "cost_units": 1.0,
+          "gain_pop_est": 56.62271690368652,
+          "cumulative_pop_est": 2730.2569448947906
+        }
+      ]
+    },
+    {
+      "threshold_min": 10,
+      "threshold_s": 600,
+      "budget_units": 5,
+      "spent_units": 2.0,
+      "chosen_ids": [
+        "osm_node_14108213691",
+        "osm_way_1221716986"
+      ],
+      "before_accessible_pop_est": 83265.46330028772,
+      "after_accessible_pop_est": 83505.61437243223,
+      "gain_pop_est": 240.15107214450836,
+      "own_heat_gain_units": 244.6427385033021,
+      "composite_ref_heat_gain_units": 244.6427385033021,
+      "single_ref_heat_gain_units": 241.034703893752,
+      "random_mean_gain_pop_est": 23.844770514965056,
+      "random_min_gain_pop_est": 0.0,
+      "random_max_gain_pop_est": 154.23718643188477,
+      "random_mean_composite_heat_units": 24.29393715084443,
+      "cheapest_gain_pop_est": 154.23718643188477,
+      "cheapest_composite_heat_units": 154.91759845583874,
+      "steps": [
+        {
+          "order": 1,
+          "intervention_id": "osm_node_14108213691",
+          "label": "Plaça de les Drassanes noktasını aç",
+          "cost_units": 1.0,
+          "gain_pop_est": 154.23718643188477,
+          "cumulative_pop_est": 154.23718643188477
+        },
+        {
+          "order": 2,
+          "intervention_id": "osm_way_1221716986",
+          "label": "Plaça de Las Golondrinas noktasını aç",
+          "cost_units": 1.0,
+          "gain_pop_est": 85.9138857126236,
+          "cumulative_pop_est": 240.15107214450836
+        }
+      ]
+    }
+  ],
+  "single_20250815_plans": [
+    {
+      "threshold_min": 5,
+      "threshold_s": 300,
+      "budget_units": 1,
+      "spent_units": 1.0,
+      "chosen_ids": [
+        "osm_relation_1714642"
+      ],
+      "before_accessible_pop_est": 79641.28927952051,
+      "after_accessible_pop_est": 80185.45390850306,
+      "gain_pop_est": 544.164628982544,
+      "own_heat_gain_units": 892.3196779358259,
+      "composite_ref_heat_gain_units": 907.3167650676478,
+      "single_ref_heat_gain_units": 892.3196779358237,
+      "random_mean_gain_pop_est": 63.0139663696289,
+      "random_min_gain_pop_est": 0.0,
+      "random_max_gain_pop_est": 462.6974182128906,
+      "random_mean_composite_heat_units": 89.43303300131228,
+      "cheapest_gain_pop_est": 0.0,
+      "cheapest_composite_heat_units": 0.0,
+      "steps": [
+        {
+          "order": 1,
+          "intervention_id": "osm_relation_1714642",
+          "label": "Plaça del Portal de la Pau noktasını aç",
+          "cost_units": 1.0,
+          "gain_pop_est": 544.164628982544,
+          "cumulative_pop_est": 544.164628982544
+        }
+      ]
+    },
+    {
+      "threshold_min": 5,
+      "threshold_s": 300,
+      "budget_units": 3,
+      "spent_units": 3.0,
+      "chosen_ids": [
+        "osm_relation_1714642",
+        "osm_relation_305087",
+        "osm_relation_21279781"
+      ],
+      "before_accessible_pop_est": 79641.28927952051,
+      "after_accessible_pop_est": 81041.33267170191,
+      "gain_pop_est": 1400.0433921813965,
+      "own_heat_gain_units": 1937.2883260064991,
+      "composite_ref_heat_gain_units": 1982.8483349827875,
+      "single_ref_heat_gain_units": 1937.2883260065037,
+      "random_mean_gain_pop_est": 161.5227159500122,
+      "random_min_gain_pop_est": 0.0,
+      "random_max_gain_pop_est": 462.6974182128906,
+      "random_mean_composite_heat_units": 224.79026447109499,
+      "cheapest_gain_pop_est": 391.0095558166504,
+      "cheapest_composite_heat_units": 612.7017650490016,
+      "steps": [
+        {
+          "order": 1,
+          "intervention_id": "osm_relation_1714642",
+          "label": "Plaça del Portal de la Pau noktasını aç",
+          "cost_units": 1.0,
+          "gain_pop_est": 544.164628982544,
+          "cumulative_pop_est": 544.164628982544
+        },
+        {
+          "order": 2,
+          "intervention_id": "osm_relation_305087",
+          "label": "Plaça de la Vila de Madrid noktasını aç",
+          "cost_units": 1.0,
+          "gain_pop_est": 462.6974182128906,
+          "cumulative_pop_est": 1006.8620471954346
+        },
+        {
+          "order": 3,
+          "intervention_id": "osm_relation_21279781",
+          "label": "Plaça del Mar noktasını aç",
+          "cost_units": 1.0,
+          "gain_pop_est": 393.1813449859619,
+          "cumulative_pop_est": 1400.0433921813965
+        }
+      ]
+    },
+    {
+      "threshold_min": 5,
+      "threshold_s": 300,
+      "budget_units": 5,
+      "spent_units": 5.0,
+      "chosen_ids": [
+        "osm_relation_1714642",
+        "osm_relation_305087",
+        "osm_relation_21279781",
+        "osm_way_57683714",
+        "osm_way_74070545"
+      ],
+      "before_accessible_pop_est": 79641.28927952051,
+      "after_accessible_pop_est": 81593.71462398767,
+      "gain_pop_est": 1952.425344467163,
+      "own_heat_gain_units": 2647.110373195217,
+      "composite_ref_heat_gain_units": 2718.0222321024194,
+      "single_ref_heat_gain_units": 2647.110373195223,
+      "random_mean_gain_pop_est": 369.7435585260391,
+      "random_min_gain_pop_est": 167.44224548339844,
+      "random_max_gain_pop_est": 523.6412048339844,
+      "random_mean_composite_heat_units": 502.53166920750084,
+      "cheapest_gain_pop_est": 391.0095558166504,
+      "cheapest_composite_heat_units": 612.7017650490016,
+      "steps": [
+        {
+          "order": 1,
+          "intervention_id": "osm_relation_1714642",
+          "label": "Plaça del Portal de la Pau noktasını aç",
+          "cost_units": 1.0,
+          "gain_pop_est": 544.164628982544,
+          "cumulative_pop_est": 544.164628982544
+        },
+        {
+          "order": 2,
+          "intervention_id": "osm_relation_305087",
+          "label": "Plaça de la Vila de Madrid noktasını aç",
+          "cost_units": 1.0,
+          "gain_pop_est": 462.6974182128906,
+          "cumulative_pop_est": 1006.8620471954346
+        },
+        {
+          "order": 3,
+          "intervention_id": "osm_relation_21279781",
+          "label": "Plaça del Mar noktasını aç",
+          "cost_units": 1.0,
+          "gain_pop_est": 393.1813449859619,
+          "cumulative_pop_est": 1400.0433921813965
+        },
+        {
+          "order": 4,
+          "intervention_id": "osm_way_57683714",
+          "label": "Plaça de Correus noktasını aç",
+          "cost_units": 1.0,
+          "gain_pop_est": 295.95666694641113,
+          "cumulative_pop_est": 1696.0000591278076
+        },
+        {
+          "order": 5,
+          "intervention_id": "osm_way_74070545",
+          "label": "Plaça de Charles Darwin noktasını aç",
+          "cost_units": 1.0,
+          "gain_pop_est": 256.42528533935547,
+          "cumulative_pop_est": 1952.425344467163
+        }
+      ]
+    },
+    {
+      "threshold_min": 5,
+      "threshold_s": 300,
+      "budget_units": 10,
+      "spent_units": 10.0,
+      "chosen_ids": [
+        "osm_relation_1714642",
+        "osm_relation_305087",
+        "osm_relation_21279781",
+        "osm_way_57683714",
+        "osm_way_74070545",
+        "osm_way_1221716986",
+        "osm_relation_21213760",
+        "osm_way_132418434",
+        "osm_way_19910099",
+        "osm_relation_21282016"
+      ],
+      "before_accessible_pop_est": 79641.28927952051,
+      "after_accessible_pop_est": 82371.5462244153,
+      "gain_pop_est": 2730.2569448947906,
+      "own_heat_gain_units": 3477.875060057937,
+      "composite_ref_heat_gain_units": 3562.315490614026,
+      "single_ref_heat_gain_units": 3477.8750600579338,
+      "random_mean_gain_pop_est": 630.4529167413712,
+      "random_min_gain_pop_est": 295.95666694641113,
+      "random_max_gain_pop_est": 938.7531969547272,
+      "random_mean_composite_heat_units": 856.8162284511898,
+      "cheapest_gain_pop_est": 811.0910949707031,
+      "cheapest_composite_heat_units": 1183.730117376661,
+      "steps": [
+        {
+          "order": 1,
+          "intervention_id": "osm_relation_1714642",
+          "label": "Plaça del Portal de la Pau noktasını aç",
+          "cost_units": 1.0,
+          "gain_pop_est": 544.164628982544,
+          "cumulative_pop_est": 544.164628982544
+        },
+        {
+          "order": 2,
+          "intervention_id": "osm_relation_305087",
+          "label": "Plaça de la Vila de Madrid noktasını aç",
+          "cost_units": 1.0,
+          "gain_pop_est": 462.6974182128906,
+          "cumulative_pop_est": 1006.8620471954346
+        },
+        {
+          "order": 3,
+          "intervention_id": "osm_relation_21279781",
+          "label": "Plaça del Mar noktasını aç",
+          "cost_units": 1.0,
+          "gain_pop_est": 393.1813449859619,
+          "cumulative_pop_est": 1400.0433921813965
+        },
+        {
+          "order": 4,
+          "intervention_id": "osm_way_57683714",
+          "label": "Plaça de Correus noktasını aç",
+          "cost_units": 1.0,
+          "gain_pop_est": 295.95666694641113,
+          "cumulative_pop_est": 1696.0000591278076
+        },
+        {
+          "order": 5,
+          "intervention_id": "osm_way_74070545",
+          "label": "Plaça de Charles Darwin noktasını aç",
+          "cost_units": 1.0,
+          "gain_pop_est": 256.42528533935547,
+          "cumulative_pop_est": 1952.425344467163
+        },
+        {
+          "order": 6,
+          "intervention_id": "osm_way_1221716986",
+          "label": "Plaça de Las Golondrinas noktasını aç",
+          "cost_units": 1.0,
+          "gain_pop_est": 244.91593956947327,
+          "cumulative_pop_est": 2197.3412840366364
+        },
+        {
+          "order": 7,
+          "intervention_id": "osm_relation_21213760",
+          "label": "Plaça de les Drassanes noktasını aç",
+          "cost_units": 1.0,
+          "gain_pop_est": 225.11779594421387,
+          "cumulative_pop_est": 2422.45907998085
+        },
+        {
+          "order": 8,
+          "intervention_id": "osm_way_132418434",
+          "label": "Plaça de l'Odissea noktasını aç",
+          "cost_units": 1.0,
+          "gain_pop_est": 174.7593994140625,
+          "cumulative_pop_est": 2597.2184793949127
+        },
+        {
+          "order": 9,
+          "intervention_id": "osm_way_19910099",
+          "label": "Plaça de la Mercè noktasını aç",
+          "cost_units": 1.0,
+          "gain_pop_est": 76.4157485961914,
+          "cumulative_pop_est": 2673.634227991104
+        },
+        {
+          "order": 10,
+          "intervention_id": "osm_relation_21282016",
+          "label": "Plaça de la Rosa dels Vents noktasını aç",
+          "cost_units": 1.0,
+          "gain_pop_est": 56.62271690368652,
+          "cumulative_pop_est": 2730.2569448947906
+        }
+      ]
+    },
+    {
+      "threshold_min": 10,
+      "threshold_s": 600,
+      "budget_units": 5,
+      "spent_units": 2.0,
+      "chosen_ids": [
+        "osm_node_14108213691",
+        "osm_way_1221716986"
+      ],
+      "before_accessible_pop_est": 83265.46330028772,
+      "after_accessible_pop_est": 83505.61437243223,
+      "gain_pop_est": 240.15107214450836,
+      "own_heat_gain_units": 241.03470389374706,
+      "composite_ref_heat_gain_units": 244.6427385033021,
+      "single_ref_heat_gain_units": 241.034703893752,
+      "random_mean_gain_pop_est": 23.844770514965056,
+      "random_min_gain_pop_est": 0.0,
+      "random_max_gain_pop_est": 154.23718643188477,
+      "random_mean_composite_heat_units": 24.29393715084443,
+      "cheapest_gain_pop_est": 154.23718643188477,
+      "cheapest_composite_heat_units": 154.91759845583874,
+      "steps": [
+        {
+          "order": 1,
+          "intervention_id": "osm_node_14108213691",
+          "label": "Plaça de les Drassanes noktasını aç",
+          "cost_units": 1.0,
+          "gain_pop_est": 154.23718643188477,
+          "cumulative_pop_est": 154.23718643188477
+        },
+        {
+          "order": 2,
+          "intervention_id": "osm_way_1221716986",
+          "label": "Plaça de Las Golondrinas noktasını aç",
+          "cost_units": 1.0,
+          "gain_pop_est": 85.9138857126236,
+          "cumulative_pop_est": 240.15107214450836
+        }
+      ]
+    }
+  ],
+  "uniform_plans": [
+    {
+      "threshold_min": 5,
+      "threshold_s": 300,
+      "budget_units": 1,
+      "spent_units": 1.0,
+      "chosen_ids": [
+        "osm_relation_21213760"
+      ],
+      "before_accessible_pop_est": 79641.28927952051,
+      "after_accessible_pop_est": 80208.8227763772,
+      "gain_pop_est": 567.5334968566895,
+      "own_heat_gain_units": 567.5334968566895,
+      "composite_ref_heat_gain_units": 789.9061181130091,
+      "single_ref_heat_gain_units": 783.9228703565905,
+      "random_mean_gain_pop_est": 63.0139663696289,
+      "random_min_gain_pop_est": 0.0,
+      "random_max_gain_pop_est": 462.6974182128906,
+      "random_mean_composite_heat_units": 89.43303300131228,
+      "cheapest_gain_pop_est": 0.0,
+      "cheapest_composite_heat_units": 0.0,
+      "steps": [
+        {
+          "order": 1,
+          "intervention_id": "osm_relation_21213760",
+          "label": "Plaça de les Drassanes noktasını aç",
+          "cost_units": 1.0,
+          "gain_pop_est": 567.5334968566895,
+          "cumulative_pop_est": 567.5334968566895
+        }
+      ]
+    },
+    {
+      "threshold_min": 5,
+      "threshold_s": 300,
+      "budget_units": 3,
+      "spent_units": 3.0,
+      "chosen_ids": [
+        "osm_relation_21213760",
+        "osm_relation_305087",
+        "osm_relation_21279781"
+      ],
+      "before_accessible_pop_est": 79641.28927952051,
+      "after_accessible_pop_est": 81064.70153957605,
+      "gain_pop_est": 1423.412260055542,
+      "own_heat_gain_units": 1423.412260055542,
+      "composite_ref_heat_gain_units": 1865.4376880281343,
+      "single_ref_heat_gain_units": 1828.8915184272705,
+      "random_mean_gain_pop_est": 161.5227159500122,
+      "random_min_gain_pop_est": 0.0,
+      "random_max_gain_pop_est": 462.6974182128906,
+      "random_mean_composite_heat_units": 224.79026447109499,
+      "cheapest_gain_pop_est": 391.0095558166504,
+      "cheapest_composite_heat_units": 612.7017650490016,
+      "steps": [
+        {
+          "order": 1,
+          "intervention_id": "osm_relation_21213760",
+          "label": "Plaça de les Drassanes noktasını aç",
+          "cost_units": 1.0,
+          "gain_pop_est": 567.5334968566895,
+          "cumulative_pop_est": 567.5334968566895
+        },
+        {
+          "order": 2,
+          "intervention_id": "osm_relation_305087",
+          "label": "Plaça de la Vila de Madrid noktasını aç",
+          "cost_units": 1.0,
+          "gain_pop_est": 462.6974182128906,
+          "cumulative_pop_est": 1030.23091506958
+        },
+        {
+          "order": 3,
+          "intervention_id": "osm_relation_21279781",
+          "label": "Plaça del Mar noktasını aç",
+          "cost_units": 1.0,
+          "gain_pop_est": 393.1813449859619,
+          "cumulative_pop_est": 1423.412260055542
+        }
+      ]
+    },
+    {
+      "threshold_min": 5,
+      "threshold_s": 300,
+      "budget_units": 5,
+      "spent_units": 5.0,
+      "chosen_ids": [
+        "osm_relation_21213760",
+        "osm_relation_305087",
+        "osm_relation_21279781",
+        "osm_way_57683714",
+        "osm_way_74070545"
+      ],
+      "before_accessible_pop_est": 79641.28927952051,
+      "after_accessible_pop_est": 81617.08349186182,
+      "gain_pop_est": 1975.7942123413086,
+      "own_heat_gain_units": 1975.7942123413086,
+      "composite_ref_heat_gain_units": 2600.6115851477807,
+      "single_ref_heat_gain_units": 2538.7135656159894,
+      "random_mean_gain_pop_est": 369.7435585260391,
+      "random_min_gain_pop_est": 167.44224548339844,
+      "random_max_gain_pop_est": 523.6412048339844,
+      "random_mean_composite_heat_units": 502.53166920750084,
+      "cheapest_gain_pop_est": 391.0095558166504,
+      "cheapest_composite_heat_units": 612.7017650490016,
+      "steps": [
+        {
+          "order": 1,
+          "intervention_id": "osm_relation_21213760",
+          "label": "Plaça de les Drassanes noktasını aç",
+          "cost_units": 1.0,
+          "gain_pop_est": 567.5334968566895,
+          "cumulative_pop_est": 567.5334968566895
+        },
+        {
+          "order": 2,
+          "intervention_id": "osm_relation_305087",
+          "label": "Plaça de la Vila de Madrid noktasını aç",
+          "cost_units": 1.0,
+          "gain_pop_est": 462.6974182128906,
+          "cumulative_pop_est": 1030.23091506958
+        },
+        {
+          "order": 3,
+          "intervention_id": "osm_relation_21279781",
+          "label": "Plaça del Mar noktasını aç",
+          "cost_units": 1.0,
+          "gain_pop_est": 393.1813449859619,
+          "cumulative_pop_est": 1423.412260055542
+        },
+        {
+          "order": 4,
+          "intervention_id": "osm_way_57683714",
+          "label": "Plaça de Correus noktasını aç",
+          "cost_units": 1.0,
+          "gain_pop_est": 295.95666694641113,
+          "cumulative_pop_est": 1719.3689270019531
+        },
+        {
+          "order": 5,
+          "intervention_id": "osm_way_74070545",
+          "label": "Plaça de Charles Darwin noktasını aç",
+          "cost_units": 1.0,
+          "gain_pop_est": 256.42528533935547,
+          "cumulative_pop_est": 1975.7942123413086
+        }
+      ]
+    },
+    {
+      "threshold_min": 5,
+      "threshold_s": 300,
+      "budget_units": 10,
+      "spent_units": 10.0,
+      "chosen_ids": [
+        "osm_relation_21213760",
+        "osm_relation_305087",
+        "osm_relation_21279781",
+        "osm_way_57683714",
+        "osm_way_74070545",
+        "osm_way_1221716986",
+        "osm_relation_1714642",
+        "osm_way_132418434",
+        "osm_way_19910099",
+        "osm_relation_21282016"
+      ],
+      "before_accessible_pop_est": 79641.28927952051,
+      "after_accessible_pop_est": 82371.5462244153,
+      "gain_pop_est": 2730.2569448947906,
+      "own_heat_gain_units": 2730.2569448947906,
+      "composite_ref_heat_gain_units": 3562.315490614026,
+      "single_ref_heat_gain_units": 3477.8750600579338,
+      "random_mean_gain_pop_est": 630.4529167413712,
+      "random_min_gain_pop_est": 295.95666694641113,
+      "random_max_gain_pop_est": 938.7531969547272,
+      "random_mean_composite_heat_units": 856.8162284511898,
+      "cheapest_gain_pop_est": 811.0910949707031,
+      "cheapest_composite_heat_units": 1183.730117376661,
+      "steps": [
+        {
+          "order": 1,
+          "intervention_id": "osm_relation_21213760",
+          "label": "Plaça de les Drassanes noktasını aç",
+          "cost_units": 1.0,
+          "gain_pop_est": 567.5334968566895,
+          "cumulative_pop_est": 567.5334968566895
+        },
+        {
+          "order": 2,
+          "intervention_id": "osm_relation_305087",
+          "label": "Plaça de la Vila de Madrid noktasını aç",
+          "cost_units": 1.0,
+          "gain_pop_est": 462.6974182128906,
+          "cumulative_pop_est": 1030.23091506958
+        },
+        {
+          "order": 3,
+          "intervention_id": "osm_relation_21279781",
+          "label": "Plaça del Mar noktasını aç",
+          "cost_units": 1.0,
+          "gain_pop_est": 393.1813449859619,
+          "cumulative_pop_est": 1423.412260055542
+        },
+        {
+          "order": 4,
+          "intervention_id": "osm_way_57683714",
+          "label": "Plaça de Correus noktasını aç",
+          "cost_units": 1.0,
+          "gain_pop_est": 295.95666694641113,
+          "cumulative_pop_est": 1719.3689270019531
+        },
+        {
+          "order": 5,
+          "intervention_id": "osm_way_74070545",
+          "label": "Plaça de Charles Darwin noktasını aç",
+          "cost_units": 1.0,
+          "gain_pop_est": 256.42528533935547,
+          "cumulative_pop_est": 1975.7942123413086
+        },
+        {
+          "order": 6,
+          "intervention_id": "osm_way_1221716986",
+          "label": "Plaça de Las Golondrinas noktasını aç",
+          "cost_units": 1.0,
+          "gain_pop_est": 244.91593956947327,
+          "cumulative_pop_est": 2220.710151910782
+        },
+        {
+          "order": 7,
+          "intervention_id": "osm_relation_1714642",
+          "label": "Plaça del Portal de la Pau noktasını aç",
+          "cost_units": 1.0,
+          "gain_pop_est": 201.74892807006836,
+          "cumulative_pop_est": 2422.45907998085
+        },
+        {
+          "order": 8,
+          "intervention_id": "osm_way_132418434",
+          "label": "Plaça de l'Odissea noktasını aç",
+          "cost_units": 1.0,
+          "gain_pop_est": 174.7593994140625,
+          "cumulative_pop_est": 2597.2184793949127
+        },
+        {
+          "order": 9,
+          "intervention_id": "osm_way_19910099",
+          "label": "Plaça de la Mercè noktasını aç",
+          "cost_units": 1.0,
+          "gain_pop_est": 76.4157485961914,
+          "cumulative_pop_est": 2673.634227991104
+        },
+        {
+          "order": 10,
+          "intervention_id": "osm_relation_21282016",
+          "label": "Plaça de la Rosa dels Vents noktasını aç",
+          "cost_units": 1.0,
+          "gain_pop_est": 56.62271690368652,
+          "cumulative_pop_est": 2730.2569448947906
+        }
+      ]
+    },
+    {
+      "threshold_min": 10,
+      "threshold_s": 600,
+      "budget_units": 5,
+      "spent_units": 2.0,
+      "chosen_ids": [
+        "osm_node_14108213691",
+        "osm_way_1221716986"
+      ],
+      "before_accessible_pop_est": 83265.46330028772,
+      "after_accessible_pop_est": 83505.61437243223,
+      "gain_pop_est": 240.15107214450836,
+      "own_heat_gain_units": 240.15107214450836,
+      "composite_ref_heat_gain_units": 244.6427385033021,
+      "single_ref_heat_gain_units": 241.034703893752,
+      "random_mean_gain_pop_est": 23.844770514965056,
+      "random_min_gain_pop_est": 0.0,
+      "random_max_gain_pop_est": 154.23718643188477,
+      "random_mean_composite_heat_units": 24.29393715084443,
+      "cheapest_gain_pop_est": 154.23718643188477,
+      "cheapest_composite_heat_units": 154.91759845583874,
+      "steps": [
+        {
+          "order": 1,
+          "intervention_id": "osm_node_14108213691",
+          "label": "Plaça de les Drassanes noktasını aç",
+          "cost_units": 1.0,
+          "gain_pop_est": 154.23718643188477,
+          "cumulative_pop_est": 154.23718643188477
+        },
+        {
+          "order": 2,
+          "intervention_id": "osm_way_1221716986",
+          "label": "Plaça de Las Golondrinas noktasını aç",
+          "cost_units": 1.0,
+          "gain_pop_est": 85.9138857126236,
+          "cumulative_pop_est": 240.15107214450836
+        }
+      ]
+    }
+  ],
+  "stability": {
+    "schema_version": "2",
+    "kind": "SCENARIO",
+    "settings_analyzed": 5,
+    "by_setting": [
+      {
+        "threshold_min": 5,
+        "budget_units": 1,
+        "scene_count": 18,
+        "unique_candidate_sets_count": 2,
+        "pairwise_jaccard": {
+          "min": 0.0,
+          "median": 1.0,
+          "mean": 0.8888888888888888,
+          "max": 1.0,
+          "std": 0.3153017676423058,
+          "iqr": 0.0,
+          "range": 1.0,
+          "pair_count": 153,
+          "lowest_pair": {
+            "scene_a": "LC08_L2SP_198031_20250611_02_T1",
+            "date_a": "2025-06-11T10:36:13Z",
+            "scene_b": "LC08_L2SP_197031_20250620_02_T1",
+            "date_b": "2025-06-20T10:30:09Z",
+            "jaccard": 0.0
+          }
+        },
+        "vs_composite": {
+          "min": 0.0,
+          "median": 1.0,
+          "mean": 0.9444444444444444,
+          "max": 1.0,
+          "std": 0.23570226039551584,
+          "iqr": 0.0,
+          "range": 1.0,
+          "exact_match_count": 17,
+          "per_scene": [
+            {
+              "scene_id": "LC08_L2SP_198031_20250611_02_T1",
+              "scene_date": "2025-06-11T10:36:13Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC08_L2SP_197031_20250620_02_T1",
+              "scene_date": "2025-06-20T10:30:09Z",
+              "jaccard": 0.0
+            },
+            {
+              "scene_id": "LC08_L2SP_198031_20250627_02_T1",
+              "scene_date": "2025-06-27T10:36:23Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC09_L2SP_197031_20250628_02_T1",
+              "scene_date": "2025-06-28T10:30:09Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC08_L2SP_197031_20250706_02_T1",
+              "scene_date": "2025-07-06T10:30:13Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC08_L2SP_198031_20250713_02_T1",
+              "scene_date": "2025-07-13T10:36:26Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC09_L2SP_197031_20250714_02_T1",
+              "scene_date": "2025-07-14T10:30:13Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC09_L2SP_198031_20250721_02_T1",
+              "scene_date": "2025-07-21T10:36:29Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC08_L2SP_198031_20250729_02_T1",
+              "scene_date": "2025-07-29T10:36:31Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC09_L2SP_198031_20250806_02_T1",
+              "scene_date": "2025-08-06T10:36:36Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC08_L2SP_197031_20250807_02_T1",
+              "scene_date": "2025-08-07T10:30:26Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC08_L2SP_198031_20250814_02_T1",
+              "scene_date": "2025-08-14T10:36:40Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC09_L2SP_197031_20250815_02_T1",
+              "scene_date": "2025-08-15T10:30:32Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC09_L2SP_198031_20250822_02_T1",
+              "scene_date": "2025-08-22T10:36:45Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC08_L2SP_197031_20250823_02_T1",
+              "scene_date": "2025-08-23T10:30:30Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC08_L2SP_198031_20250830_02_T1",
+              "scene_date": "2025-08-30T10:36:43Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC09_L2SP_197031_20250831_02_T1",
+              "scene_date": "2025-08-31T10:30:36Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC09_L2SP_198031_20250923_02_T1",
+              "scene_date": "2025-09-23T10:36:54Z",
+              "jaccard": 1.0
+            }
+          ]
+        },
+        "vs_single_20250815": {
+          "min": 0.0,
+          "median": 1.0,
+          "mean": 0.9444444444444444,
+          "max": 1.0,
+          "std": 0.23570226039551584,
+          "iqr": 0.0,
+          "range": 1.0,
+          "exact_match_count": 17,
+          "per_scene": [
+            {
+              "scene_id": "LC08_L2SP_198031_20250611_02_T1",
+              "scene_date": "2025-06-11T10:36:13Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC08_L2SP_197031_20250620_02_T1",
+              "scene_date": "2025-06-20T10:30:09Z",
+              "jaccard": 0.0
+            },
+            {
+              "scene_id": "LC08_L2SP_198031_20250627_02_T1",
+              "scene_date": "2025-06-27T10:36:23Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC09_L2SP_197031_20250628_02_T1",
+              "scene_date": "2025-06-28T10:30:09Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC08_L2SP_197031_20250706_02_T1",
+              "scene_date": "2025-07-06T10:30:13Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC08_L2SP_198031_20250713_02_T1",
+              "scene_date": "2025-07-13T10:36:26Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC09_L2SP_197031_20250714_02_T1",
+              "scene_date": "2025-07-14T10:30:13Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC09_L2SP_198031_20250721_02_T1",
+              "scene_date": "2025-07-21T10:36:29Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC08_L2SP_198031_20250729_02_T1",
+              "scene_date": "2025-07-29T10:36:31Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC09_L2SP_198031_20250806_02_T1",
+              "scene_date": "2025-08-06T10:36:36Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC08_L2SP_197031_20250807_02_T1",
+              "scene_date": "2025-08-07T10:30:26Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC08_L2SP_198031_20250814_02_T1",
+              "scene_date": "2025-08-14T10:36:40Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC09_L2SP_197031_20250815_02_T1",
+              "scene_date": "2025-08-15T10:30:32Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC09_L2SP_198031_20250822_02_T1",
+              "scene_date": "2025-08-22T10:36:45Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC08_L2SP_197031_20250823_02_T1",
+              "scene_date": "2025-08-23T10:30:30Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC08_L2SP_198031_20250830_02_T1",
+              "scene_date": "2025-08-30T10:36:43Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC09_L2SP_197031_20250831_02_T1",
+              "scene_date": "2025-08-31T10:30:36Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC09_L2SP_198031_20250923_02_T1",
+              "scene_date": "2025-09-23T10:36:54Z",
+              "jaccard": 1.0
+            }
+          ]
+        },
+        "composite_vs_single_20250815": {
+          "jaccard": 1.0,
+          "composite_chosen_ids": [
+            "osm_relation_1714642"
+          ],
+          "single_20250815_chosen_ids": [
+            "osm_relation_1714642"
+          ],
+          "common_ids": [
+            "osm_relation_1714642"
+          ],
+          "only_in_composite": [],
+          "only_in_single_20250815": [],
+          "delta_gain_pop_est": 0.0,
+          "delta_composite_ref_heat_units": 0.0,
+          "delta_single_ref_heat_units": 0.0
+        },
+        "access_gain_dispersion": {
+          "gain_pop_est": {
+            "min": 462.6974182128906,
+            "median": 544.164628982544,
+            "mean": 539.6386728286743,
+            "max": 544.164628982544,
+            "std": 19.2020057265252,
+            "iqr": 0.0,
+            "range": 81.46721076965332,
+            "composite_value": 544.164628982544,
+            "single_20250815_value": 544.164628982544
+          },
+          "composite_ref_heat_gain_units": {
+            "min": 648.3645729777636,
+            "median": 907.3167650676478,
+            "mean": 892.9305321737653,
+            "max": 907.3167650676478,
+            "std": 61.03561700995952,
+            "iqr": 0.0,
+            "range": 258.9521920898842,
+            "composite_value": 907.3167650676478,
+            "single_20250815_value": 907.3167650676478
+          },
+          "single_ref_heat_gain_units": {
+            "min": 642.1740727023864,
+            "median": 892.3196779358237,
+            "mean": 878.4226998672995,
+            "max": 892.3196779358237,
+            "std": 58.95988458152555,
+            "iqr": 0.0,
+            "range": 250.14560523343732,
+            "composite_value": 892.3196779358237,
+            "single_20250815_value": 892.3196779358237
+          }
+        },
+        "core_consistent_candidates": [
+          "osm_relation_1714642"
+        ],
+        "candidate_stability": [
+          {
+            "facility_id": "osm_relation_1714642",
+            "name": "Plaça del Portal de la Pau",
+            "selection_count": 17,
+            "total_scenes": 18,
+            "selection_rate": 0.9444444444444444,
+            "mean_rank_when_selected": 1.0,
+            "in_composite_plan": true,
+            "in_single_20250815_plan": true,
+            "stability_tier": "core_consistent"
+          },
+          {
+            "facility_id": "osm_relation_305087",
+            "name": "Plaça de la Vila de Madrid",
+            "selection_count": 1,
+            "total_scenes": 18,
+            "selection_rate": 0.05555555555555555,
+            "mean_rank_when_selected": 1.0,
+            "in_composite_plan": false,
+            "in_single_20250815_plan": false,
+            "stability_tier": "scene_sensitive"
+          }
+        ]
+      },
+      {
+        "threshold_min": 5,
+        "budget_units": 3,
+        "scene_count": 18,
+        "unique_candidate_sets_count": 2,
+        "pairwise_jaccard": {
+          "min": 0.5,
+          "median": 1.0,
+          "mean": 0.8169934640522876,
+          "max": 1.0,
+          "std": 0.24164753847647027,
+          "iqr": 0.5,
+          "range": 0.5,
+          "pair_count": 153,
+          "lowest_pair": {
+            "scene_a": "LC08_L2SP_198031_20250611_02_T1",
+            "date_a": "2025-06-11T10:36:13Z",
+            "scene_b": "LC09_L2SP_198031_20250721_02_T1",
+            "date_b": "2025-07-21T10:36:29Z",
+            "jaccard": 0.5
+          }
+        },
+        "vs_composite": {
+          "min": 0.5,
+          "median": 1.0,
+          "mean": 0.8888888888888888,
+          "max": 1.0,
+          "std": 0.21389631597324932,
+          "iqr": 0.0,
+          "range": 0.5,
+          "exact_match_count": 14,
+          "per_scene": [
+            {
+              "scene_id": "LC08_L2SP_198031_20250611_02_T1",
+              "scene_date": "2025-06-11T10:36:13Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC08_L2SP_197031_20250620_02_T1",
+              "scene_date": "2025-06-20T10:30:09Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC08_L2SP_198031_20250627_02_T1",
+              "scene_date": "2025-06-27T10:36:23Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC09_L2SP_197031_20250628_02_T1",
+              "scene_date": "2025-06-28T10:30:09Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC08_L2SP_197031_20250706_02_T1",
+              "scene_date": "2025-07-06T10:30:13Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC08_L2SP_198031_20250713_02_T1",
+              "scene_date": "2025-07-13T10:36:26Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC09_L2SP_197031_20250714_02_T1",
+              "scene_date": "2025-07-14T10:30:13Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC09_L2SP_198031_20250721_02_T1",
+              "scene_date": "2025-07-21T10:36:29Z",
+              "jaccard": 0.5
+            },
+            {
+              "scene_id": "LC08_L2SP_198031_20250729_02_T1",
+              "scene_date": "2025-07-29T10:36:31Z",
+              "jaccard": 0.5
+            },
+            {
+              "scene_id": "LC09_L2SP_198031_20250806_02_T1",
+              "scene_date": "2025-08-06T10:36:36Z",
+              "jaccard": 0.5
+            },
+            {
+              "scene_id": "LC08_L2SP_197031_20250807_02_T1",
+              "scene_date": "2025-08-07T10:30:26Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC08_L2SP_198031_20250814_02_T1",
+              "scene_date": "2025-08-14T10:36:40Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC09_L2SP_197031_20250815_02_T1",
+              "scene_date": "2025-08-15T10:30:32Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC09_L2SP_198031_20250822_02_T1",
+              "scene_date": "2025-08-22T10:36:45Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC08_L2SP_197031_20250823_02_T1",
+              "scene_date": "2025-08-23T10:30:30Z",
+              "jaccard": 0.5
+            },
+            {
+              "scene_id": "LC08_L2SP_198031_20250830_02_T1",
+              "scene_date": "2025-08-30T10:36:43Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC09_L2SP_197031_20250831_02_T1",
+              "scene_date": "2025-08-31T10:30:36Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC09_L2SP_198031_20250923_02_T1",
+              "scene_date": "2025-09-23T10:36:54Z",
+              "jaccard": 1.0
+            }
+          ]
+        },
+        "vs_single_20250815": {
+          "min": 0.5,
+          "median": 1.0,
+          "mean": 0.8888888888888888,
+          "max": 1.0,
+          "std": 0.21389631597324932,
+          "iqr": 0.0,
+          "range": 0.5,
+          "exact_match_count": 14,
+          "per_scene": [
+            {
+              "scene_id": "LC08_L2SP_198031_20250611_02_T1",
+              "scene_date": "2025-06-11T10:36:13Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC08_L2SP_197031_20250620_02_T1",
+              "scene_date": "2025-06-20T10:30:09Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC08_L2SP_198031_20250627_02_T1",
+              "scene_date": "2025-06-27T10:36:23Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC09_L2SP_197031_20250628_02_T1",
+              "scene_date": "2025-06-28T10:30:09Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC08_L2SP_197031_20250706_02_T1",
+              "scene_date": "2025-07-06T10:30:13Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC08_L2SP_198031_20250713_02_T1",
+              "scene_date": "2025-07-13T10:36:26Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC09_L2SP_197031_20250714_02_T1",
+              "scene_date": "2025-07-14T10:30:13Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC09_L2SP_198031_20250721_02_T1",
+              "scene_date": "2025-07-21T10:36:29Z",
+              "jaccard": 0.5
+            },
+            {
+              "scene_id": "LC08_L2SP_198031_20250729_02_T1",
+              "scene_date": "2025-07-29T10:36:31Z",
+              "jaccard": 0.5
+            },
+            {
+              "scene_id": "LC09_L2SP_198031_20250806_02_T1",
+              "scene_date": "2025-08-06T10:36:36Z",
+              "jaccard": 0.5
+            },
+            {
+              "scene_id": "LC08_L2SP_197031_20250807_02_T1",
+              "scene_date": "2025-08-07T10:30:26Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC08_L2SP_198031_20250814_02_T1",
+              "scene_date": "2025-08-14T10:36:40Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC09_L2SP_197031_20250815_02_T1",
+              "scene_date": "2025-08-15T10:30:32Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC09_L2SP_198031_20250822_02_T1",
+              "scene_date": "2025-08-22T10:36:45Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC08_L2SP_197031_20250823_02_T1",
+              "scene_date": "2025-08-23T10:30:30Z",
+              "jaccard": 0.5
+            },
+            {
+              "scene_id": "LC08_L2SP_198031_20250830_02_T1",
+              "scene_date": "2025-08-30T10:36:43Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC09_L2SP_197031_20250831_02_T1",
+              "scene_date": "2025-08-31T10:30:36Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC09_L2SP_198031_20250923_02_T1",
+              "scene_date": "2025-09-23T10:36:54Z",
+              "jaccard": 1.0
+            }
+          ]
+        },
+        "composite_vs_single_20250815": {
+          "jaccard": 1.0,
+          "composite_chosen_ids": [
+            "osm_relation_1714642",
+            "osm_relation_305087",
+            "osm_relation_21279781"
+          ],
+          "single_20250815_chosen_ids": [
+            "osm_relation_1714642",
+            "osm_relation_305087",
+            "osm_relation_21279781"
+          ],
+          "common_ids": [
+            "osm_relation_1714642",
+            "osm_relation_21279781",
+            "osm_relation_305087"
+          ],
+          "only_in_composite": [],
+          "only_in_single_20250815": [],
+          "delta_gain_pop_est": 0.0,
+          "delta_composite_ref_heat_units": 0.0,
+          "delta_single_ref_heat_units": 0.0
+        },
+        "access_gain_dispersion": {
+          "gain_pop_est": {
+            "min": 1302.8187141418457,
+            "median": 1400.0433921813965,
+            "mean": 1378.4379081726074,
+            "max": 1400.0433921813965,
+            "std": 41.59200090869037,
+            "iqr": 0.0,
+            "range": 97.22467803955078,
+            "composite_value": 1400.0433921813965,
+            "single_20250815_value": 1400.0433921813965
+          },
+          "composite_ref_heat_gain_units": {
+            "min": 1951.103658487933,
+            "median": 1982.8483349827875,
+            "mean": 1975.7939624283754,
+            "max": 1982.8483349827875,
+            "std": 13.58013870802396,
+            "iqr": 0.0,
+            "range": 31.744676494854502,
+            "composite_value": 1982.8483349827875,
+            "single_20250815_value": 1982.8483349827875
+          },
+          "single_ref_heat_gain_units": {
+            "min": 1917.934689113022,
+            "median": 1937.2883260065037,
+            "mean": 1932.9875178079524,
+            "max": 1937.2883260065037,
+            "std": 8.279343264399408,
+            "iqr": 0.0,
+            "range": 19.353636893481735,
+            "composite_value": 1937.2883260065037,
+            "single_20250815_value": 1937.2883260065037
+          }
+        },
+        "core_consistent_candidates": [
+          "osm_relation_1714642",
+          "osm_relation_305087",
+          "osm_relation_21279781"
+        ],
+        "candidate_stability": [
+          {
+            "facility_id": "osm_relation_1714642",
+            "name": "Plaça del Portal de la Pau",
+            "selection_count": 18,
+            "total_scenes": 18,
+            "selection_rate": 1.0,
+            "mean_rank_when_selected": 1.0555555555555556,
+            "in_composite_plan": true,
+            "in_single_20250815_plan": true,
+            "stability_tier": "core_consistent"
+          },
+          {
+            "facility_id": "osm_relation_305087",
+            "name": "Plaça de la Vila de Madrid",
+            "selection_count": 18,
+            "total_scenes": 18,
+            "selection_rate": 1.0,
+            "mean_rank_when_selected": 1.9444444444444444,
+            "in_composite_plan": true,
+            "in_single_20250815_plan": true,
+            "stability_tier": "core_consistent"
+          },
+          {
+            "facility_id": "osm_relation_21279781",
+            "name": "Plaça del Mar",
+            "selection_count": 14,
+            "total_scenes": 18,
+            "selection_rate": 0.7777777777777778,
+            "mean_rank_when_selected": 3.0,
+            "in_composite_plan": true,
+            "in_single_20250815_plan": true,
+            "stability_tier": "core_consistent"
+          },
+          {
+            "facility_id": "osm_way_57683714",
+            "name": "Plaça de Correus",
+            "selection_count": 4,
+            "total_scenes": 18,
+            "selection_rate": 0.2222222222222222,
+            "mean_rank_when_selected": 3.0,
+            "in_composite_plan": false,
+            "in_single_20250815_plan": false,
+            "stability_tier": "scene_sensitive"
+          }
+        ]
+      },
+      {
+        "threshold_min": 5,
+        "budget_units": 5,
+        "scene_count": 18,
+        "unique_candidate_sets_count": 1,
+        "pairwise_jaccard": {
+          "min": 1.0,
+          "median": 1.0,
+          "mean": 1.0,
+          "max": 1.0,
+          "std": 0.0,
+          "iqr": 0.0,
+          "range": 0.0,
+          "pair_count": 153,
+          "lowest_pair": {
+            "scene_a": "LC08_L2SP_198031_20250611_02_T1",
+            "date_a": "2025-06-11T10:36:13Z",
+            "scene_b": "LC08_L2SP_197031_20250620_02_T1",
+            "date_b": "2025-06-20T10:30:09Z",
+            "jaccard": 1.0
+          }
+        },
+        "vs_composite": {
+          "min": 1.0,
+          "median": 1.0,
+          "mean": 1.0,
+          "max": 1.0,
+          "std": 0.0,
+          "iqr": 0.0,
+          "range": 0.0,
+          "exact_match_count": 18,
+          "per_scene": [
+            {
+              "scene_id": "LC08_L2SP_198031_20250611_02_T1",
+              "scene_date": "2025-06-11T10:36:13Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC08_L2SP_197031_20250620_02_T1",
+              "scene_date": "2025-06-20T10:30:09Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC08_L2SP_198031_20250627_02_T1",
+              "scene_date": "2025-06-27T10:36:23Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC09_L2SP_197031_20250628_02_T1",
+              "scene_date": "2025-06-28T10:30:09Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC08_L2SP_197031_20250706_02_T1",
+              "scene_date": "2025-07-06T10:30:13Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC08_L2SP_198031_20250713_02_T1",
+              "scene_date": "2025-07-13T10:36:26Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC09_L2SP_197031_20250714_02_T1",
+              "scene_date": "2025-07-14T10:30:13Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC09_L2SP_198031_20250721_02_T1",
+              "scene_date": "2025-07-21T10:36:29Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC08_L2SP_198031_20250729_02_T1",
+              "scene_date": "2025-07-29T10:36:31Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC09_L2SP_198031_20250806_02_T1",
+              "scene_date": "2025-08-06T10:36:36Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC08_L2SP_197031_20250807_02_T1",
+              "scene_date": "2025-08-07T10:30:26Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC08_L2SP_198031_20250814_02_T1",
+              "scene_date": "2025-08-14T10:36:40Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC09_L2SP_197031_20250815_02_T1",
+              "scene_date": "2025-08-15T10:30:32Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC09_L2SP_198031_20250822_02_T1",
+              "scene_date": "2025-08-22T10:36:45Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC08_L2SP_197031_20250823_02_T1",
+              "scene_date": "2025-08-23T10:30:30Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC08_L2SP_198031_20250830_02_T1",
+              "scene_date": "2025-08-30T10:36:43Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC09_L2SP_197031_20250831_02_T1",
+              "scene_date": "2025-08-31T10:30:36Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC09_L2SP_198031_20250923_02_T1",
+              "scene_date": "2025-09-23T10:36:54Z",
+              "jaccard": 1.0
+            }
+          ]
+        },
+        "vs_single_20250815": {
+          "min": 1.0,
+          "median": 1.0,
+          "mean": 1.0,
+          "max": 1.0,
+          "std": 0.0,
+          "iqr": 0.0,
+          "range": 0.0,
+          "exact_match_count": 18,
+          "per_scene": [
+            {
+              "scene_id": "LC08_L2SP_198031_20250611_02_T1",
+              "scene_date": "2025-06-11T10:36:13Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC08_L2SP_197031_20250620_02_T1",
+              "scene_date": "2025-06-20T10:30:09Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC08_L2SP_198031_20250627_02_T1",
+              "scene_date": "2025-06-27T10:36:23Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC09_L2SP_197031_20250628_02_T1",
+              "scene_date": "2025-06-28T10:30:09Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC08_L2SP_197031_20250706_02_T1",
+              "scene_date": "2025-07-06T10:30:13Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC08_L2SP_198031_20250713_02_T1",
+              "scene_date": "2025-07-13T10:36:26Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC09_L2SP_197031_20250714_02_T1",
+              "scene_date": "2025-07-14T10:30:13Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC09_L2SP_198031_20250721_02_T1",
+              "scene_date": "2025-07-21T10:36:29Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC08_L2SP_198031_20250729_02_T1",
+              "scene_date": "2025-07-29T10:36:31Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC09_L2SP_198031_20250806_02_T1",
+              "scene_date": "2025-08-06T10:36:36Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC08_L2SP_197031_20250807_02_T1",
+              "scene_date": "2025-08-07T10:30:26Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC08_L2SP_198031_20250814_02_T1",
+              "scene_date": "2025-08-14T10:36:40Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC09_L2SP_197031_20250815_02_T1",
+              "scene_date": "2025-08-15T10:30:32Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC09_L2SP_198031_20250822_02_T1",
+              "scene_date": "2025-08-22T10:36:45Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC08_L2SP_197031_20250823_02_T1",
+              "scene_date": "2025-08-23T10:30:30Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC08_L2SP_198031_20250830_02_T1",
+              "scene_date": "2025-08-30T10:36:43Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC09_L2SP_197031_20250831_02_T1",
+              "scene_date": "2025-08-31T10:30:36Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC09_L2SP_198031_20250923_02_T1",
+              "scene_date": "2025-09-23T10:36:54Z",
+              "jaccard": 1.0
+            }
+          ]
+        },
+        "composite_vs_single_20250815": {
+          "jaccard": 1.0,
+          "composite_chosen_ids": [
+            "osm_relation_1714642",
+            "osm_relation_305087",
+            "osm_relation_21279781",
+            "osm_way_57683714",
+            "osm_way_74070545"
+          ],
+          "single_20250815_chosen_ids": [
+            "osm_relation_1714642",
+            "osm_relation_305087",
+            "osm_relation_21279781",
+            "osm_way_57683714",
+            "osm_way_74070545"
+          ],
+          "common_ids": [
+            "osm_relation_1714642",
+            "osm_relation_21279781",
+            "osm_relation_305087",
+            "osm_way_57683714",
+            "osm_way_74070545"
+          ],
+          "only_in_composite": [],
+          "only_in_single_20250815": [],
+          "delta_gain_pop_est": 0.0,
+          "delta_composite_ref_heat_units": 0.0,
+          "delta_single_ref_heat_units": 0.0
+        },
+        "access_gain_dispersion": {
+          "gain_pop_est": {
+            "min": 1952.425344467163,
+            "median": 1952.425344467163,
+            "mean": 1952.425344467163,
+            "max": 1952.425344467163,
+            "std": 0.0,
+            "iqr": 0.0,
+            "range": 0.0,
+            "composite_value": 1952.425344467163,
+            "single_20250815_value": 1952.425344467163
+          },
+          "composite_ref_heat_gain_units": {
+            "min": 2718.0222321024194,
+            "median": 2718.0222321024194,
+            "mean": 2718.0222321024194,
+            "max": 2718.0222321024194,
+            "std": 0.0,
+            "iqr": 0.0,
+            "range": 0.0,
+            "composite_value": 2718.0222321024194,
+            "single_20250815_value": 2718.0222321024194
+          },
+          "single_ref_heat_gain_units": {
+            "min": 2647.110373195223,
+            "median": 2647.110373195223,
+            "mean": 2647.110373195223,
+            "max": 2647.110373195223,
+            "std": 0.0,
+            "iqr": 0.0,
+            "range": 0.0,
+            "composite_value": 2647.110373195223,
+            "single_20250815_value": 2647.110373195223
+          }
+        },
+        "core_consistent_candidates": [
+          "osm_relation_1714642",
+          "osm_relation_305087",
+          "osm_relation_21279781",
+          "osm_way_57683714",
+          "osm_way_74070545"
+        ],
+        "candidate_stability": [
+          {
+            "facility_id": "osm_relation_1714642",
+            "name": "Plaça del Portal de la Pau",
+            "selection_count": 18,
+            "total_scenes": 18,
+            "selection_rate": 1.0,
+            "mean_rank_when_selected": 1.0555555555555556,
+            "in_composite_plan": true,
+            "in_single_20250815_plan": true,
+            "stability_tier": "core_consistent"
+          },
+          {
+            "facility_id": "osm_relation_305087",
+            "name": "Plaça de la Vila de Madrid",
+            "selection_count": 18,
+            "total_scenes": 18,
+            "selection_rate": 1.0,
+            "mean_rank_when_selected": 1.9444444444444444,
+            "in_composite_plan": true,
+            "in_single_20250815_plan": true,
+            "stability_tier": "core_consistent"
+          },
+          {
+            "facility_id": "osm_relation_21279781",
+            "name": "Plaça del Mar",
+            "selection_count": 18,
+            "total_scenes": 18,
+            "selection_rate": 1.0,
+            "mean_rank_when_selected": 3.2222222222222223,
+            "in_composite_plan": true,
+            "in_single_20250815_plan": true,
+            "stability_tier": "core_consistent"
+          },
+          {
+            "facility_id": "osm_way_57683714",
+            "name": "Plaça de Correus",
+            "selection_count": 18,
+            "total_scenes": 18,
+            "selection_rate": 1.0,
+            "mean_rank_when_selected": 3.7777777777777777,
+            "in_composite_plan": true,
+            "in_single_20250815_plan": true,
+            "stability_tier": "core_consistent"
+          },
+          {
+            "facility_id": "osm_way_74070545",
+            "name": "Plaça de Charles Darwin",
+            "selection_count": 18,
+            "total_scenes": 18,
+            "selection_rate": 1.0,
+            "mean_rank_when_selected": 5.0,
+            "in_composite_plan": true,
+            "in_single_20250815_plan": true,
+            "stability_tier": "core_consistent"
+          }
+        ]
+      },
+      {
+        "threshold_min": 5,
+        "budget_units": 10,
+        "scene_count": 18,
+        "unique_candidate_sets_count": 1,
+        "pairwise_jaccard": {
+          "min": 1.0,
+          "median": 1.0,
+          "mean": 1.0,
+          "max": 1.0,
+          "std": 0.0,
+          "iqr": 0.0,
+          "range": 0.0,
+          "pair_count": 153,
+          "lowest_pair": {
+            "scene_a": "LC08_L2SP_198031_20250611_02_T1",
+            "date_a": "2025-06-11T10:36:13Z",
+            "scene_b": "LC08_L2SP_197031_20250620_02_T1",
+            "date_b": "2025-06-20T10:30:09Z",
+            "jaccard": 1.0
+          }
+        },
+        "vs_composite": {
+          "min": 1.0,
+          "median": 1.0,
+          "mean": 1.0,
+          "max": 1.0,
+          "std": 0.0,
+          "iqr": 0.0,
+          "range": 0.0,
+          "exact_match_count": 18,
+          "per_scene": [
+            {
+              "scene_id": "LC08_L2SP_198031_20250611_02_T1",
+              "scene_date": "2025-06-11T10:36:13Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC08_L2SP_197031_20250620_02_T1",
+              "scene_date": "2025-06-20T10:30:09Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC08_L2SP_198031_20250627_02_T1",
+              "scene_date": "2025-06-27T10:36:23Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC09_L2SP_197031_20250628_02_T1",
+              "scene_date": "2025-06-28T10:30:09Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC08_L2SP_197031_20250706_02_T1",
+              "scene_date": "2025-07-06T10:30:13Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC08_L2SP_198031_20250713_02_T1",
+              "scene_date": "2025-07-13T10:36:26Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC09_L2SP_197031_20250714_02_T1",
+              "scene_date": "2025-07-14T10:30:13Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC09_L2SP_198031_20250721_02_T1",
+              "scene_date": "2025-07-21T10:36:29Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC08_L2SP_198031_20250729_02_T1",
+              "scene_date": "2025-07-29T10:36:31Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC09_L2SP_198031_20250806_02_T1",
+              "scene_date": "2025-08-06T10:36:36Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC08_L2SP_197031_20250807_02_T1",
+              "scene_date": "2025-08-07T10:30:26Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC08_L2SP_198031_20250814_02_T1",
+              "scene_date": "2025-08-14T10:36:40Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC09_L2SP_197031_20250815_02_T1",
+              "scene_date": "2025-08-15T10:30:32Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC09_L2SP_198031_20250822_02_T1",
+              "scene_date": "2025-08-22T10:36:45Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC08_L2SP_197031_20250823_02_T1",
+              "scene_date": "2025-08-23T10:30:30Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC08_L2SP_198031_20250830_02_T1",
+              "scene_date": "2025-08-30T10:36:43Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC09_L2SP_197031_20250831_02_T1",
+              "scene_date": "2025-08-31T10:30:36Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC09_L2SP_198031_20250923_02_T1",
+              "scene_date": "2025-09-23T10:36:54Z",
+              "jaccard": 1.0
+            }
+          ]
+        },
+        "vs_single_20250815": {
+          "min": 1.0,
+          "median": 1.0,
+          "mean": 1.0,
+          "max": 1.0,
+          "std": 0.0,
+          "iqr": 0.0,
+          "range": 0.0,
+          "exact_match_count": 18,
+          "per_scene": [
+            {
+              "scene_id": "LC08_L2SP_198031_20250611_02_T1",
+              "scene_date": "2025-06-11T10:36:13Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC08_L2SP_197031_20250620_02_T1",
+              "scene_date": "2025-06-20T10:30:09Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC08_L2SP_198031_20250627_02_T1",
+              "scene_date": "2025-06-27T10:36:23Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC09_L2SP_197031_20250628_02_T1",
+              "scene_date": "2025-06-28T10:30:09Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC08_L2SP_197031_20250706_02_T1",
+              "scene_date": "2025-07-06T10:30:13Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC08_L2SP_198031_20250713_02_T1",
+              "scene_date": "2025-07-13T10:36:26Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC09_L2SP_197031_20250714_02_T1",
+              "scene_date": "2025-07-14T10:30:13Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC09_L2SP_198031_20250721_02_T1",
+              "scene_date": "2025-07-21T10:36:29Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC08_L2SP_198031_20250729_02_T1",
+              "scene_date": "2025-07-29T10:36:31Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC09_L2SP_198031_20250806_02_T1",
+              "scene_date": "2025-08-06T10:36:36Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC08_L2SP_197031_20250807_02_T1",
+              "scene_date": "2025-08-07T10:30:26Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC08_L2SP_198031_20250814_02_T1",
+              "scene_date": "2025-08-14T10:36:40Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC09_L2SP_197031_20250815_02_T1",
+              "scene_date": "2025-08-15T10:30:32Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC09_L2SP_198031_20250822_02_T1",
+              "scene_date": "2025-08-22T10:36:45Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC08_L2SP_197031_20250823_02_T1",
+              "scene_date": "2025-08-23T10:30:30Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC08_L2SP_198031_20250830_02_T1",
+              "scene_date": "2025-08-30T10:36:43Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC09_L2SP_197031_20250831_02_T1",
+              "scene_date": "2025-08-31T10:30:36Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC09_L2SP_198031_20250923_02_T1",
+              "scene_date": "2025-09-23T10:36:54Z",
+              "jaccard": 1.0
+            }
+          ]
+        },
+        "composite_vs_single_20250815": {
+          "jaccard": 1.0,
+          "composite_chosen_ids": [
+            "osm_relation_1714642",
+            "osm_relation_305087",
+            "osm_relation_21279781",
+            "osm_way_57683714",
+            "osm_way_74070545",
+            "osm_way_1221716986",
+            "osm_relation_21213760",
+            "osm_way_132418434",
+            "osm_way_19910099",
+            "osm_relation_21282016"
+          ],
+          "single_20250815_chosen_ids": [
+            "osm_relation_1714642",
+            "osm_relation_305087",
+            "osm_relation_21279781",
+            "osm_way_57683714",
+            "osm_way_74070545",
+            "osm_way_1221716986",
+            "osm_relation_21213760",
+            "osm_way_132418434",
+            "osm_way_19910099",
+            "osm_relation_21282016"
+          ],
+          "common_ids": [
+            "osm_relation_1714642",
+            "osm_relation_21213760",
+            "osm_relation_21279781",
+            "osm_relation_21282016",
+            "osm_relation_305087",
+            "osm_way_1221716986",
+            "osm_way_132418434",
+            "osm_way_19910099",
+            "osm_way_57683714",
+            "osm_way_74070545"
+          ],
+          "only_in_composite": [],
+          "only_in_single_20250815": [],
+          "delta_gain_pop_est": 0.0,
+          "delta_composite_ref_heat_units": 0.0,
+          "delta_single_ref_heat_units": 0.0
+        },
+        "access_gain_dispersion": {
+          "gain_pop_est": {
+            "min": 2730.2569448947906,
+            "median": 2730.2569448947906,
+            "mean": 2730.2569448947906,
+            "max": 2730.2569448947906,
+            "std": 0.0,
+            "iqr": 0.0,
+            "range": 0.0,
+            "composite_value": 2730.2569448947906,
+            "single_20250815_value": 2730.2569448947906
+          },
+          "composite_ref_heat_gain_units": {
+            "min": 3562.315490614026,
+            "median": 3562.315490614026,
+            "mean": 3562.315490614026,
+            "max": 3562.315490614026,
+            "std": 0.0,
+            "iqr": 0.0,
+            "range": 0.0,
+            "composite_value": 3562.315490614026,
+            "single_20250815_value": 3562.315490614026
+          },
+          "single_ref_heat_gain_units": {
+            "min": 3477.8750600579338,
+            "median": 3477.8750600579338,
+            "mean": 3477.875060057934,
+            "max": 3477.8750600579338,
+            "std": 4.679311636459957e-13,
+            "iqr": 0.0,
+            "range": 0.0,
+            "composite_value": 3477.8750600579338,
+            "single_20250815_value": 3477.8750600579338
+          }
+        },
+        "core_consistent_candidates": [
+          "osm_relation_1714642",
+          "osm_relation_305087",
+          "osm_relation_21279781",
+          "osm_way_57683714",
+          "osm_way_74070545",
+          "osm_way_1221716986",
+          "osm_relation_21213760",
+          "osm_way_132418434",
+          "osm_way_19910099",
+          "osm_relation_21282016"
+        ],
+        "candidate_stability": [
+          {
+            "facility_id": "osm_relation_1714642",
+            "name": "Plaça del Portal de la Pau",
+            "selection_count": 18,
+            "total_scenes": 18,
+            "selection_rate": 1.0,
+            "mean_rank_when_selected": 1.0555555555555556,
+            "in_composite_plan": true,
+            "in_single_20250815_plan": true,
+            "stability_tier": "core_consistent"
+          },
+          {
+            "facility_id": "osm_relation_305087",
+            "name": "Plaça de la Vila de Madrid",
+            "selection_count": 18,
+            "total_scenes": 18,
+            "selection_rate": 1.0,
+            "mean_rank_when_selected": 1.9444444444444444,
+            "in_composite_plan": true,
+            "in_single_20250815_plan": true,
+            "stability_tier": "core_consistent"
+          },
+          {
+            "facility_id": "osm_relation_21279781",
+            "name": "Plaça del Mar",
+            "selection_count": 18,
+            "total_scenes": 18,
+            "selection_rate": 1.0,
+            "mean_rank_when_selected": 3.2222222222222223,
+            "in_composite_plan": true,
+            "in_single_20250815_plan": true,
+            "stability_tier": "core_consistent"
+          },
+          {
+            "facility_id": "osm_way_57683714",
+            "name": "Plaça de Correus",
+            "selection_count": 18,
+            "total_scenes": 18,
+            "selection_rate": 1.0,
+            "mean_rank_when_selected": 3.7777777777777777,
+            "in_composite_plan": true,
+            "in_single_20250815_plan": true,
+            "stability_tier": "core_consistent"
+          },
+          {
+            "facility_id": "osm_way_74070545",
+            "name": "Plaça de Charles Darwin",
+            "selection_count": 18,
+            "total_scenes": 18,
+            "selection_rate": 1.0,
+            "mean_rank_when_selected": 5.0,
+            "in_composite_plan": true,
+            "in_single_20250815_plan": true,
+            "stability_tier": "core_consistent"
+          },
+          {
+            "facility_id": "osm_way_1221716986",
+            "name": "Plaça de Las Golondrinas",
+            "selection_count": 18,
+            "total_scenes": 18,
+            "selection_rate": 1.0,
+            "mean_rank_when_selected": 6.0,
+            "in_composite_plan": true,
+            "in_single_20250815_plan": true,
+            "stability_tier": "core_consistent"
+          },
+          {
+            "facility_id": "osm_relation_21213760",
+            "name": "Plaça de les Drassanes",
+            "selection_count": 18,
+            "total_scenes": 18,
+            "selection_rate": 1.0,
+            "mean_rank_when_selected": 7.055555555555555,
+            "in_composite_plan": true,
+            "in_single_20250815_plan": true,
+            "stability_tier": "core_consistent"
+          },
+          {
+            "facility_id": "osm_way_132418434",
+            "name": "Plaça de l'Odissea",
+            "selection_count": 18,
+            "total_scenes": 18,
+            "selection_rate": 1.0,
+            "mean_rank_when_selected": 7.944444444444445,
+            "in_composite_plan": true,
+            "in_single_20250815_plan": true,
+            "stability_tier": "core_consistent"
+          },
+          {
+            "facility_id": "osm_way_19910099",
+            "name": "Plaça de la Mercè",
+            "selection_count": 18,
+            "total_scenes": 18,
+            "selection_rate": 1.0,
+            "mean_rank_when_selected": 9.0,
+            "in_composite_plan": true,
+            "in_single_20250815_plan": true,
+            "stability_tier": "core_consistent"
+          },
+          {
+            "facility_id": "osm_relation_21282016",
+            "name": "Plaça de la Rosa dels Vents",
+            "selection_count": 18,
+            "total_scenes": 18,
+            "selection_rate": 1.0,
+            "mean_rank_when_selected": 10.0,
+            "in_composite_plan": true,
+            "in_single_20250815_plan": true,
+            "stability_tier": "core_consistent"
+          }
+        ]
+      },
+      {
+        "threshold_min": 10,
+        "budget_units": 5,
+        "scene_count": 18,
+        "unique_candidate_sets_count": 1,
+        "pairwise_jaccard": {
+          "min": 1.0,
+          "median": 1.0,
+          "mean": 1.0,
+          "max": 1.0,
+          "std": 0.0,
+          "iqr": 0.0,
+          "range": 0.0,
+          "pair_count": 153,
+          "lowest_pair": {
+            "scene_a": "LC08_L2SP_198031_20250611_02_T1",
+            "date_a": "2025-06-11T10:36:13Z",
+            "scene_b": "LC08_L2SP_197031_20250620_02_T1",
+            "date_b": "2025-06-20T10:30:09Z",
+            "jaccard": 1.0
+          }
+        },
+        "vs_composite": {
+          "min": 1.0,
+          "median": 1.0,
+          "mean": 1.0,
+          "max": 1.0,
+          "std": 0.0,
+          "iqr": 0.0,
+          "range": 0.0,
+          "exact_match_count": 18,
+          "per_scene": [
+            {
+              "scene_id": "LC08_L2SP_198031_20250611_02_T1",
+              "scene_date": "2025-06-11T10:36:13Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC08_L2SP_197031_20250620_02_T1",
+              "scene_date": "2025-06-20T10:30:09Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC08_L2SP_198031_20250627_02_T1",
+              "scene_date": "2025-06-27T10:36:23Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC09_L2SP_197031_20250628_02_T1",
+              "scene_date": "2025-06-28T10:30:09Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC08_L2SP_197031_20250706_02_T1",
+              "scene_date": "2025-07-06T10:30:13Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC08_L2SP_198031_20250713_02_T1",
+              "scene_date": "2025-07-13T10:36:26Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC09_L2SP_197031_20250714_02_T1",
+              "scene_date": "2025-07-14T10:30:13Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC09_L2SP_198031_20250721_02_T1",
+              "scene_date": "2025-07-21T10:36:29Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC08_L2SP_198031_20250729_02_T1",
+              "scene_date": "2025-07-29T10:36:31Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC09_L2SP_198031_20250806_02_T1",
+              "scene_date": "2025-08-06T10:36:36Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC08_L2SP_197031_20250807_02_T1",
+              "scene_date": "2025-08-07T10:30:26Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC08_L2SP_198031_20250814_02_T1",
+              "scene_date": "2025-08-14T10:36:40Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC09_L2SP_197031_20250815_02_T1",
+              "scene_date": "2025-08-15T10:30:32Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC09_L2SP_198031_20250822_02_T1",
+              "scene_date": "2025-08-22T10:36:45Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC08_L2SP_197031_20250823_02_T1",
+              "scene_date": "2025-08-23T10:30:30Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC08_L2SP_198031_20250830_02_T1",
+              "scene_date": "2025-08-30T10:36:43Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC09_L2SP_197031_20250831_02_T1",
+              "scene_date": "2025-08-31T10:30:36Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC09_L2SP_198031_20250923_02_T1",
+              "scene_date": "2025-09-23T10:36:54Z",
+              "jaccard": 1.0
+            }
+          ]
+        },
+        "vs_single_20250815": {
+          "min": 1.0,
+          "median": 1.0,
+          "mean": 1.0,
+          "max": 1.0,
+          "std": 0.0,
+          "iqr": 0.0,
+          "range": 0.0,
+          "exact_match_count": 18,
+          "per_scene": [
+            {
+              "scene_id": "LC08_L2SP_198031_20250611_02_T1",
+              "scene_date": "2025-06-11T10:36:13Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC08_L2SP_197031_20250620_02_T1",
+              "scene_date": "2025-06-20T10:30:09Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC08_L2SP_198031_20250627_02_T1",
+              "scene_date": "2025-06-27T10:36:23Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC09_L2SP_197031_20250628_02_T1",
+              "scene_date": "2025-06-28T10:30:09Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC08_L2SP_197031_20250706_02_T1",
+              "scene_date": "2025-07-06T10:30:13Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC08_L2SP_198031_20250713_02_T1",
+              "scene_date": "2025-07-13T10:36:26Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC09_L2SP_197031_20250714_02_T1",
+              "scene_date": "2025-07-14T10:30:13Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC09_L2SP_198031_20250721_02_T1",
+              "scene_date": "2025-07-21T10:36:29Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC08_L2SP_198031_20250729_02_T1",
+              "scene_date": "2025-07-29T10:36:31Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC09_L2SP_198031_20250806_02_T1",
+              "scene_date": "2025-08-06T10:36:36Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC08_L2SP_197031_20250807_02_T1",
+              "scene_date": "2025-08-07T10:30:26Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC08_L2SP_198031_20250814_02_T1",
+              "scene_date": "2025-08-14T10:36:40Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC09_L2SP_197031_20250815_02_T1",
+              "scene_date": "2025-08-15T10:30:32Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC09_L2SP_198031_20250822_02_T1",
+              "scene_date": "2025-08-22T10:36:45Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC08_L2SP_197031_20250823_02_T1",
+              "scene_date": "2025-08-23T10:30:30Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC08_L2SP_198031_20250830_02_T1",
+              "scene_date": "2025-08-30T10:36:43Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC09_L2SP_197031_20250831_02_T1",
+              "scene_date": "2025-08-31T10:30:36Z",
+              "jaccard": 1.0
+            },
+            {
+              "scene_id": "LC09_L2SP_198031_20250923_02_T1",
+              "scene_date": "2025-09-23T10:36:54Z",
+              "jaccard": 1.0
+            }
+          ]
+        },
+        "composite_vs_single_20250815": {
+          "jaccard": 1.0,
+          "composite_chosen_ids": [
+            "osm_node_14108213691",
+            "osm_way_1221716986"
+          ],
+          "single_20250815_chosen_ids": [
+            "osm_node_14108213691",
+            "osm_way_1221716986"
+          ],
+          "common_ids": [
+            "osm_node_14108213691",
+            "osm_way_1221716986"
+          ],
+          "only_in_composite": [],
+          "only_in_single_20250815": [],
+          "delta_gain_pop_est": 0.0,
+          "delta_composite_ref_heat_units": 0.0,
+          "delta_single_ref_heat_units": 0.0
+        },
+        "access_gain_dispersion": {
+          "gain_pop_est": {
+            "min": 240.15107214450836,
+            "median": 240.15107214450836,
+            "mean": 240.15107214450836,
+            "max": 240.15107214450836,
+            "std": 0.0,
+            "iqr": 0.0,
+            "range": 0.0,
+            "composite_value": 240.15107214450836,
+            "single_20250815_value": 240.15107214450836
+          },
+          "composite_ref_heat_gain_units": {
+            "min": 244.6427385033021,
+            "median": 244.6427385033021,
+            "mean": 244.6427385033021,
+            "max": 244.6427385033021,
+            "std": 0.0,
+            "iqr": 0.0,
+            "range": 0.0,
+            "composite_value": 244.6427385033021,
+            "single_20250815_value": 244.6427385033021
+          },
+          "single_ref_heat_gain_units": {
+            "min": 241.034703893752,
+            "median": 241.034703893752,
+            "mean": 241.03470389375195,
+            "max": 241.034703893752,
+            "std": 5.849139545574946e-14,
+            "iqr": 0.0,
+            "range": 0.0,
+            "composite_value": 241.034703893752,
+            "single_20250815_value": 241.034703893752
+          }
+        },
+        "core_consistent_candidates": [
+          "osm_node_14108213691",
+          "osm_way_1221716986"
+        ],
+        "candidate_stability": [
+          {
+            "facility_id": "osm_node_14108213691",
+            "name": "Plaça de les Drassanes",
+            "selection_count": 18,
+            "total_scenes": 18,
+            "selection_rate": 1.0,
+            "mean_rank_when_selected": 1.0,
+            "in_composite_plan": true,
+            "in_single_20250815_plan": true,
+            "stability_tier": "core_consistent"
+          },
+          {
+            "facility_id": "osm_way_1221716986",
+            "name": "Plaça de Las Golondrinas",
+            "selection_count": 18,
+            "total_scenes": 18,
+            "selection_rate": 1.0,
+            "mean_rank_when_selected": 2.0,
+            "in_composite_plan": true,
+            "in_single_20250815_plan": true,
+            "stability_tier": "core_consistent"
+          }
+        ]
+      }
+    ]
+  },
+  "b3_cross_check": [
+    {
+      "threshold_min": 5,
+      "budget_units": 1,
+      "b3_chosen_ids": [
+        "osm_relation_1714642"
+      ],
+      "single_ref_chosen_ids": [
+        "osm_relation_1714642"
+      ],
+      "b6_20250815_scene_chosen_ids": [
+        "osm_relation_1714642"
+      ],
+      "exact_match_single_ref": true,
+      "exact_match_b6_scene": true
+    },
+    {
+      "threshold_min": 5,
+      "budget_units": 3,
+      "b3_chosen_ids": [
+        "osm_relation_1714642",
+        "osm_relation_305087",
+        "osm_relation_21279781"
+      ],
+      "single_ref_chosen_ids": [
+        "osm_relation_1714642",
+        "osm_relation_305087",
+        "osm_relation_21279781"
+      ],
+      "b6_20250815_scene_chosen_ids": [
+        "osm_relation_1714642",
+        "osm_relation_305087",
+        "osm_relation_21279781"
+      ],
+      "exact_match_single_ref": true,
+      "exact_match_b6_scene": true
+    },
+    {
+      "threshold_min": 5,
+      "budget_units": 5,
+      "b3_chosen_ids": [
+        "osm_relation_1714642",
+        "osm_relation_305087",
+        "osm_relation_21279781",
+        "osm_way_57683714",
+        "osm_way_74070545"
+      ],
+      "single_ref_chosen_ids": [
+        "osm_relation_1714642",
+        "osm_relation_305087",
+        "osm_relation_21279781",
+        "osm_way_57683714",
+        "osm_way_74070545"
+      ],
+      "b6_20250815_scene_chosen_ids": [
+        "osm_relation_1714642",
+        "osm_relation_305087",
+        "osm_relation_21279781",
+        "osm_way_57683714",
+        "osm_way_74070545"
+      ],
+      "exact_match_single_ref": true,
+      "exact_match_b6_scene": true
+    },
+    {
+      "threshold_min": 5,
+      "budget_units": 10,
+      "b3_chosen_ids": [
+        "osm_relation_1714642",
+        "osm_relation_305087",
+        "osm_relation_21279781",
+        "osm_way_57683714",
+        "osm_way_74070545",
+        "osm_way_1221716986",
+        "osm_relation_21213760",
+        "osm_way_132418434",
+        "osm_way_19910099",
+        "osm_relation_21282016"
+      ],
+      "single_ref_chosen_ids": [
+        "osm_relation_1714642",
+        "osm_relation_305087",
+        "osm_relation_21279781",
+        "osm_way_57683714",
+        "osm_way_74070545",
+        "osm_way_1221716986",
+        "osm_relation_21213760",
+        "osm_way_132418434",
+        "osm_way_19910099",
+        "osm_relation_21282016"
+      ],
+      "b6_20250815_scene_chosen_ids": [
+        "osm_relation_1714642",
+        "osm_relation_305087",
+        "osm_relation_21279781",
+        "osm_way_57683714",
+        "osm_way_74070545",
+        "osm_way_1221716986",
+        "osm_relation_21213760",
+        "osm_way_132418434",
+        "osm_way_19910099",
+        "osm_relation_21282016"
+      ],
+      "exact_match_single_ref": true,
+      "exact_match_b6_scene": true
+    },
+    {
+      "threshold_min": 10,
+      "budget_units": 5,
+      "b3_chosen_ids": [
+        "osm_node_14108213691",
+        "osm_way_1221716986"
+      ],
+      "single_ref_chosen_ids": [
+        "osm_node_14108213691",
+        "osm_way_1221716986"
+      ],
+      "b6_20250815_scene_chosen_ids": [
+        "osm_node_14108213691",
+        "osm_way_1221716986"
+      ],
+      "exact_match_single_ref": true,
+      "exact_match_b6_scene": true
+    }
+  ],
+  "scene_inventory": [
+    {
+      "scene_id": "LC09_L2SP_198031_20250603_02_T1",
+      "scene_date": "2025-06-03T10:36:04Z",
+      "date_ymd": "2025-06-03",
+      "platform": "landsat-9",
+      "sensor": "Landsat 9 OLI/TIRS (Collection 2 Level-2)",
+      "url": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LC09_L2SP_198031_20250603_02_T1",
+      "cloud_cover_pct": 25.06,
+      "license": "Public Domain / USGS Landsat Data Policy (STAC collection license: proprietary; https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits)",
+      "kind": "OBSERVED",
+      "resolution": "30 m (Landsat TIRS 100 m -> 30 m)",
+      "crs": "EPSG:4326 (export); EPSG:25831 (grid)",
+      "status": "excluded_scene_cloud",
+      "included_in_composite": false,
+      "reason": "eo:cloud_cover (25.06%) >= 20.0% eşiği",
+      "window_valid_pixel_fraction": null,
+      "aoi_valid_cell_count": null,
+      "aoi_total_cell_count": null,
+      "aoi_valid_cell_fraction": null,
+      "sha256": null
+    },
+    {
+      "scene_id": "LC08_L2SP_197031_20250604_02_T1",
+      "scene_date": "2025-06-04T10:29:55Z",
+      "date_ymd": "2025-06-04",
+      "platform": "landsat-8",
+      "sensor": "Landsat 8 OLI/TIRS (Collection 2 Level-2)",
+      "url": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LC08_L2SP_197031_20250604_02_T1",
+      "cloud_cover_pct": 22.39,
+      "license": "Public Domain / USGS Landsat Data Policy (STAC collection license: proprietary; https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits)",
+      "kind": "OBSERVED",
+      "resolution": "30 m (Landsat TIRS 100 m -> 30 m)",
+      "crs": "EPSG:4326 (export); EPSG:25831 (grid)",
+      "status": "excluded_scene_cloud",
+      "included_in_composite": false,
+      "reason": "eo:cloud_cover (22.39%) >= 20.0% eşiği",
+      "window_valid_pixel_fraction": null,
+      "aoi_valid_cell_count": null,
+      "aoi_total_cell_count": null,
+      "aoi_valid_cell_fraction": null,
+      "sha256": null
+    },
+    {
+      "scene_id": "LC08_L2SP_198031_20250611_02_T1",
+      "scene_date": "2025-06-11T10:36:13Z",
+      "date_ymd": "2025-06-11",
+      "platform": "landsat-8",
+      "sensor": "Landsat 8 OLI/TIRS (Collection 2 Level-2)",
+      "url": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LC08_L2SP_198031_20250611_02_T1",
+      "cloud_cover_pct": 13.78,
+      "license": "Public Domain / USGS Landsat Data Policy (STAC collection license: proprietary; https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits)",
+      "kind": "OBSERVED",
+      "resolution": "30 m (Landsat TIRS 100 m -> 30 m)",
+      "crs": "EPSG:4326 (export); EPSG:25831 (grid); EPSG:32631 (scene)",
+      "status": "included",
+      "included_in_composite": true,
+      "reason": null,
+      "window_pixels": {
+        "width": 148,
+        "height": 181
+      },
+      "window_clear_qa_fraction": 0.725138,
+      "window_valid_pixel_fraction": 0.725138,
+      "aoi_total_cell_count": 547,
+      "aoi_valid_lst_cell_count": 473,
+      "aoi_valid_ndvi_cell_count": 473,
+      "aoi_valid_cell_count": 473,
+      "aoi_valid_cell_fraction": 0.864717,
+      "aoi_lst_median_c": 43.498,
+      "aoi_ndvi_median": 0.1543,
+      "grid_sha256": "0f7dcc3463d743d1c66ec6245e7440478ca98b831e42b002f1c9783c3deeea55",
+      "sha256": "a2b58cb8cfebfa7b268eea592a52e521e0a4357b72727f0ea92762fb1be1f181"
+    },
+    {
+      "scene_id": "LC09_L2SP_197031_20250612_02_T1",
+      "scene_date": "2025-06-12T10:29:59Z",
+      "date_ymd": "2025-06-12",
+      "platform": "landsat-9",
+      "sensor": "Landsat 9 OLI/TIRS (Collection 2 Level-2)",
+      "url": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LC09_L2SP_197031_20250612_02_T1",
+      "cloud_cover_pct": 16.78,
+      "license": "Public Domain / USGS Landsat Data Policy (STAC collection license: proprietary; https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits)",
+      "kind": "OBSERVED",
+      "resolution": "30 m (Landsat TIRS 100 m -> 30 m)",
+      "crs": "EPSG:4326 (export); EPSG:25831 (grid); EPSG:32631 (scene)",
+      "status": "excluded_local_cloud",
+      "included_in_composite": false,
+      "reason": "AOI geçerli hücre oranı (0.581) < 0.70",
+      "window_pixels": {
+        "width": 148,
+        "height": 181
+      },
+      "window_clear_qa_fraction": 0.754629,
+      "window_valid_pixel_fraction": 0.754629,
+      "aoi_total_cell_count": 547,
+      "aoi_valid_lst_cell_count": 318,
+      "aoi_valid_ndvi_cell_count": 318,
+      "aoi_valid_cell_count": 318,
+      "aoi_valid_cell_fraction": 0.581353,
+      "aoi_lst_median_c": 36.163,
+      "aoi_ndvi_median": 0.169,
+      "grid_sha256": "d02205bfba5dd3509e1cda5471e4d47ab47f6f565197890b773b69ed094b5538",
+      "sha256": "f68a55f4c6d6b3ac150242206eaa77ebe0f3da8c72bd7fb25f62d33336c9fae6"
+    },
+    {
+      "scene_id": "LC09_L2SP_198031_20250619_02_T1",
+      "scene_date": "2025-06-19T10:36:16Z",
+      "date_ymd": "2025-06-19",
+      "platform": "landsat-9",
+      "sensor": "Landsat 9 OLI/TIRS (Collection 2 Level-2)",
+      "url": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LC09_L2SP_198031_20250619_02_T1",
+      "cloud_cover_pct": 5.78,
+      "license": "Public Domain / USGS Landsat Data Policy (STAC collection license: proprietary; https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits)",
+      "kind": "OBSERVED",
+      "resolution": "30 m (Landsat TIRS 100 m -> 30 m)",
+      "crs": "EPSG:4326 (export); EPSG:25831 (grid); EPSG:32631 (scene)",
+      "status": "excluded_local_cloud",
+      "included_in_composite": false,
+      "reason": "AOI geçerli hücre oranı (0.000) < 0.70",
+      "window_pixels": {
+        "width": 148,
+        "height": 181
+      },
+      "window_clear_qa_fraction": 0.0,
+      "window_valid_pixel_fraction": 0.0,
+      "aoi_total_cell_count": 547,
+      "aoi_valid_lst_cell_count": 0,
+      "aoi_valid_ndvi_cell_count": 0,
+      "aoi_valid_cell_count": 0,
+      "aoi_valid_cell_fraction": 0.0,
+      "aoi_lst_median_c": null,
+      "aoi_ndvi_median": null,
+      "grid_sha256": "d6b14ac820065625071f6fa9af4d39f4e959051ecbb63676432bda89ae176910",
+      "sha256": "9efedda590445fd3c133b10d3ae9df5e333722b1bbc04fb0ce10d6a2c511a0b0"
+    },
+    {
+      "scene_id": "LC08_L2SP_197031_20250620_02_T1",
+      "scene_date": "2025-06-20T10:30:09Z",
+      "date_ymd": "2025-06-20",
+      "platform": "landsat-8",
+      "sensor": "Landsat 8 OLI/TIRS (Collection 2 Level-2)",
+      "url": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LC08_L2SP_197031_20250620_02_T1",
+      "cloud_cover_pct": 1.92,
+      "license": "Public Domain / USGS Landsat Data Policy (STAC collection license: proprietary; https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits)",
+      "kind": "OBSERVED",
+      "resolution": "30 m (Landsat TIRS 100 m -> 30 m)",
+      "crs": "EPSG:4326 (export); EPSG:25831 (grid); EPSG:32631 (scene)",
+      "status": "included",
+      "included_in_composite": true,
+      "reason": null,
+      "window_pixels": {
+        "width": 148,
+        "height": 181
+      },
+      "window_clear_qa_fraction": 0.91037,
+      "window_valid_pixel_fraction": 0.880133,
+      "aoi_total_cell_count": 547,
+      "aoi_valid_lst_cell_count": 454,
+      "aoi_valid_ndvi_cell_count": 454,
+      "aoi_valid_cell_count": 454,
+      "aoi_valid_cell_fraction": 0.829982,
+      "aoi_lst_median_c": 43.024,
+      "aoi_ndvi_median": 0.1625,
+      "grid_sha256": "e2a7fa11efc6ee30f106e58fb3a3aad536c05f900b7cf778e15ecefda55be17c",
+      "sha256": "d7f7093069ea10597b9316677624de5ca7b323cb257e28a5b03968c24aae2d5b"
+    },
+    {
+      "scene_id": "LC08_L2SP_198031_20250627_02_T1",
+      "scene_date": "2025-06-27T10:36:23Z",
+      "date_ymd": "2025-06-27",
+      "platform": "landsat-8",
+      "sensor": "Landsat 8 OLI/TIRS (Collection 2 Level-2)",
+      "url": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LC08_L2SP_198031_20250627_02_T1",
+      "cloud_cover_pct": 0.88,
+      "license": "Public Domain / USGS Landsat Data Policy (STAC collection license: proprietary; https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits)",
+      "kind": "OBSERVED",
+      "resolution": "30 m (Landsat TIRS 100 m -> 30 m)",
+      "crs": "EPSG:4326 (export); EPSG:25831 (grid); EPSG:32631 (scene)",
+      "status": "included",
+      "included_in_composite": true,
+      "reason": null,
+      "window_pixels": {
+        "width": 148,
+        "height": 181
+      },
+      "window_clear_qa_fraction": 0.939189,
+      "window_valid_pixel_fraction": 0.938368,
+      "aoi_total_cell_count": 547,
+      "aoi_valid_lst_cell_count": 486,
+      "aoi_valid_ndvi_cell_count": 486,
+      "aoi_valid_cell_count": 486,
+      "aoi_valid_cell_fraction": 0.888483,
+      "aoi_lst_median_c": 44.232,
+      "aoi_ndvi_median": 0.1546,
+      "grid_sha256": "533f1d6e1ff6ab5d9502f12626172421f4d06b4613115bb0fac6f787c84211be",
+      "sha256": "9840012bd66f100a1a81fbc944a4fe13ee0430ac28028654a84798dafcd55fbd"
+    },
+    {
+      "scene_id": "LC09_L2SP_197031_20250628_02_T1",
+      "scene_date": "2025-06-28T10:30:09Z",
+      "date_ymd": "2025-06-28",
+      "platform": "landsat-9",
+      "sensor": "Landsat 9 OLI/TIRS (Collection 2 Level-2)",
+      "url": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LC09_L2SP_197031_20250628_02_T1",
+      "cloud_cover_pct": 0.3,
+      "license": "Public Domain / USGS Landsat Data Policy (STAC collection license: proprietary; https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits)",
+      "kind": "OBSERVED",
+      "resolution": "30 m (Landsat TIRS 100 m -> 30 m)",
+      "crs": "EPSG:4326 (export); EPSG:25831 (grid); EPSG:32631 (scene)",
+      "status": "included",
+      "included_in_composite": true,
+      "reason": null,
+      "window_pixels": {
+        "width": 148,
+        "height": 181
+      },
+      "window_clear_qa_fraction": 0.979506,
+      "window_valid_pixel_fraction": 0.933664,
+      "aoi_total_cell_count": 547,
+      "aoi_valid_lst_cell_count": 509,
+      "aoi_valid_ndvi_cell_count": 509,
+      "aoi_valid_cell_count": 509,
+      "aoi_valid_cell_fraction": 0.93053,
+      "aoi_lst_median_c": 46.171,
+      "aoi_ndvi_median": 0.1529,
+      "grid_sha256": "62bf562374af209fa957150e1d07c57c260376fc78429f3688d68f56cf5d2c25",
+      "sha256": "7fd3d33bf34da920de3159e2bf451ec7523c268c23f16f321bf5f596bf8eb6c4"
+    },
+    {
+      "scene_id": "LC09_L2SP_198031_20250705_02_T1",
+      "scene_date": "2025-07-05T10:36:21Z",
+      "date_ymd": "2025-07-05",
+      "platform": "landsat-9",
+      "sensor": "Landsat 9 OLI/TIRS (Collection 2 Level-2)",
+      "url": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LC09_L2SP_198031_20250705_02_T1",
+      "cloud_cover_pct": 68.19,
+      "license": "Public Domain / USGS Landsat Data Policy (STAC collection license: proprietary; https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits)",
+      "kind": "OBSERVED",
+      "resolution": "30 m (Landsat TIRS 100 m -> 30 m)",
+      "crs": "EPSG:4326 (export); EPSG:25831 (grid)",
+      "status": "excluded_scene_cloud",
+      "included_in_composite": false,
+      "reason": "eo:cloud_cover (68.19%) >= 20.0% eşiği",
+      "window_valid_pixel_fraction": null,
+      "aoi_valid_cell_count": null,
+      "aoi_total_cell_count": null,
+      "aoi_valid_cell_fraction": null,
+      "sha256": null
+    },
+    {
+      "scene_id": "LC08_L2SP_197031_20250706_02_T1",
+      "scene_date": "2025-07-06T10:30:13Z",
+      "date_ymd": "2025-07-06",
+      "platform": "landsat-8",
+      "sensor": "Landsat 8 OLI/TIRS (Collection 2 Level-2)",
+      "url": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LC08_L2SP_197031_20250706_02_T1",
+      "cloud_cover_pct": 16.31,
+      "license": "Public Domain / USGS Landsat Data Policy (STAC collection license: proprietary; https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits)",
+      "kind": "OBSERVED",
+      "resolution": "30 m (Landsat TIRS 100 m -> 30 m)",
+      "crs": "EPSG:4326 (export); EPSG:25831 (grid); EPSG:32631 (scene)",
+      "status": "included",
+      "included_in_composite": true,
+      "reason": null,
+      "window_pixels": {
+        "width": 148,
+        "height": 181
+      },
+      "window_clear_qa_fraction": 0.988166,
+      "window_valid_pixel_fraction": 0.841086,
+      "aoi_total_cell_count": 547,
+      "aoi_valid_lst_cell_count": 531,
+      "aoi_valid_ndvi_cell_count": 531,
+      "aoi_valid_cell_count": 531,
+      "aoi_valid_cell_fraction": 0.97075,
+      "aoi_lst_median_c": 43.414,
+      "aoi_ndvi_median": 0.1502,
+      "grid_sha256": "2ebf1e27456b7ba492aba099bbc190a779d58210d7262bad75b517bdcb24c5cb",
+      "sha256": "b5e1e8897488d7fce4a7da58216affe23f4e724ae4e6b28200ac2f94f56ad8d9"
+    },
+    {
+      "scene_id": "LC08_L2SP_198031_20250713_02_T1",
+      "scene_date": "2025-07-13T10:36:26Z",
+      "date_ymd": "2025-07-13",
+      "platform": "landsat-8",
+      "sensor": "Landsat 8 OLI/TIRS (Collection 2 Level-2)",
+      "url": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LC08_L2SP_198031_20250713_02_T1",
+      "cloud_cover_pct": 7.99,
+      "license": "Public Domain / USGS Landsat Data Policy (STAC collection license: proprietary; https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits)",
+      "kind": "OBSERVED",
+      "resolution": "30 m (Landsat TIRS 100 m -> 30 m)",
+      "crs": "EPSG:4326 (export); EPSG:25831 (grid); EPSG:32631 (scene)",
+      "status": "included",
+      "included_in_composite": true,
+      "reason": null,
+      "window_pixels": {
+        "width": 148,
+        "height": 181
+      },
+      "window_clear_qa_fraction": 0.999627,
+      "window_valid_pixel_fraction": 0.999589,
+      "aoi_total_cell_count": 547,
+      "aoi_valid_lst_cell_count": 542,
+      "aoi_valid_ndvi_cell_count": 542,
+      "aoi_valid_cell_count": 542,
+      "aoi_valid_cell_fraction": 0.990859,
+      "aoi_lst_median_c": 40.653,
+      "aoi_ndvi_median": 0.1504,
+      "grid_sha256": "04a4014755c5524de37deb46aad6145f2af5af7d3f7c0921cfa3c20f6b3b0120",
+      "sha256": "fc9a640b83f43effe5c47a8673be67fdce3e19c5a2ba9cf62c8baf065af562d7"
+    },
+    {
+      "scene_id": "LC09_L2SP_197031_20250714_02_T1",
+      "scene_date": "2025-07-14T10:30:13Z",
+      "date_ymd": "2025-07-14",
+      "platform": "landsat-9",
+      "sensor": "Landsat 9 OLI/TIRS (Collection 2 Level-2)",
+      "url": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LC09_L2SP_197031_20250714_02_T1",
+      "cloud_cover_pct": 2.03,
+      "license": "Public Domain / USGS Landsat Data Policy (STAC collection license: proprietary; https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits)",
+      "kind": "OBSERVED",
+      "resolution": "30 m (Landsat TIRS 100 m -> 30 m)",
+      "crs": "EPSG:4326 (export); EPSG:25831 (grid); EPSG:32631 (scene)",
+      "status": "included",
+      "included_in_composite": true,
+      "reason": null,
+      "window_pixels": {
+        "width": 148,
+        "height": 181
+      },
+      "window_clear_qa_fraction": 0.983612,
+      "window_valid_pixel_fraction": 0.837465,
+      "aoi_total_cell_count": 547,
+      "aoi_valid_lst_cell_count": 523,
+      "aoi_valid_ndvi_cell_count": 523,
+      "aoi_valid_cell_count": 523,
+      "aoi_valid_cell_fraction": 0.956124,
+      "aoi_lst_median_c": 44.219,
+      "aoi_ndvi_median": 0.1526,
+      "grid_sha256": "8769c2e18fe8f62410310a14867da6f0733c36c96d9724cf63b7597562cce535",
+      "sha256": "cd23be8ed0891d2627901f4b666f13dd4fce1df07d4cea55b39a33eeb3d2fd5f"
+    },
+    {
+      "scene_id": "LC09_L2SP_198031_20250721_02_T1",
+      "scene_date": "2025-07-21T10:36:29Z",
+      "date_ymd": "2025-07-21",
+      "platform": "landsat-9",
+      "sensor": "Landsat 9 OLI/TIRS (Collection 2 Level-2)",
+      "url": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LC09_L2SP_198031_20250721_02_T1",
+      "cloud_cover_pct": 16.23,
+      "license": "Public Domain / USGS Landsat Data Policy (STAC collection license: proprietary; https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits)",
+      "kind": "OBSERVED",
+      "resolution": "30 m (Landsat TIRS 100 m -> 30 m)",
+      "crs": "EPSG:4326 (export); EPSG:25831 (grid); EPSG:32631 (scene)",
+      "status": "included",
+      "included_in_composite": true,
+      "reason": null,
+      "window_pixels": {
+        "width": 148,
+        "height": 181
+      },
+      "window_clear_qa_fraction": 0.969539,
+      "window_valid_pixel_fraction": 0.969427,
+      "aoi_total_cell_count": 547,
+      "aoi_valid_lst_cell_count": 499,
+      "aoi_valid_ndvi_cell_count": 499,
+      "aoi_valid_cell_count": 499,
+      "aoi_valid_cell_fraction": 0.912249,
+      "aoi_lst_median_c": 41.098,
+      "aoi_ndvi_median": 0.1578,
+      "grid_sha256": "5427d5b8173accd53c813610a51efbae649fea5af7e9c52a027517de63e69e35",
+      "sha256": "2c0b81544d5c810d73ef404f2fb4863aece1f4a44de93c83aec97811cfdbc0c6"
+    },
+    {
+      "scene_id": "LC08_L2SP_197031_20250722_02_T1",
+      "scene_date": "2025-07-22T10:30:20Z",
+      "date_ymd": "2025-07-22",
+      "platform": "landsat-8",
+      "sensor": "Landsat 8 OLI/TIRS (Collection 2 Level-2)",
+      "url": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LC08_L2SP_197031_20250722_02_T1",
+      "cloud_cover_pct": 15.58,
+      "license": "Public Domain / USGS Landsat Data Policy (STAC collection license: proprietary; https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits)",
+      "kind": "OBSERVED",
+      "resolution": "30 m (Landsat TIRS 100 m -> 30 m)",
+      "crs": "EPSG:4326 (export); EPSG:25831 (grid); EPSG:32631 (scene)",
+      "status": "excluded_local_cloud",
+      "included_in_composite": false,
+      "reason": "AOI geçerli hücre oranı (0.000) < 0.70",
+      "window_pixels": {
+        "width": 148,
+        "height": 181
+      },
+      "window_clear_qa_fraction": 0.0,
+      "window_valid_pixel_fraction": 0.0,
+      "aoi_total_cell_count": 547,
+      "aoi_valid_lst_cell_count": 0,
+      "aoi_valid_ndvi_cell_count": 0,
+      "aoi_valid_cell_count": 0,
+      "aoi_valid_cell_fraction": 0.0,
+      "aoi_lst_median_c": null,
+      "aoi_ndvi_median": null,
+      "grid_sha256": "a8208caad02c05c1fe585504bc4880b52039feb45a3765480119e0f9b5e66048",
+      "sha256": "c233aa7c6396f4df0ac1e01ca6d64abe5d0ec5100495e168c9a51ed7939c28e1"
+    },
+    {
+      "scene_id": "LC08_L2SP_198031_20250729_02_T1",
+      "scene_date": "2025-07-29T10:36:31Z",
+      "date_ymd": "2025-07-29",
+      "platform": "landsat-8",
+      "sensor": "Landsat 8 OLI/TIRS (Collection 2 Level-2)",
+      "url": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LC08_L2SP_198031_20250729_02_T1",
+      "cloud_cover_pct": 2.83,
+      "license": "Public Domain / USGS Landsat Data Policy (STAC collection license: proprietary; https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits)",
+      "kind": "OBSERVED",
+      "resolution": "30 m (Landsat TIRS 100 m -> 30 m)",
+      "crs": "EPSG:4326 (export); EPSG:25831 (grid); EPSG:32631 (scene)",
+      "status": "included",
+      "included_in_composite": true,
+      "reason": null,
+      "window_pixels": {
+        "width": 148,
+        "height": 181
+      },
+      "window_clear_qa_fraction": 0.967635,
+      "window_valid_pixel_fraction": 0.967299,
+      "aoi_total_cell_count": 547,
+      "aoi_valid_lst_cell_count": 509,
+      "aoi_valid_ndvi_cell_count": 509,
+      "aoi_valid_cell_count": 509,
+      "aoi_valid_cell_fraction": 0.93053,
+      "aoi_lst_median_c": 37.418,
+      "aoi_ndvi_median": 0.1581,
+      "grid_sha256": "e135b296435c69ecfaf5824c6edf880dc28bb65b3cd95b7bbdbae29f131589f9",
+      "sha256": "a9d79496754985145f7efc331bb25ac3c45ea1037beb01eee35b16956c815558"
+    },
+    {
+      "scene_id": "LC09_L2SP_197031_20250730_02_T1",
+      "scene_date": "2025-07-30T10:30:20Z",
+      "date_ymd": "2025-07-30",
+      "platform": "landsat-9",
+      "sensor": "Landsat 9 OLI/TIRS (Collection 2 Level-2)",
+      "url": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LC09_L2SP_197031_20250730_02_T1",
+      "cloud_cover_pct": 24.66,
+      "license": "Public Domain / USGS Landsat Data Policy (STAC collection license: proprietary; https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits)",
+      "kind": "OBSERVED",
+      "resolution": "30 m (Landsat TIRS 100 m -> 30 m)",
+      "crs": "EPSG:4326 (export); EPSG:25831 (grid)",
+      "status": "excluded_scene_cloud",
+      "included_in_composite": false,
+      "reason": "eo:cloud_cover (24.66%) >= 20.0% eşiği",
+      "window_valid_pixel_fraction": null,
+      "aoi_valid_cell_count": null,
+      "aoi_total_cell_count": null,
+      "aoi_valid_cell_fraction": null,
+      "sha256": null
+    },
+    {
+      "scene_id": "LC09_L2SP_198031_20250806_02_T1",
+      "scene_date": "2025-08-06T10:36:36Z",
+      "date_ymd": "2025-08-06",
+      "platform": "landsat-9",
+      "sensor": "Landsat 9 OLI/TIRS (Collection 2 Level-2)",
+      "url": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LC09_L2SP_198031_20250806_02_T1",
+      "cloud_cover_pct": 16.09,
+      "license": "Public Domain / USGS Landsat Data Policy (STAC collection license: proprietary; https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits)",
+      "kind": "OBSERVED",
+      "resolution": "30 m (Landsat TIRS 100 m -> 30 m)",
+      "crs": "EPSG:4326 (export); EPSG:25831 (grid); EPSG:32631 (scene)",
+      "status": "included",
+      "included_in_composite": true,
+      "reason": null,
+      "window_pixels": {
+        "width": 148,
+        "height": 181
+      },
+      "window_clear_qa_fraction": 0.679222,
+      "window_valid_pixel_fraction": 0.678139,
+      "aoi_total_cell_count": 547,
+      "aoi_valid_lst_cell_count": 398,
+      "aoi_valid_ndvi_cell_count": 398,
+      "aoi_valid_cell_count": 398,
+      "aoi_valid_cell_fraction": 0.727605,
+      "aoi_lst_median_c": 38.502,
+      "aoi_ndvi_median": 0.1652,
+      "grid_sha256": "dfde7ae4d8c2621c9533fc020399ef9a980ba90d86aed83ac5016aae4e59ca1d",
+      "sha256": "1dccff204aff449c47025d99d4f82acae2b0d3428af9049b0de2f505abde6022"
+    },
+    {
+      "scene_id": "LC08_L2SP_197031_20250807_02_T1",
+      "scene_date": "2025-08-07T10:30:26Z",
+      "date_ymd": "2025-08-07",
+      "platform": "landsat-8",
+      "sensor": "Landsat 8 OLI/TIRS (Collection 2 Level-2)",
+      "url": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LC08_L2SP_197031_20250807_02_T1",
+      "cloud_cover_pct": 4.74,
+      "license": "Public Domain / USGS Landsat Data Policy (STAC collection license: proprietary; https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits)",
+      "kind": "OBSERVED",
+      "resolution": "30 m (Landsat TIRS 100 m -> 30 m)",
+      "crs": "EPSG:4326 (export); EPSG:25831 (grid); EPSG:32631 (scene)",
+      "status": "included",
+      "included_in_composite": true,
+      "reason": null,
+      "window_pixels": {
+        "width": 148,
+        "height": 181
+      },
+      "window_clear_qa_fraction": 0.958788,
+      "window_valid_pixel_fraction": 0.845043,
+      "aoi_total_cell_count": 547,
+      "aoi_valid_lst_cell_count": 497,
+      "aoi_valid_ndvi_cell_count": 497,
+      "aoi_valid_cell_count": 497,
+      "aoi_valid_cell_fraction": 0.908592,
+      "aoi_lst_median_c": 39.254,
+      "aoi_ndvi_median": 0.1592,
+      "grid_sha256": "0b52c83d0670fed928e238c559ef366305fe3751339bf445c5095065959a93b4",
+      "sha256": "f839bd0d70380e08ca61b0a28d845ad25fb3dc46dcd4d3bafa31f639cadd157a"
+    },
+    {
+      "scene_id": "LC08_L2SP_198031_20250814_02_T1",
+      "scene_date": "2025-08-14T10:36:40Z",
+      "date_ymd": "2025-08-14",
+      "platform": "landsat-8",
+      "sensor": "Landsat 8 OLI/TIRS (Collection 2 Level-2)",
+      "url": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LC08_L2SP_198031_20250814_02_T1",
+      "cloud_cover_pct": 3.19,
+      "license": "Public Domain / USGS Landsat Data Policy (STAC collection license: proprietary; https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits)",
+      "kind": "OBSERVED",
+      "resolution": "30 m (Landsat TIRS 100 m -> 30 m)",
+      "crs": "EPSG:4326 (export); EPSG:25831 (grid); EPSG:32631 (scene)",
+      "status": "included",
+      "included_in_composite": true,
+      "reason": null,
+      "window_pixels": {
+        "width": 148,
+        "height": 181
+      },
+      "window_clear_qa_fraction": 0.976221,
+      "window_valid_pixel_fraction": 0.975773,
+      "aoi_total_cell_count": 547,
+      "aoi_valid_lst_cell_count": 508,
+      "aoi_valid_ndvi_cell_count": 508,
+      "aoi_valid_cell_count": 508,
+      "aoi_valid_cell_fraction": 0.928702,
+      "aoi_lst_median_c": 42.666,
+      "aoi_ndvi_median": 0.1578,
+      "grid_sha256": "f6a95b0f896ba9ef53933c533638abaff872222cc3a5b9642d7cd2c4e3637634",
+      "sha256": "ad1fc9a7be117f967b37f8030efe4058105ed402129ff9952ad14de7b429d178"
+    },
+    {
+      "scene_id": "LC09_L2SP_197031_20250815_02_T1",
+      "scene_date": "2025-08-15T10:30:32Z",
+      "date_ymd": "2025-08-15",
+      "platform": "landsat-9",
+      "sensor": "Landsat 9 OLI/TIRS (Collection 2 Level-2)",
+      "url": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LC09_L2SP_197031_20250815_02_T1",
+      "cloud_cover_pct": 0.09,
+      "license": "Public Domain / USGS Landsat Data Policy (STAC collection license: proprietary; https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits)",
+      "kind": "OBSERVED",
+      "resolution": "30 m (Landsat TIRS 100 m -> 30 m)",
+      "crs": "EPSG:4326 (export); EPSG:25831 (grid); EPSG:32631 (scene)",
+      "status": "included",
+      "included_in_composite": true,
+      "reason": null,
+      "window_pixels": {
+        "width": 148,
+        "height": 181
+      },
+      "window_clear_qa_fraction": 0.98141,
+      "window_valid_pixel_fraction": 0.944378,
+      "aoi_total_cell_count": 547,
+      "aoi_valid_lst_cell_count": 520,
+      "aoi_valid_ndvi_cell_count": 520,
+      "aoi_valid_cell_count": 520,
+      "aoi_valid_cell_fraction": 0.95064,
+      "aoi_lst_median_c": 41.98,
+      "aoi_ndvi_median": 0.1557,
+      "grid_sha256": "be4872eedc996ded16d544e655b2cff1fa747c9eba67f7365c112ecc6049152b",
+      "sha256": "02502dadbf1f4f4cae6c949bbb1bfb973a596307346c6f82fc10a69426ed402e"
+    },
+    {
+      "scene_id": "LC09_L2SP_198031_20250822_02_T1",
+      "scene_date": "2025-08-22T10:36:45Z",
+      "date_ymd": "2025-08-22",
+      "platform": "landsat-9",
+      "sensor": "Landsat 9 OLI/TIRS (Collection 2 Level-2)",
+      "url": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LC09_L2SP_198031_20250822_02_T1",
+      "cloud_cover_pct": 9.79,
+      "license": "Public Domain / USGS Landsat Data Policy (STAC collection license: proprietary; https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits)",
+      "kind": "OBSERVED",
+      "resolution": "30 m (Landsat TIRS 100 m -> 30 m)",
+      "crs": "EPSG:4326 (export); EPSG:25831 (grid); EPSG:32631 (scene)",
+      "status": "included",
+      "included_in_composite": true,
+      "reason": null,
+      "window_pixels": {
+        "width": 148,
+        "height": 181
+      },
+      "window_clear_qa_fraction": 0.906712,
+      "window_valid_pixel_fraction": 0.797596,
+      "aoi_total_cell_count": 547,
+      "aoi_valid_lst_cell_count": 544,
+      "aoi_valid_ndvi_cell_count": 544,
+      "aoi_valid_cell_count": 544,
+      "aoi_valid_cell_fraction": 0.994516,
+      "aoi_lst_median_c": 39.999,
+      "aoi_ndvi_median": 0.1532,
+      "grid_sha256": "7775b0c27e55f00857c62fde5fea5717c7d942e56ba1c9baf027429952274cb3",
+      "sha256": "fbd6836659d0305720f4ca02975db0c9ff264fb208c70333e7151cc2b6478a4f"
+    },
+    {
+      "scene_id": "LC08_L2SP_197031_20250823_02_T1",
+      "scene_date": "2025-08-23T10:30:30Z",
+      "date_ymd": "2025-08-23",
+      "platform": "landsat-8",
+      "sensor": "Landsat 8 OLI/TIRS (Collection 2 Level-2)",
+      "url": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LC08_L2SP_197031_20250823_02_T1",
+      "cloud_cover_pct": 15.27,
+      "license": "Public Domain / USGS Landsat Data Policy (STAC collection license: proprietary; https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits)",
+      "kind": "OBSERVED",
+      "resolution": "30 m (Landsat TIRS 100 m -> 30 m)",
+      "crs": "EPSG:4326 (export); EPSG:25831 (grid); EPSG:32631 (scene)",
+      "status": "included",
+      "included_in_composite": true,
+      "reason": null,
+      "window_pixels": {
+        "width": 148,
+        "height": 181
+      },
+      "window_clear_qa_fraction": 0.924481,
+      "window_valid_pixel_fraction": 0.882298,
+      "aoi_total_cell_count": 547,
+      "aoi_valid_lst_cell_count": 489,
+      "aoi_valid_ndvi_cell_count": 489,
+      "aoi_valid_cell_count": 489,
+      "aoi_valid_cell_fraction": 0.893967,
+      "aoi_lst_median_c": 38.28,
+      "aoi_ndvi_median": 0.1547,
+      "grid_sha256": "a5f7506beb5f078f5275f9f1501c39a20a29ca3d9688f271460682c372f18b06",
+      "sha256": "5f3d787cad5785af4f58fd87e7c4ad5178f4af290d87ddcddf18a6a0ff4099c8"
+    },
+    {
+      "scene_id": "LC08_L2SP_198031_20250830_02_T1",
+      "scene_date": "2025-08-30T10:36:43Z",
+      "date_ymd": "2025-08-30",
+      "platform": "landsat-8",
+      "sensor": "Landsat 8 OLI/TIRS (Collection 2 Level-2)",
+      "url": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LC08_L2SP_198031_20250830_02_T1",
+      "cloud_cover_pct": 0.76,
+      "license": "Public Domain / USGS Landsat Data Policy (STAC collection license: proprietary; https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits)",
+      "kind": "OBSERVED",
+      "resolution": "30 m (Landsat TIRS 100 m -> 30 m)",
+      "crs": "EPSG:4326 (export); EPSG:25831 (grid); EPSG:32631 (scene)",
+      "status": "included",
+      "included_in_composite": true,
+      "reason": null,
+      "window_pixels": {
+        "width": 148,
+        "height": 181
+      },
+      "window_clear_qa_fraction": 0.998619,
+      "window_valid_pixel_fraction": 0.840003,
+      "aoi_total_cell_count": 547,
+      "aoi_valid_lst_cell_count": 547,
+      "aoi_valid_ndvi_cell_count": 547,
+      "aoi_valid_cell_count": 547,
+      "aoi_valid_cell_fraction": 1.0,
+      "aoi_lst_median_c": 36.61,
+      "aoi_ndvi_median": 0.1522,
+      "grid_sha256": "81e0e5260f371e4ba1fc22c132e8379b43743569ebe0eb3ef564634f9a6ba62b",
+      "sha256": "7946a119328edd2bd7226c340680905177a74db9d01009b269038e6d06cd4e35"
+    },
+    {
+      "scene_id": "LC09_L2SP_197031_20250831_02_T1",
+      "scene_date": "2025-08-31T10:30:36Z",
+      "date_ymd": "2025-08-31",
+      "platform": "landsat-9",
+      "sensor": "Landsat 9 OLI/TIRS (Collection 2 Level-2)",
+      "url": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LC09_L2SP_197031_20250831_02_T1",
+      "cloud_cover_pct": 13.0,
+      "license": "Public Domain / USGS Landsat Data Policy (STAC collection license: proprietary; https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits)",
+      "kind": "OBSERVED",
+      "resolution": "30 m (Landsat TIRS 100 m -> 30 m)",
+      "crs": "EPSG:4326 (export); EPSG:25831 (grid); EPSG:32631 (scene)",
+      "status": "included",
+      "included_in_composite": true,
+      "reason": null,
+      "window_pixels": {
+        "width": 148,
+        "height": 181
+      },
+      "window_clear_qa_fraction": 0.931574,
+      "window_valid_pixel_fraction": 0.851127,
+      "aoi_total_cell_count": 547,
+      "aoi_valid_lst_cell_count": 517,
+      "aoi_valid_ndvi_cell_count": 517,
+      "aoi_valid_cell_count": 517,
+      "aoi_valid_cell_fraction": 0.945155,
+      "aoi_lst_median_c": 37.177,
+      "aoi_ndvi_median": 0.1498,
+      "grid_sha256": "fa11109781a387eaec68b6a44c7a8d5fd6b71bfe562df2839587097a49f0627d",
+      "sha256": "13fa836461d3bc332ea4cd639b2c1c304ea10cf89ffff5470e639e4a3280db97"
+    },
+    {
+      "scene_id": "LC09_L2SP_198031_20250907_02_T1",
+      "scene_date": "2025-09-07T10:36:51Z",
+      "date_ymd": "2025-09-07",
+      "platform": "landsat-9",
+      "sensor": "Landsat 9 OLI/TIRS (Collection 2 Level-2)",
+      "url": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LC09_L2SP_198031_20250907_02_T1",
+      "cloud_cover_pct": 35.61,
+      "license": "Public Domain / USGS Landsat Data Policy (STAC collection license: proprietary; https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits)",
+      "kind": "OBSERVED",
+      "resolution": "30 m (Landsat TIRS 100 m -> 30 m)",
+      "crs": "EPSG:4326 (export); EPSG:25831 (grid)",
+      "status": "excluded_scene_cloud",
+      "included_in_composite": false,
+      "reason": "eo:cloud_cover (35.61%) >= 20.0% eşiği",
+      "window_valid_pixel_fraction": null,
+      "aoi_valid_cell_count": null,
+      "aoi_total_cell_count": null,
+      "aoi_valid_cell_fraction": null,
+      "sha256": null
+    },
+    {
+      "scene_id": "LC08_L2SP_197031_20250908_02_T1",
+      "scene_date": "2025-09-08T10:30:35Z",
+      "date_ymd": "2025-09-08",
+      "platform": "landsat-8",
+      "sensor": "Landsat 8 OLI/TIRS (Collection 2 Level-2)",
+      "url": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LC08_L2SP_197031_20250908_02_T1",
+      "cloud_cover_pct": 55.39,
+      "license": "Public Domain / USGS Landsat Data Policy (STAC collection license: proprietary; https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits)",
+      "kind": "OBSERVED",
+      "resolution": "30 m (Landsat TIRS 100 m -> 30 m)",
+      "crs": "EPSG:4326 (export); EPSG:25831 (grid)",
+      "status": "excluded_scene_cloud",
+      "included_in_composite": false,
+      "reason": "eo:cloud_cover (55.39%) >= 20.0% eşiği",
+      "window_valid_pixel_fraction": null,
+      "aoi_valid_cell_count": null,
+      "aoi_total_cell_count": null,
+      "aoi_valid_cell_fraction": null,
+      "sha256": null
+    },
+    {
+      "scene_id": "LC08_L2SP_198031_20250915_02_T1",
+      "scene_date": "2025-09-15T10:36:49Z",
+      "date_ymd": "2025-09-15",
+      "platform": "landsat-8",
+      "sensor": "Landsat 8 OLI/TIRS (Collection 2 Level-2)",
+      "url": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LC08_L2SP_198031_20250915_02_T1",
+      "cloud_cover_pct": 1.94,
+      "license": "Public Domain / USGS Landsat Data Policy (STAC collection license: proprietary; https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits)",
+      "kind": "OBSERVED",
+      "resolution": "30 m (Landsat TIRS 100 m -> 30 m)",
+      "crs": "EPSG:4326 (export); EPSG:25831 (grid); EPSG:32631 (scene)",
+      "status": "excluded_local_cloud",
+      "included_in_composite": false,
+      "reason": "AOI geçerli hücre oranı (0.157) < 0.70",
+      "window_pixels": {
+        "width": 148,
+        "height": 181
+      },
+      "window_clear_qa_fraction": 0.426124,
+      "window_valid_pixel_fraction": 0.409698,
+      "aoi_total_cell_count": 547,
+      "aoi_valid_lst_cell_count": 86,
+      "aoi_valid_ndvi_cell_count": 86,
+      "aoi_valid_cell_count": 86,
+      "aoi_valid_cell_fraction": 0.157221,
+      "aoi_lst_median_c": 31.917,
+      "aoi_ndvi_median": 0.1511,
+      "grid_sha256": "c66e29681c33bcdcc69edb24b4757e70b7177da68be2fdade44b876ed0bc2c4e",
+      "sha256": "a9a3de609ba5354e29f04cffe3bcedd207ad5dcf12a4bf6a4bc77e25f8a8efb6"
+    },
+    {
+      "scene_id": "LC09_L2SP_197031_20250916_02_T1",
+      "scene_date": "2025-09-16T10:30:40Z",
+      "date_ymd": "2025-09-16",
+      "platform": "landsat-9",
+      "sensor": "Landsat 9 OLI/TIRS (Collection 2 Level-2)",
+      "url": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LC09_L2SP_197031_20250916_02_T1",
+      "cloud_cover_pct": 36.41,
+      "license": "Public Domain / USGS Landsat Data Policy (STAC collection license: proprietary; https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits)",
+      "kind": "OBSERVED",
+      "resolution": "30 m (Landsat TIRS 100 m -> 30 m)",
+      "crs": "EPSG:4326 (export); EPSG:25831 (grid)",
+      "status": "excluded_scene_cloud",
+      "included_in_composite": false,
+      "reason": "eo:cloud_cover (36.41%) >= 20.0% eşiği",
+      "window_valid_pixel_fraction": null,
+      "aoi_valid_cell_count": null,
+      "aoi_total_cell_count": null,
+      "aoi_valid_cell_fraction": null,
+      "sha256": null
+    },
+    {
+      "scene_id": "LC09_L2SP_198031_20250923_02_T1",
+      "scene_date": "2025-09-23T10:36:54Z",
+      "date_ymd": "2025-09-23",
+      "platform": "landsat-9",
+      "sensor": "Landsat 9 OLI/TIRS (Collection 2 Level-2)",
+      "url": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LC09_L2SP_198031_20250923_02_T1",
+      "cloud_cover_pct": 8.5,
+      "license": "Public Domain / USGS Landsat Data Policy (STAC collection license: proprietary; https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits)",
+      "kind": "OBSERVED",
+      "resolution": "30 m (Landsat TIRS 100 m -> 30 m)",
+      "crs": "EPSG:4326 (export); EPSG:25831 (grid); EPSG:32631 (scene)",
+      "status": "included",
+      "included_in_composite": true,
+      "reason": null,
+      "window_pixels": {
+        "width": 148,
+        "height": 181
+      },
+      "window_clear_qa_fraction": 1.0,
+      "window_valid_pixel_fraction": 0.798193,
+      "aoi_total_cell_count": 547,
+      "aoi_valid_lst_cell_count": 547,
+      "aoi_valid_ndvi_cell_count": 547,
+      "aoi_valid_cell_count": 547,
+      "aoi_valid_cell_fraction": 1.0,
+      "aoi_lst_median_c": 30.74,
+      "aoi_ndvi_median": 0.1498,
+      "grid_sha256": "6e40624faf074eac90dd91ebdcd5a991c7d94a868dde22a4c252c754bf4f0ac8",
+      "sha256": "8b13b62c9e3faf48e8bd89f3dedbe19502f8d42719825eca1249012b41a6cb7c"
+    }
+  ],
+  "limitations": [
+    "Sonuçlar kapasitesiz (uncapacitated) ve yaya ağına dayalı retrospektif senaryo tahminleridir.",
+    "Landsat 8/9 LST, uydu geçiş saatindeki (yaklaşık 10:30 UTC) yüzey sıcaklığıdır; mahalle hava sıcaklığı veya gece ısı stresi ölçümü değildir.",
+    "2025 WorldPop nüfusu, 2025 yaz Landsat sahneleri ve 2026 OSM/belediye tesis kayıtları farklı tarihlerdedir.",
+    "97 OSM meydan adayının fiziksel fizibilitesi, gölge/termal etkisi ve gerçek parasal maliyeti doğrulanmamıştır.",
+    "Kurtarılan kişi, önlenen ölüm veya hizmet garantisi iddia edilmez."
+  ]
+}

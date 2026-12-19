@@ -1,0 +1,299 @@
+{
+  "type": "FeatureCollection",
+  "metadata": {
+    "schema_version": "2",
+    "city_id": "barcelona_ciutat_vella",
+    "kind": "OBSERVED",
+    "source_kinds": [
+      "OBSERVED"
+    ],
+    "crs": "EPSG:4326",
+    "metric_crs": "EPSG:25831",
+    "buffer_m": 1500,
+    "source": "https://analisi.transparenciacatalunya.cat/d/9gu7-iwci",
+    "source_sha256": "be032ed2b12c615dc830137e10676d9a52b3a89fdb459179c665e3a37d466e4f",
+    "license": "Generalitat de Catalunya — Departament d'Interior i Seguretat Pública, condicions de reutilització",
+    "license_url": "https://web.gencat.cat/ca/generalitat/dades-indicadors/dades-obertes/llicencies",
+    "scope": "OSM Ciutat Vella relation 3765380 + 1500 m",
+    "limitations": [
+      "Tesis kaydı açıklık veya kapasite garantisi vermez.",
+      "Türetilmiş alan sınıfı ve kapsam; bilinmeyen saatler null.",
+      "2026 kayıtları 2025 olay tarihindeki kullanılabilirliği doğrulamaz."
+    ],
+    "status": "QUARANTINED"
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          2.155798,
+          41.37911
+        ]
+      },
+      "properties": {
+        "facility_id": "bcn_associacio_catalana_de_recursos_assistencials_acra",
+        "source_id": "080193|ASSOCIACIO_CATALANA_DE_RECURSOS_ASSISTENCIALS_ACRA",
+        "type": "cooling_existing",
+        "name": "Associació Catalana de Recursos Assistencials (ACRA)",
+        "kind": "OBSERVED",
+        "source_kinds": [
+          "OBSERVED"
+        ],
+        "availability": "observed",
+        "availability_basis": "Belediye kaynaklı yayımlanmış ağ kaydı; seçilen tarihte açıklık teyidi değildir.",
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "source_date": "2026-12-01",
+        "source_origin": "Ajuntament de Barcelona",
+        "source_updated_raw": "01/12/2026 16:12:00",
+        "license": "Generalitat de Catalunya — Departament d'Interior i Seguretat Pública, condicions de reutilització",
+        "license_url": "https://web.gencat.cat/ca/generalitat/dades-indicadors/dades-obertes/llicencies",
+        "municipality_code": "080193",
+        "address": "Carrer de Calàbria, 236 -240 (local)",
+        "facility_typology": "_Microrefugis",
+        "space_type": "indoor",
+        "classification_source": "municipal_typology",
+        "in_core": false,
+        "scope": "buffer",
+        "distance_to_core_m": 611.39,
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "mobility_accessible": true,
+        "drinking_water": true,
+        "air_conditioning": true,
+        "seating": true,
+        "toilets": true,
+        "capacity": null,
+        "cost_units": null,
+        "access_policy": "network_public_access_terms",
+        "detail_url": "https://www.barcelona.cat/barcelona-pel-clima/ca/projectes-i-accions/accions-concretes/xarxa-de-refugis-climatics/llistat-refugis/92086038572",
+        "detail_status": "coordinate_conflict",
+        "detail_sha256": "e548e7bf9cfcd7613cc0cd3a83e17d89ce763289ad5cb2fecad380d7a6417200",
+        "detail_link_evidence": null,
+        "detail_retrieved_at": "2026-12-19T15:56:32Z",
+        "detail_license_url": "https://www.barcelona.cat/ca/avis-legal",
+        "detail_title": "Associació Catalana de Recursos Assistencials",
+        "detail_coordinates": [
+          2.146672050620279,
+          41.38618217340653
+        ],
+        "detail_coordinate_delta_m": 1094.91,
+        "detail_district": null,
+        "detail_labels": [],
+        "detail_warning": null,
+        "mobility_access_conflict": false,
+        "schedule_status": "unknown",
+        "schedule": [],
+        "active_season": null,
+        "days": null,
+        "hours": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          2.149971,
+          41.38692
+        ]
+      },
+      "properties": {
+        "facility_id": "bcn_botiga_consum_compte_borrell",
+        "source_id": "080193|BOTIGA_CONSUM_COMPTE_BORRELL",
+        "type": "cooling_existing",
+        "name": "Botiga Consum Compte Borrell",
+        "kind": "OBSERVED",
+        "source_kinds": [
+          "OBSERVED"
+        ],
+        "availability": "observed",
+        "availability_basis": "Belediye kaynaklı yayımlanmış ağ kaydı; seçilen tarihte açıklık teyidi değildir.",
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "source_date": "2026-12-01",
+        "source_origin": "Ajuntament de Barcelona",
+        "source_updated_raw": "01/12/2026 16:12:00",
+        "license": "Generalitat de Catalunya — Departament d'Interior i Seguretat Pública, condicions de reutilització",
+        "license_url": "https://web.gencat.cat/ca/generalitat/dades-indicadors/dades-obertes/llicencies",
+        "municipality_code": "080193",
+        "address": "Carrer del Comte Borrell, 13",
+        "facility_typology": "_Microrefugis",
+        "space_type": "indoor",
+        "classification_source": "municipal_typology",
+        "in_core": false,
+        "scope": "buffer",
+        "distance_to_core_m": 1185.96,
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "mobility_accessible": true,
+        "drinking_water": true,
+        "air_conditioning": true,
+        "seating": true,
+        "toilets": true,
+        "capacity": null,
+        "cost_units": null,
+        "access_policy": "network_public_access_terms",
+        "detail_url": "https://www.barcelona.cat/barcelona-pel-clima/ca/projectes-i-accions/accions-concretes/xarxa-de-refugis-climatics/llistat-refugis/supermercat-consum-borrell-99400783490",
+        "detail_status": "coordinate_conflict",
+        "detail_sha256": "8d44babcd25b1f40d15615c7ebbf677f001caf72c85290d83b3190d313cb0084",
+        "detail_link_evidence": {
+          "url": "https://www.barcelona.cat/barcelona-pel-clima/ca/projectes-i-accions/accions-concretes/xarxa-de-refugis-climatics/llistat-refugis/supermercat-consum-borrell-99400783490",
+          "index_url": "https://www.barcelona.cat/barcelona-pel-clima/ca/api/guia/show_more/node/146?pg=search&xout=json2&ajax=search&sort=popularity,desc&c=0000148414646&districtstr=Eixample&entity_type=node&from=60&idma=ca&nr=10&varids=100097,100098,16,400,410,412,441,468,479",
+          "index_sha256": "523c40f6e5a243a847d1fc55e7979691b7af0550956f608fbdfda8dedf7a6215",
+          "list_name": "Supermercat Consum *Borrell",
+          "list_address": "Carrer del Comte Borrell 9 - 15, (Eixample)",
+          "registry_address": "Carrer del Comte Borrell, 13",
+          "match_basis": "Belediye ilçe listesindeki tesis adı ve adresi elle karşılaştırıldı; ayrıca koordinat farkı sınanır."
+        },
+        "detail_retrieved_at": "2026-12-19T16:02:38Z",
+        "detail_license_url": "https://www.barcelona.cat/ca/avis-legal",
+        "detail_title": "Supermercat Consum *Borrell",
+        "detail_coordinates": [
+          2.1646793506441617,
+          41.375669434213634
+        ],
+        "detail_coordinate_delta_m": 1752.96,
+        "detail_district": null,
+        "detail_labels": [],
+        "detail_warning": null,
+        "mobility_access_conflict": false,
+        "schedule_status": "unknown",
+        "schedule": [],
+        "active_season": null,
+        "days": null,
+        "hours": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          2.168369,
+          41.37327
+        ]
+      },
+      "properties": {
+        "facility_id": "bcn_fnac_rambles",
+        "source_id": "080193|FNAC_RAMBLES",
+        "type": "cooling_existing",
+        "name": "Fnac Rambles",
+        "kind": "OBSERVED",
+        "source_kinds": [
+          "OBSERVED"
+        ],
+        "availability": "observed",
+        "availability_basis": "Belediye kaynaklı yayımlanmış ağ kaydı; seçilen tarihte açıklık teyidi değildir.",
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "source_date": "2026-12-01",
+        "source_origin": "Ajuntament de Barcelona",
+        "source_updated_raw": "01/12/2026 16:12:00",
+        "license": "Generalitat de Catalunya — Departament d'Interior i Seguretat Pública, condicions de reutilització",
+        "license_url": "https://web.gencat.cat/ca/generalitat/dades-indicadors/dades-obertes/llicencies",
+        "municipality_code": "080193",
+        "address": "La Rambla de Canaletes, 131",
+        "facility_typology": "Centres comercials",
+        "space_type": "indoor",
+        "classification_source": "municipal_typology",
+        "in_core": false,
+        "scope": "buffer",
+        "distance_to_core_m": 189.6,
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "mobility_accessible": true,
+        "drinking_water": true,
+        "air_conditioning": true,
+        "seating": true,
+        "toilets": true,
+        "capacity": null,
+        "cost_units": null,
+        "access_policy": "network_public_access_terms",
+        "detail_url": "https://www.barcelona.cat/barcelona-pel-clima/ca/projectes-i-accions/accions-concretes/xarxa-de-refugis-climatics/llistat-refugis/98314113344",
+        "detail_status": "coordinate_conflict",
+        "detail_sha256": "d20f5021393800b43954172a66526ea541f8b3e1051020412affc05f8ef34580",
+        "detail_link_evidence": null,
+        "detail_retrieved_at": "2026-12-19T15:56:43Z",
+        "detail_license_url": "https://www.barcelona.cat/ca/avis-legal",
+        "detail_title": "Botiga FNAC *La Rambla",
+        "detail_coordinates": [
+          2.1699678873633848,
+          41.38513561455117
+        ],
+        "detail_coordinate_delta_m": 1324.13,
+        "detail_district": null,
+        "detail_labels": [],
+        "detail_warning": null,
+        "mobility_access_conflict": false,
+        "schedule_status": "unknown",
+        "schedule": [],
+        "active_season": null,
+        "days": null,
+        "hours": null
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          2.157338,
+          41.38557
+        ]
+      },
+      "properties": {
+        "facility_id": "bcn_foodcoop_bcn",
+        "source_id": "080193|FOODCOOP_BCN",
+        "type": "cooling_existing",
+        "name": "Foodcoop BCN",
+        "kind": "OBSERVED",
+        "source_kinds": [
+          "OBSERVED"
+        ],
+        "availability": "observed",
+        "availability_basis": "Belediye kaynaklı yayımlanmış ağ kaydı; seçilen tarihte açıklık teyidi değildir.",
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "source_date": "2026-12-01",
+        "source_origin": "Ajuntament de Barcelona",
+        "source_updated_raw": "01/12/2026 16:12:00",
+        "license": "Generalitat de Catalunya — Departament d'Interior i Seguretat Pública, condicions de reutilització",
+        "license_url": "https://web.gencat.cat/ca/generalitat/dades-indicadors/dades-obertes/llicencies",
+        "municipality_code": "080193",
+        "address": "Ptge. d'Aragó, 9",
+        "facility_typology": "Altres",
+        "space_type": "unknown",
+        "classification_source": null,
+        "in_core": false,
+        "scope": "buffer",
+        "distance_to_core_m": 555.84,
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "mobility_accessible": true,
+        "drinking_water": true,
+        "air_conditioning": true,
+        "seating": true,
+        "toilets": true,
+        "capacity": null,
+        "cost_units": null,
+        "access_policy": "network_public_access_terms",
+        "detail_url": "https://www.barcelona.cat/barcelona-pel-clima/ca/projectes-i-accions/accions-concretes/xarxa-de-refugis-climatics/llistat-refugis/99400685645",
+        "detail_status": "coordinate_conflict",
+        "detail_sha256": "3a19c741453ed3620fb89cb3f4293db0a07dfaaf0a5ff0549fc9c99d0a534894",
+        "detail_link_evidence": null,
+        "detail_retrieved_at": "2026-12-19T15:57:05Z",
+        "detail_license_url": "https://www.barcelona.cat/ca/avis-legal",
+        "detail_title": "Supermercat Foodcoop BCN",
+        "detail_coordinates": [
+          2.1555458915181234,
+          41.387980418962954
+        ],
+        "detail_coordinate_delta_m": 306.71,
+        "detail_district": null,
+        "detail_labels": [],
+        "detail_warning": null,
+        "mobility_access_conflict": false,
+        "schedule_status": "unknown",
+        "schedule": [],
+        "active_season": null,
+        "days": null,
+        "hours": null
+      }
+    }
+  ]
+}

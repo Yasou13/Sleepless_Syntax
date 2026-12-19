@@ -1,0 +1,63 @@
+{
+  "catalonia_rows": 2733,
+  "barcelona_rows": 576,
+  "barcelona_municipal_origin_rows": 557,
+  "inside_project_buffer": 198,
+  "excluded_mitre_over_buffer_m": 39,
+  "invalid_municipal_rows": [],
+  "core_rows": 53,
+  "buffer_rows": 106,
+  "selected_rows": 155,
+  "coordinate_conflicts": 4,
+  "verified_core_rows": 53,
+  "verified_buffer_rows": 102,
+  "source_dates": {
+    "2026-12-01": 155
+  },
+  "space_type": {
+    "indoor": 123,
+    "outdoor": 30,
+    "unknown": 1,
+    "mixed": 1
+  },
+  "scope_space_type": {
+    "core": {
+      "indoor": 44,
+      "unknown": 1,
+      "outdoor": 7,
+      "mixed": 1
+    },
+    "buffer": {
+      "indoor": 79,
+      "outdoor": 23
+    }
+  },
+  "detail_status": {
+    "verified_link": 146,
+    "missing_url": 4,
+    "shared_url": 3,
+    "missing_page": 2
+  },
+  "schedule_status": {
+    "published": 132,
+    "unknown": 23
+  },
+  "has_season_rows": 72,
+  "detail_warnings": 14,
+  "mobility_access_conflicts": 20,
+  "mobility_accessibility": {
+    "True": 153,
+    "None": 2
+  },
+  "shared_coordinate_records": 7,
+  "walk_mapped": 155,
+  "walk_unmapped": 0,
+  "output_file": "data/inputs/barcelona_ciutat_vella/b1_official_facilities.geojson",
+  "output_sha256": "f04f59fbb63fc6227d2c6ef8e8ff6189bc61f19e4f2776a2b5e056bbabfb7621",
+  "source_sha256": "be032ed2b12c615dc830137e10676d9a52b3a89fdb459179c665e3a37d466e4f",
+  "source_kinds": [
+    "OBSERVED"
+  ],
+  "kind": "OBSERVED",
+  "status": "DEGRADED"
+}

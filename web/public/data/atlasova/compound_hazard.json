@@ -1,0 +1,769 @@
+{
+  "schema_version": "1",
+  "generated_at": "2026-12-19T20:44:54Z",
+  "city_id": "atlasova",
+  "kind": "SYNTHETIC",
+  "scenario_kind": "SCENARIO",
+  "source_kinds": [
+    "SCENARIO",
+    "SYNTHETIC"
+  ],
+  "provenance": {
+    "generator": "scripts/run_atlasova_compound.py",
+    "city_model": "resilience.atlasova.build_atlasova (seed=101, n=20)",
+    "engine": "resilience.hazards.compound_hazard (shared v2 calculate_access + facility_utilization)"
+  },
+  "threshold_min": 10,
+  "budget_units": 4,
+  "disclaimer": "SYNTHETIC · SCENARIO: Atlasova gerçek bir şehir değildir. Bileşik afet stres testi, iki krizin aynı anda çakıştığı 'olursa' senaryolarında erişim kaybı ve tanımlı kapasite aşımı farkını (compound penalty) yöntem gösterimi için ölçer; gerçek olay tahmini veya kurtarılan kişi sayısı değildir.",
+  "scenarios": [
+    {
+      "scenario_id": "atlasova_compound_eq_heat",
+      "group": "road_disruption_plus_heat",
+      "title": "Deprem (M6,9 moloz) + Aşırı Sıcak",
+      "subtitle": "Serinleme erişimi ve kapasite yığılması · 10 dk yürüyüş · 20 tekrar ortalaması",
+      "single_label": "Yalnız Aşırı Sıcak (bütçe 4 planı)",
+      "compound_label": "Deprem M6,9 + Aşırı Sıcak",
+      "kind": "SCENARIO",
+      "source_kinds": [
+        "SCENARIO",
+        "SYNTHETIC"
+      ],
+      "result": {
+        "schema_version": "2",
+        "kind": "SCENARIO",
+        "source_kinds": [
+          "SCENARIO",
+          "SYNTHETIC"
+        ],
+        "service_type": "cooling",
+        "network": "walk",
+        "threshold_s": 600.0,
+        "threshold_min": 10.0,
+        "scale_multiplier": 1.0,
+        "realizations": 20,
+        "seed": 42,
+        "mean_closed_segment_count": 180.95,
+        "representative_realization_index": 15,
+        "range": {
+          "accessible_pop_min": 2705.0,
+          "accessible_pop_max": 6826.0,
+          "served_pop_min": 2317.0,
+          "served_pop_max": 3768.0,
+          "overflow_pop_min": 171.0,
+          "overflow_pop_max": 3058.0,
+          "closed_segments_min": 45,
+          "closed_segments_max": 326
+        },
+        "single_hazard": {
+          "core_total_pop_est": 33452.0,
+          "accessible_pop_est": 8104.0,
+          "inaccessible_network_pop_est": 25318.0,
+          "unmapped_pop_est": 30.0,
+          "total_defined_capacity": 3800.0,
+          "served_pop_est": 3800.0,
+          "overflow_pop_est": 4304.0,
+          "total_unserved_pop_est": 29622.0,
+          "served_coverage_all_core": 0.11359559966519192,
+          "overflow_share_of_accessible": 0.5310957551826259,
+          "overloaded_facility_count": 6,
+          "total_active_facility_count": 6,
+          "top_bottlenecks": [
+            {
+              "facility_id": "ATL-C006",
+              "name": "Nehir Ovası Güney Merkezi (aday)",
+              "is_added_candidate": true,
+              "lon": 0.0325,
+              "lat": 0.03,
+              "base_capacity": 600.0,
+              "effective_capacity": 600.0,
+              "assigned_pop_est": 1861.0,
+              "served_pop_est": 600.0,
+              "overflow_pop_est": 1261.0,
+              "utilization_ratio": 3.1016666666666666,
+              "overloaded": true
+            },
+            {
+              "facility_id": "ATL-C004",
+              "name": "Nehir Ovası Kuzey Okulu (aday)",
+              "is_added_candidate": true,
+              "lon": 0.0325,
+              "lat": 0.01,
+              "base_capacity": 600.0,
+              "effective_capacity": 600.0,
+              "assigned_pop_est": 1787.0,
+              "served_pop_est": 600.0,
+              "overflow_pop_est": 1187.0,
+              "utilization_ratio": 2.9783333333333335,
+              "overloaded": true
+            },
+            {
+              "facility_id": "ATL-C001",
+              "name": "Eski Merkez Kütüphanesi (aday)",
+              "is_added_candidate": true,
+              "lon": 0.0175,
+              "lat": 0.015,
+              "base_capacity": 600.0,
+              "effective_capacity": 600.0,
+              "assigned_pop_est": 1260.0,
+              "served_pop_est": 600.0,
+              "overflow_pop_est": 660.0,
+              "utilization_ratio": 2.1,
+              "overloaded": true
+            },
+            {
+              "facility_id": "ATL-C002",
+              "name": "Eski Merkez Belediye Salonu (aday)",
+              "is_added_candidate": true,
+              "lon": 0.02,
+              "lat": 0.0225,
+              "base_capacity": 600.0,
+              "effective_capacity": 600.0,
+              "assigned_pop_est": 1241.0,
+              "served_pop_est": 600.0,
+              "overflow_pop_est": 641.0,
+              "utilization_ratio": 2.0683333333333334,
+              "overloaded": true
+            },
+            {
+              "facility_id": "ATL-CE01",
+              "name": "Yeni Yaka Parkı Serinleme Merkezi",
+              "is_added_candidate": false,
+              "lon": 0.005,
+              "lat": 0.0125,
+              "base_capacity": 800.0,
+              "effective_capacity": 800.0,
+              "assigned_pop_est": 1141.0,
+              "served_pop_est": 800.0,
+              "overflow_pop_est": 341.0,
+              "utilization_ratio": 1.42625,
+              "overloaded": true
+            }
+          ]
+        },
+        "compound_hazard": {
+          "core_total_pop_est": 33452.0,
+          "accessible_pop_est": 4159.55,
+          "inaccessible_network_pop_est": 29262.45,
+          "unmapped_pop_est": 30.0,
+          "total_defined_capacity": 3800.0,
+          "served_pop_est": 3081.8,
+          "overflow_pop_est": 1077.75,
+          "total_unserved_pop_est": 30340.2,
+          "served_coverage_all_core": 0.09212603132847065,
+          "overflow_share_of_accessible": 0.2591025471505331,
+          "overloaded_facility_count": 3,
+          "total_active_facility_count": 6,
+          "top_bottlenecks": [
+            {
+              "facility_id": "ATL-C002",
+              "name": "Eski Merkez Belediye Salonu (aday)",
+              "is_added_candidate": true,
+              "lon": 0.02,
+              "lat": 0.0225,
+              "base_capacity": 600.0,
+              "effective_capacity": 600.0,
+              "assigned_pop_est": 972.0,
+              "served_pop_est": 600.0,
+              "overflow_pop_est": 372.0,
+              "utilization_ratio": 1.62,
+              "overloaded": true
+            },
+            {
+              "facility_id": "ATL-C004",
+              "name": "Nehir Ovası Kuzey Okulu (aday)",
+              "is_added_candidate": true,
+              "lon": 0.0325,
+              "lat": 0.01,
+              "base_capacity": 600.0,
+              "effective_capacity": 600.0,
+              "assigned_pop_est": 864.0,
+              "served_pop_est": 600.0,
+              "overflow_pop_est": 264.0,
+              "utilization_ratio": 1.44,
+              "overloaded": true
+            },
+            {
+              "facility_id": "ATL-CE01",
+              "name": "Yeni Yaka Parkı Serinleme Merkezi",
+              "is_added_candidate": false,
+              "lon": 0.005,
+              "lat": 0.0125,
+              "base_capacity": 800.0,
+              "effective_capacity": 800.0,
+              "assigned_pop_est": 791.0,
+              "served_pop_est": 791.0,
+              "overflow_pop_est": 0.0,
+              "utilization_ratio": 0.98875,
+              "overloaded": false
+            },
+            {
+              "facility_id": "ATL-C006",
+              "name": "Nehir Ovası Güney Merkezi (aday)",
+              "is_added_candidate": true,
+              "lon": 0.0325,
+              "lat": 0.03,
+              "base_capacity": 600.0,
+              "effective_capacity": 600.0,
+              "assigned_pop_est": 513.0,
+              "served_pop_est": 513.0,
+              "overflow_pop_est": 0.0,
+              "utilization_ratio": 0.855,
+              "overloaded": false
+            },
+            {
+              "facility_id": "ATL-C001",
+              "name": "Eski Merkez Kütüphanesi (aday)",
+              "is_added_candidate": true,
+              "lon": 0.0175,
+              "lat": 0.015,
+              "base_capacity": 600.0,
+              "effective_capacity": 600.0,
+              "assigned_pop_est": 452.0,
+              "served_pop_est": 452.0,
+              "overflow_pop_est": 0.0,
+              "utilization_ratio": 0.7533333333333333,
+              "overloaded": false
+            }
+          ]
+        },
+        "compound_penalty": {
+          "additional_access_loss_pop_est": 3944.45,
+          "additional_served_loss_pop_est": 718.1999999999998,
+          "overflow_delta_pop_est": -3226.25,
+          "additional_total_unserved_pop_est": 718.2000000000007,
+          "active_capacity_loss_pop_est": 0.0,
+          "overloaded_facility_delta": -3
+        }
+      },
+      "summary_note": "Deprem molozu (dar sokak kapanmaları) yaya ağını parçaladığı için tekil sıcak hava planında erişilebilir olan nüfusun önemli bölümü serinleme merkezlerine ulaşamaz; kalan merkezlere erişenlerde yığılma sürer."
+    },
+    {
+      "scenario_id": "atlasova_compound_flood_heat",
+      "group": "road_disruption_plus_heat",
+      "title": "Sel (A1 Çok kötü) + Aşırı Sıcak",
+      "subtitle": "Serinleme erişimi ve taşkın alanı tesis kaybı · 10 dk yürüyüş",
+      "single_label": "Yalnız Aşırı Sıcak (bütçe 4 planı)",
+      "compound_label": "Sel A1 Çok kötü + Aşırı Sıcak",
+      "kind": "SCENARIO",
+      "source_kinds": [
+        "SCENARIO",
+        "SYNTHETIC"
+      ],
+      "disabled_facility_names": [
+        "Nehir Ovası Kuzey Okulu (aday)",
+        "Nehir Ovası Güney Merkezi (aday)"
+      ],
+      "result": {
+        "schema_version": "2",
+        "kind": "SCENARIO",
+        "source_kinds": [
+          "SCENARIO",
+          "SYNTHETIC"
+        ],
+        "service_type": "cooling",
+        "network": "walk",
+        "threshold_s": 600.0,
+        "threshold_min": 10.0,
+        "scale_multiplier": 1.0,
+        "closed_segment_count": 10,
+        "slow_segment_count": 0,
+        "disabled_facility_ids": [
+          "ATL-C004",
+          "ATL-C006"
+        ],
+        "single_hazard": {
+          "core_total_pop_est": 33452.0,
+          "accessible_pop_est": 8104.0,
+          "inaccessible_network_pop_est": 25318.0,
+          "unmapped_pop_est": 30.0,
+          "total_defined_capacity": 3800.0,
+          "served_pop_est": 3800.0,
+          "overflow_pop_est": 4304.0,
+          "total_unserved_pop_est": 29622.0,
+          "served_coverage_all_core": 0.11359559966519192,
+          "overflow_share_of_accessible": 0.5310957551826259,
+          "overloaded_facility_count": 6,
+          "total_active_facility_count": 6,
+          "top_bottlenecks": [
+            {
+              "facility_id": "ATL-C006",
+              "name": "Nehir Ovası Güney Merkezi (aday)",
+              "is_added_candidate": true,
+              "lon": 0.0325,
+              "lat": 0.03,
+              "base_capacity": 600.0,
+              "effective_capacity": 600.0,
+              "assigned_pop_est": 1861.0,
+              "served_pop_est": 600.0,
+              "overflow_pop_est": 1261.0,
+              "utilization_ratio": 3.1016666666666666,
+              "overloaded": true
+            },
+            {
+              "facility_id": "ATL-C004",
+              "name": "Nehir Ovası Kuzey Okulu (aday)",
+              "is_added_candidate": true,
+              "lon": 0.0325,
+              "lat": 0.01,
+              "base_capacity": 600.0,
+              "effective_capacity": 600.0,
+              "assigned_pop_est": 1787.0,
+              "served_pop_est": 600.0,
+              "overflow_pop_est": 1187.0,
+              "utilization_ratio": 2.9783333333333335,
+              "overloaded": true
+            },
+            {
+              "facility_id": "ATL-C001",
+              "name": "Eski Merkez Kütüphanesi (aday)",
+              "is_added_candidate": true,
+              "lon": 0.0175,
+              "lat": 0.015,
+              "base_capacity": 600.0,
+              "effective_capacity": 600.0,
+              "assigned_pop_est": 1260.0,
+              "served_pop_est": 600.0,
+              "overflow_pop_est": 660.0,
+              "utilization_ratio": 2.1,
+              "overloaded": true
+            },
+            {
+              "facility_id": "ATL-C002",
+              "name": "Eski Merkez Belediye Salonu (aday)",
+              "is_added_candidate": true,
+              "lon": 0.02,
+              "lat": 0.0225,
+              "base_capacity": 600.0,
+              "effective_capacity": 600.0,
+              "assigned_pop_est": 1241.0,
+              "served_pop_est": 600.0,
+              "overflow_pop_est": 641.0,
+              "utilization_ratio": 2.0683333333333334,
+              "overloaded": true
+            },
+            {
+              "facility_id": "ATL-CE01",
+              "name": "Yeni Yaka Parkı Serinleme Merkezi",
+              "is_added_candidate": false,
+              "lon": 0.005,
+              "lat": 0.0125,
+              "base_capacity": 800.0,
+              "effective_capacity": 800.0,
+              "assigned_pop_est": 1141.0,
+              "served_pop_est": 800.0,
+              "overflow_pop_est": 341.0,
+              "utilization_ratio": 1.42625,
+              "overloaded": true
+            }
+          ]
+        },
+        "compound_hazard": {
+          "core_total_pop_est": 33452.0,
+          "accessible_pop_est": 4456.0,
+          "inaccessible_network_pop_est": 28966.0,
+          "unmapped_pop_est": 30.0,
+          "total_defined_capacity": 2600.0,
+          "served_pop_est": 2600.0,
+          "overflow_pop_est": 1856.0,
+          "total_unserved_pop_est": 30822.0,
+          "served_coverage_all_core": 0.07772330503407868,
+          "overflow_share_of_accessible": 0.41651705565529623,
+          "overloaded_facility_count": 4,
+          "total_active_facility_count": 4,
+          "top_bottlenecks": [
+            {
+              "facility_id": "ATL-C001",
+              "name": "Eski Merkez Kütüphanesi (aday)",
+              "is_added_candidate": true,
+              "lon": 0.0175,
+              "lat": 0.015,
+              "base_capacity": 600.0,
+              "effective_capacity": 600.0,
+              "assigned_pop_est": 1260.0,
+              "served_pop_est": 600.0,
+              "overflow_pop_est": 660.0,
+              "utilization_ratio": 2.1,
+              "overloaded": true
+            },
+            {
+              "facility_id": "ATL-C002",
+              "name": "Eski Merkez Belediye Salonu (aday)",
+              "is_added_candidate": true,
+              "lon": 0.02,
+              "lat": 0.0225,
+              "base_capacity": 600.0,
+              "effective_capacity": 600.0,
+              "assigned_pop_est": 1241.0,
+              "served_pop_est": 600.0,
+              "overflow_pop_est": 641.0,
+              "utilization_ratio": 2.0683333333333334,
+              "overloaded": true
+            },
+            {
+              "facility_id": "ATL-CE01",
+              "name": "Yeni Yaka Parkı Serinleme Merkezi",
+              "is_added_candidate": false,
+              "lon": 0.005,
+              "lat": 0.0125,
+              "base_capacity": 800.0,
+              "effective_capacity": 800.0,
+              "assigned_pop_est": 1141.0,
+              "served_pop_est": 800.0,
+              "overflow_pop_est": 341.0,
+              "utilization_ratio": 1.42625,
+              "overloaded": true
+            },
+            {
+              "facility_id": "ATL-CE02",
+              "name": "Kuzey Sırtı Kültür Evi",
+              "is_added_candidate": false,
+              "lon": 0.01,
+              "lat": 0.04,
+              "base_capacity": 600.0,
+              "effective_capacity": 600.0,
+              "assigned_pop_est": 814.0,
+              "served_pop_est": 600.0,
+              "overflow_pop_est": 214.0,
+              "utilization_ratio": 1.3566666666666667,
+              "overloaded": true
+            }
+          ]
+        },
+        "compound_penalty": {
+          "additional_access_loss_pop_est": 3648.0,
+          "additional_served_loss_pop_est": 1200.0,
+          "overflow_delta_pop_est": -2448.0,
+          "additional_total_unserved_pop_est": 1200.0,
+          "active_capacity_loss_pop_est": 1200.0,
+          "overloaded_facility_delta": -2
+        }
+      },
+      "sensitivity_road_only": {
+        "label": "Duyarlılık: yalnız yol kesintisi (serinleme merkezleri açık varsayımı)",
+        "compound_hazard": {
+          "core_total_pop_est": 33452.0,
+          "accessible_pop_est": 7672.0,
+          "inaccessible_network_pop_est": 25750.0,
+          "unmapped_pop_est": 30.0,
+          "total_defined_capacity": 3800.0,
+          "served_pop_est": 3800.0,
+          "overflow_pop_est": 3872.0,
+          "total_unserved_pop_est": 29622.0,
+          "served_coverage_all_core": 0.11359559966519192,
+          "overflow_share_of_accessible": 0.5046923879040668,
+          "overloaded_facility_count": 6,
+          "total_active_facility_count": 6,
+          "top_bottlenecks": [
+            {
+              "facility_id": "ATL-C004",
+              "name": "Nehir Ovası Kuzey Okulu (aday)",
+              "is_added_candidate": true,
+              "lon": 0.0325,
+              "lat": 0.01,
+              "base_capacity": 600.0,
+              "effective_capacity": 600.0,
+              "assigned_pop_est": 1787.0,
+              "served_pop_est": 600.0,
+              "overflow_pop_est": 1187.0,
+              "utilization_ratio": 2.9783333333333335,
+              "overloaded": true
+            },
+            {
+              "facility_id": "ATL-C006",
+              "name": "Nehir Ovası Güney Merkezi (aday)",
+              "is_added_candidate": true,
+              "lon": 0.0325,
+              "lat": 0.03,
+              "base_capacity": 600.0,
+              "effective_capacity": 600.0,
+              "assigned_pop_est": 1429.0,
+              "served_pop_est": 600.0,
+              "overflow_pop_est": 829.0,
+              "utilization_ratio": 2.381666666666667,
+              "overloaded": true
+            },
+            {
+              "facility_id": "ATL-C001",
+              "name": "Eski Merkez Kütüphanesi (aday)",
+              "is_added_candidate": true,
+              "lon": 0.0175,
+              "lat": 0.015,
+              "base_capacity": 600.0,
+              "effective_capacity": 600.0,
+              "assigned_pop_est": 1260.0,
+              "served_pop_est": 600.0,
+              "overflow_pop_est": 660.0,
+              "utilization_ratio": 2.1,
+              "overloaded": true
+            },
+            {
+              "facility_id": "ATL-C002",
+              "name": "Eski Merkez Belediye Salonu (aday)",
+              "is_added_candidate": true,
+              "lon": 0.02,
+              "lat": 0.0225,
+              "base_capacity": 600.0,
+              "effective_capacity": 600.0,
+              "assigned_pop_est": 1241.0,
+              "served_pop_est": 600.0,
+              "overflow_pop_est": 641.0,
+              "utilization_ratio": 2.0683333333333334,
+              "overloaded": true
+            },
+            {
+              "facility_id": "ATL-CE01",
+              "name": "Yeni Yaka Parkı Serinleme Merkezi",
+              "is_added_candidate": false,
+              "lon": 0.005,
+              "lat": 0.0125,
+              "base_capacity": 800.0,
+              "effective_capacity": 800.0,
+              "assigned_pop_est": 1141.0,
+              "served_pop_est": 800.0,
+              "overflow_pop_est": 341.0,
+              "utilization_ratio": 1.42625,
+              "overloaded": true
+            }
+          ]
+        },
+        "compound_penalty": {
+          "additional_access_loss_pop_est": 432.0,
+          "additional_served_loss_pop_est": 0.0,
+          "overflow_delta_pop_est": -432.0,
+          "additional_total_unserved_pop_est": 0.0,
+          "active_capacity_loss_pop_est": 0.0,
+          "overloaded_facility_delta": 0
+        }
+      },
+      "summary_note": "Taşkın yol kesintisi ile birlikte taşkın alanı içindeki serinleme merkezlerinin senaryo varsayımıyla devre dışı kalması hem aktif serinleme kapasitesini hem de yaya erişimini belirgin biçimde düşürür."
+    },
+    {
+      "scenario_id": "atlasova_compound_flood_hospital",
+      "group": "flood_plus_hospital_capacity",
+      "title": "Sel (A1 Çok kötü) + Hastane Kapasite Aşımı",
+      "subtitle": "Hastane ağı erişimi ve tanımlı kapasite daralması · 10 dk sürüş",
+      "single_label": "Yalnız Sel (kapasitesiz ağ modeli)",
+      "compound_label": "Sel + Tanımlı Hastane Kapasitesi",
+      "kind": "SCENARIO",
+      "source_kinds": [
+        "SCENARIO",
+        "SYNTHETIC"
+      ],
+      "disabled_facility_names": [
+        "Nehir Ovası Sağlık Tesisi"
+      ],
+      "result": {
+        "schema_version": "2",
+        "kind": "SCENARIO",
+        "source_kinds": [
+          "SCENARIO",
+          "SYNTHETIC"
+        ],
+        "service_type": "hospital",
+        "network": "drive",
+        "threshold_s": 600.0,
+        "threshold_min": 10.0,
+        "scale_multiplier": 1.0,
+        "closed_segment_count": 10,
+        "slow_segment_count": 0,
+        "disabled_facility_ids": [
+          "ATL-H003"
+        ],
+        "baseline_no_hazard": {
+          "core_total_pop_est": 33452.0,
+          "accessible_pop_est": 33422.0,
+          "inaccessible_network_pop_est": 0.0,
+          "unmapped_pop_est": 30.0,
+          "total_defined_capacity": 11500.0,
+          "served_pop_est": 11500.0,
+          "overflow_pop_est": 21922.0,
+          "total_unserved_pop_est": 21922.0,
+          "served_coverage_all_core": 0.34377615688150187,
+          "overflow_share_of_accessible": 0.6559152653940519,
+          "overloaded_facility_count": 3,
+          "total_active_facility_count": 3,
+          "top_bottlenecks": [
+            {
+              "facility_id": "ATL-H001",
+              "name": "Atlasova Merkez Hastanesi",
+              "is_added_candidate": false,
+              "lon": 0.0175,
+              "lat": 0.02,
+              "base_capacity": 4000.0,
+              "effective_capacity": 4000.0,
+              "assigned_pop_est": 17179.0,
+              "served_pop_est": 4000.0,
+              "overflow_pop_est": 13179.0,
+              "utilization_ratio": 4.29475,
+              "overloaded": true
+            },
+            {
+              "facility_id": "ATL-H003",
+              "name": "Nehir Ovası Sağlık Tesisi",
+              "is_added_candidate": false,
+              "lon": 0.035,
+              "lat": 0.0325,
+              "base_capacity": 2500.0,
+              "effective_capacity": 2500.0,
+              "assigned_pop_est": 8890.0,
+              "served_pop_est": 2500.0,
+              "overflow_pop_est": 6390.0,
+              "utilization_ratio": 3.556,
+              "overloaded": true
+            },
+            {
+              "facility_id": "ATL-H002",
+              "name": "Yeni Yaka Bölge Hastanesi",
+              "is_added_candidate": false,
+              "lon": 0.005,
+              "lat": 0.03,
+              "base_capacity": 5000.0,
+              "effective_capacity": 5000.0,
+              "assigned_pop_est": 7353.0,
+              "served_pop_est": 5000.0,
+              "overflow_pop_est": 2353.0,
+              "utilization_ratio": 1.4706,
+              "overloaded": true
+            }
+          ]
+        },
+        "single_hazard_uncapacitated": {
+          "core_total_pop_est": 33452.0,
+          "accessible_pop_est": 15004.0,
+          "inaccessible_network_pop_est": 18418.0,
+          "unmapped_pop_est": 30.0,
+          "total_defined_capacity": null,
+          "served_pop_est": 15004.0,
+          "overflow_pop_est": 0.0,
+          "total_unserved_pop_est": 18418.0,
+          "served_coverage_all_core": 0.4485232572043525,
+          "overflow_share_of_accessible": 0.0,
+          "overloaded_facility_count": 0,
+          "total_active_facility_count": 2,
+          "top_bottlenecks": []
+        },
+        "compound_hazard": {
+          "core_total_pop_est": 33452.0,
+          "accessible_pop_est": 15004.0,
+          "inaccessible_network_pop_est": 18418.0,
+          "unmapped_pop_est": 30.0,
+          "total_defined_capacity": 9000.0,
+          "served_pop_est": 9000.0,
+          "overflow_pop_est": 6004.0,
+          "total_unserved_pop_est": 24422.0,
+          "served_coverage_all_core": 0.2690422097333493,
+          "overflow_share_of_accessible": 0.40015995734470805,
+          "overloaded_facility_count": 2,
+          "total_active_facility_count": 2,
+          "top_bottlenecks": [
+            {
+              "facility_id": "ATL-H001",
+              "name": "Atlasova Merkez Hastanesi",
+              "is_added_candidate": false,
+              "lon": 0.0175,
+              "lat": 0.02,
+              "base_capacity": 4000.0,
+              "effective_capacity": 4000.0,
+              "assigned_pop_est": 7651.0,
+              "served_pop_est": 4000.0,
+              "overflow_pop_est": 3651.0,
+              "utilization_ratio": 1.91275,
+              "overloaded": true
+            },
+            {
+              "facility_id": "ATL-H002",
+              "name": "Yeni Yaka Bölge Hastanesi",
+              "is_added_candidate": false,
+              "lon": 0.005,
+              "lat": 0.03,
+              "base_capacity": 5000.0,
+              "effective_capacity": 5000.0,
+              "assigned_pop_est": 7353.0,
+              "served_pop_est": 5000.0,
+              "overflow_pop_est": 2353.0,
+              "utilization_ratio": 1.4706,
+              "overloaded": true
+            }
+          ]
+        },
+        "compound_penalty_vs_single_uncapacitated": {
+          "additional_access_loss_pop_est": 0.0,
+          "additional_served_loss_pop_est": 6004.0,
+          "overflow_delta_pop_est": 6004.0,
+          "additional_total_unserved_pop_est": 6004.0,
+          "active_capacity_loss_pop_est": null,
+          "overloaded_facility_delta": 2
+        },
+        "compound_penalty_vs_baseline_capacity": {
+          "additional_access_loss_pop_est": 18418.0,
+          "additional_served_loss_pop_est": 2500.0,
+          "overflow_delta_pop_est": -15918.0,
+          "additional_total_unserved_pop_est": 2500.0,
+          "active_capacity_loss_pop_est": 2500.0,
+          "overloaded_facility_delta": -1
+        },
+        "post_repair_capacity_stress": {
+          "reopened_segment_ids": [
+            "ATL-S001",
+            "ATL-S002"
+          ],
+          "accessible_gain_pop_est": 10039.0,
+          "served_gain_pop_est": 0.0,
+          "overflow_surge_pop_est": 10039.0,
+          "snapshot": {
+            "core_total_pop_est": 33452.0,
+            "accessible_pop_est": 25043.0,
+            "inaccessible_network_pop_est": 8379.0,
+            "unmapped_pop_est": 30.0,
+            "total_defined_capacity": 9000.0,
+            "served_pop_est": 9000.0,
+            "overflow_pop_est": 16043.0,
+            "total_unserved_pop_est": 24422.0,
+            "served_coverage_all_core": 0.2690422097333493,
+            "overflow_share_of_accessible": 0.6406181368046959,
+            "overloaded_facility_count": 2,
+            "total_active_facility_count": 2,
+            "top_bottlenecks": [
+              {
+                "facility_id": "ATL-H001",
+                "name": "Atlasova Merkez Hastanesi",
+                "is_added_candidate": false,
+                "lon": 0.0175,
+                "lat": 0.02,
+                "base_capacity": 4000.0,
+                "effective_capacity": 4000.0,
+                "assigned_pop_est": 17690.0,
+                "served_pop_est": 4000.0,
+                "overflow_pop_est": 13690.0,
+                "utilization_ratio": 4.4225,
+                "overloaded": true
+              },
+              {
+                "facility_id": "ATL-H002",
+                "name": "Yeni Yaka Bölge Hastanesi",
+                "is_added_candidate": false,
+                "lon": 0.005,
+                "lat": 0.03,
+                "base_capacity": 5000.0,
+                "effective_capacity": 5000.0,
+                "assigned_pop_est": 7353.0,
+                "served_pop_est": 5000.0,
+                "overflow_pop_est": 2353.0,
+                "utilization_ratio": 1.4706,
+                "overloaded": true
+              }
+            ]
+          }
+        }
+      },
+      "summary_note": "Yalnız yol erişimine bakan kapasitesiz sel analizi hastane yığılmasını görmez. Nehir Ovası Sağlık Tesisi devre dışıyken köprüler onarılsa bile (bütçe 4) geri bağlanan nüfus açık iki hastanede kapasite aşımını katlar."
+    }
+  ],
+  "limitations": [
+    "SYNTHETIC · SCENARIO: Tüm nüfus, ağ ve tesis kapasitesi değerleri Atlasova sentetik şehir modelinden gelir; gerçek şehirlere taşınmaz.",
+    "Tesis devre dışı kalma kuralları (taşkın alanı içindeki serinleme merkezleri ve Nehir Ovası Sağlık Tesisi) yapısal hasar modeli değil, açık senaryo varsayımıdır.",
+    "En yakın tesis ataması (nearest-facility) yapılır; taşan talebin ikinci en yakın tesise ikincil yönlendirilmesi modellenmemiştir.",
+    "Deprem + Sıcak bileşik senaryosunda yürüyüş ağına aynı fiziksel segment kapanmaları uygulanır; ısı stresinin yürüme hızını düşürmesi ayrıca varsayılmamıştır."
+  ]
+}

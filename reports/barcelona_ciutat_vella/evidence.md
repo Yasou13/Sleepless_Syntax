@@ -1,5 +1,29 @@
 # Barcelona · Ciutat Vella / El Raval — Kanıt raporu
 
+## B5 bilimsel doğrulama ve final kanıtı
+
+B1–B4 çıktıları 6 bağımsız boyutta denetlendi (kaynak/lisans/SHA-256, CRS/nüfus kütle korunumu, bağımsız ters-Dijkstra erişim ve 60 ana plan doğrulaması, 108 planda baseline adilliği, 17 web export dosyasının B3 uyumu). Tüm denetimler 0 hata ile geçti; ayrıntılı rapor ve gerçek veri destekli sunum metni [B5 final kanıt raporunda](b5_final_evidence.md).
+
+## B4 web güncellemesi
+
+B3 hesapları mevcut sıcak hava paneline ve Gerçek Şehirler önizlemesine bağlandı. Resmî kayıt ve OSM proxy seçenekleri, iki erişim haritası, beş katman, iki hedef ve bütçe/eşik seçimi çalışır. Ayrıntı [B4 raporunda](b4_evidence.md).
+
+## B3 resmî tesis erişimi güncellemesi
+
+155 belediye kaynaklı kayıt ve önceki 73 OSM proxy bazında 5/10/15 dakikada aynı 97 adayla ortak motor çalıştırıldı. Sonuçlar 60 ana plan ve 48 duyarlılık planıdır. [B3 kanıtı](b3_registry_evidence.md), [erişim haritası](b3_access_maps.html), [sonuçlar](b3_registry_results.json), [manifest](b3_analysis_manifest.json). Tarih/saat açıklığı ve kapasite bilinmediğinden senaryo hazırlığı DEGRADED.
+
+## B2 güncellemesi
+
+Resmî tesis varyantı mevcut v2 şehir paketi üzerinden üretildi. 155 resmî tesis ve 97 ortak aday aktif B2 paketindedir. 73 OSM proxy mevcut tesis karşılaştırma paketinde yer alır. [B2 kanıtı](b2_evidence.md), [QC](b2_qc.json), [manifest](b2_data_manifest.json), [üç rollü tesis katmanı](b2_facilities.geojson).
+
+## B1 güncellemesi — 19 Aralık 2026
+
+Generalitat'ın resmî kayıtlarında belediye kaynaklı sığınaklar ve belediyenin tesis detayları
+doğrulandı. B2 için 53 çekirdek + 102 tampon kayıt [ayrı GeoJSON girdisinde](../../data/inputs/barcelona_ciutat_vella/b1_official_facilities.geojson)
+hazırdır. Doğrudan Open Data BCN dağıtımı HTTP 403, resmî tesis B1 hazırlığı PARTIAL / DEGRADED.
+[B1 kanıtı](b1_evidence.md), [manifest](b1_data_manifest.json) ve [QC](b1_shelter_qc.json).
+Alttaki B-1–U-4 kayıtları önceki OSM proxy paketinin kanıtlarıdır.
+
 ## Durum
 
 | Aşama | Durum | Kanıt |
