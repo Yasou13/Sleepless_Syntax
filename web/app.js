@@ -5,7 +5,7 @@ const DATA = "public/data";
 const nf = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 0 });
 const nf1 = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 1 });
 const pct = new Intl.NumberFormat("tr-TR", { style: "percent", maximumFractionDigits: 1 });
-const STATUS_TEXT = { READY: "✓ hazır", DEGRADED: "⚠ kısıtlı", MISSING: "✕ veri yok" };
+const STATUS_TEXT = { READY: "✓ hazır", DEGRADED: "⚠ kısıtlı", MISSING: "✕ veri yok", SOURCE_ONLY: "Kaynak kartı" };
 const MODULE_TEXT = { city: "Şehir verisi", flood: "Sel", earthquake: "Deprem", heat: "Sıcak hava", drought: "Kuraklık ve su",
   greening: "Ağaçlandırma ve gölgelendirme" };
 const METHOD_TEXT = { greedy: "Greedy (bizim yöntem)", random: "Rastgele (10 seed ort.)", cheapest: "En ucuz önce", exhaustive: "Tam arama" };
@@ -279,8 +279,9 @@ function renderHeroGuide() {
       const d = $(".basis-card") || $(".how-panel");
       if (d) { d.open = true; if (d.scrollIntoView) d.scrollIntoView({ behavior: "smooth", block: "nearest" }); }
     }},
-    { id: 5, title: "5 · Gerçek pilota geç", desc: "València 2024 seli (retrospektif gerçek veri)", run: async () => {
-      if (hasValencia) { state.sel.case = "cems_emsr773_aoi03_gra_v2_medium"; state.sel.budget = 5; state.sel.threshold = 30; location.hash = "#sel"; await selectCity("valencia_south", { preserveSelection: true }); }
+    { id: 5, title: "5 · Gerçek şehir kanıtı", desc: "Gerçek şehirlerde aynı akışın kanıt kartlarını ve València/Manisa koşularını aç", run: async () => {
+      location.hash = "#kanit";
+      await route();
     }},
   ];
   host.innerHTML = `<div class="hero-inner">
@@ -288,6 +289,7 @@ function renderHeroGuide() {
       <p class="hero-lead"><strong>Ne hesaplıyoruz?</strong> Afet senaryolarında hastane, su ve serinleme erişiminin nerede değiştiğini görün; aynı bütçeyle müdahaleleri karşılaştırın.</p>
       <div style="display:flex;gap:.4rem;flex-wrap:wrap">
         ${hasAtlasova ? `<button type="button" class="btn" id="guide-try">Atlasova'da dene</button>` : ""}
+        <a href="#kanit" class="btn secondary">Gerçek şehirlerden kanıt</a>
         <button type="button" class="btn secondary" id="guide-close" aria-label="Rehberi kapat">Rehberi kapat</button>
       </div>
     </div>
@@ -819,7 +821,79 @@ async function pageSources(main) {
     <p class="small muted">Koşu kimliği: ${esc(c.run_id || c.generated_at)} · Dosyalar: ${c.files.map(esc).join(", ")}</p>`;
 }
 
-const PAGES = { genel: pageOverview, sel: pageFlood, deprem: pageEarthquake, sicak: pageHeat, kuraklik: pageDrought, eylem: pageAction, kaynaklar: pageSources };
+const LEVEL_LABEL = { run_available: "Etkileşimli koşu hazır", series_backtest: "Zaman serisi sınaması", source_card: "Kaynak / girdi kartı" };
+async function pageEvidence(main, token = state.routeSeq) {
+  const idx = await getJSON("evidence/index.json");
+  if (token !== state.routeSeq) return;
+  const cards = await Promise.all((idx.cities || []).map(c => getJSON(c.file)));
+  if (token !== state.routeSeq) return;
+  const renderCard = c => {
+    const modBadge = `${esc(MODULE_TEXT[c.evaluated_module] || c.evaluated_module)}: ${badge(c.module_status)}`;
+    const metricsHtml = c.result_or_gap.metrics?.length
+      ? `<div class="grid">${c.result_or_gap.metrics.map(m => card(m.label, m.value, m.note)).join("")}</div>` : "";
+    const tbl = c.result_or_gap.table;
+    const tblHtml = tbl ? table(tbl.headers, tbl.rows.map(r => r.map(esc))) : "";
+    const gaps = c.result_or_gap.missing_for_next_step?.length
+      ? `<p class="small"><strong>Sonraki hesap için gereken veri:</strong></p><ul class="tight small">${c.result_or_gap.missing_for_next_step.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "";
+    const unv = c.result_or_gap.unverified_notes?.length
+      ? `<p class="warn small">${c.result_or_gap.unverified_notes.map(esc).join(" · ")}</p>` : "";
+    const srcHtml = `<ul class="tight small">${c.sources.map(s => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a> <span class="badge ${s.kind === "SYNTHETIC" ? "SYNTHETIC" : ""}">${esc(s.kind)}</span> ${s.verified ? "✓ doğrulandı" : "⚠ erişim kısıtlı"}${s.license ? ` · ${esc(s.license)}` : ""}${s.sha256 ? ` · <code>${esc(s.sha256.slice(0, 10))}…</code>` : ""}${s.status_note ? ` — ${esc(s.status_note)}` : ""}</li>`).join("")}</ul>`;
+    const atlUrl = `?city=atlasova${c.atlasova_link.case_id ? `&case=${encodeURIComponent(c.atlasova_link.case_id)}` : ""}#${c.atlasova_link.tab}`;
+    const appBtn = c.app_link
+      ? `<button type="button" class="btn" data-open-city="${esc(c.app_link.city_id)}" data-open-tab="${esc(c.app_link.tab)}" data-open-case="${esc(c.app_link.case_id || "")}">${esc(c.app_link.label)}</button>` : "";
+    const actBtn = c.app_link
+      ? `<button type="button" class="btn secondary" data-open-city="${esc(c.app_link.city_id)}" data-open-tab="eylem" data-open-case="${esc(c.app_link.case_id || "")}">Eylem planı</button>` : "";
+    return `<article class="ev-card ${esc(c.evidence_level)}" data-ev-level="${esc(c.evidence_level)}">
+      <div class="ev-head">
+        <div><h3>${esc(c.name)}</h3><div class="small muted">${esc(c.hazard_label || c.hazard)} · ${esc(LEVEL_LABEL[c.evidence_level] || c.evidence_level)}</div></div>
+        <div class="small">${modBadge}</div>
+      </div>
+      ${kindsLine(c.source_kinds)}
+      <div class="ev-sec"><div class="ev-sec-title">1 · Soru</div><div>${esc(c.question)}</div></div>
+      <div class="ev-sec"><div class="ev-sec-title">2 · Yerel veri ve tarihi</div>
+        <div>${esc(c.local_data.summary)}</div>
+        <div class="small muted">Dönem: ${esc(c.local_data.period)} · Çözünürlük: ${esc(c.local_data.resolution)}</div>
+      </div>
+      <div class="ev-sec"><div class="ev-sec-title">3 · Atlasova ile bağı</div>
+        <div>${esc(c.atlasova_link.relation)}</div>
+      </div>
+      <div class="ev-sec"><div class="ev-sec-title">4 · Sonuç veya eksik girdi</div>
+        <div>${esc(c.result_or_gap.summary)}</div>
+        ${metricsHtml}${tblHtml}${gaps}${unv}
+        <p class="small muted"><strong>İddia sınırı:</strong> ${esc(c.result_or_gap.claim_limit)}</p>
+      </div>
+      <div class="ev-sec"><div class="ev-sec-title">5 · Kaynaklar</div>${srcHtml}</div>
+      <div class="ev-actions">${appBtn}${actBtn}<a href="${atlUrl}" class="btn secondary" data-open-city="atlasova" data-open-tab="${esc(c.atlasova_link.tab)}" data-open-case="${esc(c.atlasova_link.case_id || "")}">Atlasova karşılığını aç</a></div>
+    </article>`;
+  };
+  main.innerHTML = `<h2>Gerçek şehirlerden kanıt</h2>
+    <p class="small muted">Her kart aynı sırayı izler: <strong>soru · yerel veri ve tarihi · Atlasova ile bağı · sonuç veya eksik girdi · kaynak</strong>. READY / DEGRADED / MISSING yalnız değerlendirilen modül için kullanılır; eksik verili şehirlerde sahte hesap sonucu gösterilmez.</p>
+    <div class="variant-bar" role="group" aria-label="Kanıt düzeyi filtresi">
+      <button type="button" class="pill active" data-ev-filter="all">Tümü (${cards.length})</button>
+      <button type="button" class="pill" data-ev-filter="run_available">Etkileşimli koşu (${cards.filter(c => c.evidence_level === "run_available").length})</button>
+      <button type="button" class="pill" data-ev-filter="series_backtest">Seri sınaması (${cards.filter(c => c.evidence_level === "series_backtest").length})</button>
+      <button type="button" class="pill" data-ev-filter="source_card">Kaynak kartı (${cards.filter(c => c.evidence_level === "source_card").length})</button>
+    </div>
+    <div class="ev-grid">${cards.map(renderCard).join("")}</div>`;
+  for (const btn of $$("[data-ev-filter]", main)) {
+    btn.addEventListener("click", () => {
+      const f = btn.getAttribute("data-ev-filter");
+      for (const b of $$("[data-ev-filter]", main)) b.classList.toggle("active", b === btn);
+      for (const el of $$("[data-ev-level]", main)) el.hidden = f !== "all" && el.getAttribute("data-ev-level") !== f;
+    });
+  }
+  for (const el of $$("[data-open-city]", main)) {
+    el.addEventListener("click", async ev => {
+      ev.preventDefault();
+      const cid = el.getAttribute("data-open-city"), tab = el.getAttribute("data-open-tab") || "genel", cs = el.getAttribute("data-open-case") || null;
+      state.sel.case = cs; state.sel.budget = null; state.sel.threshold = null; state.sel.focus = null;
+      location.hash = `#${tab}`;
+      await selectCity(cid, { preserveSelection: true });
+    });
+  }
+}
+
+const PAGES = { genel: pageOverview, sel: pageFlood, deprem: pageEarthquake, sicak: pageHeat, kuraklik: pageDrought, eylem: pageAction, kanit: pageEvidence, kaynaklar: pageSources };
 
 async function route() {
   const token = ++state.routeSeq;

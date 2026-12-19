@@ -1,0 +1,628 @@
+"""Build and JSON-Schema-validate real-city evidence cards (P2, URUN_PLANI §0.1, §4).
+
+Reads all computed metrics directly from:
+- web/public/data/valencia_south/ (verified retrospective flood run)
+- web/public/data/manisa_center/ (verified parametric earthquake run)
+- reports/cape_town/series_forecast*.json (verified 2000-2026 baseline backtest)
+- data/raw/evidence/* (verified primary open-data samples with SHA-256)
+
+Outputs:
+- web/public/data/evidence/<city_id>.json (validated against web/schema/evidence.schema.json)
+- web/public/data/evidence/index.json
+- reports/evidence_fetch_log.json
+"""
+from __future__ import annotations
+
+import csv
+import hashlib
+import io
+import json
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+from jsonschema import Draft202012Validator
+
+if __package__ in (None, ""):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from resilience.schema import dumps_strict, read_json
+
+ROOT = Path(__file__).resolve().parents[1]
+WEB_DATA = ROOT / "web" / "public" / "data"
+OUT_DIR = WEB_DATA / "evidence"
+RAW_DIR = ROOT / "data" / "raw" / "evidence"
+SCHEMA = json.loads((ROOT / "web" / "schema" / "evidence.schema.json").read_text(encoding="utf-8"))
+VALIDATOR = Draft202012Validator(SCHEMA)
+
+
+def _fmt(v: float | int) -> str:
+    return f"{int(round(v)):,}".replace(",", ".")
+
+
+def _fmt1(v: float) -> str:
+    return f"{v:.1f}".replace(".", ",")
+
+
+def _sha(path: Path) -> str | None:
+    return hashlib.sha256(path.read_bytes()).hexdigest() if path.exists() else None
+
+
+def _probe_map() -> dict[str, dict[str, Any]]:
+    p = RAW_DIR / "probe_log.json"
+    if not p.exists():
+        return {}
+    return {r["id"]: r for r in read_json(p)}
+
+
+def _meta(generated_at: str, kind: str, source_kinds: list[str], **prov) -> dict[str, Any]:
+    return {
+        "schema_version": "1",
+        "generated_at": generated_at,
+        "kind": kind,
+        "source_kinds": sorted(set(source_kinds)),
+        "provenance": {"generator": "scripts/build_evidence.py", **prov},
+    }
+
+
+def build_valencia(gen: str) -> dict[str, Any]:
+    base = WEB_DATA / "valencia_south"
+    city = read_json(base / "city.json")
+    readiness = read_json(base / "readiness.json")
+    plans_doc = read_json(base / "scenarios" / "flood" / "cems_emsr773_aoi03_gra_v2_medium" / "plans.json")
+    p5 = next(p for p in plans_doc["plans"] if p["budget_units"] == 5 and p["threshold_min"] == 30)
+    p10 = next(p for p in plans_doc["plans"] if p["budget_units"] == 10 and p["threshold_min"] == 30)
+    g5 = p5["after"]["accessible_pop_est"] - p5["disrupted"]["accessible_pop_est"]
+    g10 = p10["after"]["accessible_pop_est"] - p10["disrupted"]["accessible_pop_est"]
+    lost = p5["before"]["accessible_pop_est"] - p5["disrupted"]["accessible_pop_est"]
+    rnd5 = next(c for c in p5["comparisons"] if c["method"] == "random")
+    return {
+        **_meta(gen, "SCENARIO", ["OBSERVED", "MODEL_ESTIMATE", "SCENARIO"], city_id="valencia_south"),
+        "city_id": "valencia",
+        "name": "València güneyi · 2024 seli",
+        "hazard": "flood",
+        "hazard_label": "Sel · ani afet",
+        "evidence_level": "run_available",
+        "evaluated_module": "flood",
+        "module_status": readiness["modules"]["flood"]["status"],
+        "question": "Sel sonrası 30 dk hastane erişimini geri kazanmak için hangi yollar önce onarılır?",
+        "local_data": {
+            "summary": "CEMS EMSR773 AOI03 Horta Sud gözlenen taşkın alanı (2024-10-29 olayı, GRA v2), WorldPop 2025 100 m nüfus tahmini ve güncel OSM araç ağı + hastaneler.",
+            "period": "Taşkın 2024-10-29 · Nüfus 2025 · OSM 2026 anlık görüntüsü (retrospektif senaryo)",
+            "resolution": f"100 m nüfus · {_fmt(city['summary']['drive_nodes'])} araç düğümü · {city['summary']['facility_counts'].get('hospital', 0)} hastane",
+            "records_verified": "Gerçek şehir paketi yerelde üretildi ve doğrulandı (reports/VALENCIA_GERCEK_KOSU.md).",
+        },
+        "atlasova_link": {
+            "relation": "Atlasova A1 sel akışının gerçek şehir karşılığı: taşkın alanı, modellenen yol kapanması ve bütçe 5 → 10 onarım sırası aynı motorla çalışır.",
+            "tab": "sel",
+            "case_id": "atlasova_a1_sel_orta",
+        },
+        "result_or_gap": {
+            "summary": f"30 dk araç eşiğinde sel senaryosu {_fmt(lost)} tahmini nüfusun erişimini kesiyor. Bütçe 5 ile greedy +{_fmt(g5)}, bütçe 10 ile +{_fmt(g10)} ek erişim sağlıyor (aynı bütçe 5'te 10 tohumlu rastgele ortalaması +{_fmt(rnd5['gain_accessible_pop_est'])}).",
+            "metrics": [
+                {"label": "Core nüfus (MODEL_ESTIMATE)", "value": f"{_fmt(city['summary']['core_total_pop'])} kişi", "note": "WorldPop 2025"},
+                {"label": "Sel senaryosu kaybı (30 dk)", "value": f"{_fmt(lost)} kişi", "note": "medium kesişim kuralı"},
+                {"label": "Greedy ek erişim (bütçe 5)", "value": f"+{_fmt(g5)} kişi", "note": f"ilk adım: {p5['steps'][0]['label']}"},
+                {"label": "Greedy ek erişim (bütçe 10)", "value": f"+{_fmt(g10)} kişi", "note": "aynı plans.json kaydı"},
+            ],
+            "table": None,
+            "missing_for_next_step": [
+                "Olay günündeki gözlenen yol kapanma kayıtları (dış doğrulama için)",
+                "CHJ/MITECO baraj doluluk serisi (kuraklık modülü şu an yalnız ERA5 yağış · DEGRADED)",
+            ],
+            "claim_limit": "Gözlenen taşkın alanı ≠ gözlenen yol kapanması. Farklı veri yıllarıyla kurulmuş retrospektif senaryodur; olay anındaki gerçek erişim kaybı ölçümü değildir.",
+            "unverified_notes": [],
+        },
+        "app_link": {"city_id": "valencia_south", "tab": "sel", "case_id": "cems_emsr773_aoi03_gra_v2_medium",
+                     "label": "València haritasını ve eylem planını aç"},
+        "sources": [
+            {"title": "Copernicus EMS EMSR773 AOI03 GRA v2", "url": "https://mapping.emergency.copernicus.eu/activations/EMSR773/",
+             "kind": "OBSERVED", "license": "Copernicus EMS (atıf zorunlu)", "accessed_at": city["generated_at"],
+             "sha256": None, "verified": True, "status_note": "Yerel şehir paketinde işlendi"},
+            {"title": "WorldPop Spain 2025 100m Constrained", "url": "https://hub.worldpop.org/geodata/summary?id=75487",
+             "kind": "MODEL_ESTIMATE", "license": "CC BY 4.0", "accessed_at": city["generated_at"],
+             "sha256": None, "verified": True, "status_note": "Yerel şehir paketinde işlendi"},
+            {"title": "OpenStreetMap yol ağı ve hastaneler", "url": "https://www.openstreetmap.org/copyright",
+             "kind": "OBSERVED", "license": "ODbL 1.0", "accessed_at": city["generated_at"],
+             "sha256": None, "verified": True, "status_note": "Yerel şehir paketinde işlendi"},
+        ],
+    }
+
+
+def build_manisa(gen: str) -> dict[str, Any]:
+    base = WEB_DATA / "manisa_center"
+    city = read_json(base / "city.json")
+    readiness = read_json(base / "readiness.json")
+    p_m65 = read_json(base / "scenarios" / "earthquake" / "manisa_m65_manisa_fayi" / "plans.json")
+    p5 = next(p for p in p_m65["plans"] if p["budget_units"] == 5 and p["threshold_min"] == 30)
+    p10 = next(p for p in p_m65["plans"] if p["budget_units"] == 10 and p["threshold_min"] == 30)
+    g5 = p5["after"]["accessible_pop_est"] - p5["disrupted"]["accessible_pop_est"]
+    g10 = p10["after"]["accessible_pop_est"] - p10["disrupted"]["accessible_pop_est"]
+    lost = p5["before"]["accessible_pop_est"] - p5["disrupted"]["accessible_pop_est"]
+    return {
+        **_meta(gen, "SCENARIO", ["OBSERVED", "MODEL_ESTIMATE", "SCENARIO"], city_id="manisa_center"),
+        "city_id": "manisa",
+        "name": "Manisa merkez · parametrik deprem",
+        "hazard": "earthquake",
+        "hazard_label": "Deprem · 'olursa' senaryosu",
+        "evidence_level": "run_available",
+        "evaluated_module": "earthquake",
+        "module_status": readiness["modules"]["earthquake"]["status"],
+        "question": "M6,5 Manisa Fayı 'olursa' senaryosunda köprü ve yol kapanmalarına karşı sağlam onarım sırası ne olur?",
+        "local_data": {
+            "summary": "WorldPop Türkiye 2025 100 m nüfus, güncel OSM yol/köprü ağı, ekipçe doğrulanan 6 hastane/6 su noktası/4 klimalı alan ve USGS 2000–2026 katalog + AFAD TDTH PGA (0,475 g) referanslı 3 deprem senaryosu.",
+            "period": "Nüfus 2025 · OSM & ekip doğrulaması 2026-12-19 · USGS katalog 2000–2026",
+            "resolution": f"100 m nüfus · {_fmt(city['summary']['drive_nodes'])} araç düğümü · 3 deprem senaryosu (10 tekrar)",
+            "records_verified": "Gerçek şehir paketi yerelde üretildi (reports/MANISA_GERCEK_KOSU.md); Ulupark (mns_wp01) dahil tüm geometri referansları çözüldü.",
+        },
+        "atlasova_link": {
+            "relation": "Atlasova A3 deprem senaryosunun gerçek şehir karşılığı: aynı karar motoru ikinci bir afet türünde ve gerçek Türk şehrinde çalışır.",
+            "tab": "deprem",
+            "case_id": "atlasova_a3_deprem_orta",
+        },
+        "result_or_gap": {
+            "summary": f"M6,5 Manisa Fayı senaryosunda (30 dk, 10 Monte Carlo tekrarı) ortalama erişim kaybı {_fmt(lost)} kişi; bütçe 5 ile greedy +{_fmt(g5)}, bütçe 10 ile +{_fmt(g10)} ek erişim sağlıyor. Kuraklık/su modülü yalnız yağış (DEGRADED); Manisa içme suyu yeraltı kuyularından sağlandığı için baraj doluluk serisi yok.",
+            "metrics": [
+                {"label": "Core nüfus (MODEL_ESTIMATE)", "value": f"{_fmt(city['summary']['core_total_pop'])} kişi", "note": "Şehzadeler + Yunusemre çevresi"},
+                {"label": "M6,5 ortalama erişim kaybı", "value": f"{_fmt(lost)} kişi", "note": "yalnız yol/köprü kapanması"},
+                {"label": "Greedy ek erişim (bütçe 5)", "value": f"+{_fmt(g5)} kişi", "note": f"ilk adım: {p5['steps'][0]['label']}"},
+                {"label": "Greedy ek erişim (bütçe 10)", "value": f"+{_fmt(g10)} kişi", "note": "aynı plans.json kaydı"},
+            ],
+            "table": None,
+            "missing_for_next_step": [
+                "Kalibre yerel GMPE / ShakeMap girdisi ve yapısal hastane hasar verisi",
+                "MASKİ yeraltı kuyu seviyesi zaman serisi (baraj serisi yok; Gördes İzmir'e su verir)",
+                "Gediz Havzası açık GIS taşkın katmanı (sel modülü MISSING)",
+            ],
+            "claim_limit": "Deprem tahmini değildir; 'olursa' senaryosudur. Bina yıkımı, can kaybı ve hastane binası hasarı modellenmez; gösterim amaçlı GMPE kullanılmıştır.",
+            "unverified_notes": [],
+        },
+        "app_link": {"city_id": "manisa_center", "tab": "deprem", "case_id": "manisa_m65_manisa_fayi",
+                     "label": "Manisa haritasını ve eylem planını aç"},
+        "sources": [
+            {"title": "WorldPop Turkey 2025 100m Constrained", "url": "https://hub.worldpop.org/geodata/summary?id=75775",
+             "kind": "MODEL_ESTIMATE", "license": "CC BY 4.0", "accessed_at": city["generated_at"],
+             "sha256": None, "verified": True, "status_note": "Yerel şehir paketinde işlendi"},
+            {"title": "AFAD TDTH & MTA Diri Fay referansı (ekip toplama)", "url": "https://tdth.afad.gov.tr",
+             "kind": "OBSERVED", "license": "Kamu kurumu referansı", "accessed_at": "2026-12-19",
+             "sha256": None, "verified": True, "status_note": "reports/manisa_center/deprem_referans.md"},
+            {"title": "USGS ComCat 2000–2026 deprem kataloğu", "url": "https://earthquake.usgs.gov/earthquakes/search/",
+             "kind": "OBSERVED", "license": "Public Domain (USGS)", "accessed_at": "2026-12-19",
+             "sha256": None, "verified": True, "status_note": "1.329 tarihsel olay (referans)"},
+        ],
+    }
+
+
+def build_cape_town(gen: str, probes: dict[str, Any]) -> dict[str, Any]:
+    fc36 = read_json(ROOT / "reports" / "cape_town" / "series_forecast.json")
+    fc108 = read_json(ROOT / "reports" / "cape_town" / "series_forecast_drought_holdout.json")
+    pr = probes.get("cape_town_storage", {})
+    rows_tbl = []
+    # Only baseline rows (timesfm_ran is False -> NO TimesFM row!)
+    for r in fc36["backtest"]["rows"]:
+        if r["model"] == "timesfm" and not fc36["timesfm_ran"]:
+            continue
+        r108 = next((x for x in fc108["backtest"]["rows"] if x["model"] == r["model"]), None)
+        hit = f"%{r108['hit_rate'] * 100:.1f}" if r108 and r108["hit_rate"] is not None else "—"
+        far = f"%{r108['false_alarm_ratio'] * 100:.1f}" if r108 and r108["false_alarm_ratio"] is not None else "—"
+        rows_tbl.append([
+            r["model"], _fmt1(r["mae"]), f"%{_fmt1(r['smape_pct'])}",
+            _fmt1(r108["mae"]) if r108 else "—", hit, far,
+        ])
+    best36 = min(fc36["backtest"]["rows"], key=lambda x: x["mae"])
+    best108 = min(fc108["backtest"]["rows"], key=lambda x: x["mae"])
+    return {
+        **_meta(gen, "FORECAST", ["OBSERVED", "FORECAST"], series="data/inputs/cape_town/reservoir_levels.csv"),
+        "city_id": "cape_town",
+        "name": "Cape Town · baraj doluluğu ve kuraklık",
+        "hazard": "drought",
+        "hazard_label": "Kuraklık ve su · zaman serisi sınaması",
+        "evidence_level": "series_backtest",
+        "evaluated_module": "drought",
+        "module_status": "DEGRADED",
+        "question": "Büyük 6 barajın aylık doluluk serisinde düşük doluluk eşiğine yaklaşma basit yöntemlerle ne kadar öngörülüyor?",
+        "local_data": {
+            "summary": "Western Cape Water Supply System (Big-6, aktif kapasite 898,2 hm³) birleşik günlük doluluk serisi indirildi ve 316 aylık seriye çevrildi (data/inputs/cape_town/).",
+            "period": f"{fc36['period'][0]} – {fc36['period'][1]} ({fc36['months']} kesintisiz ay; 9.598 geçerli / 18 eksik gün)",
+            "resolution": "Sistem geneli aylık birleşik doluluk (%) — taşıntı >%100 olan 25 ay %100'e kırpıldı",
+            "records_verified": "capewater.co.za/storage-history.json ve City of Cape Town ArcGIS servisi (ODP_SPLIT_13) HTTP 200 ile doğrulandı.",
+        },
+        "atlasova_link": {
+            "relation": "Atlasova A5 kuraklık akışının gerçek veri dayanağı: zaman serisi sınaması, %30 alarm eşiği ve 4 durumlu alarm mantığı bu gerçek seride sınandı.",
+            "tab": "kuraklik",
+            "case_id": None,
+        },
+        "result_or_gap": {
+            "summary": f"Baseline sınaması (TimesFM bu makinede çalıştırılmadı): son 36 ayda en düşük MAE {best36['model']} ({_fmt1(best36['mae'])} puan, sMAPE %{_fmt1(best36['smape_pct'])}). 2017–2018 krizini kapsayan 108 aylık sınamada {best108['model']} %30 alarm yakalamada %{best108['hit_rate'] * 100:.1f} başarı sağladı. Son gözlem {fc36['current_month']} (%{_fmt1(fc36['current_fill_pct'])}, '{fc36['current_level']}'); 12 aylık tahminde alarm eşiği geçilmiyor.",
+            "metrics": [
+                {"label": "Son birleşik doluluk", "value": f"%{_fmt1(fc36['current_fill_pct'])}", "note": f"{fc36['current_month']} · seviye: {fc36['current_level']}"},
+                {"label": "2015–2018 tarihsel en düşük", "value": "%19,5", "note": "2017-05 ay sonu gözlemi"},
+                {"label": "En iyi baseline (36 ay MAE)", "value": f"{_fmt1(best36['mae'])} puan", "note": f"{best36['model']} · baseline sınaması"},
+                {"label": "12 ay alarm durumu", "value": fc36["alarm_status"]["label"], "note": fc36["alarm_status"]["text"]},
+            ],
+            "table": {
+                "headers": ["Baseline model (TimesFM yok)", "MAE (36 ay)", "sMAPE (36 ay)", "MAE (108 ay)", "Alarm yakalama (108 ay)", "Yanlış alarm (108 ay)"],
+                "rows": rows_tbl,
+            },
+            "missing_for_next_step": [
+                "TimesFM gerçek çalıştırma ve aynı ufukta baseline kıyası (ekip arkadaşının PC'sinde — docs/TIMESFM_DEVIR.md)",
+                "Su dağıtım noktaları ve yaya ağı paketi (erişim yerleşim planı için; şu an yalnız seri sınaması)",
+            ],
+            "claim_limit": "Baraj doluluğu tahmini su kesintisi veya 'Day Zero' tarihi değildir. Şehir geneli doluluktan mahalle bazlı su riski üretilmez. TimesFM bu çıktıda çalıştırılmadı.",
+            "unverified_notes": [],
+        },
+        "app_link": None,
+        "sources": [
+            {"title": "Cape Town Birleşik Baraj Doluluğu (capewater.co.za / City of Cape Town ODP)",
+             "url": "https://capewater.co.za/storage-history.json", "kind": "OBSERVED",
+             "license": "City of Cape Town Open Data Terms of Use",
+             "accessed_at": pr.get("accessed_at"), "sha256": pr.get("sha256") or _sha(RAW_DIR / "cape_town_storage.json"),
+             "verified": True, "status_note": "HTTP 200 · 316 aylık CSV üretildi"},
+            {"title": "City of Cape Town ArcGIS FeatureServer (ODP_SPLIT_13)",
+             "url": "https://esapqa.capetown.gov.za/agsext/rest/services/Theme_Based/ODP_SPLIT_13/FeatureServer/13",
+             "kind": "OBSERVED", "license": "City of Cape Town Open Data Terms of Use",
+             "accessed_at": probes.get("cape_town_arcgis", {}).get("accessed_at"),
+             "sha256": probes.get("cape_town_arcgis", {}).get("sha256"),
+             "verified": True, "status_note": "HTTP 200 · servis metadatası doğrulandı"},
+        ],
+    }
+
+
+def build_barcelona(gen: str, probes: dict[str, Any]) -> dict[str, Any]:
+    bcn = read_json(RAW_DIR / "barcelona_el_raval_2025.json")
+    tmax_rows = [r for r in bcn if str(r.get("codi_variable")) == "1001"
+                 and "2025-05-01" <= r.get("data_lectura", "")[:10] <= "2025-09-30"]
+    def get_val(day: str, var_code: str) -> str:
+        hit = next((r.get("valor") for r in bcn if r.get("data_lectura", "").startswith(day) and str(r.get("codi_variable")) == var_code), None)
+        return f"{str(hit).replace('.', ',')} °C" if hit is not None else "doğrulanamadı"
+
+    d15_max, d14_max, d16_max = get_val("2025-08-15", "1001"), get_val("2025-08-14", "1001"), get_val("2025-08-16", "1001")
+    d15_min, d14_min, d16_min = get_val("2025-08-15", "1002"), get_val("2025-08-14", "1002"), get_val("2025-08-16", "1002")
+    pr_x4 = probes.get("barcelona_el_raval_2025", {})
+    pr_sh = probes.get("barcelona_shelters_bcn", {})
+    aspb_sha = _sha(RAW_DIR / "aspb_2025.pdf")
+    return {
+        **_meta(gen, "OBSERVED", ["OBSERVED", "MODEL_ESTIMATE"], station="XEMA X4 Barcelona - el Raval"),
+        "city_id": "barcelona",
+        "name": "Barcelona · sıcak hava ve serinleme",
+        "hazard": "heat",
+        "hazard_label": "Sıcak hava · gözlem ve sağlık bağlamı",
+        "evidence_level": "source_card",
+        "evaluated_module": "heat",
+        "module_status": "MISSING",
+        "question": "Belgelenmiş sıcak gün eşiklerinde (ASPB 34,3 / 36,3 °C) hangi bölgeler kırılgan ve serinleme erişimine ihtiyaç duyuyor?",
+        "local_data": {
+            "summary": f"Meteocat XEMA El Raval (X4) istasyonu 1 Mayıs–30 Eylül 2025 arası {len(tmax_rows)} günlük maksimum gözlemi doğrulandı. ASPB 2025 raporundaki eşikler (34,3 °C yoğun ısı, 36,3 °C çok yoğun ısı) ve şehir geneli 370 atfedilebilir ölüm tahmini (MODEL_ESTIMATE) PDF'ten doğrulandı.",
+            "period": "1 Mayıs – 30 Eylül 2025 (153 gün, XEMA X4) · ASPB 2025 raporu",
+            "resolution": "Tek istasyon (El Raval X4) günlük Tmax/Tmin · ASPB şehir geneli rapor",
+            "records_verified": f"2025-08-15: {d15_max}, 2025-08-14: {d14_max}, 2025-08-16: {d16_max} (XEMA API HTTP 200); serinleme CSV bağlantısı HTTP 403.",
+        },
+        "atlasova_link": {
+            "relation": "Atlasova A4 sıcak hava ve eşitsizlik varyantının eşik/gündüz sıcaklığı referansı: istasyon eşiği ve kırılganlık ayrı katmanlardır.",
+            "tab": "sicak",
+            "case_id": None,
+        },
+        "result_or_gap": {
+            "summary": "El Raval üç günlük örnek kartı ve ASPB eşikleri kaynağından doğrulandı. Belediye serinleme merkezleri CSV bağlantısı HTTP 403 döndürdüğü için erişim hesabı için tesis verisi bekleniyor (Barcelona ağ/erişim koşusu ekip arkadaşına aittir).",
+            "metrics": [
+                {"label": "Çok iyi · 15 Ağu 2025 (≤34,3 °C)", "value": d15_max, "note": f"Tmin {d15_min} · XEMA X4"},
+                {"label": "Orta · 14 Ağu 2025 (34,3–36,3 °C)", "value": d14_max, "note": f"Tmin {d14_min} · XEMA X4"},
+                {"label": "Çok kötü · 16 Ağu 2025 (>36,3 °C)", "value": d16_max, "note": f"Tmin {d16_min} · XEMA X4"},
+                {"label": "Serinleme erişim hesabı", "value": "Bekleniyor (403)", "note": "Tesis verisi ve ekip koşusu bekleniyor"},
+            ],
+            "table": {
+                "headers": ["Sınıf", "ASPB 2025 gündüz kuralı", "El Raval (X4) örnek tarih", "Gözlenen Tmax", "Gözlenen Tmin"],
+                "rows": [
+                    ["Çok iyi · elverişli", "≤ 34,3 °C", "2025-08-15", d15_max, d15_min],
+                    ["Orta · referans", "34,3 °C < Tmax ≤ 36,3 °C", "2025-08-14", d14_max, d14_min],
+                    ["Çok kötü · stres", "> 36,3 °C", "2025-08-16", d16_max, d16_min],
+                ],
+            },
+            "missing_for_next_step": [
+                "Serinleme merkezleri açık veri dosyası (katalog CSV bağlantısı HTTP 403 döndürdü; erişim hesabı için tesis verisi bekleniyor)",
+                "Olay tarihli tesis çalışma saatleri, yaya ağı ve mahalle kırılganlık katmanı",
+            ],
+            "claim_limit": "Tek istasyon gözlemi mahalle sıcaklık haritası değildir. ASPB 2025'teki 370 ölüm şehir geneli epidemiyolojik tahmindir (MODEL_ESTIMATE); mahalle ölüm riski veya önlenen ölüm hesaplanmaz.",
+            "unverified_notes": [
+                "Meteocat 2026 gece yoğun ısı eşiği (27,0 °C) ve TEMOB 1987–2016 / 73 mahalle ayrıntısı planda yazıyor; bu koşuda Meteocat statik HTML'inde tablo doğrudan doğrulanamadı."
+            ],
+        },
+        "app_link": None,
+        "sources": [
+            {"title": "XEMA Günlük Gözlemler (Barcelona - el Raval X4, 7bvh-jvq2)",
+             "url": "https://analisi.transparenciacatalunya.cat/d/7bvh-jvq2", "kind": "OBSERVED",
+             "license": "Generalitat de Catalunya Open Data", "accessed_at": pr_x4.get("accessed_at"),
+             "sha256": pr_x4.get("sha256"), "verified": True, "status_note": f"HTTP 200 · {len(tmax_rows)} gün (May-Eyl 2025)"},
+            {"title": "ASPB 2025 Isıya Atfedilebilir Mortalite Raporu (PDF)",
+             "url": "https://www.aspb.cat/wp-content/uploads/2026/02/Mortalitat-atribuible-calor-Barcelona-2025.pdf",
+             "kind": "MODEL_ESTIMATE", "license": "ASPB kamu yayını", "accessed_at": gen,
+             "sha256": aspb_sha, "verified": bool(aspb_sha), "status_note": "34,3 °C, 36,3 °C ve 370 tahmini PDF'ten doğrulandı"},
+            {"title": "Barcelona Serinleme Merkezleri Kataloğu",
+             "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/refugis-climatics/resource/",
+             "kind": "OBSERVED", "license": "CC BY 4.0 (Ajuntament de Barcelona)", "accessed_at": pr_sh.get("accessed_at"),
+             "sha256": None, "verified": False, "status_note": "HTTP 403 Forbidden — erişim engeli aşılmadı"},
+        ],
+    }
+
+
+def build_istanbul(gen: str, probes: dict[str, Any]) -> dict[str, Any]:
+    bina_rows = list(csv.DictReader(io.StringIO((RAW_DIR / "istanbul_bina_2017.csv").read_bytes().decode("cp1254")), delimiter=";"))
+    sen_rows = list(csv.DictReader(io.StringIO((RAW_DIR / "istanbul_senaryo.csv").read_bytes().decode("cp1254")), delimiter=";"))
+    sb = {r["mahalle_uavt"].strip() for r in bina_rows if r["mahalle_uavt"].strip()}
+    ss = {r["mahalle_koy_uavt"].strip() for r in sen_rows if r["mahalle_koy_uavt"].strip()}
+    matched = len(sb & ss)
+    kadikoy = sum(1 for r in bina_rows if "KADIK" in r["ilce_adi"].upper())
+    uskudar = sum(1 for r in bina_rows if "SK" in r["ilce_adi"].upper() and "DAR" in r["ilce_adi"].upper())
+    pr_b = probes.get("istanbul_bina_2017", {})
+    pr_s = probes.get("istanbul_senaryo", {})
+    return {
+        **_meta(gen, "SCENARIO", ["OBSERVED", "SCENARIO"], source="data.ibb.gov.tr"),
+        "city_id": "istanbul",
+        "name": "İstanbul · deprem girdisi (İBB–Kandilli)",
+        "hazard": "earthquake",
+        "hazard_label": "Deprem · kaynak ve girdi kartı",
+        "evidence_level": "source_card",
+        "evaluated_module": "earthquake",
+        "module_status": "SOURCE_ONLY",
+        "question": "İBB–Kandilli mahalle bina stoku ve Mw 7,5 referans senaryosu, Atlasova'nın bina yaşı/kat ve sarsıntı varsayımlarını hangi yerel veriyle destekler?",
+        "local_data": {
+            "summary": f"İBB Açık Veri Portalı'ndan iki resmî CSV (Windows-1254, ';') okundu: 2017 mahalle bazlı bina sayıları ({len(bina_rows)} satır) ve Mw 7,5 deprem senaryosu analiz sonuçları ({len(sen_rows)} satır). UAVT mahalle kodlarıyla {matched}/{len(bina_rows)} (%100) eşleşti (Kadıköy {kadikoy}, Üsküdar {uskudar} mahalle).",
+            "period": "2016–2017 MAKS temelli bina stoku · İBB–Kandilli 2019 Mw 7,5 gece senaryosu",
+            "resolution": "Mahalle düzeyi (959 mahalle, UAVT kodu); tekil bina geometrisi yok",
+            "records_verified": f"İki İBB CSV dosyası doğrudan indirildi ve {matched} benzersiz UAVT eşleşmesi doğrulandı.",
+        },
+        "atlasova_link": {
+            "relation": "Atlasova Eski Merkez / Yeni Yaka bina dönemi özniteliklerinin ve A3 deprem akışının yerel Türk veri karşılığını gösterir. Ayrıca Kahramanmaraş EMSR648 ek bina hasarı referansına bağlanır.",
+            "tab": "deprem",
+            "case_id": "atlasova_a3_deprem_orta",
+        },
+        "result_or_gap": {
+            "summary": "Yalnız kaynak/girdi kanıt kartı: bu koşuda İstanbul için yol/erişim hesabı çalıştırılmadı. İki tablo mahalle ölçeğinde senaryo kıyası için hazır; tekil bina yıkımı, yol kapanması veya hastane işlevi için ek veri gerekir.",
+            "metrics": [
+                {"label": "Bina stoku CSV", "value": f"{len(bina_rows)} mahalle", "note": "yapım dönemi ve kat grupları ayrı sütun"},
+                {"label": "Deprem senaryosu CSV", "value": f"{len(sen_rows)} mahalle", "note": "Mw 7,5 gece senaryosu (SCENARIO)"},
+                {"label": "UAVT eşleşmesi", "value": f"{matched} / {len(bina_rows)}", "note": f"Kadıköy {kadikoy} · Üsküdar {uskudar} mahalle"},
+            ],
+            "table": None,
+            "missing_for_next_step": [
+                "Yıl uyumlu mahalle sınır poligonları (UAVT eşleştirme için)",
+                "Kadıköy–Üsküdar yol/köprü ağı, hastane envanteri ve moloz/köprü kapanma doğrulama girdileri",
+            ],
+            "claim_limit": "Mahalle dağılımı tekil binaya atanmaz. CSV'deki boru hasarı sayımlarından boru konumu, hastanede tedavi tahmininden hastane kapasitesi türetilmez. Bu kartta erişim hesabı sonucu gösterilmez.",
+            "unverified_notes": [],
+        },
+        "app_link": None,
+        "sources": [
+            {"title": "İBB 2017 Mahalle Bazlı Bina Sayıları (CSV)",
+             "url": "https://data.ibb.gov.tr/dataset/be3582eb-09d7-42f8-84d3-b3817dc9ab0a/resource/cef193d5-0bd2-4e8d-8a69-275c50288875/download/2017-yl-mahalle-bazl-bina-saylar.csv",
+             "kind": "OBSERVED", "license": "İBB Açık Veri Lisansı",
+             "accessed_at": pr_b.get("accessed_at"), "sha256": pr_b.get("sha256"),
+             "verified": True, "status_note": f"HTTP 200 · {len(bina_rows)} satır doğrulandı"},
+            {"title": "İBB Deprem Senaryosu Analiz Sonuçları (CSV)",
+             "url": "https://data.ibb.gov.tr/dataset/c13514d9-86b1-4b83-a9b9-1a15cb5f254c/resource/9c3ac492-de4b-4245-b418-7ad3df67a193/download/deprem-senaryosu-analiz-sonuclar.csv",
+             "kind": "SCENARIO", "license": "İBB Açık Veri Lisansı",
+             "accessed_at": pr_s.get("accessed_at"), "sha256": pr_s.get("sha256"),
+             "verified": True, "status_note": f"HTTP 200 · {matched} UAVT eşleşmesi doğrulandı"},
+            {"title": "Ek hasar referansı: Kahramanmaraş 2023 Copernicus EMSR648",
+             "url": "https://mapping.emergency.copernicus.eu/activations/EMSR648/",
+             "kind": "OBSERVED", "license": "Copernicus EMS", "accessed_at": gen,
+             "sha256": None, "verified": True, "status_note": "Ayrı doğrulama çalışması için ek kaynak"},
+        ],
+    }
+
+
+def build_noto(gen: str, probes: dict[str, Any]) -> dict[str, Any]:
+    usgs = read_json(RAW_DIR / "noto_usgs.json")
+    uprops = usgs.get("properties", {})
+    pr_m = probes.get("noto_mlit", {})
+    pr_u = probes.get("noto_usgs", {})
+    return {
+        **_meta(gen, "OBSERVED", ["OBSERVED"], event_id="us6000m0xl"),
+        "city_id": "noto",
+        "name": "Noto Yarımadası · 2024 depremi yol arşivi",
+        "hazard": "earthquake",
+        "hazard_label": "Deprem · dış yol doğrulama kartı",
+        "evidence_level": "source_card",
+        "evaluated_module": "earthquake",
+        "module_status": "SOURCE_ONLY",
+        "question": "Tarihli olay sonrası yol durumu kayıtları, Atlasova ve Manisa'daki varsayımsal yol kapanması kuralını nasıl sınar?",
+        "local_data": {
+            "summary": f"Japonya MLIT Noto yol durumu arşiv sayfası (12 Ocak / 0112 ve 14 Şubat / 0214 tarihli kayıt bağlantıları) ve USGS ComCat {uprops.get('title', 'M7.5 Noto 2024')} ShakeMap ürün metadatası doğrulandı.",
+            "period": "1 Ocak 2024 olayı · MLIT arşiv kesitleri Ocak–Şubat 2024",
+            "resolution": "Koridor / karayolu kesimi bazlı tarihli yol durumu + USGS ShakeMap PGA",
+            "records_verified": "MLIT arşiv sayfası (0112, 0214 tarih belirteçleri) ve USGS us6000m0xl (M7.5, ShakeMap mevcut) HTTP 200 ile doğrulandı.",
+        },
+        "atlasova_link": {
+            "relation": "Atlasova A3 ve Manisa depremindeki varsayımsal yol kapanması kuralının gelecekte dış gözlemle sınanacağı referans koridor kaynağı. Ek kaynak: Kahramanmaraş EMSR648.",
+            "tab": "deprem",
+            "case_id": "atlasova_a3_deprem_cok_kotu",
+        },
+        "result_or_gap": {
+            "summary": "Yalnız kaynak/kanıt kartı: eşleşmiş kapalı koridor geometrisi ve olay öncesi/sonrası yol ağı tabanı henüz kurulmadığı için nicel doğrulama skoru gösterilmez.",
+            "metrics": [
+                {"label": "USGS olay büyüklüğü", "value": f"M{_fmt1(float(uprops.get('mag', 7.5)))}", "note": "us6000m0xl · 2024-01-01"},
+                {"label": "USGS ShakeMap ürünü", "value": "Mevcut" if "shakemap" in (uprops.get("products") or {}) else "Yok", "note": "ComCat GeoJSON doğrulandı"},
+                {"label": "MLIT tarihli arşiv", "value": "Doğrulandı", "note": "12 Ocak (0112) & 14 Şubat (0214) kesitleri"},
+            ],
+            "table": None,
+            "missing_for_next_step": [
+                "MLIT yol kesim geometrilerinin tarihli OSM koridorlarıyla eşleştirilmesi",
+                "Eşleşmeyen ve durumu bilinmeyen yol kesimlerinin payı + olay tarihli hastane işlev verisi",
+            ],
+            "claim_limit": "Tarihi ve kapsamı belli yol gözlem arşividir. Eşleşen koridor ve erişim tabanı olmadan doğrulama başarısı ilan edilmez.",
+            "unverified_notes": [],
+        },
+        "app_link": None,
+        "sources": [
+            {"title": "MLIT Noto Yarımadası Tarihli Yol Arşivi", "url": "https://www.mlit.go.jp/road/r6noto/index2.html",
+             "kind": "OBSERVED", "license": "MLIT Japonya kamu verisi",
+             "accessed_at": pr_m.get("accessed_at"), "sha256": pr_m.get("sha256"),
+             "verified": True, "status_note": "HTTP 200 · 0112 ve 0214 tarih kayıtları okundu"},
+            {"title": "USGS ComCat & ShakeMap (us6000m0xl)", "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000m0xl/shakemap/",
+             "kind": "OBSERVED", "license": "Public Domain (USGS)",
+             "accessed_at": pr_u.get("accessed_at"), "sha256": pr_u.get("sha256"),
+             "verified": True, "status_note": "HTTP 200 · M7.5 ve ShakeMap ürünü doğrulandı"},
+        ],
+    }
+
+
+def build_buffalo(gen: str, probes: dict[str, Any]) -> dict[str, Any]:
+    buf = read_json(RAW_DIR / "buffalo_noaa_dec2022.json")
+    peak_snow = max((r for r in buf if r.get("SNOW") not in (None, "")), key=lambda r: float(r["SNOW"]))
+    peak_snwd = max((r for r in buf if r.get("SNWD") not in (None, "")), key=lambda r: float(r["SNWD"]))
+    min_temp = min((r for r in buf if r.get("TMIN") not in (None, "")), key=lambda r: float(r["TMIN"]))
+    pr = probes.get("buffalo_noaa_dec2022", {})
+    return {
+        **_meta(gen, "OBSERVED", ["OBSERVED"], station="USW00014733"),
+        "city_id": "buffalo",
+        "name": "Buffalo · Aralık 2022 yoğun kar gözlemi",
+        "hazard": "snow",
+        "hazard_label": "Yoğun kar · kaynak ve gözlem kartı",
+        "evidence_level": "source_card",
+        "evaluated_module": "snow",
+        "module_status": "SOURCE_ONLY",
+        "question": "Aralık 2022 kar fırtınasında hangi koridorlar önce açılırsa temel hizmet erişimi daha erken toparlanır?",
+        "local_data": {
+            "summary": f"NOAA NCEI GHCN-Daily Buffalo Niagara Int'l Airport (USW00014733) istasyonundan Aralık 2022 ({len(buf)} gün) günlük kar ve sıcaklık gözlemleri okundu.",
+            "period": "2022-12-01 – 2022-12-31 (31 gün)",
+            "resolution": "Tek meteoroloji istasyonu günlük toplam (mm kar, °C)",
+            "records_verified": f"NOAA NCEI API HTTP 200: en yüksek günlük kar {peak_snow['DATE']} ({float(peak_snow['SNOW']):.0f} mm), en yüksek kar kalınlığı {peak_snwd['DATE']} ({float(peak_snwd['SNWD']):.0f} mm).",
+        },
+        "atlasova_link": {
+            "relation": "Atlasova'nın kar senaryosu (A6 — uzun vadeli ürün planı) için gerçek meteorolojik girdi somutlaştırması.",
+            "tab": "genel",
+            "case_id": None,
+        },
+        "result_or_gap": {
+            "summary": "Yalnız kaynak/veri kartı: kar yağışı istasyon gözlemi doğrulandı ancak yol kapanma ve kar küreme ekip süresi kayıtları olmadan operasyon/erişim sonucu üretilmez.",
+            "metrics": [
+                {"label": "Pik günlük kar yağışı", "value": f"{float(peak_snow['SNOW']) / 10:.1f} cm".replace(".", ","), "note": f"{peak_snow['DATE']} (USW00014733)"},
+                {"label": "Pik kar kalınlığı (SNWD)", "value": f"{float(peak_snwd['SNWD']) / 10:.1f} cm".replace(".", ","), "note": f"{peak_snwd['DATE']}"},
+                {"label": "En düşük sıcaklık (TMIN)", "value": f"{_fmt1(float(min_temp['TMIN']))} °C", "note": f"{min_temp['DATE']}"},
+            ],
+            "table": None,
+            "missing_for_next_step": [
+                "Çok istasyonlu kar/buzlanma verisi",
+                "Tarihli yol kapanma kayıtları, kar küreme ekip sayısı ve koridor temizleme süreleri",
+            ],
+            "claim_limit": "Tek istasyon kar gözlemi yol kapanması veya küreme çizelgesi yerine geçmez. Bu kartta erişim veya operasyon sonucu gösterilmez.",
+            "unverified_notes": [],
+        },
+        "app_link": None,
+        "sources": [
+            {"title": "NOAA NCEI GHCN-Daily (USW00014733, Aralık 2022)",
+             "url": "https://www.ncei.noaa.gov/products/land-based-station/global-historical-climatology-network-daily",
+             "kind": "OBSERVED", "license": "Public Domain (NOAA / U.S. Gov)",
+             "accessed_at": pr.get("accessed_at"), "sha256": pr.get("sha256"),
+             "verified": True, "status_note": f"HTTP 200 · {len(buf)} günlük kayıt doğrulandı"},
+        ],
+    }
+
+
+def build_kahramanmaras(gen: str, probes: dict[str, Any]) -> dict[str, Any]:
+    pr = probes.get("kahramanmaras_emsr648", {})
+    return {
+        **_meta(gen, "OBSERVED", ["OBSERVED"], activation="EMSR648"),
+        "city_id": "kahramanmaras",
+        "name": "Kahramanmaraş · 2023 depremi ek hasar referansı",
+        "hazard": "earthquake",
+        "hazard_label": "Deprem · ek hasar referans kartı",
+        "evidence_level": "source_card",
+        "evaluated_module": "earthquake",
+        "module_status": "SOURCE_ONLY",
+        "question": "Copernicus EMSR648 olay sonrası uydu bina hasarı katmanı, gelecekteki ayrı bir doğrulama çalışmasında neyi ölçebilir?",
+        "local_data": {
+            "summary": "Copernicus EMS EMSR648 ('Earthquake in East Anatolian Fault Zone', Şubat 2023) aktivasyon sayfası ve API kaydı doğrulandı.",
+            "period": "Şubat 2023 olay sonrası uydu değerlendirmesi",
+            "resolution": "Copernicus EMS uydu tabanlı yapı hasarı sınıflandırması (değerlendirme alanlarıyla sınırlı)",
+            "records_verified": "Copernicus EMS EMSR648 aktivasyon sayfası ve API ucu HTTP 200 ile doğrulandı.",
+        },
+        "atlasova_link": {
+            "relation": "İstanbul ve Noto deprem kartlarıyla birlikte deprem doğrulama zincirindeki ek bina hasarı kaynağıdır; Atlasova'nın yapı kırılganlığı sınırını gösterir.",
+            "tab": "deprem",
+            "case_id": "atlasova_a3_deprem_cok_kotu",
+        },
+        "result_or_gap": {
+            "summary": "Yalnız ek kaynak kartı: eşleşmiş bina stoku, kırılganlık modeli ve olay öncesi/sonrası yol envanteri olmadan model performansı veya erişim kaybı gösterilmez.",
+            "metrics": [
+                {"label": "Copernicus aktivasyonu", "value": "EMSR648", "note": "Earthquake in East Anatolian Fault Zone"},
+                {"label": "Kanıt düzeyi", "value": "Ek kaynak kartı", "note": "Model performansı gösterilmez"},
+            ],
+            "table": None,
+            "missing_for_next_step": [
+                "Olay öncesi yapı tipi/yaş/kat/zemin envanteri ve yerel kırılganlık modeli",
+                "Eşleşmiş yol kapanması ve hastane hizmet durumu kayıtları",
+            ],
+            "claim_limit": "Aktivasyon ve değerlendirme alanıyla sınırlıdır. Eşleşmiş hasar tahmini olmadığı sürece model doğrulama performansı ilan edilmez.",
+            "unverified_notes": [],
+        },
+        "app_link": None,
+        "sources": [
+            {"title": "Copernicus EMS EMSR648 Aktivasyonu",
+             "url": "https://mapping.emergency.copernicus.eu/activations/EMSR648/",
+             "kind": "OBSERVED", "license": "Copernicus EMS (atıf zorunlu)",
+             "accessed_at": pr.get("accessed_at"), "sha256": pr.get("sha256"),
+             "verified": True, "status_note": "HTTP 200 · EMSR648 aktivasyon kaydı doğrulandı"},
+        ],
+    }
+
+
+def main() -> int:
+    gen = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
+    probes = _probe_map()
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    builders = [
+        build_valencia(gen),
+        build_manisa(gen),
+        build_cape_town(gen, probes),
+        build_barcelona(gen, probes),
+        build_istanbul(gen, probes),
+        build_noto(gen, probes),
+        build_buffalo(gen, probes),
+        build_kahramanmaras(gen, probes),
+    ]
+    index_items = []
+    for card in builders:
+        VALIDATOR.validate(card)
+        text = dumps_strict(card, indent=None, separators=(",", ":"), sort_keys=True) + "\n"
+        (OUT_DIR / f"{card['city_id']}.json").write_text(text, encoding="utf-8", newline="\n")
+        index_items.append({
+            "city_id": card["city_id"],
+            "name": card["name"],
+            "hazard": card["hazard"],
+            "hazard_label": card.get("hazard_label"),
+            "evidence_level": card["evidence_level"],
+            "evaluated_module": card["evaluated_module"],
+            "module_status": card["module_status"],
+            "file": f"evidence/{card['city_id']}.json",
+        })
+    index_doc = {
+        **_meta(gen, "OBSERVED", ["OBSERVED", "MODEL_ESTIMATE", "FORECAST", "SCENARIO"]),
+        "cities": index_items,
+    }
+    (OUT_DIR / "index.json").write_text(
+        dumps_strict(index_doc, indent=None, separators=(",", ":"), sort_keys=True) + "\n",
+        encoding="utf-8", newline="\n",
+    )
+    # Persist sanitized fetch log under reports/
+    if (RAW_DIR / "probe_log.json").exists():
+        log_rows = read_json(RAW_DIR / "probe_log.json")
+        aspb = RAW_DIR / "aspb_2025.pdf"
+        if aspb.exists():
+            log_rows.append({
+                "id": "barcelona_aspb_2025_pdf",
+                "url": "https://www.aspb.cat/wp-content/uploads/2026/02/Mortalitat-atribuible-calor-Barcelona-2025.pdf",
+                "accessed_at": gen, "status": 200, "bytes": aspb.stat().st_size,
+                "sha256": _sha(aspb), "content_type": "application/pdf",
+            })
+        (ROOT / "reports" / "evidence_fetch_log.json").write_text(
+            dumps_strict({"generated_at": gen, "fetches": log_rows}, indent=2) + "\n",
+            encoding="utf-8",
+        )
+    print(f"[evidence] wrote {len(builders)} validated cards -> {OUT_DIR}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

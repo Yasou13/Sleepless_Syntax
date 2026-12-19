@@ -1,0 +1,102 @@
+{
+  "generated_at": "2026-12-19T09:37:33+00:00",
+  "fetches": [
+    {
+      "id": "cape_town_storage",
+      "url": "https://capewater.co.za/storage-history.json",
+      "accessed_at": "2026-12-19T09:32:58.824892+00:00",
+      "status": 200,
+      "bytes": 59512,
+      "sha256": "a5b3713860a2409c390377dfdc44c4f33d8f0cfe5c1337718a40b1e4b935cef2",
+      "content_type": "application/json"
+    },
+    {
+      "id": "cape_town_arcgis",
+      "url": "https://esapqa.capetown.gov.za/agsext/rest/services/Theme_Based/ODP_SPLIT_13/FeatureServer/13?f=json",
+      "accessed_at": "2026-12-19T09:32:59.913021+00:00",
+      "status": 200,
+      "bytes": 13694,
+      "sha256": "2e1dba5d3fe07ccebfddc785ecc1e9d26624aee8b232b16a8b32c8f545c4def5",
+      "content_type": "application/json; charset=UTF-8"
+    },
+    {
+      "id": "barcelona_el_raval_2025",
+      "url": "https://analisi.transparenciacatalunya.cat/resource/7bvh-jvq2.json?codi_estacio=X4&$where=data_lectura>='2025-05-01T00:00:00'&$limit=5000",
+      "accessed_at": "2026-12-19T09:33:04.943881+00:00",
+      "status": 200,
+      "bytes": 1307736,
+      "sha256": "5db1ca1ba284ca25a65ae8e2a681c3effffaae546bd728f5f0de87151066fe07",
+      "content_type": "application/json;charset=utf-8"
+    },
+    {
+      "id": "barcelona_shelters_bcn",
+      "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/refugis-climatics/resource/",
+      "accessed_at": "2026-12-19T09:33:06.548791+00:00",
+      "status": "failed",
+      "error": "HTTP Error 403: Forbidden"
+    },
+    {
+      "id": "istanbul_bina_2017",
+      "url": "https://data.ibb.gov.tr/dataset/be3582eb-09d7-42f8-84d3-b3817dc9ab0a/resource/cef193d5-0bd2-4e8d-8a69-275c50288875/download/2017-yl-mahalle-bazl-bina-saylar.csv",
+      "accessed_at": "2026-12-19T09:33:06.859398+00:00",
+      "status": 200,
+      "bytes": 45235,
+      "sha256": "05f4a57bc578923673e8b91014727fe99b1f431b060d66d2c2c1461d5c72d7a7",
+      "content_type": "text/csv"
+    },
+    {
+      "id": "istanbul_senaryo",
+      "url": "https://data.ibb.gov.tr/dataset/c13514d9-86b1-4b83-a9b9-1a15cb5f254c/resource/9c3ac492-de4b-4245-b418-7ad3df67a193/download/deprem-senaryosu-analiz-sonuclar.csv",
+      "accessed_at": "2026-12-19T09:33:07.782189+00:00",
+      "status": 200,
+      "bytes": 56017,
+      "sha256": "0270f552c3c5eb12f59726172ca68a548cd00a5a604a05aa0a6d0b920e0df495",
+      "content_type": "text/csv"
+    },
+    {
+      "id": "noto_mlit",
+      "url": "https://www.mlit.go.jp/road/r6noto/index2.html",
+      "accessed_at": "2026-12-19T09:33:08.620253+00:00",
+      "status": 200,
+      "bytes": 17757,
+      "sha256": "01dc95801a56c4e08bcb2559bd0b703aa087f4a7ded3616ff4bb344dd1b4d463",
+      "content_type": "text/html"
+    },
+    {
+      "id": "noto_usgs",
+      "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?eventid=us6000m0xl&format=geojson",
+      "accessed_at": "2026-12-19T09:33:09.604703+00:00",
+      "status": 200,
+      "bytes": 74099,
+      "sha256": "084c466c48ed70be2dd9f83f152d1073c7b9f2a35b5bf43da777847c476b92bc",
+      "content_type": "application/json; charset=utf-8"
+    },
+    {
+      "id": "buffalo_noaa_dec2022",
+      "url": "https://www.ncei.noaa.gov/access/services/data/v1?dataset=daily-summaries&stations=USW00014733&startDate=2022-12-01&endDate=2022-12-31&format=json&units=metric",
+      "accessed_at": "2026-12-19T09:33:10.404553+00:00",
+      "status": 200,
+      "bytes": 9260,
+      "sha256": "d72b96778a212035206f4b764db9346c750013a40bc4113f630f5c1ad72907d1",
+      "content_type": "application/json;charset=utf-8"
+    },
+    {
+      "id": "kahramanmaras_emsr648",
+      "url": "https://mapping.emergency.copernicus.eu/activations/EMSR648/",
+      "accessed_at": "2026-12-19T09:33:11.369737+00:00",
+      "status": 200,
+      "bytes": 87248,
+      "sha256": "1831add5637721d8b6fcf962bd8cd38d9b8c823d00e8f1287ec85b884bc213ec",
+      "content_type": "text/html; charset=utf-8"
+    },
+    {
+      "id": "barcelona_aspb_2025_pdf",
+      "url": "https://www.aspb.cat/wp-content/uploads/2026/02/Mortalitat-atribuible-calor-Barcelona-2025.pdf",
+      "accessed_at": "2026-12-19T09:37:33+00:00",
+      "status": 200,
+      "bytes": 4685956,
+      "sha256": "6c447613dce5874fd193212bb3f5def8a67c387bf82ad75a2eb949c93ddf16ab",
+      "content_type": "application/pdf"
+    }
+  ]
+}

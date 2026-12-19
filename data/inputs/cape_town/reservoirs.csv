@@ -1,0 +1,2 @@
+reservoir_id,name,lon,lat,capacity_hm3,serves_city,source
+CT_WCWSS_BIG6,Western Cape Water Supply System (Big 6 combined),19.15,-33.95,898.221,true,City of Cape Town Open Data Portal via capewater.co.za/storage-history.json (2026-12-19)

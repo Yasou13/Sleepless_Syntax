@@ -1,0 +1,479 @@
+{
+  "schema_version": "1",
+  "generated_at": "2026-12-19T09:35:16+00:00",
+  "kind": "FORECAST",
+  "source_kinds": [
+    "FORECAST",
+    "OBSERVED"
+  ],
+  "series_type": "reservoir",
+  "series_file": "data/inputs/cape_town/reservoir_levels.csv",
+  "reservoirs_file": "data/inputs/cape_town/reservoirs.csv",
+  "period": [
+    "2000-01",
+    "2026-04"
+  ],
+  "months": 316,
+  "total_capacity_hm3": 898.221,
+  "units": "% of capacity (capacity-weighted mean)",
+  "current_fill_pct": 47.92,
+  "current_month": "2026-04",
+  "current_level": "dikkat",
+  "alarm_levels": [
+    {
+      "level": "dikkat",
+      "below_pct": 50.0
+    },
+    {
+      "level": "alarm",
+      "below_pct": 30.0
+    },
+    {
+      "level": "acil",
+      "below_pct": 15.0
+    }
+  ],
+  "alarm_levels_note": "Seviyeler kullanıcı parametresidir; resmî eşik değildir.",
+  "alarm_status": {
+    "status": "not_crossed_in_horizon",
+    "level": "alarm",
+    "threshold_pct": 30.0,
+    "month": null,
+    "months": null,
+    "label": "Ufukta eşik geçilmedi",
+    "text": "Hesaplandı: 12 aylık tahmin ufkunda 'alarm' (%30) eşiği geçilmiyor"
+  },
+  "time_to_levels": {
+    "dikkat": {
+      "pessimistic": {
+        "months": 1,
+        "month": "2026-05"
+      },
+      "median": {
+        "months": 1,
+        "month": "2026-05"
+      },
+      "optimistic": null,
+      "threshold_pct": 50.0,
+      "horizon_months": 12,
+      "status": "already_exceeded",
+      "status_text": "Eşik zaten aşıldı (güncel doluluk %47.9 < %50; 2026-04)"
+    },
+    "alarm": {
+      "pessimistic": null,
+      "median": null,
+      "optimistic": null,
+      "threshold_pct": 30.0,
+      "horizon_months": 12,
+      "status": "not_crossed_in_horizon",
+      "status_text": "Hesaplandı: 12 aylık tahmin ufkunda %30 eşiği geçilmiyor"
+    },
+    "acil": {
+      "pessimistic": null,
+      "median": null,
+      "optimistic": null,
+      "threshold_pct": 15.0,
+      "horizon_months": 12,
+      "status": "not_crossed_in_horizon",
+      "status_text": "Hesaplandı: 12 aylık tahmin ufkunda %15 eşiği geçilmiyor"
+    }
+  },
+  "timesfm_ran": false,
+  "backtest_horizon_months": 3,
+  "holdout_months": 108,
+  "backtest": {
+    "kind": "FORECAST",
+    "rows": [
+      {
+        "model": "climatology",
+        "model_version": "1",
+        "origins": 106,
+        "holdout": 108,
+        "horizon": 3,
+        "freq": "M",
+        "mae": 14.2309,
+        "smape_pct": 22.5694,
+        "threshold": 30.0,
+        "events": 21,
+        "hit_rate": 0.0,
+        "false_alarm_ratio": null
+      },
+      {
+        "model": "seasonal_naive",
+        "model_version": "1",
+        "origins": 106,
+        "holdout": 108,
+        "horizon": 3,
+        "freq": "M",
+        "mae": 13.7032,
+        "smape_pct": 23.4399,
+        "threshold": 30.0,
+        "events": 21,
+        "hit_rate": 0.4286,
+        "false_alarm_ratio": 0.7
+      },
+      {
+        "model": "persistence_seasonal",
+        "model_version": "1",
+        "origins": 106,
+        "holdout": 108,
+        "horizon": 3,
+        "freq": "M",
+        "mae": 4.8672,
+        "smape_pct": 8.7527,
+        "threshold": 30.0,
+        "events": 21,
+        "hit_rate": 0.7619,
+        "false_alarm_ratio": 0.1579
+      },
+      {
+        "model": "holt_winters_damped",
+        "model_version": "1",
+        "origins": 106,
+        "holdout": 108,
+        "horizon": 3,
+        "freq": "M",
+        "mae": 5.1729,
+        "smape_pct": 8.9252,
+        "threshold": 30.0,
+        "events": 21,
+        "hit_rate": 0.7619,
+        "false_alarm_ratio": 0.1579
+      }
+    ],
+    "unavailable": [],
+    "best_by_mae": "persistence_seasonal",
+    "verdict": "TimesFM bu ortamda çalıştırılmadı; tablo yalnız baseline yöntemleri içerir.",
+    "settings": {
+      "holdout": 108,
+      "horizon": 3,
+      "threshold": 30.0
+    }
+  },
+  "forecast": {
+    "kind": "FORECAST",
+    "model": "persistence_seasonal",
+    "model_version": "1",
+    "timesfm_ran": false,
+    "freq": "M",
+    "horizon": 12,
+    "history_start": "2000-01-01",
+    "history_end": "2026-04-01",
+    "history_length": 316,
+    "dates": [
+      "2026-05",
+      "2026-06",
+      "2026-07",
+      "2026-08",
+      "2026-09",
+      "2026-10",
+      "2026-11",
+      "2026-12",
+      "2027-01",
+      "2027-02",
+      "2027-03",
+      "2027-04"
+    ],
+    "point": [
+      49.6677,
+      61.0812,
+      72.8858,
+      81.0981,
+      83.7412,
+      83.0031,
+      79.6269,
+      72.6581,
+      64.5804,
+      57.4177,
+      50.9681,
+      47.8173
+    ],
+    "quantiles": {
+      "0.1": [
+        44.18,
+        49.53,
+        54.83,
+        66.535,
+        67.615,
+        67.715,
+        62.5,
+        55.845,
+        47.655,
+        39.765,
+        35.355,
+        31.355
+      ],
+      "0.5": [
+        48.945,
+        60.06,
+        75.655,
+        81.475,
+        82.955,
+        82.72,
+        80.65,
+        74.535,
+        66.175,
+        58.2,
+        50.77,
+        45.75
+      ],
+      "0.9": [
+        55.665,
+        72.66,
+        85.91,
+        95.975,
+        100,
+        100,
+        97.915,
+        91.54,
+        82.905,
+        74.675,
+        67.245,
+        63.41
+      ]
+    },
+    "notes": []
+  },
+  "recent_rows": [
+    {
+      "month": "2021-05",
+      "fill_pct": 75.45
+    },
+    {
+      "month": "2021-06",
+      "fill_pct": 82.4
+    },
+    {
+      "month": "2021-07",
+      "fill_pct": 97.37
+    },
+    {
+      "month": "2021-08",
+      "fill_pct": 100.0
+    },
+    {
+      "month": "2021-09",
+      "fill_pct": 99.57
+    },
+    {
+      "month": "2021-10",
+      "fill_pct": 100.0
+    },
+    {
+      "month": "2021-11",
+      "fill_pct": 98.0
+    },
+    {
+      "month": "2021-12",
+      "fill_pct": 94.61
+    },
+    {
+      "month": "2022-01",
+      "fill_pct": 86.81
+    },
+    {
+      "month": "2022-02",
+      "fill_pct": 78.98
+    },
+    {
+      "month": "2022-03",
+      "fill_pct": 71.75
+    },
+    {
+      "month": "2022-04",
+      "fill_pct": 66.78
+    },
+    {
+      "month": "2022-05",
+      "fill_pct": 65.06
+    },
+    {
+      "month": "2022-06",
+      "fill_pct": 72.56
+    },
+    {
+      "month": "2022-07",
+      "fill_pct": 75.49
+    },
+    {
+      "month": "2022-08",
+      "fill_pct": 84.01
+    },
+    {
+      "month": "2022-09",
+      "fill_pct": 85.17
+    },
+    {
+      "month": "2022-10",
+      "fill_pct": 81.22
+    },
+    {
+      "month": "2022-11",
+      "fill_pct": 74.85
+    },
+    {
+      "month": "2022-12",
+      "fill_pct": 70.0
+    },
+    {
+      "month": "2023-01",
+      "fill_pct": 61.77
+    },
+    {
+      "month": "2023-02",
+      "fill_pct": 56.03
+    },
+    {
+      "month": "2023-03",
+      "fill_pct": 59.31
+    },
+    {
+      "month": "2023-04",
+      "fill_pct": 61.22
+    },
+    {
+      "month": "2023-05",
+      "fill_pct": 65.63
+    },
+    {
+      "month": "2023-06",
+      "fill_pct": 96.5
+    },
+    {
+      "month": "2023-07",
+      "fill_pct": 100.0
+    },
+    {
+      "month": "2023-08",
+      "fill_pct": 100.0
+    },
+    {
+      "month": "2023-09",
+      "fill_pct": 100.0
+    },
+    {
+      "month": "2023-10",
+      "fill_pct": 99.93
+    },
+    {
+      "month": "2023-11",
+      "fill_pct": 95.58
+    },
+    {
+      "month": "2023-12",
+      "fill_pct": 89.56
+    },
+    {
+      "month": "2024-01",
+      "fill_pct": 79.94
+    },
+    {
+      "month": "2024-02",
+      "fill_pct": 72.57
+    },
+    {
+      "month": "2024-03",
+      "fill_pct": 66.12
+    },
+    {
+      "month": "2024-04",
+      "fill_pct": 62.8
+    },
+    {
+      "month": "2024-05",
+      "fill_pct": 58.97
+    },
+    {
+      "month": "2024-06",
+      "fill_pct": 68.43
+    },
+    {
+      "month": "2024-07",
+      "fill_pct": 100.0
+    },
+    {
+      "month": "2024-08",
+      "fill_pct": 100.0
+    },
+    {
+      "month": "2024-09",
+      "fill_pct": 100.0
+    },
+    {
+      "month": "2024-10",
+      "fill_pct": 99.65
+    },
+    {
+      "month": "2024-11",
+      "fill_pct": 96.43
+    },
+    {
+      "month": "2024-12",
+      "fill_pct": 89.73
+    },
+    {
+      "month": "2025-01",
+      "fill_pct": 80.81
+    },
+    {
+      "month": "2025-02",
+      "fill_pct": 72.69
+    },
+    {
+      "month": "2025-03",
+      "fill_pct": 65.06
+    },
+    {
+      "month": "2025-04",
+      "fill_pct": 60.33
+    },
+    {
+      "month": "2025-05",
+      "fill_pct": 60.04
+    },
+    {
+      "month": "2025-06",
+      "fill_pct": 73.14
+    },
+    {
+      "month": "2025-07",
+      "fill_pct": 84.34
+    },
+    {
+      "month": "2025-08",
+      "fill_pct": 92.49
+    },
+    {
+      "month": "2025-09",
+      "fill_pct": 91.68
+    },
+    {
+      "month": "2025-10",
+      "fill_pct": 87.63
+    },
+    {
+      "month": "2025-11",
+      "fill_pct": 80.25
+    },
+    {
+      "month": "2025-12",
+      "fill_pct": 70.47
+    },
+    {
+      "month": "2026-01",
+      "fill_pct": 60.74
+    },
+    {
+      "month": "2026-02",
+      "fill_pct": 53.94
+    },
+    {
+      "month": "2026-03",
+      "fill_pct": 47.77
+    },
+    {
+      "month": "2026-04",
+      "fill_pct": 47.92
+    }
+  ]
+}

@@ -12,7 +12,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 WEB = ROOT / "web"
 DATA = WEB / "public" / "data"
-TABS = ["genel", "sel", "deprem", "sicak", "kuraklik", "eylem", "kaynaklar"]
+TABS = ["genel", "sel", "deprem", "sicak", "kuraklik", "eylem", "kanit", "kaynaklar"]
 
 
 def test_index_has_all_pages_and_assets():
