@@ -202,5 +202,17 @@
     "path": "data\\cache\\osmnx\\39023a957f939faff99424a72505e618034d639f.json",
     "error": null,
     "note": "OSM base 2026-12-19T11:27:06Z; cache response checksum; raw data gitignored."
+  },
+  {
+    "source_id": "landsat_c2_l2_urban_heat_grid",
+    "url": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LC09_L2SP_197031_20250815_02_T1",
+    "time_utc": "2026-12-19T12:51:26Z",
+    "http_status": null,
+    "bytes": 729832,
+    "sha256": "dc3d22d364f70c488d0b3e9888dc6325bc9ca0ff7e4e791f3faa07ae4db328e3",
+    "status": "downloaded",
+    "path": "data/inputs/barcelona_ciutat_vella/urban_heat_grid.geojson",
+    "error": null,
+    "note": "scene=LC09_L2SP_197031_20250815_02_T1, date=2025-08-15T10:30:32Z, cloud=0.09%, window=148x181/7781x7891"
   }
 ]
