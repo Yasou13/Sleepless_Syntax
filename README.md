@@ -3,7 +3,7 @@
 > **Final teslim (feature/final-plan):** Ana akış tek karar sorusudur: *Ciutat Vella'da beş yeni serinleme noktası
 > için hangi yerleri önce inceleyelim?* Ana sayfa → **Planı karşılaştır** → panelde bütçe, eşik ve amaç → tek sayfa
 > yazdırma. Referans değerler `docs/TESLIM_REFERANSI.md`, demo `docs/DEMO_AKISI.md`, teslim kararı
-> `reports/final/TESLIM_KARARI.md`. Aşağıdaki eski tablolar tarihsel kanıttır; sunumda kullanılmayan iddialar
+> `reports/final/TESLIM_KARARI.md`, çalıştırma modları (statik, canlı, tam veri, Streamlit) `docs/CALISTIRMA_MODLARI.md`. Aşağıdaki eski tablolar tarihsel kanıttır; sunumda kullanılmayan iddialar
 > (eşdeğer tasarruf, verimlilik katı, iş emri) bu dalda ekrandan kaldırıldı.
 
 

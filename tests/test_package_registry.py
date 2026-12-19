@@ -1,0 +1,39 @@
+"""H02 + F01: package registry is current and every city has a single primary decision."""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+
+import build_package_registry as reg  # noqa: E402
+
+
+def test_h02_registry_is_current():
+    stored = json.loads(reg.OUT.read_text(encoding="utf-8"))
+    fresh = reg.build()
+    assert {c["city_id"]: c["files_sha256"] for c in stored["cities"]} == \
+        {c["city_id"]: c["files_sha256"] for c in fresh["cities"]}, "run scripts/build_package_registry.py"
+
+
+def test_h02_real_cities_have_licensed_sources():
+    doc = json.loads(reg.OUT.read_text(encoding="utf-8"))
+    for c in doc["cities"]:
+        if c["city_id"] in ("barcelona_ciutat_vella", "valencia_south", "manisa_center", "istanbul_kadikoy_uskudar"):
+            assert c["sources"] and any(s.get("license") for s in c["sources"]), c["city_id"]
+            assert c["bbox"] and c["data_version"]
+
+
+def test_f01_primary_decision_is_a_supported_hazard():
+    doc = json.loads(reg.OUT.read_text(encoding="utf-8"))
+    for c in doc["cities"]:
+        if c["primary_decision"]:
+            assert c["primary_decision"]["hazard"] in c["supported_hazards"], c["city_id"]
+            assert c["primary_decision"]["hazard"] not in c["missing_hazards"]
+
+
+def test_f01_panel_hides_missing_hazard_tabs():
+    js = (ROOT / "web" / "app.js").read_text(encoding="utf-8")
+    assert 'readiness[TAB_HAZARD[t]] === "MISSING"' in js

@@ -1237,6 +1237,9 @@ async function registryCoolingPage(root, token) {
     state.city.multidate_heat_analysis ? cityJSON(state.city.multidate_heat_analysis).catch(() => null) : Promise.resolve(null),
     state.city.multidate_heat_layer ? cityJSON(state.city.multidate_heat_layer).catch(() => null) : Promise.resolve(null)]);
   const hasMultidateLayer = Boolean(multidateLayer && Array.isArray(multidateLayer.features) && multidateLayer.features.length);
+  // H02: show which exported data version this result comes from.
+  const registry = await getJSON("package_registry.json").catch(() => null);
+  const dataVersion = (registry?.cities || []).find(c => c.city_id === state.cityId)?.data_version || "bilinmiyor";
   if (token !== state.routeSeq) return;
   const opts = (a, fmt = x => x) => a.map(x => `<option value="${esc(x)}">${esc(fmt(x))}</option>`).join("");
   root.innerHTML = `<p class="small muted">${num(d.counts.official)} resmî kayıt · ${num(d.counts.osm_proxy)} OSM proxy · ${num(d.counts.candidate)} ortak aday · ${num(d.schedule_counts.unknown)} tesisin saati bilinmiyor. Çekirdek: ${num(d.plans[0].before.total_pop)} tahmini kişi.</p>
@@ -1259,7 +1262,7 @@ async function registryCoolingPage(root, token) {
     const t=Number(threshold.value),b=Number(budget.value),mode=weight.value,network=basis.value,p=d.plans.find(r=>r.basis===network&&r.threshold_s===t*60&&r.budget_units===b&&r.weighting===mode);
     if(!p)return;syncUrl({case:network==="official_registry"?"registry":"heat",budget:b,threshold:t});
     const objective=mode==="uniform"?"Nüfus hedefi":"Isı hedefi (LST/NDVI)";
-    el("selection").textContent=`Seçim: ${objective} · bütçe ${num(b)} birim · ${num(t)} dk yürüme · ${network==="official_registry"?"resmî tesisler":"OSM proxy"}`;
+    el("selection").textContent=`Seçim: ${objective} · bütçe ${num(b)} birim · ${num(t)} dk yürüme · ${network==="official_registry"?"resmî tesisler":"OSM proxy"} · veri sürümü ${dataVersion}`;
     // C05: baseline, after, gain and the remaining gap together; unmapped population is reported apart, never as outside the threshold.
     el("kpis").innerHTML=card("Başlangıç (erişen)",`${num(p.before.accessible_pop_est)} kişi`,"senaryo tahmini")+card("Plan sonrası (erişen)",`${num(p.after.accessible_pop_est)} kişi`,"senaryo tahmini")+card("Ek erişim",`${num(p.gain_pop_est)} kişi`,"senaryo tahmini")+card("Kalan açık (eşik dışında)",`${num(p.after.inaccessible_mapped_pop_est)} kişi`,"ağa eşlenmiş nüfus")+card("Ağa eşlenmeyen",`${num(p.after.unmapped_pop||0)} kişi`,"eşik dışında sayılmaz")+card("Ek ısı puanı",num1(p.reference_heat_gain_units),"birimsiz; sıcaklık düşüşü değil")+card("Harcanan bütçe",`${num(p.spent_units)} / ${num(b)}`,"senaryo birimi, para değil");
     const access=network==="official_registry"?official:proxy,chosen=new Set(p.chosen_ids),key=`${t}|${b}|${mode}`;
@@ -1280,7 +1283,7 @@ async function registryCoolingPage(root, token) {
     el("print-summary").innerHTML=`<h2>Ciutat Vella · ${esc(objective)} · bütçe ${num(b)} · ${num(t)} dk yürüme</h2>
       <p>Başlangıç ${num(p.before.accessible_pop_est)} kişi → plan sonrası ${num(p.after.accessible_pop_est)} kişi. Ek erişim ${num(p.gain_pop_est)} kişi; kalan açık ${num(p.after.inaccessible_mapped_pop_est)} kişi (senaryo tahmini).</p>
       ${table(["Sıra","Aday","Konum","Ek katkı (kişi)","Saha kontrolü"],p.steps.map(s=>[String(s.order),esc(s.label),loc(s.intervention_id),num(s.gain_pop_est),"☐ saat ☐ kapasite ☐ yetki"]))}
-      <p class="small">Kaynak tarihi ${esc((d.generated_at||"").slice(0,10))}. Kapasite, açılış saati ve gerçek maliyet modellenmez; birim para değildir. Hazır plan, canlı optimizasyon değildir.</p>`;
+      <p class="small">Kaynak tarihi ${esc((d.generated_at||"").slice(0,10))} · veri sürümü ${esc(dataVersion)}. Kapasite, açılış saati ve gerçek maliyet modellenmez; birim para değildir. Hazır plan, canlı optimizasyon değildir.</p>`;
   };for(const control of [basis,threshold,budget,weight,layer])control.addEventListener("change",render);
   const pr=el("print");if(pr)pr.addEventListener("click",()=>{
     // C08: print only the summary, as a top-level block so the page fits one A4 sheet.
@@ -1891,9 +1894,13 @@ async function route() {
     if (location.hash !== "#kuraklik") history.replaceState(null, "", `${location.pathname}${location.search}#kuraklik`);
   }
   updateKindBanner(page);
+  // F01: a hazard tab whose module is MISSING for this city cannot be selected.
+  const TAB_HAZARD = { sel: "flood", deprem: "earthquake", sicak: "heat", kuraklik: "drought" };
+  const readiness = (state.index?.cities || []).find(c => c.city_id === state.cityId)?.readiness || {};
+  const unsupported = t => TAB_HAZARD[t] && readiness[TAB_HAZARD[t]] === "MISSING";
   document.querySelectorAll("#tabs a").forEach(a => {
     const t = a.dataset.tab;
-    a.hidden = isDroughtOnly && t !== "kuraklik" && t !== "kanit";
+    a.hidden = (isDroughtOnly && t !== "kuraklik" && t !== "kanit") || unsupported(t);
     a.classList.toggle("active", t === page);
   });
   const main = $("#page");
