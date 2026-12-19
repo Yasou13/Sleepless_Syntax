@@ -1,54 +1,50 @@
-# AGENTS — Kişi 3: İhtiyaç, Erişilebilirlik ve Optimizasyon Motoru
-**Branch:** `feature/decision-optimizer` | **Yük:** P0 graf analizi, adil baseline, P1 kaynak yerleşimi ve benchmark
+> **ARŞİV — tarihsel belge (19 Aralık 2026, paralel 3 kişilik çalışma dönemi).**
+> Bu dosyadaki rol sahipliği, "başkasının dosyasına dokunma", paralel branch, stub ve zaman çizelgesi
+> kuralları **artık geçersizdir**. Güncel talimat: kökteki `AGENTS.md` ve `MVP.md`.
+> Hâlâ geçerli olanlar yalnız veri dürüstlüğü/etiket kuralları, kaynak kataloğu ve sözleşme tablolarıdır;
+> çelişki olursa `resilience/schema.py` > `MVP.md` > `AGENTS.md` > bu arşiv.
+> Not: Sel kaynağı olarak AOI30 yerine **AOI03 Horta Sud GRA v2** kullanılıyor (AOI30 core AOI'yi kapsamıyor).
+
+# AGENTS — Kişi 2: İklim Tahmini, Sıcaklık ve Demo Arayüzü
+**Branch:** `feature/climate-dashboard` | **Yük:** P1 heat adapter + P0/P1 ortak demo shell
 
 ## Görevin
-Başlangıçta dondurulmuş fixture üzerinde bağımsız çalış; son entegrasyonda kişi 1'in şehir ve sel senaryosu, kişi 2'nin sıcaklık senaryosu verilerini al. Bunlardan erişim açığını ölçen ve eşit bütçe altında en iyi müdahaleyi arayan gerçek algoritma üret. Ürünün algoritmik/araştırma merkezini ve kıyas sonuçlarını sahiplen. OSM/raster/meteoroloji verisini tekrar indirme; app shell yazma.
+Açık meteorolojik tahminleri al; sıcak hava dalgası senaryosunda tahmini öncelik ağırlığı ve serinleme merkezi adayları üret. Ardından iki hazard modülünün ve kişi 3'ün sonuçlarının görülebildiği ortak dashboard'u geliştir. Sel fiziksel etkisini veya optimizasyon motorunu yeniden yazma.
 
 ## Veri sahipliği ve kaynaklar
-| Girdi / kaynak | Kullanım |
+| Veri | Kaynak / yapılacak iş |
 |---|---|
-| Kişi 1 city bundle | WorldPop pop_est, drive/walk grafı, hastane/aday tesis, physical_segment_id; core/snap ve manifest |
-| Kişi 1 flood scenario | edge status, multiplier, reopen_cost_units; senaryo varsayımları |
-| Kişi 2 heat scenario | cell priority weights, candidate ids, forecast provenance |
-| [NetworkX](https://networkx.org/documentation/stable/), [OSMnx](https://osmnx.readthedocs.io/en/stable/) | multi-source Dijkstra, directed MultiDiGraph, erişilebilirlik |
-| [Global healthcare travel time](https://www.nature.com/articles/s41591-020-1059-1), [cooling center siting](https://www.ornl.gov/publication/where-cool-geospatial-framework-placement-cooling-centers) | Model bağlamı, literatür kıyasları |
-| Gıda (P2 araştırma) | [WFP Food Prices](https://data.humdata.org/visualization/wfp-food-price/), [IPC](https://www.ipcinfo.org/), [HungerMap LIVE](https://hungermap.wfp.org/), [FEWS NET](https://fews.net/), [CHIRPS](https://www.chc.ucsb.edu/data), [Aqueduct](https://www.wri.org/aqueduct). Veri birimi/dönem/etiket örtüşmesini değerlendiren kısa rapor; P0/P1 tamamlanmadan model yok. |
+| WX | [Open-Meteo Forecast API](https://open-meteo.com/en/docs), [Historical Forecast API](https://open-meteo.com/en/docs/historical-forecast-api). Günlük max hava sıcaklığı, precipitation_sum, tarih ve forecast timestamp; yaz replay için 2025-07-01–07 geçmiş veri (forecast diye etiketleme); API kullanım koşulu ve atıf. Geçmiş tahmin arşivi ~2022 sonrası. |
+| LST (opsiyon) | [Landsat 9 L2](https://developers.google.com/earth-engine/datasets/catalog/LANDSAT_LC09_C02_T1_L2), [USGS ST boşlukları](https://www.usgs.gov/faqs/why-does-my-landsat-collection-2-surface-temperature-product-have-missing-data). Native thermal ~100 m, 30 m resampled; bulut/nodata mask; scale/offset doğrula. Hava sıcaklığı değil. |
+| Resmî serinleme ağı (P1) | [Generalitat Valenciana katalog](https://dadesobertes.gva.es/dataset/catalogo-de-espacios-climaticos-de-la-comunitat-valenciana). GPKG/CSV/WFS; kendi branch'inde ayrı climate_facilities.geojson olarak export, fixtures ile UI geliştir. |
+| AQ (P2) | [Open-Meteo Air Quality](https://open-meteo.com/en/docs/air-quality-api), [OpenAQ](https://openaq.org/). CAMS global ~45 km, Avrupa ~11 km. Mahalle kirliliği/sağlık talebi türetme. |
+| Ortak | Gerçek nüfus/walk graph ve OSM adayları son entegrasyonda kişi 1'den. Şimdilik inline fixture; kişi 1'i bekleme. |
 
 ## Sorumlu olduğun dosyalar
-- `resilience/{access,optimize,evaluate,cli}.py`, `resilience/ui/results.py`
-- `scripts/run_benchmark.py`, `tests/test_access*.py`, `tests/test_optimize*.py`, `tests/test_evaluate*.py`, `tests/test_plan_integration.py`
-- `reports/member3/{benchmark.csv,demo_results.json,assumptions.md,evidence.md,food_feasibility.md}`
+- `resilience/sources/weather.py`, opsiyonel `resilience/sources/air_quality.py`, `resilience/sources/lst.py`
+- `resilience/hazards/heat.py`, `resilience/ui/controls.py`, `app.py` (tek sahip; ortak dashboard)
+- `tests/test_weather*.py`, `tests/test_heat*.py`, `tests/test_app_smoke.py`
+- `reports/member2/{sources.json,assumptions.md,forecast_sample.json,evidence.md}`, heat scenario JSON/opsiyonel GeoJSON ve climate_facilities.geojson
+- `resilience/ui/map_data.py` kişi 1'den; results UI helper kişi 3'ten import et. Kod henüz gelmediyse fixture adapter ve disabled/unknown panel, hardcoded başarılı sonuç yok.
 
-## Algoritmalar ve teslim sırası
+## Geliştirme sırası
+1. Forecast client: AOI centroid ve opsiyonel birkaç sample nokta; GET https://api.open-meteo.com/v1/forecast?latitude=<LAT>&longitude=<LON>&daily=temperature_2m_max,precipitation_sum&timezone=auto&forecast_days=7. Timeout/cache/retry, daily tarihler ve units doğrula; forecast başlangıcını ve model/çözünürlüğü metadata. Eğer cevap model sürümünü vermiyorsa unknown; uydurma.
+2. Offline fixture: açıkça SYNTHETIC ya da kaydedilmiş FORECAST, timestamp, valid time, stale gösterimi; gerçek API erişimi yoksa bunu görünür yap. Forecast geçmiş veri değildir; model tahminini gözlemle eşleştirmeden forecast accuracy iddia etme.
+3. Heat scenario: yerel hava sıcaklığı percentile/threshold. Geçmiş seri varsa tarihsel 90. yüzdelik gibi açıklanabilir eşik; yoksa user-defined senaryo threshold (sağlık eşiği değil). Örnek öncelik multiplier = 1 + alpha * min(max((T-T_threshold)/scale,0),1); alpha/scale örnek varsayım, medikal kalibrasyon değil; sıcaklık tüm AOI'de aynıysa weight de aynı olabilir. Mekânsal farklılık uydurma. LST opsiyonel relative percentile, sıcaklık derecelerine direkt ekleme yok.
+4. Bağımsız fixture walk graph ve demand/candidate ID'leri ile başla; gerçekleri son entegrasyonda kullan. Adaylar doğrulanmadıysa hypothetical. Heat output contract'a uy; fixture için üret. Kişi 3 maximum coverage'ı uygular; sen sadece priority weights ve candidate listesi sağla.
+5. Dashboard shell (P0 önce): şehir, hazard, scenario/forecast zamanı, budget, threshold, severity controls; before/disrupted/after view; kaynak provenance ve belirsizlik; layer legend. Kişi 1 harita layer datası, kişi 3 KPI/comparisons helper. Streamlit+Folium, cache, offline fixtures, map attribution (OSM). Renk yanında etiket/simge. Türkçe arayüz.
+6. P1 heat tab fixture/stub contract ile bağımsız çalışır; son merge sonra kişi 3'ün gerçek plan fonksiyonu çağrılır. Heat ve flood KPI'ları farklı objective/threshold ile etiketlenir; weighted coverage'ı gerçek insan sayısıyla karıştırma. Bütçe değişince gerçek plan hesaplanır.
+7. P2 AQ yalnızca yardımcı bölgesel gösterge ve source badge, default OFF. Gerçek kirlilik etkisi modeli yoksa health demand veya combined risk iddiası yok.
 
-### P0 — Erişim
-1. Aşağıdaki dondurulmuş directed fixture'ı kendi testinde yarat, kişi 1'in kodunu bekleme. G=(V,E), nonnegative travel_time_s. Düğümden tesise ulaşmak için multi-source Dijkstra'yı **reverse graph** üzerinde kaynaklar=aktif hastane node'larıyla çalıştır. Edge paralelliği/one-way korunur. Facility yoksa tüm mapped inaccessible; missing node unmapped.
-2. Core demand'i uygun drive node'lara aggregate et. Eşik T (başlangıç 30 dk, kullanıcı ayarlı). A(G)=sum(pop[v] if distance[v]<=T). Tesislerin açık olup olmadığı varsayım/provenance. Erişim oranı paydasında core total; mapped-only ayrı. Unreachable null+flag, JSON Infinity/NaN yok.
-3. Flood scenario apply: closed edge çıkar/view, slow multiplier; original graph korunur. Aynı physical_segment_id kapsamındaki ilgili direction/key'lerin müdahale geri eklemesi tek maliyet. Disrupted metriği üret.
-4. Plan: her feasible müdahale j için delta_access/cost; marjinal gain'i güncel grafa göre yeniden hesapla. Bütçe B'den fazla seçme. Zorunlu baseline random 10 seed (ortalama, aralık) + cheapest deterministik veya sabit mesafe sıralama. Hepsinde aynı candidate listesi, maliyet, başlangıç grafı, T ve nüfus. Kötü baseline seçme; önerilen yöntem kazanmazsa yaz.
-5. Greedy gerçek optimum olmayabilir; iki bağlantının birlikte fayda sağladığı test. Ufak örnekte exhaustive subset (örn. <= 12 aday) ile optimum kıyası. İyileşme yüzdesi ve percentage point ayrı; sıfır payda N/A.
-6. Duyarlılık: T=15,30,60 dk; budget 1/3/5 vb; etki senaryoları; p +/-20% örnek varsayım (resmi güven aralığı değil). Equity proxy = bölge min coverage ve max-min farkı (yeterli bölgesel aggregation). Gerçek kırılganlık verisi yoksa erişim dezavantajı denir.
-
-### P1 — Tesis yerleşimi
-1. Heat scenario ve walk graph. Mevcut/varsayılan serinleme yerleri + candidate ids ile her adayın T içinde erişebilen node setini reverse Dijkstra üzerinden çıkar.
-2. Maximum Coverage greedy: her candidate'ın yalnız daha önce kapsanmamış ağırlıklı nüfus kazancı/cost. Kapasite bilinmiyorsa uncapacitated senaryo etiketi. Candidate aynı kişi iki kez sayamaz. Weighted measure gerçek kişi sayısı değil; unweighted coverage ayrıca.
-3. Random + cheapest/adil baseline + küçük exhaustive. Gerçek tesis açma veya güvenli serinleme garantisi iddiası yok.
-
-### P2 — Gıda ve ihtiyaç
-Gerçek kapasite ve talep aynı birim/dönemde bilinirse unmet_need=max(0,demand-reachable_capacity). Bunlar yoksa proxy açıklaması; "gerekli X gıda paketi" uydurma. WFP fiyatlarını aynı pazar/ürün/birim/para birimiyle eşleştir; IPC etiketleri ve yağış periyotları örtüşüyor mu raporla. Etiket yoksa ML eğitme. Mevcut modeller HungerMap ve INFORM ile farkımız budget-constrained local access optimization. P2 yalnız P0/P1 bitmişse; gıda fiyatından açlık ihtimali üretme.
-
-## Performans, test, paylaşım
-- Dijkstra yaklaşık O((V+E)log V); candidate sayısı büyüyünce iteratif evaluation pahalı. Ortak pre-aggregation, cache, spatial shortlist ve time budget; shortlist aynı tüm baselinelarda, kayıtlı. Exact global optimum iddiası yok.
-- 50, 500, 5.000, 50.000 node reproducible synthetic benchmark, runtime ve RAM/CPU/hardware, candidate count, iterations, timeout. Kullanıcı kapasitesi ayrı kavram.
-- Tests: directed reverse, parallel edges, disconnected graph, unmapped, empty facilities, negative weight validation, zero budget, affordable/too expensive, gain hesaplama, seeded deterministic, 2-edge synergy, physical segment restoration, duplicate coverage, JSON nonfinite, integration.
-- `calculate_access(city, graph, service_type, threshold_s) -> dict`
-- `plan(city, scenario, budget_units, threshold_s, method="greedy", seed=42) -> dict` PlanResult contract.
-- `resilience/ui/results.py` sonuç tablosu + KPI/render helper; Kişi 2 app.py'dan çağırır. UI metric'leri gerçekten PlanResult'tan okur, hardcode yok.
-- CLI: `python -m resilience.cli run --city configs/valencia_south.yaml --hazard flood --budget 5 --seed 42`; `python scripts/run_benchmark.py --sizes 50 500 5000 50000 --seed 42`; `pytest -q tests/test_access*.py tests/test_optimize*.py tests/test_evaluate*.py tests/test_plan_integration.py`. Kod mevcut hale geldikten sonra komutlar doğrulanır.
-- Teslim: before/disrupted/after, baseline kıyası, bütçe, müdahale listesi, runtime, test summary; kullanıcı "kaç kişi kurtarıldı" diye anlaşılmayacak şekilde "senaryoda ek erişim kazanan tahmini nüfus".
+## Arayüz ve teslim
+- `fetch_forecast(lat, lon, days=7) -> dict`
+- `build_heat_scenario(city, forecast, threshold_c, alpha, seed) -> dict` (ortak contract)
+- `streamlit run app.py`, `pytest -q tests/test_weather*.py tests/test_heat*.py tests/test_app_smoke.py`.
+- Test: API timeout, malformed/empty response, cached/expired days, missing value, below threshold zero excess, uniform weights, candidate missing, UI fixture load, real/synthetic tag, no data warning. No future leakage (opsiyonel backtest).
+- Teslim: dashboard P0 sel planı + P1 ısı planı (P1 hazır değilse disabled); forecast ve hazard çıktısı; gerçek ve fixture mode belirgin.
 
 ## Zaman yönetimi
-İlk 1 saat fixture access+test; sonraki 2–3 saat greedy + baseline + flood integration; ardından benchmark, results helper ve P1 maximum coverage. P2 gıda fizibilitesi en son. Benchmark veya heat yetişmezse raporla; hiçbir sonucu uydurma.
+İlk 1 saat client+fixture+UI skeleton; sonraki 2–3 saat heat adapter + gerçek dashboard; en son data/optimizer bağlantısı. P0 dashboard önce. LST ve AQ kolay doğrulanmıyorsa geç. Ağ/tesis optimizasyonu yazma, food modelini sahiplenme.
 
 ## Ortak proje sözleşmesi (üç dosyada da aynı: v2)
 
@@ -123,7 +119,7 @@ Kaynak sayfaları ve katalogdaki veri dosyası hedefleri kontrol edildi; binary 
 
 ### Dondurulmuş fixture: sözleşme v2
 
-Bu tablo gerçek València verisi değil; her agent kendi testinde aynı SYNTHETIC fixture'ı baştan oluşturur. node string ID'ler, weights saniye, nüfus kişi. Drive ve walk test grafına aynı düğüm/edge listesini koymak sadece fixture kolaylığıdır. Edge değerleri ters yön hariç yönlü; her fiziksel segmentin iki yönü aynı segment_id'de. Node koordinatını A-F için sırasıyla (-0.41,39.44),(-0.40,39.44),(-0.39,39.44),(-0.38,39.44),(-0.39,39.45),(-0.38,39.45) kullan; graph geometrisi yoksa doğrudan çizgi. length_m=1000 (temsili, gerçek mesafe değil). Her kayıt için key string; bu testin amacı topoloji ve kontrat. Nüfus ve facility noktası ilgili node koordinatı, X için (-0.42,39.43). 
+Bu tablo gerçek València verisi değil; her agent kendi testinde aynı SYNTHETIC fixture'ı baştan oluşturur. node string ID'ler, weights saniye, nüfus kişi. Drive ve walk test grafına aynı düğüm/edge listesini koymak sadece fixture kolaylığıdır. Edge değerleri ters yön hariç yönlü; her fiziksel segmentin iki yönü aynı segment_id'de. Node koordinatını A-F için sırasıyla (-0.41,39.44),(-0.40,39.44),(-0.39,39.44),(-0.38,39.44),(-0.39,39.45),(-0.38,39.45) kullan; graph geometrisi yoksa doğrudan çizgi. length_m=1000 (temsili, gerçek mesafe değil). Her kayıt için key string; bu testin amacı topoloji ve kontrat. Nüfus ve facility noktası ilgili node koordinatı, X için (-0.42,39.43).
 
 ```json
 {
@@ -155,7 +151,7 @@ Bu tablo gerçek València verisi değil; her agent kendi testinde aynı SYNTHET
 }
 ```
 
-Edge tuple [u,v,key,physical_segment_id,travel_time_s]. Demand tuple [cell_id,node_id,pop_est]; node_id iki grafa da yaz, null ise unmapped; tüm demand core. Facility tuple [facility_id,node_id,type], availability=assumed, capacity=null, cooling candidate ve fiziksel segment başına cost=1. Flood closure ilgili tüm direction/key için; reopen_cost=1, kind SCENARIO, source SYNTHETIC. Heat weights adaylar için ayrı, kind SCENARIO, source SYNTHETIC; forecast alanında synthetic timestamp/units. Beklenen P0 toplam 360, mapped 350, unmapped 10; baseline erişebilen 250 (5 dakika), flood sonrası 170, bütçe 1 ile en iyi müdahale BC, erişebilen 250; diğer sonuçları test edip gerçek hesapla (aşağıdaki değerler yönlü graf ve eşik dahil kontrol edilir). 
+Edge tuple [u,v,key,physical_segment_id,travel_time_s]. Demand tuple [cell_id,node_id,pop_est]; node_id iki grafa da yaz, null ise unmapped; tüm demand core. Facility tuple [facility_id,node_id,type], availability=assumed, capacity=null, cooling candidate ve fiziksel segment başına cost=1. Flood closure ilgili tüm direction/key için; reopen_cost=1, kind SCENARIO, source SYNTHETIC. Heat weights adaylar için ayrı, kind SCENARIO, source SYNTHETIC; forecast alanında synthetic timestamp/units. Beklenen P0 toplam 360, mapped 350, unmapped 10; baseline erişebilen 250 (5 dakika), flood sonrası 170, bütçe 1 ile en iyi müdahale BC, erişebilen 250; diğer sonuçları test edip gerçek hesapla (aşağıdaki değerler yönlü graf ve eşik dahil kontrol edilir).
 
 ### Bağımsız yürütme
 | Aynı zaman dilimi | Kişi 1 | Kişi 2 | Kişi 3 |

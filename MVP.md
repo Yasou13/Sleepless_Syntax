@@ -1,8 +1,8 @@
 # MVP — Resilience Atlas: ne yapıyoruz, finalde ne olacak?
 
 > Bu dosya projede çalışan **her insan ve her ajan** için ana yön belgesidir. Kod yazmadan önce baştan sona oku.
-> Rol ve veri kuralları: `AGENTS.md`, `AGENTS-01-GEO-FLOOD.md`, `AGENTS-02-CLIMATE-UI.md`, `AGENTS-03-OPTIMIZATION.md`.
-> Çelişki olursa: veri sözleşmesi v2 (`resilience/schema.py`) > bu dosya > rol dosyaları.
+> Kalıcı kurallar: `AGENTS.md`. Eski rol dosyaları ve kaynak kataloğu yalnız başvuru için `docs/archive/` altında
+> (oradaki sahiplik/paralel branch kuralları geçersiz). Çelişki olursa: `resilience/schema.py` > bu dosya > `AGENTS.md` > `docs/archive/`.
 >
 > **Teslim:** Pazar 20 Aralık 2026, 12:00 (Europe/Istanbul). **Kod dondurma:** Pazar 09:00.
 

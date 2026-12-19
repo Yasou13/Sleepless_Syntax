@@ -38,7 +38,7 @@ def synthetic_city(demand, facilities):
 
 @pytest.fixture
 def tiny_city():
-    """Frozen SYNTHETIC v2 fixture from AGENTS.md, independent of city loader."""
+    """Frozen SYNTHETIC v2 fixture (contract v2), independent of city loader."""
     coordinates = {
         "A": (-0.41, 39.44),
         "B": (-0.40, 39.44),

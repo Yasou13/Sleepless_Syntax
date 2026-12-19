@@ -18,8 +18,10 @@ source .venv/bin/activate
 pytest -q                            # 222 passed, 1 skipped beklenir; değilse önce düzelt
 ```
 
-Sonra sırayla oku: **`MVP.md` (ana talimat)**, `AGENTS.md`, `AGENTS-01/02/03-*.md`, `README.md`,
+Sonra sırayla oku: **`MVP.md` (ana talimat)**, `AGENTS.md` (kalıcı kurallar), `README.md`,
 `resilience/schema.py`, `resilience/optimize.py`, `resilience/access.py`, `app.py`, `reports/*/evidence.md`.
+`docs/archive/` yalnız başvuru içindir (kaynak kataloğu, literatür); oradaki rol sahipliği, paralel branch ve
+"başka dosyaya dokunma" kuralları geçersizdir — sen tüm dosyalarda çalışabilirsin.
 
 ## 1. Ne yapacaksın
 
