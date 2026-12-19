@@ -197,3 +197,13 @@ def test_official_facilities_merged_for_any_city(tmp_path):
         {"type": "Feature", "properties": {"type": "school"}, "geometry": {"type": "Point", "coordinates": [0, 0]}}]}))
     with pytest.raises(ValueError):
         load_city(tmp_path / "city.yaml")
+
+
+def test_optimize_split_keeps_public_imports():
+    import resilience.coverage_opt as cov
+    import resilience.flood_opt as fo
+    import resilience.optimize as opt
+    import resilience.plan as pl
+    import resilience.search as se
+    assert opt.plan is pl.plan and opt.prepare_flood is fo.prepare_flood
+    assert opt._BudgetSearch is se._BudgetSearch and opt._plan_heat is cov._plan_heat
