@@ -91,9 +91,11 @@ plan_grid:
   budgets: [0, 1, 3, 5, 10]
   thresholds_min: [15, 30, 60]
   flood_grouping: road
+  time_budget_s: 30        # sel planı: yöntem başına arama süresi sınırı (sn)
 
 earthquake:
-  realizations: 30
+  realizations: 10        # ilk gerçek koşu için; süre uygunsa 30+
   seed: 42
   bridge_cost_units: 5.0
   road_cost_units: 1.0
+  time_budget_s: 120       # yöntem başına arama süresi sınırı (sn); aşılırsa sonuç "timeout" etiketlenir

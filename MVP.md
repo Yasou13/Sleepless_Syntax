@@ -117,6 +117,11 @@ València gerçek sayıları: core nüfus 712 273 (WorldPop 2025); drive 19 058 
 **Önemli:** `data/raw/` ve `data/processed/` git'te yok. Bulut ortamı veri sitelerine erişemeyebilir
 (ilk denemede WorldPop/OSM/Copernicus 403 verdi). Bu yüzden §8'deki çalışma modeli geçerlidir.
 
+### 4.1 Final durum (20 Aralık, `feature/final-app`)
+Faz 1–8 kodu, testleri, web sitesi, panel ve dokümanlar tamam; tümü SYNTHETIC/fixture veriyle uçtan uca
+çalışıyor. Gerçek veri çıktıları ekip makinesinde üretilecek (`docs/GERCEK_VERI_KOSUSU.md`). Faz bazında
+MET/PARTIAL/NOT MET tablosu ve açık maddeler: `reports/FINAL_REPORT.md`.
+
 ---
 
 ## 5. Veri stratejisi: her şehirde València kadar veri yok
@@ -200,6 +205,20 @@ web/public/data/
  "cost_units": 2, "gain_pop_est": 12450, "cumulative_pop_est": 12450, "cumulative_cost": 2,
  "geometry_ref": "scenarios/flood/<id>/hazard.geojson#<feature_id>"}
 ```
+
+### 6.1 Sözleşme v2 opsiyonel genişlemeleri (Faz 1–7)
+Zorunlu alanlar değişmedi; aşağıdakiler yalnız **eklenen** opsiyonel alan/değerlerdir.
+
+| Nerede | Eklenen | Not |
+|---|---|---|
+| `FloodScenario.hazard_type` | `"earthquake"` | aynı ağ bozulması formatı; `validate_flood` kabul eder |
+| Senaryo `hazard_type` (heat formatı) | `"drought"` | `plan()` max coverage ailesine yönlendirir (walk ağı) |
+| `FACILITY_TYPES` | `water_point_candidate`, `water_point_existing` | su dağıtım noktaları; `calculate_access(..., "water")` |
+| `plan()` argümanları | `shortlist="impact"\|"edge_count"`, `grouping="segment"\|"road"` | varsayılan impact + segment; tiny_city değerleri değişmez |
+| PlanResult (sel/deprem) | `steps[]`, `intervention_groups`, `candidate_impact_pop_est`, `hazard_type`, `grouping` | `shortlist_policy` artık seçilen politikayı yazar |
+| PlanResult (sıcak/kuraklık) | `steps[]` (+ `weighted_gain`, `cumulative_weighted`) | kuraklıkta `deadline_month`, `drought_deadline_month` |
+| PlanResult (deprem sağlam plan) | `mode: "robust_mean"`, `realizations`, `candidate_closure_frequency` | `disrupted/after` N tekrarın ortalaması |
+| Config | `paths.inputs_dir`, `plan_grid`, `heat`, `drought`, `earthquake`, `web` | hepsi opsiyonel, varsayılanlı |
 
 ---
 

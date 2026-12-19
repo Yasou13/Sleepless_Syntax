@@ -109,3 +109,21 @@ flood:
   slow_multiplier: {base: 1.0, per_f: 2.0}         # multiplier = 1 + 2f
   # reopen_cost_units = max(min_units, ceil(etkilenen_km * units_per_km))
   reopen_cost: {min_units: 1.0, units_per_km: 1.0}
+
+# --- Faz 7: run_scenarios / export_web ayarları ------------------------------------------- #
+plan_grid:
+  budgets: [0, 1, 3, 5, 10]
+  thresholds_min: [15, 30, 60]
+  default_budget: 5
+  default_threshold_min: 30
+  flood_grouping: road
+  time_budget_s: 30        # sel planı: yöntem başına arama süresi sınırı (sn)
+heat:
+  # Kaydedilmiş Open-Meteo Historical Forecast arşivi (2025-07-01..07); canlı tahmin için satırı silin.
+  forecast_file: reports/member2/historical_forecast_2025-07-01_07.json
+  threshold_c: 32
+  alpha: 0.5
+  thresholds_min: [10, 15]
+drought:
+  horizon_months: 12
+  thresholds_min: [10, 15]

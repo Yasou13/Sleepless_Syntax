@@ -119,7 +119,8 @@ def run_scenarios(config_path: str | Path, out_root: str | Path | None = None, *
             scenarios = [build_flood_scenario(city, inp / "hazard_flood.geojson", "medium",
                                               metric_crs=cfg.get("metric_crs"), scenario_id="local_hazard_flood")]
         for sc in scenarios:
-            rows = _run_grid(lambda b, t, sc=sc: plan(city, sc, b, t, grouping=grid.get("flood_grouping", "road")),
+            rows = _run_grid(lambda b, t, sc=sc: plan(city, sc, b, t, grouping=grid.get("flood_grouping", "road"),
+                                                      time_budget_s=float(grid.get("time_budget_s", 10.0))),
                              budgets, thresholds)
             _write(root / "flood" / sc["scenario_id"] / "plans.json", rows)
             _write(root / "flood" / sc["scenario_id"] / "scenario.json", sc)
@@ -140,8 +141,9 @@ def run_scenarios(config_path: str | Path, out_root: str | Path | None = None, *
                            bridge_cost=costs.get("bridge", float(ecfg.get("bridge_cost_units", 5.0))),
                            road_cost=costs.get("road_segment", float(ecfg.get("road_cost_units", 1.0))))
             states = {t * 60: prepare_states(city, sim, t * 60) for t in eq_threshold}
-            rows = _run_grid(lambda b, t, sim=sim: plan_robust(city, sim, b, t, states=states[t]), budgets,
-                             eq_threshold)
+            rows = _run_grid(lambda b, t, sim=sim: plan_robust(
+                city, sim, b, t, states=states[t], time_budget_s=float(ecfg.get("time_budget_s", 60.0))),
+                budgets, eq_threshold)
             _write(root / "earthquake" / eq["id"] / "plans.json", rows)
             _write(root / "earthquake" / eq["id"] / "simulation.json",
                    {k: v for k, v in sim.items() if k != "scenarios"})

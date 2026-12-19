@@ -2,6 +2,22 @@
 
 Afet/iklim senaryolarında temel hizmet erişimini analiz eden ve sabit bütçeyle müdahale planlayan karar destek prototipi. Operasyonel acil durum navigasyonu değildir. Amaç ve yol haritası: [`MVP.md`](MVP.md); ajan kuralları: [`AGENTS.md`](AGENTS.md); eski rol dosyaları: `docs/archive/`.
 
+## Final ürün (feature/final-app)
+
+| Parça | Nerede | Nasıl açılır |
+|---|---|---|
+| Web sitesi (7 sayfa, harita, Türkçe) | `web/` | `python -m http.server -d web 8000` → http://localhost:8000 |
+| Analiz paneli (sel, sıcak, kuraklık/su, deprem) | `app.py` | `streamlit run app.py` (`RESILIENCE_DATA_MODE=fixture` ağsız demo) |
+| Senaryo hesaplama | `scripts/run_scenarios.py` | `python scripts/run_scenarios.py --city configs/<city>.yaml` |
+| Web export (+ JSON Schema doğrulama) | `scripts/export_web.py`, `web/schema/` | `python scripts/export_web.py --city configs/<city>.yaml --out web/public/data` |
+| Yeni şehir / hazırlık durumu | `scripts/new_city.py`, `scripts/city_readiness.py` | bkz. MVP §5.3 |
+| Veri girişi, gerçek veri koşusu, TimesFM | `docs/VERI_GIRISI.md`, `docs/GERCEK_VERI_KOSUSU.md`, `docs/TIMESFM.md` | — |
+| Son rapor ve kabul tablosu | `reports/FINAL_REPORT.md` | — |
+
+`web/public/data/` içindeki hazır export yalnız **SYNTHETIC** şehirleri içerir (`synthetic_grid`,
+`tiny_city`); site bunları mor "sentetik gösterim" bandıyla gösterir. Gerçek şehirler için
+`docs/GERCEK_VERI_KOSUSU.md`.
+
 ## Hızlı başlangıç (tüm proje)
 
 ```bash
@@ -10,14 +26,24 @@ uv pip install --python .venv/bin/python -e '.[all]'        # veya sabit sürüm
 source .venv/bin/activate
 
 pytest -q                                                    # tüm testler, offline
-RESILIENCE_DATA_MODE=fixture streamlit run app.py           # ağsız tiny_city (SYNTHETIC) demo
-python scripts/fetch_data.py --city configs/valencia_south.yaml   # gerçek veri (~210 MB, internet)
-python scripts/build_city.py --city configs/valencia_south.yaml   # València paketi + sel senaryoları
-streamlit run app.py                                        # paket varsa València, yoksa fixture
+RESILIENCE_DATA_MODE=fixture streamlit run app.py           # ağsız SYNTHETIC demo (tiny_city + grid şehir)
+python -m http.server -d web 8000                           # statik site (SYNTHETIC export hazır)
+
+# SYNTHETIC grid şehirde uçtan uca zincir (≈15 sn)
+python scripts/make_grid_city.py                             # fixture'ı yeniden üret (deterministik)
+python scripts/city_readiness.py --city configs/grid_city.yaml
+python scripts/run_scenarios.py  --city configs/grid_city.yaml --no-timesfm
+python scripts/export_web.py     --city configs/grid_city.yaml --out web/public/data
+
+# Gerçek veri (internet gerekir): docs/GERCEK_VERI_KOSUSU.md
+python scripts/fetch_data.py --city configs/valencia_south.yaml
+python scripts/build_city.py --city configs/valencia_south.yaml
 ```
 
 - `RESILIENCE_DATA_MODE`: `auto` (varsayılan; `data/processed/valencia_south/` varsa onu kullanır) veya `fixture`.
-- Arayüzde **Sel erişim planı** sekmesi gerçek `plan()` sonucunu gösterir (önce / sel sonrası / plan sonrası, eşit bütçeli yöntem kıyası). Isı sekmesi de gerçek `plan()` (heat) sonucunu gösterir; ağırlıklı kapsama kişi sayısı değildir.
+- Paneldeki sekmeler gerçek `plan()` sonuçlarını gösterir; ağırlıklı kapsama kişi sayısı değildir.
+- Deploy yapılmadı (izin gerekir). Statik site herhangi bir statik sunucuya `web/` klasörü kopyalanarak
+  yayınlanabilir (ör. GitHub Pages: `web/` içeriği); yayın kararı ekibindir.
 
 ## Karar motoru (kişi 3)
 
@@ -30,7 +56,8 @@ python scripts/run_benchmark.py --sizes 50 500 5000 50000 --seed 42
 
 ```python
 from resilience.optimize import plan
-result = plan(city, scenario_dict, budget_units=5, threshold_s=1800, method="greedy", seed=42)  # PlanResult v2
+result = plan(city, scenario_dict, budget_units=5, threshold_s=1800, method="greedy", seed=42,
+              grouping="road")              # PlanResult v2 + steps[] yol haritası (shortlist="impact" varsayılan)
 ```
 
 Ayrıntı: `reports/member3/assumptions.md`, `reports/member3/evidence.md`.
@@ -88,4 +115,4 @@ Refresh Open-Meteo and Generalitat snapshots (internet required):
 .venv-climate\Scripts\python.exe scripts/acquire_climate_sources.py
 ```
 
-The free Open-Meteo API is for non-commercial use. The flood tab is connected to the real optimizer; heat access and centre-placement plans are not yet connected in the dashboard and show `unknown`. See `reports/member2/evidence.md` and `reports/member2/assumptions.md`.
+The free Open-Meteo API is for non-commercial use. The flood and heat tabs run the real optimizer (heat shows priority-weighted coverage, not a person count); drought/water and earthquake tabs run on the SYNTHETIC grid city in fixture mode. See `reports/member2/evidence.md` and `reports/member2/assumptions.md`.

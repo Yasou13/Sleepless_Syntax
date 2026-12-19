@@ -1,0 +1,118 @@
+# Veri girişi rehberi
+
+Her şehir için kullanıcı verisi `data/inputs/<city_id>/` klasörüne konur. Şablonlar:
+`data/inputs/_templates/` (CSV başlıkları, boş GeoJSON/YAML). Dosya yoksa modül **DEGRADED** veya
+**MISSING** olur; dosya geçersizse komut net hata verir. Kontrol:
+
+```bash
+python scripts/city_readiness.py --city configs/<city_id>.yaml
+```
+
+Genel kurallar: koordinatlar EPSG:4326 (lon, lat). Her satırda `source` alanı verinin kaynağını yazar.
+Sentetik veri asla gerçek şehir klasörüne konmaz. "Doğrulanmalı" yazan kaynak adayları bu bulut
+ortamından açılamadı (proxy 403); ilk kullanımda erişim ve lisans kontrol edilmelidir.
+
+## Katman A — otomatik (her şehir)
+`scripts/fetch_data.py` + `scripts/build_city.py` üretir; elle giriş gerekmez.
+
+| Veri | Kaynak | Tür | Açtığı modül |
+|---|---|---|---|
+| Nüfus 100 m | WorldPop 2025 constrained (CC BY 4.0) | MODEL_ESTIMATE | hepsi |
+| Yol ağı, hastane, aday tesisler | OpenStreetMap (OSMnx/Overpass, ODbL) | OBSERVED | hepsi |
+| Günlük hava tahmini | Open-Meteo Forecast (CC BY 4.0) | FORECAST | sıcak hava |
+| Aylık yağış (yedek) | Open-Meteo Historical/ERA5, otomatik aylık toplam | MODEL_ESTIMATE | kuraklık |
+
+## Katman B/C — dosyalar
+
+### `reservoirs.csv` — su planı
+| Alan | Açıklama |
+|---|---|
+| `reservoir_id` | benzersiz kısa kod |
+| `name` | baraj/kaynak adı |
+| `lon`, `lat` | konum |
+| `capacity_hm3` | aktif kapasite (hm³), > 0 |
+| `serves_city` | `true`/`false`: şehre su veriyor mu |
+| `source` | kaynak (kurum, URL, tarih) |
+
+Örnek satır: `R1,Örnek Barajı,27.40,38.70,120.5,true,"DSİ ... (erişim tarihi)"`
+
+### `reservoir_levels.csv` — su planı, TimesFM
+| Alan | Açıklama |
+|---|---|
+| `date` | `YYYY-MM-DD` (haftalık veya aylık; aynı aydaki son değer kullanılır) |
+| `reservoir_id` | `reservoirs.csv` ile aynı kod |
+| `fill_pct` | doluluk % (0–100) **veya** boş bırakılır |
+| `volume_hm3` | `fill_pct` boşsa hacim; % = hacim / kapasite |
+| `source` | kaynak |
+
+Bir ay ancak `serves_city=true` olan **her** barajın değeri varsa kullanılır (boşluk doldurulmaz).
+En az ~5 yıl kesintisiz aylık seri önerilir (sınama için son 36 ay + bir mevsim gerekir).
+
+Kaynak adayları (doğrulanmalı): Türkiye — DSİ bölge müdürlükleri, büyükşehir su idareleri (ör. İZSU
+günlük baraj doluluk sayfası; Manisa için MASKİ, şehir suyunun önemli kısmı yeraltından olabilir, bu
+durumda baraj modülü DEGRADED kalır). İspanya/València — MITECO Boletín Hidrológico, Confederación
+Hidrográfica del Júcar (CHJ) embalse verileri.
+
+### `rainfall_monthly.csv` (opsiyonel) — kuraklık
+| Alan | Açıklama |
+|---|---|
+| `month` | `YYYY-MM` |
+| `precip_mm` | aylık toplam yağış (mm), ≥ 0 |
+| `source` | kaynak (ör. `CHIRPS v2.0 alan ortalaması`, `MGM istasyon 17186`) |
+
+Yoksa `run_scenarios.py` şehir merkezi için Open-Meteo ERA5'i dener (MODEL_ESTIMATE, ~25 km hücre).
+CHIRPS (Climate Hazards Center, UCSB) aylık 0.05° raster'ından şehir alanı ortalaması bu dosyaya
+yazılabilir; bu repoda doğrudan CHIRPS indirme istemcisi yok. En az 10 yıl önerilir (SPI için her
+takvim ayında ≥ 10 değer gerekir).
+
+### `water_points.geojson` (opsiyonel) — su planı
+Point özellikleri: `facility_id`, `type` (`water_point_candidate` | `water_point_existing`),
+`availability` (`observed`/`assumed`/`unknown`), `cost_units` (aday için > 0; boşsa
+`intervention_costs.csv` → `water_point`), `capacity` (bilinmiyorsa `null`), `name`, `source`.
+Adaylar varsayımsaldır (okul bahçesi, spor tesisi, belediye binası, cami/kilise avlusu gibi kamuya açık
+alanlar). Aday yoksa kuraklık göstergeleri çalışır, **plan hesaplanmaz** (DEGRADED).
+
+### `hazard_flood.geojson` (opsiyonel) — sel
+Polygon/MultiPolygon. Üst düzeyde `metadata.kind` zorunlu: `OBSERVED` (gözlenen olay) veya `SCENARIO`
+(hipotetik). `metadata.source_id`, `metadata.valid_time` önerilir. Config'te olay ürünü (CEMS) yoksa sel
+modülü bu poligonla **DEGRADED** çalışır. Kaynak adayları: belediye taşkın haritaları, AFAD, DSİ taşkın
+tehlike haritaları, Copernicus EMS aktivasyonları.
+
+### `earthquake_scenarios.yaml` (opsiyonel) — deprem
+```yaml
+scenarios:
+  - id: sehir_m65_merkez
+    magnitude: 6.5        # 3.0–9.5
+    lon: 27.43
+    lat: 38.61
+    depth_km: 10
+    source: "Gerekçe: AFAD kataloğundaki ... / Türkiye Deprem Tehlike Haritası"
+```
+Bu bir **"olursa" senaryosudur, tahmin değildir**. Seçim için referanslar: AFAD deprem kataloğu,
+Türkiye Deprem Tehlike Haritası (AFAD), ESHM20 (EFEHR), USGS ComCat. Köprü/tünel etiketi (OSM
+`bridge=*`, `tunnel=*`) yoksa modül DEGRADED olur (yalnız yol kırılganlığı).
+
+### `intervention_costs.csv` (opsiyonel) — planlar
+| `intervention_type` | `unit` | `cost_units` | Kullanım |
+|---|---|---|---|
+| `bridge` | adet | > 0 | deprem: köprü/tünel onarımı |
+| `road_segment` | segment | > 0 | deprem: yol segmenti onarımı |
+| `water_point` | adet | > 0 | maliyeti boş su noktası adayları |
+
+Birim "senaryo birimi"dir (ör. 1 birim = 1 ekip-gün). Sel maliyeti config'teki `flood.reopen_cost`
+kuralıyla (etkilenen km) hesaplanır. Kaynak adayları: belediye birim fiyatları, Çevre, Şehircilik ve
+İklim Değişikliği Bakanlığı birim fiyat listeleri (doğrulanmalı). Yoksa config varsayılanları kullanılır.
+
+### `official_facilities.geojson` (opsiyonel) — sıcak hava, sel
+Point özellikleri: `facility_id`, `type` (`hospital` | `cooling_existing`), `name`, `availability`,
+`source`. València'da resmî iklim sığınakları `data/processed/valencia_south/climate_facilities.geojson`
+olarak panele bağlıdır; diğer şehirlerde bu dosyanın otomatik birleştirilmesi henüz yoktur (bkz.
+`reports/FINAL_REPORT.md` açık maddeler).
+
+## Hangi dosya hangi modülü açar
+| Modül | READY | DEGRADED | MISSING |
+|---|---|---|---|
+| Sel | config `sources.flood` (CEMS) ile üretilmiş senaryo | yalnız `hazard_flood.geojson` | ikisi de yok veya hastane yok |
+| Deprem | `earthquake_scenarios.yaml` + köprü etiketli yollar | senaryo var, köprü yok | senaryo dosyası yok |
+| Sıcak hava | serinleme adayı var | — | aday yok |
+| Kuraklık ve su | yağış + baraj + su noktası adayı | yağış var; baraj veya aday yok | yağış yok (Open-Meteo da erişilemezse) |
