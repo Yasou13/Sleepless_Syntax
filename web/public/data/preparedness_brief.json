@@ -1,6 +1,6 @@
 {
   "schema_version": "1",
-  "generated_at": "2026-12-19T22:59:17+00:00",
+  "generated_at": "2026-12-19T23:41:37+00:00",
   "kind": "FORECAST",
   "source_kinds": [
     "OBSERVED",
@@ -942,14 +942,14 @@
     "city_id": "atlasova",
     "kind": "SYNTHETIC",
     "headline": "Mevcut koruma varsayımı (1× ve 2× stres testi · Atlasova sentetik)",
-    "baseline_loss_1x": 10039,
-    "mitigated_bridge_loss_1x": 0,
-    "baseline_loss_2x": 18418,
-    "mitigated_bridge_only_loss_2x": 8379,
-    "mitigated_bridge_plus_hospital_loss_2x": 0,
+    "baseline_loss_1x": 10039.0,
+    "mitigated_bridge_loss_1x": 0.0,
+    "baseline_loss_2x": 18418.0,
+    "mitigated_bridge_only_loss_2x": 8379.0,
+    "mitigated_bridge_plus_hospital_loss_2x": 0.0,
     "existing_protection_spent_units": 0.0,
     "new_investment_effect_pop_est": 0.0,
-    "summary": "Sentetik gösterim. Kuzey Geçidi ve yaklaşımı mevcut koruma varsayımıyla açık sayılırsa 1× taşkında erişim kaybı 10.039'dan 0'a iner. 2× taşkında yalnız köprü yetmez (8.379 kayıp kalır); köprü ve hastane koruması birlikte varsayıldığında kayıp 0'da kalır. Bu farklar bütçe harcaması veya yeni yatırım etkisi değildir.",
+    "summary": "Sentetik gösterim. Kuzey Geçidi ve yaklaşımı mevcut koruma varsayımıyla açık sayılırsa 1× taşkında erişim kaybı 10.039'dan 0'a iner. 2× taşkında yalnız köprüyle 8.379 kayıp kalır; köprü ve hastane koruması birlikte varsayıldığında kayıp 0 olur. Bu farklar bütçe harcaması veya yeni yatırım etkisi değildir.",
     "source_file": "atlasova/whatif.json"
   },
   "city_cards": [
@@ -991,7 +991,7 @@
       },
       "preparedness_actions": [
         "Horta Sud (Paiporta–Benetússer) taşkın koridorlarında öncelikli altgeçit/köprü yükseltme ve erken kapatma bariyerleri",
-        "Sel alanındaki hastane erişim koridorlarında alternatif geçiş ve yedek güç hazırlığı (15 dk stres testinde 2.951 kişi risk altında)",
+        "Sel alanındaki hastane erişim koridorlarında alternatif geçiş ve yedek güç hazırlığı (15 dk yüksek senaryoda 2.951 kişi erişim kaybı)",
         "Júcar havzasında doluluğu <%25 olan kritik barajların (Amadorio, Guadalest) erken izlenmesi"
       ],
       "crisis_option": "Afet anı tatbikat taslağı (iş emri değildir): 3 ekip × 8 saat sel sonrası onarım/kontrol; intikal süresi modelde yok.",
@@ -1047,9 +1047,9 @@
         "Deprem Öncesi Kırılganlık & Güçlendirme"
       ],
       "forecast_signal": {
-        "badge": "İBB 959/959 Mahalle Stoğu · USGS Canlı İzleme",
-        "headline": "Deprem tahmin edilmez; ancak İBB bina katı & 1980 öncesi yapı stoğuyla Mw 7,5 erişim kaybı 10× artarak 545.441 kişiye çıkıyor",
-        "evidence": "Yalnız yol GMPE kaybı 53.748 kişi iken İBB bina enkaz riski dahil edildiğinde 545.441 kişi",
+        "badge": "İBB mahalle bina stoğu · USGS kayıtlı sismik akış",
+        "headline": "Deprem tahmin edilmez; İBB bina stoğu eklenince Mw 7,5 senaryosunda erişim kaybı 53.748 kişiden 545.441 kişiye çıkıyor",
+        "evidence": "15 dk eşik: yalnız yol hasarı (GMPE) 53.748 kişi, İBB bina enkaz riski dahil 545.441 kişi",
         "kind": "SCENARIO"
       },
       "preparedness_actions": [

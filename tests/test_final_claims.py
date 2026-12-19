@@ -134,3 +134,29 @@ def test_o5_safety_claims_only_appear_negated():
                 if not any(n in sentence for n in NEGATIONS):
                     bad.append(f"{path.relative_to(ROOT)}: {low[m.start():m.end() + 60]!r}")
     assert not bad, bad
+
+
+def test_o2_preparedness_numbers_come_from_plan_files():
+    import resilience.preparedness as prep
+    gmpe = prep._plan_loss("istanbul_kadikoy_uskudar", "earthquake", "istanbul_mw75_yalniz_gmpe", 15.0)
+    ibb = prep._plan_loss("istanbul_kadikoy_uskudar", "earthquake", "istanbul_mw75_ibb_bina_kati", 15.0)
+    brief = json.loads((DATA / "preparedness_brief.json").read_text(encoding="utf-8"))
+    card = next(c for c in brief["city_cards"] if c["city_id"] == "istanbul_kadikoy_uskudar")
+    assert prep._tr(gmpe) in card["forecast_signal"]["evidence"] and prep._tr(ibb) in card["forecast_signal"]["evidence"]
+    src = (ROOT / "resilience" / "preparedness.py").read_text(encoding="utf-8")
+    for literal in ("545.441", "53.748", "2.951", "10039", "18418"):
+        assert literal not in src, literal
+
+
+def test_o2_platform_summary_counts_are_not_literals():
+    src = (ROOT / "scripts" / "build_live_assets.py").read_text(encoding="utf-8")
+    for literal in ('"real_interactive_cities": 5', '"hazards_supported": 4', ': 959,', ': 316,'):
+        assert literal not in src, literal
+    for js, literal in (("site.js", "bir yer değişir"), ("ongoru.js", "~3× artış"), ("ongoru.js", "155 belediye")):
+        assert literal not in (WEB / js).read_text(encoding="utf-8"), literal
+
+
+def test_o4_live_crew_controls_check_city_package():
+    site = (WEB / "site.js").read_text(encoding="utf-8")
+    block = site[site.index("const missingPkg"):site.index("box.innerHTML", site.index("const missingPkg"))]
+    assert "missing_package_cities" in block and "canlı yeniden çizelgeleme kapalı" in block

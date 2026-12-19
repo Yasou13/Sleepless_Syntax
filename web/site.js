@@ -788,6 +788,12 @@ async function renderDecisionCard() {
   const comp = Object.fromEntries((p.comparisons || []).map(c => [c.method, c]));
   const first = p.steps[0];
   const date = (d.generated_at || "").slice(0, 10);
+  // O2: how many chosen sites differ between the two objectives is read from the plans.
+  const pIds = new Set(p.steps.map(s => s.intervention_id));
+  const changed = h ? h.steps.filter(s => !pIds.has(s.intervention_id)).length : 0;
+  const heatTxt = !h ? "" : changed
+    ? ` Isı hedefinde ${num(changed)} yer değişir: ${num(h.gain_pop_est)} kişi, ısı puanı +${NUM1.format(h.reference_heat_gain_units - p.reference_heat_gain_units)}.`
+    : " Isı hedefi aynı yerleri seçer.";
   box.innerHTML = `
     <p class="eyebrow">Hazır plan · nüfus hedefi · bütçe 5 birim</p>
     <div class="decision-nums">
@@ -795,7 +801,7 @@ async function renderDecisionCard() {
       <div><b class="gain">+${num(p.gain_pop_est)}</b><span>Plan sonrası ek erişim (kişi)</span></div>
       <div><b>${num(p.after.inaccessible_mapped_pop_est)}</b><span>Hâlâ eşiğin dışında (kişi)</span></div>
     </div>
-    <p class="small">İlk aday: <strong>${esc(first?.label || "—")}</strong> (+${num(first?.gain_pop_est || 0)} kişi). Aynı bütçede rastgele seçim ${methodGainText(comp.random || {})}, en ucuz önce ${methodGainText(comp.cheapest || {})}.${h ? ` Isı hedefinde bir yer değişir: ${num(h.gain_pop_est)} kişi, ısı puanı +${NUM1.format(h.reference_heat_gain_units - p.reference_heat_gain_units)}.` : ""}</p>
+    <p class="small">İlk aday: <strong>${esc(first?.label || "—")}</strong> (+${num(first?.gain_pop_est || 0)} kişi). Aynı bütçede rastgele seçim ${methodGainText(comp.random || {})}, en ucuz önce ${methodGainText(comp.cheapest || {})}.${heatTxt}</p>
     <p class="muted small">Senaryo tahmini, gerçek erişim ölçümü değildir. Tesis kapasitesi ve açılış saati modellenmez; birim para değildir. Kaynak tarihi ${esc(date)}.</p>`;
 }
 
@@ -1475,7 +1481,11 @@ async function realCities(base, mode = "real") {
     const total = crew.before_accessible_pop_est;
     const scenList = d.city.scenarios[d.entry.hazard] || [];
     const scenLabel = shortCase(crewCase, (scenList.find(s => s.scenario_id === crewCase) || {}).label);
-    const liveCtrlHtml = engineState.live ? `
+    // O4: live rescheduling only when the server holds this city's network package.
+    const missingPkg = (engineState.info?.missing_package_cities || []).includes(d.entry.city_id);
+    const liveCtrlHtml = engineState.live && missingPkg
+      ? `<p class="muted small crew-live-controls">Bu şehrin ağ paketi sunucuda yok; hazır çizelge gösteriliyor, canlı yeniden çizelgeleme kapalı.</p>`
+      : engineState.live ? `
       <div class="crew-live-controls">
         <label>Ekip sayısı <select id="live-crew-n">${[1, 2, 3, 4, 5, 6].map(n => `<option value="${n}"${n === crew.crew_count ? " selected" : ""}>${n} ekip</option>`).join("")}</select></label>
         <label>Vardiya <select id="live-crew-h">${[4, 6, 8, 12, 16].map(h => `<option value="${h}"${h === Math.round(crew.shift_hours) ? " selected" : ""}>${h} saat</option>`).join("")}</select></label>

@@ -208,16 +208,35 @@ def build_platform_summary() -> dict[str, Any]:
     synthetic = totals.get("synthetic") or {}
 
     ev_idx = json.loads((DATA_DIR / "evidence" / "index.json").read_text(encoding="utf-8"))
+
+    # O2: counts come from the published data, not from hand-written constants.
+    city_idx = json.loads((DATA_DIR / "index.json").read_text(encoding="utf-8"))
+    real_idx = [c for c in city_idx.get("cities") or [] if c.get("kind") != "SYNTHETIC"]
+    hazards = {
+        h for c in real_idx for h, status in (c.get("readiness") or {}).items()
+        if h in {"flood", "earthquake", "heat", "drought"} and status != "MISSING"
+    }
+    drought_path = DATA_DIR / "cape_town" / "drought_series.json"
+    dam_months = None
+    if drought_path.is_file():
+        dam_months = json.loads(drought_path.read_text(encoding="utf-8")).get("month_count")
+        hazards.add("drought")
+    ibb_csv = ROOT / "data" / "inputs" / "istanbul" / "ibb_959_mahalle_bina_deprem.csv"
+    ibb_rows = None
+    if ibb_csv.is_file():
+        with ibb_csv.open(encoding="utf-8") as f:
+            ibb_rows = sum(1 for _ in f) - 1
+
     out = {
         "schema_version": "2",
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "real_interactive_cities": 5,  # València, İstanbul, Manisa, Barcelona, Cape Town
+        "real_interactive_cities": len(real_idx) + (1 if dam_months else 0),
         "evidence_cities_total": len(ev_idx.get("cities") or []),
-        "hazards_supported": 4,
+        "hazards_supported": len(hazards),
         "modeled_real_population_est": round(total_pop),
         "modeled_road_nodes": total_nodes,
-        "ibb_neighborhoods_mapped": 959,
-        "cape_town_dam_months": 316,
+        "ibb_neighborhoods_mapped": ibb_rows,
+        "cape_town_dam_months": dam_months,
         "real_optimization_rows": real.get("rows"),
         "real_greedy_ge_random_rows": real.get("greedy_ge_random"),
         "real_greedy_strictly_beats_both_rows": real.get("greedy_strictly_beats_both"),

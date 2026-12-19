@@ -206,6 +206,22 @@ def _plan_gain(city_id: str, hazard: str, scenario_id: str, threshold_min: float
     return None
 
 
+def _plan_loss(city_id: str, hazard: str, scenario_id: str, threshold_min: float) -> float | None:
+    """Accessible population lost in a published scenario (before minus disrupted), budget 0."""
+    doc = _load_json(DATA_DIR / city_id / "scenarios" / hazard / scenario_id / "plans.json")
+    for p in (doc or {}).get("plans") or []:
+        if float(p.get("threshold_min") or 0) == threshold_min and float(p.get("budget_units") or 0) == 0.0:
+            return float(p["before"]["accessible_pop_est"]) - float(p["disrupted"]["accessible_pop_est"])
+    return None
+
+
+def _atlas_loss(whatif: dict[str, Any] | None, intensity: str, mitigation: str) -> float | None:
+    for r in ((whatif or {}).get("flood_whatif") or {}).get("matrix") or []:
+        if r.get("intensity_id") == intensity and r.get("mitigation_id") == mitigation:
+            return float(r["with_mitigation"]["residual_loss_pop_est"])
+    return None
+
+
 def _bcn_registry_pair(budget: float = 5.0, threshold_s: float = 300.0) -> dict[str, Any] | None:
     doc = _load_json(DATA_DIR / "barcelona_ciutat_vella" / "scenarios" / "heat" / "registry" / "results.json")
     for r in (doc or {}).get("objective_comparison") or []:
@@ -252,6 +268,10 @@ def build_preparedness_brief() -> dict[str, Any]:
     m65_b5 = _plan_gain("manisa_center", "earthquake", "manisa_m65_manisa_fayi", 30.0, 5.0)
     m65_b10 = _plan_gain("manisa_center", "earthquake", "manisa_m65_manisa_fayi", 30.0, 10.0)
     bcn = _bcn_registry_pair()
+    # O2: scenario losses are read from the published plan files, not written by hand.
+    ist_gmpe = _plan_loss("istanbul_kadikoy_uskudar", "earthquake", "istanbul_mw75_yalniz_gmpe", 15.0)
+    ist_ibb = _plan_loss("istanbul_kadikoy_uskudar", "earthquake", "istanbul_mw75_ibb_bina_kati", 15.0)
+    vlc_high = _plan_loss("valencia_south", "flood", "cems_emsr773_aoi03_gra_v2_high", 15.0)
     ct_fa = None
     for row in (_load_json(DATA_DIR / "method_report.json") or {}).get("forecast_rows") or []:
         if row.get("city_id") == "cape_town" and row.get("false_alarm_ratio") is not None:
@@ -306,7 +326,8 @@ def build_preparedness_brief() -> dict[str, Any]:
             },
             "preparedness_actions": [
                 "Horta Sud (Paiporta–Benetússer) taşkın koridorlarında öncelikli altgeçit/köprü yükseltme ve erken kapatma bariyerleri",
-                "Sel alanındaki hastane erişim koridorlarında alternatif geçiş ve yedek güç hazırlığı (15 dk stres testinde 2.951 kişi risk altında)",
+                "Sel alanındaki hastane erişim koridorlarında alternatif geçiş ve yedek güç hazırlığı"
+                + (f" (15 dk yüksek senaryoda {_tr(vlc_high)} kişi erişim kaybı)" if vlc_high else ""),
                 "Júcar havzasında doluluğu <%25 olan kritik barajların (Amadorio, Guadalest) erken izlenmesi",
             ],
             "crisis_option": "Afet anı tatbikat taslağı (iş emri değildir): 3 ekip × 8 saat sel sonrası onarım/kontrol; intikal süresi modelde yok.",
@@ -349,7 +370,7 @@ def build_preparedness_brief() -> dict[str, Any]:
                     f"2018 'Sıfır Günü' kriz dibi %{ct_drought['day_zero_crisis']['min_fill_pct']}"
                 ) if ct_drought else "Big-6 baraj serisi hazır",
                 "evidence": (f"108 aylık kriz sınamasında %{_tr(ct_drought['backtest']['window_108m_alarm_recall_pct'], 1)} alarm yakalama"
-                             + (f", %{_tr(ct_fa, 1)} yanlış alarm" if ct_fa is not None else "") + " · 36 ay MAE 4,65 puan") if ct_drought else "",
+                             + (f", %{_tr(ct_fa, 1)} yanlış alarm" if ct_fa is not None else "") + f" · 36 ay MAE {_tr(ct_drought['backtest']['window_36m_mae_pp'], 2)} puan") if ct_drought else "",
                 "kind": "OBSERVED",
             },
             "preparedness_actions": [
@@ -366,9 +387,14 @@ def build_preparedness_brief() -> dict[str, Any]:
             "name": "İstanbul · 39 İlçe & Kadıköy–Üsküdar",
             "primary_hazards": ["Deprem Öncesi Kırılganlık & Güçlendirme"],
             "forecast_signal": {
-                "badge": "İBB 959/959 Mahalle Stoğu · USGS Canlı İzleme",
-                "headline": "Deprem tahmin edilmez; ancak İBB bina katı & 1980 öncesi yapı stoğuyla Mw 7,5 erişim kaybı 10× artarak 545.441 kişiye çıkıyor",
-                "evidence": "Yalnız yol GMPE kaybı 53.748 kişi iken İBB bina enkaz riski dahil edildiğinde 545.441 kişi",
+                "badge": "İBB mahalle bina stoğu · USGS kayıtlı sismik akış",
+                "headline": (
+                    f"Deprem tahmin edilmez; İBB bina stoğu eklenince Mw 7,5 senaryosunda erişim kaybı "
+                    f"{_tr(ist_gmpe)} kişiden {_tr(ist_ibb)} kişiye çıkıyor"
+                ) if ist_gmpe and ist_ibb else "İBB bina stoğu senaryosu hazır",
+                "evidence": (
+                    f"15 dk eşik: yalnız yol hasarı (GMPE) {_tr(ist_gmpe)} kişi, İBB bina enkaz riski dahil {_tr(ist_ibb)} kişi"
+                ) if ist_gmpe and ist_ibb else "",
                 "kind": "SCENARIO",
             },
             "preparedness_actions": [
@@ -387,19 +413,21 @@ def build_preparedness_brief() -> dict[str, Any]:
         "city_id": "atlasova",
         "kind": "SYNTHETIC",
         "headline": "Mevcut koruma varsayımı (1× ve 2× stres testi · Atlasova sentetik)",
-        "baseline_loss_1x": 10039,
-        "mitigated_bridge_loss_1x": 0,
-        "baseline_loss_2x": 18418,
-        "mitigated_bridge_only_loss_2x": 8379,
-        "mitigated_bridge_plus_hospital_loss_2x": 0,
+        "baseline_loss_1x": _atlas_loss(atlas_whatif, "1x", "none"),
+        "mitigated_bridge_loss_1x": _atlas_loss(atlas_whatif, "1x", "kuzey_kopru"),
+        "baseline_loss_2x": _atlas_loss(atlas_whatif, "2x", "none"),
+        "mitigated_bridge_only_loss_2x": _atlas_loss(atlas_whatif, "2x", "kuzey_kopru"),
+        "mitigated_bridge_plus_hospital_loss_2x": _atlas_loss(atlas_whatif, "2x", "ikisi_birlikte"),
         "existing_protection_spent_units": 0.0,
         "new_investment_effect_pop_est": 0.0,
-        "summary": (
-            "Sentetik gösterim. Kuzey Geçidi ve yaklaşımı mevcut koruma varsayımıyla açık sayılırsa 1× taşkında "
-            "erişim kaybı 10.039'dan 0'a iner. 2× taşkında yalnız köprü yetmez (8.379 kayıp kalır); köprü ve hastane "
-            "koruması birlikte varsayıldığında kayıp 0'da kalır. Bu farklar bütçe harcaması veya yeni yatırım etkisi değildir."
-        ),
     }
+    atlas_proof["summary"] = (
+        "Sentetik gösterim. Kuzey Geçidi ve yaklaşımı mevcut koruma varsayımıyla açık sayılırsa 1× taşkında "
+        f"erişim kaybı {_tr(atlas_proof['baseline_loss_1x'])}'dan {_tr(atlas_proof['mitigated_bridge_loss_1x'])}'a iner. "
+        f"2× taşkında yalnız köprüyle {_tr(atlas_proof['mitigated_bridge_only_loss_2x'])} kayıp kalır; köprü ve hastane "
+        f"koruması birlikte varsayıldığında kayıp {_tr(atlas_proof['mitigated_bridge_plus_hospital_loss_2x'])} olur. "
+        "Bu farklar bütçe harcaması veya yeni yatırım etkisi değildir."
+    )
     if atlas_whatif and isinstance(atlas_whatif, dict):
         atlas_proof["source_file"] = "atlasova/whatif.json"
 
