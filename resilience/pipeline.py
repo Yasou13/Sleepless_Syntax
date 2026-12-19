@@ -421,6 +421,17 @@ def run_scenarios(config_path: str | Path, out_root: str | Path | None = None, *
     action = build_action_plan(city.city_id, {k: v for k, v in headline.items() if v}, readiness=readiness,
                                generated_at=generated_at, drought_status=status)
     _write(root / "action_plan.json", action)
+    if city.city_id == "atlasova":
+        from resilience.atlasova import build_atlasova_whatif
+        whatif = build_atlasova_whatif(
+            city,
+            rainfall=rain if "rain" in locals() else None,
+            levels=levels if "levels" in locals() else None,
+            threshold_s=float(grid["default_threshold_min"]) * 60.0,
+            budget_units=float(grid["default_budget"]),
+        )
+        _write(root / "whatif.json", whatif)
+        summary["has_whatif"] = True
     summary["readiness"] = {k: v["status"] for k, v in readiness["modules"].items()}
     summary["default_cases"] = {k: v["scenario_id"] for k, v in headline.items() if v}
     summary["finished_at"] = datetime.now(timezone.utc).isoformat()

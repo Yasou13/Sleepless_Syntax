@@ -25,8 +25,9 @@ Tarayıcıda otomatik olarak **Atlasova prototipi · sentetik** ve **A1 Sel · O
 3. **0:22–0:35 · İlk müdahaleyi aç + varyant değiştir:**
    - Yol haritasındaki **1. adım (`Kuzey Köprüsü onarımı`)** satırına tıkla → harita köprüye yaklaşır, mor renkle vurgular ve açılır pencereyi gösterir.
    - Varyant çubuğundan **`Çok kötü · stres`** düğmesine bas → `Nehir Ovası Sağlık Tesisi (ATL_HOSP_OVA)` devre dışı kalır, kayıp **18.418**'e çıkar; `Bütçe 2 → 5` değişiminde `+8.379 → +18.418` sıçramasını göster.
-4. **0:35–0:45 · Neden bu düzey? & Nasıl hesaplandı?**
-   - **`Neden bu düzey? · senaryo dayanak kartı`** veya **`Nasıl hesaplandı? · yöntem kaydı (4 durak)`** panelini aç: Girdi → Yol/tesis etkisi → Erişim hesabı → Müdahale seçimi.
+4. **0:35–0:45 · Neden bu düzey? & Önlem + 2× Stres Testi (A2):**
+   - **`Neden bu düzey? · senaryo dayanak kartı`** veya **`Nasıl hesaplandı? · yöntem kaydı (4 durak)`** panelini aç.
+   - **`Önlem + 2× stres testi ↓`** düğmesine bas: `1×` taşkında **Kuzey geçidi yükseltildi** kaybı **0**'a indirir (`+10.039`); `2×` taşkında yalnız Kuzey geçidi **8.379** artık kayıp bırakır, **Kuzey geçidi + hastane bariyeri** ise 2× taşkında bile kaybı **0**'a (`+18.418`) indirir. (Canlı sürgü ve özel segment seçimi için ayrıca `streamlit run app.py` → **`Ne Olursa? (Stres Testi)`** sekmesi hazırdır.)
 
 ### 0:45 – 1:30 · Gerçek şehirlerden kanıt (`#kanit`)
 5. **0:45–0:55:** Üst sekmeden **`Gerçek şehirlerden kanıt`** (`#kanit`) sayfasına tıkla.

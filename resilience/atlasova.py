@@ -613,3 +613,93 @@ def greening_candidates(n: int = N_DEFAULT) -> dict[str, Any]:
          "geometry": {"type": "Point", "coordinates": list(_xy(r, c))}}
         for i, (r, c, kind, area, cost, name) in enumerate(locs, start=1)
     ]}
+
+
+def build_atlasova_whatif(
+    city: CityBundle,
+    rainfall: dict[str, Any] | None = None,
+    levels: dict[str, Any] | None = None,
+    *,
+    threshold_s: float = 600.0,
+    budget_units: float = 3.0,
+) -> dict[str, Any]:
+    """Precompute Atlasova A2 interactive mitigation & stress matrix (1x vs 2x flood, 0.5x-2x rain)."""
+    from resilience.whatif import drought_whatif, flood_whatif
+
+    sc_by_id = {sc["scenario_id"]: sc for sc in flood_scenarios(city)}
+    sc_1x = sc_by_id["atlasova_a1_sel_orta"]
+    sc_2x = sc_by_id["atlasova_a1_sel_cok_kotu"]
+
+    intensities = [
+        {"id": "1x", "label": "1× Beklenen taşkın (A1 Orta)", "scenario_id": sc_1x["scenario_id"],
+         "note": "Kuzey geçidi seri darboğaz (2 segment kapalı); Güney Köprüsü ve Nehir Ovası Sağlık Tesisi açık."},
+        {"id": "2x", "label": "2× Beklenenden 2 kat şiddetli taşkın (A1 Çok kötü)", "scenario_id": sc_2x["scenario_id"],
+         "note": "Her iki nehir geçidi kapalı ve Nehir Ovası Sağlık Tesisi taşkın altında devre dışı."},
+    ]
+    mitigations = [
+        {"id": "none", "label": "Önlem yok (mevcut durum)", "cost_note": "0 birim",
+         "protected_segments": [], "protect_hospitals": False},
+        {"id": "kuzey_kopru", "label": "Kuzey geçidi yükseltildi", "cost_note": "2 birim ön yatırım",
+         "protected_segments": [SEG_BRIDGE_KUZEY, SEG_OVA_YAKLASIM], "protect_hospitals": False},
+        {"id": "hastane_koruma", "label": "Hastane taşkın bariyeri", "cost_note": "tesis koruması",
+         "protected_segments": [], "protect_hospitals": True},
+        {"id": "ikisi_birlikte", "label": "Kuzey geçidi + hastane bariyeri", "cost_note": "birleşik önlem",
+         "protected_segments": [SEG_BRIDGE_KUZEY, SEG_OVA_YAKLASIM], "protect_hospitals": True},
+    ]
+
+    matrix = []
+    for inten, sc in (("1x", sc_1x), ("2x", sc_2x)):
+        for m in mitigations:
+            res = flood_whatif(
+                city, sc_1x,
+                protected_segments=m["protected_segments"],
+                protect_hospitals=m["protect_hospitals"],
+                stress_multiplier=1.0 if inten == "1x" else 2.0,
+                stress_scenario=sc,
+                threshold_s=threshold_s,
+                budget_units=budget_units,
+                grouping="segment",
+            )
+            matrix.append({"intensity_id": inten, "mitigation_id": m["id"], **res})
+
+    drought_items = []
+    if rainfall is not None:
+        rain_specs = [
+            ("0.5x", 0.5, "0,5× Yarı yağış (şiddetli kuraklık)"),
+            ("1x", 1.0, "1× Referans yağış"),
+            ("1.5x", 1.5, "1,5× Yağışlı dönem"),
+            ("2x", 2.0, "2× Beklenenden 2 kat yağış"),
+        ]
+        for rid, mult, label in rain_specs:
+            dr = drought_whatif(rainfall, levels, rain_multiplier=mult, tail_months=24, use_timesfm=False)
+            drought_items.append({
+                "id": rid, "multiplier": mult, "label": label,
+                "baseline": dr["baseline"], "stressed": dr["stressed"],
+                "tail_months": dr["tail_months"],
+            })
+
+    return {
+        "city_id": city.city_id,
+        "flood_whatif": {
+            "title": "A2 · Belediye Önlemi ve 2× Taşkın Stres Testi (SYNTHETIC)",
+            "threshold_min": round(threshold_s / 60.0, 2),
+            "budget_units": budget_units,
+            "intensities": intensities,
+            "mitigations": mitigations,
+            "matrix": matrix,
+            "disclaimer": (
+                "Hidrolik taşkın yayılım modeli değildir; 1× ve 2× sentetik dış taşkın senaryoları aynı "
+                "belediye önlemleri altında kıyaslanır. Sayılar 'senaryoda ek erişim korunan/kazanan "
+                "tahmini nüfus'tur; kurtarılan kişi değildir."
+            ),
+        },
+        "drought_whatif": {
+            "title": "Yağış Stresi Duyarlılık Testi (0,5× – 2× · SYNTHETIC)",
+            "tail_months": 24,
+            "multipliers": drought_items,
+            "disclaimer": (
+                "Hidrolojik havza veya su şebekesi modeli değildir; son 24 aylık yağış ve doluluk eğilimi "
+                "duyarlılık amaçlı ölçeklenir. Baraj tahmini su kesintisi tarihi değildir."
+            ),
+        },
+    }

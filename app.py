@@ -219,6 +219,64 @@ def cached_quake_plan(config: str, scenario_id: str, realizations: int, budget_u
     return plan_robust(city, simulate(city, eq, realizations=realizations, seed=42), budget_units, threshold_min * 60)
 
 
+@_cache_resource
+def cached_flood_whatif(mode: str, scenario_path: str, protected_segments: tuple[str, ...],
+                        protect_hospitals: bool, stress_multiplier: float,
+                        threshold_min: int, budget_units: int) -> dict:
+    from resilience.whatif import flood_whatif
+    city = cached_fixture_city() if mode == "fixture" else cached_dashboard_city(mode)[0]
+    with open(scenario_path, encoding="utf-8") as stream:
+        scenario = json.load(stream)
+    return flood_whatif(
+        city, scenario,
+        protected_segments=protected_segments,
+        protect_hospitals=protect_hospitals,
+        stress_multiplier=stress_multiplier,
+        threshold_s=threshold_min * 60,
+        budget_units=budget_units,
+        grouping="segment" if city.city_id in {"tiny_city", "atlasova"} else "road",
+    )
+
+
+@_cache_resource
+def cached_drought_whatif(config: str, rain_multiplier: float, fill_shift_pct: float) -> dict | None:
+    from resilience.readiness import inputs_dir
+    from resilience.sources.city import load_config
+    from resilience.sources.rainfall import load_rainfall_csv, load_reservoir_levels, load_reservoirs
+    from resilience.whatif import drought_whatif
+    inp = inputs_dir(load_config(config))
+    if not (inp / "rainfall_monthly.csv").exists():
+        return None
+    rain = load_rainfall_csv(inp / "rainfall_monthly.csv")
+    levels = None
+    if (inp / "reservoirs.csv").exists() and (inp / "reservoir_levels.csv").exists():
+        levels = load_reservoir_levels(inp / "reservoir_levels.csv", load_reservoirs(inp / "reservoirs.csv"))
+    return drought_whatif(rain, levels, rain_multiplier=rain_multiplier, fill_shift_pct=fill_shift_pct, use_timesfm=False)
+
+
+@_cache_resource
+def cached_quake_whatif(config: str, scenario_id: str, magnitude_delta: float,
+                        harden_bridges: bool, protect_hospitals: bool,
+                        realizations: int, budget_units: int, threshold_min: int) -> dict:
+    from resilience.hazards.earthquake import load_scenarios
+    from resilience.readiness import inputs_dir
+    from resilience.sources.city import load_config
+    from resilience.whatif import earthquake_whatif
+    city = cached_city_from_config(config)
+    eq = next(e for e in load_scenarios(inputs_dir(load_config(config)) / "earthquake_scenarios.yaml")
+              if e["id"] == scenario_id)
+    return earthquake_whatif(
+        city, eq,
+        magnitude_delta=magnitude_delta,
+        harden_bridges=harden_bridges,
+        protect_hospitals=protect_hospitals,
+        realizations=realizations,
+        threshold_s=threshold_min * 60,
+        budget_units=budget_units,
+        seed=42,
+    )
+
+
 def _steps_table(st, result: dict, deadline: bool = False) -> None:
     rows = []
     for s in result.get("steps", []):
@@ -314,6 +372,133 @@ def render_quake_tab(st, mode: str, controls) -> None:
     render_results(result, st)
 
 
+def render_whatif_tab(st, mode: str, controls) -> None:
+    st.subheader("Ne Olursa? · Canlı Önlem ve Stres Testi (SCENARIO)")
+    st.caption(
+        "Belediyenin afet öncesi bir çözümü uyguladığını varsayın ve afetin beklenenden daha şiddetli (ör. 2×) "
+        "olması hâlinde erişimin ne kadar korunduğunu canlı hesaplayın. Hidrolik taşkın veya kalibre hasar modeli değildir."
+    )
+    module = st.radio(
+        "Stres testi modülü",
+        ["Sel · Önlem + Stres (1×–2,5×)", "Kuraklık · Yağış Stresi (0,5×–2×)", "Deprem · Güçlendirme + ΔM"],
+        horizontal=True,
+        key="whatif_module",
+    )
+
+    if module.startswith("Sel"):
+        options = flood_scenario_options(mode)
+        if not options:
+            st.warning("Bu şehir paketinde sel senaryosu yok.")
+            return
+        names = list(options)
+        default_idx = next((i for i, n in enumerate(names) if "orta" in n or n.endswith("_medium")), 0)
+        sc_name = st.selectbox("Temel sel senaryosu (stres testi)", names, index=default_idx)
+        with open(options[sc_name], encoding="utf-8") as stream:
+            sc_doc = json.load(stream)
+        seg_ids = sorted({e["physical_segment_id"] for e in sc_doc.get("edge_impacts", [])})
+        closed_ids = sorted({e["physical_segment_id"] for e in sc_doc.get("edge_impacts", []) if e.get("status") == "closed"})
+        default_protected = closed_ids[:1] if closed_ids else seg_ids[:1]
+        c1, c2 = st.columns([2, 1])
+        protected = c1.multiselect(
+            "Belediyenin afet öncesi güçlendirdiği / yükselttiği segmentler (açık kalır)",
+            seg_ids[:40],
+            default=default_protected[:1],
+        )
+        protect_hosp = c2.checkbox(
+            "Hastaneleri taşkın bariyeri ile koru",
+            value=bool(sc_doc.get("disabled_facility_ids")),
+        )
+        stress_mult = st.slider(
+            "Sel şiddeti / yavaşlama stres çarpanı (1,0× referans · 2,0× iki kat stres)",
+            min_value=1.0, max_value=2.5, value=1.5, step=0.25,
+        )
+        thr = FIXTURE_THRESHOLD_MIN if mode == "fixture" else controls.drive_threshold_min
+        res = cached_flood_whatif(
+            mode, str(options[sc_name]), tuple(sorted(protected)), protect_hosp,
+            float(stress_mult), int(thr), int(controls.budget_units),
+        )
+        cols = st.columns(4)
+        cols[0].metric("Stres testi · önlemsiz kayıp", f"{_tr_int(res['no_mitigation']['loss_pop_est'])} kişi")
+        cols[1].metric("Belediye çözümüyle kalan kayıp", f"{_tr_int(res['with_mitigation']['residual_loss_pop_est'])} kişi")
+        cols[2].metric("Önlemin koruduğu tahmini erişim", f"+{_tr_int(res['mitigation_protected_pop_est'])} kişi")
+        rec = res.get("recovery_plan")
+        after_rec = rec["after_accessible_pop_est"] if rec else res["with_mitigation"]["accessible_pop_est"]
+        cols[3].metric("Afet sonrası planla erişim", f"{_tr_int(after_rec)} kişi")
+        st.dataframe([
+            {"Durum": "Afet öncesi (referans)", "Erişen (tahmini kişi)": round(res["before_accessible_pop_est"]),
+             "Kayıp (kişi)": 0},
+            {"Durum": f"Önlem yok ({stress_mult:g}× stres)", "Erişen (tahmini kişi)": round(res["no_mitigation"]["accessible_pop_est"]),
+             "Kayıp (kişi)": round(res["no_mitigation"]["loss_pop_est"])},
+            {"Durum": "Belediye önlemiyle", "Erişen (tahmini kişi)": round(res["with_mitigation"]["accessible_pop_est"]),
+             "Kayıp (kişi)": round(res["with_mitigation"]["residual_loss_pop_est"])},
+            {"Durum": f"Önlem + afet sonrası plan (bütçe {controls.budget_units})",
+             "Erişen (tahmini kişi)": round(after_rec),
+             "Kayıp (kişi)": round(max(0.0, res["before_accessible_pop_est"] - after_rec))},
+        ], hide_index=True, width="stretch")
+        st.info(res["disclaimer"])
+        return
+
+    if module.startswith("Kuraklık"):
+        config = str(slow_hazard_config(mode))
+        c1, c2 = st.columns(2)
+        rain_mult = c1.slider("Son 24 ay yağış çarpanı (0,5× yarı · 2,0× iki kat yağış)", 0.5, 2.0, 2.0, step=0.25)
+        fill_shift = c2.slider("Baraj doluluk kayması (yüzde puan)", -20.0, 20.0, 0.0, step=5.0)
+        res = cached_drought_whatif(config, float(rain_mult), float(fill_shift))
+        if res is None:
+            st.warning("Bu şehir paketinde yağış serisi (rainfall_monthly.csv) bulunamadı.")
+            return
+        b, s = res["baseline"], res["stressed"]
+        cols = st.columns(3)
+        cols[0].metric(
+            "Stresli SPI-3",
+            "—" if s["spi_3"] is None else f"{s['spi_3']:.2f}",
+            delta=None if (s["spi_3"] is None or b["spi_3"] is None) else f"{s['spi_3'] - b['spi_3']:+.2f}",
+        )
+        cols[1].metric(
+            "Stresli baraj doluluğu",
+            "veri yok" if s["current_fill_pct"] is None else f"%{s['current_fill_pct']:.1f}",
+            delta=None if (s["current_fill_pct"] is None or b["current_fill_pct"] is None) else f"{s['current_fill_pct'] - b['current_fill_pct']:+.1f} puan",
+        )
+        cols[2].metric("Stresli alarm durumu", (s.get("alarm_status") or {}).get("label") or "—")
+        st.dataframe([
+            {"Senaryo": "Referans (1,0×)", "SPI-3": b["spi_3"], "Kategori": b["category_3"],
+             "Baraj doluluğu %": b["current_fill_pct"], "Alarm": (b.get("alarm_status") or {}).get("text")},
+            {"Senaryo": f"Stres ({rain_mult:g}× yağış, {fill_shift:+g} puan)", "SPI-3": s["spi_3"], "Kategori": s["category_3"],
+             "Baraj doluluğu %": s["current_fill_pct"], "Alarm": (s.get("alarm_status") or {}).get("text")},
+        ], hide_index=True, width="stretch")
+        st.info(res["disclaimer"])
+        return
+
+    # Deprem what-if
+    from resilience.hazards.earthquake import load_scenarios
+    from resilience.readiness import inputs_dir
+    from resilience.sources.city import load_config
+    config = str(slow_hazard_config(mode))
+    eq_file = inputs_dir(load_config(config)) / "earthquake_scenarios.yaml"
+    if not eq_file.exists():
+        st.warning("Bu şehir paketinde deprem senaryosu yok.")
+        return
+    scenarios = load_scenarios(eq_file)
+    names = {f"{s['id']} · M{s['magnitude']:g}": s["id"] for s in scenarios}
+    choice = st.selectbox("Temel deprem senaryosu (stres testi)", list(names))
+    c1, c2, c3 = st.columns(3)
+    mag_delta = c1.slider("Beklenenden deprem büyüklüğü farkı (ΔM)", -0.5, 0.8, 0.3, step=0.1)
+    harden_bridges = c2.checkbox("Köprü ve tünelleri güçlendir", value=True)
+    protect_hosp = c3.checkbox("Hastaneleri sismik koruma ile açık tut", value=True)
+    thr = FIXTURE_THRESHOLD_MIN if mode == "fixture" else controls.drive_threshold_min
+    with st.spinner("Deprem stres testi hesaplanıyor…"):
+        res = cached_quake_whatif(
+            config, names[choice], float(mag_delta), harden_bridges, protect_hosp,
+            10, int(controls.budget_units), int(thr),
+        )
+    cols = st.columns(3)
+    cols[0].metric("Deprem · önlemsiz ortalama kayıp", f"{_tr_int(res['no_mitigation']['loss_pop_est'])} kişi")
+    cols[1].metric("Deprem · güçlendirmeyle kalan kayıp", f"{_tr_int(res['with_mitigation']['residual_loss_pop_est'])} kişi")
+    cols[2].metric("Deprem · korunan tahmini erişim", f"+{_tr_int(res['mitigation_protected_pop_est'])} kişi")
+    st.caption(f"Stresli büyüklük: M{res['magnitude']:.1f} (ΔM = {mag_delta:+.1f}) · 10 Monte Carlo tekrarı.")
+    st.info(res["disclaimer"])
+
+
 def main() -> None:
     try:
         import streamlit as st
@@ -367,8 +552,8 @@ def main() -> None:
         st.caption(f"Şehir: {city.city_id} · {len(city.drive):,} drive düğümü · {len(city.walk):,} walk düğümü · {len(city.facilities)} OSM tesis/adayı · {city_status['official_count']} resmi iklim merkezi · resmi/OSM dedup yarıçapı {city_status['dedup_radius_m']:g} m")
         st.caption("Paket retrospektif/planlama girdisidir: 2025 MODEL_ESTIMATE nüfus, OSM alım tarihindeki ağ, 2024 tarihli CEMS olay ürünü. Gerçek olay anındaki hizmet kaybı ölçümü değildir.")
 
-    heat_tab, flood_tab, drought_tab, quake_tab, sources_tab = st.tabs(
-        ["Isı senaryosu", "Sel erişim planı", "Kuraklık ve su", "Deprem", "Kaynaklar ve sınırlar"])
+    heat_tab, flood_tab, drought_tab, quake_tab, whatif_tab, sources_tab = st.tabs(
+        ["Isı senaryosu", "Sel erişim planı", "Kuraklık ve su", "Deprem", "Ne Olursa? (Stres Testi)", "Kaynaklar ve sınırlar"])
     forecast = load_heat_fixture()
     if controls.weather_mode == "Kaydedilmiş tahmin · FORECAST":
         forecast = load_recorded_forecast(FORECAST_PATH)
@@ -498,6 +683,11 @@ def main() -> None:
             render_quake_tab(st, mode, controls)
         except Exception as error:
             st.error(f"Deprem sekmesi hesaplanamadı: {error}")
+    with whatif_tab:
+        try:
+            render_whatif_tab(st, mode, controls)
+        except Exception as error:
+            st.error(f"Stres testi sekmesi hesaplanamadı: {error}")
     with sources_tab:
         st.write("Hava: Open-Meteo Forecast / Historical Forecast · Weather data by Open-Meteo.com, CC BY 4.0; ücretsiz API ticari olmayan kullanım içindir.")
         if city is not None and Path(mode).name != CITY_CONFIG_PATH.name:

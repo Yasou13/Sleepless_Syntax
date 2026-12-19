@@ -424,6 +424,13 @@ class Exporter:
         action.update(self.meta("SCENARIO", action.get("source_kinds", ["SCENARIO"]),
                                 **action.get("provenance", {})))
         self.write("action_plan.json", action, "action_plan")
+        has_whatif = False
+        if (self.src / "whatif.json").exists():
+            wi = read_json(self.src / "whatif.json")
+            wi_kind = "SYNTHETIC" if self.city.manifest.kind == "SYNTHETIC" else "SCENARIO"
+            wi_sources = sorted(set(self.base_kinds) | {"SCENARIO"})
+            self.write("whatif.json", {**self.meta(wi_kind, wi_sources), **wi}, "whatif")
+            has_whatif = True
         self.validate_geometry_refs()
         city = self.city
         w, s, e, n = city.manifest.core_bbox
@@ -432,7 +439,7 @@ class Exporter:
         run_id = f"{city.city_id}-{self.generated_at[:19].replace(':', '')}"
         self.write("city.json", {
             **self.meta(city.manifest.kind, self.base_kinds, run_id=run_id), "city_id": city.city_id,
-            "run_id": run_id,
+            "run_id": run_id, "has_whatif": has_whatif,
             "name": self.cfg.get("name", city.city_id), "bbox": [_r(w), _r(s), _r(e), _r(n)],
             "center": [_r((w + e) / 2), _r((s + n) / 2)], "population_year": city.manifest.population_year,
             "default_cases": self._default_cases(scenarios),

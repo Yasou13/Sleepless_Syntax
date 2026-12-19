@@ -531,6 +531,86 @@ function pickScenarioId(hazard, list) {
   return ids[0];
 }
 
+function renderFloodWhatIf(host, wi) {
+  const fw = wi?.flood_whatif;
+  if (!host || !fw || !fw.matrix?.length) return;
+  let inten = "2x";
+  let mit = "kuzey_kopru";
+  const draw = () => {
+    const cur = fw.matrix.find(r => r.intensity_id === inten && r.mitigation_id === mit) || fw.matrix[0];
+    const iMeta = fw.intensities.find(x => x.id === cur.intensity_id) || {};
+    const mMeta = fw.mitigations.find(x => x.id === cur.mitigation_id) || {};
+    const rows = fw.mitigations.map(m => {
+      const r = fw.matrix.find(x => x.intensity_id === cur.intensity_id && x.mitigation_id === m.id);
+      if (!r) return null;
+      return {
+        active: m.id === cur.mitigation_id,
+        cells: [
+          esc(m.label),
+          esc(m.cost_note),
+          `${num(r.with_mitigation.accessible_pop_est)} kişi`,
+          `${num(r.with_mitigation.residual_loss_pop_est)} kişi`,
+          `+${num(r.mitigation_protected_pop_est)} kişi`,
+          r.recovery_plan ? `${num(r.recovery_plan.after_accessible_pop_est)} kişi` : "—",
+        ],
+      };
+    }).filter(Boolean);
+    const rec = cur.recovery_plan;
+    host.innerHTML = `<section class="whatif-box" id="whatif-a2" aria-label="Belediye önlemi ve stres testi">
+      <h3>${esc(fw.title)}</h3>
+      <p class="small">${kindsLine(wi.source_kinds || [wi.kind])} <span>Belediye afet öncesi önlem uyguladığında 1× beklenen taşkın ile 2× beklenenden şiddetli taşkında erişimin nasıl değiştiğini karşılaştırın (${num1(fw.threshold_min)} dk araç eşiği).</span></p>
+      <div class="whatif-row" role="group" aria-label="Taşkın şiddeti">
+        <span class="small muted">Taşkın şiddeti:</span>
+        ${fw.intensities.map(x => `<button type="button" class="pill${x.id === cur.intensity_id ? " active" : ""}" data-wi-int="${esc(x.id)}">${esc(x.label)}</button>`).join("")}
+      </div>
+      <div class="whatif-row" role="group" aria-label="Belediye önlemi">
+        <span class="small muted">Belediye çözümü:</span>
+        ${fw.mitigations.map(m => `<button type="button" class="pill${m.id === cur.mitigation_id ? " active" : ""}" data-wi-mit="${esc(m.id)}">${esc(m.label)}</button>`).join("")}
+      </div>
+      <p class="small muted"><strong>Seçili koşul:</strong> ${esc(iMeta.note || "")} · <strong>Önlem:</strong> ${esc(mMeta.label || "")} (${esc(mMeta.cost_note || "")}).</p>
+      <div class="grid">
+        ${card("Önlemsiz erişim kaybı", `${num(cur.no_mitigation.loss_pop_est)} kişi`, `önlemsiz erişen ${num(cur.no_mitigation.accessible_pop_est)} / ${num(cur.before_accessible_pop_est)}`)}
+        ${card("Önlemin koruduğu tahmini erişim", `+${num(cur.mitigation_protected_pop_est)} kişi`, "senaryoda korunan erişim; kurtarılan kişi değildir")}
+        ${card("Belediye çözümüyle kalan kayıp", `${num(cur.with_mitigation.residual_loss_pop_est)} kişi`, `önlemli erişen ${num(cur.with_mitigation.accessible_pop_est)} kişi`)}
+        ${card("Afet sonrası planla ulaşılan", rec ? `${num(rec.after_accessible_pop_est)} kişi` : `${num(cur.with_mitigation.accessible_pop_est)} kişi`, rec ? `bütçe ${num1(rec.budget_units)} birim · ek +${num(rec.recovery_gain_pop_est)} kişi` : "ek onarım gerekmiyor")}
+      </div>
+      <div class="table-wrap"><table><thead><tr><th>Belediye önlemi (${esc(cur.intensity_id)})</th><th>Önlem notu</th><th class="num">Önlemli erişen</th><th class="num">Kalan kayıp</th><th class="num">Korunan erişim</th><th class="num">Afet sonrası plan</th></tr></thead>
+      <tbody>${rows.map(r => `<tr class="${r.active ? "wi-active" : ""}">${r.cells.map((c, i) => `<td class="${i >= 2 ? "num" : ""}">${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
+      <p class="small muted">${esc(fw.disclaimer)}</p>
+    </section>`;
+    for (const b of $$("[data-wi-int]", host)) b.addEventListener("click", () => { inten = b.getAttribute("data-wi-int"); draw(); });
+    for (const b of $$("[data-wi-mit]", host)) b.addEventListener("click", () => { mit = b.getAttribute("data-wi-mit"); draw(); });
+  };
+  draw();
+}
+
+function renderDroughtWhatIf(host, wi) {
+  const dw = wi?.drought_whatif;
+  if (!host || !dw || !dw.multipliers?.length) return;
+  let activeId = "2x";
+  const draw = () => {
+    const cur = dw.multipliers.find(x => x.id === activeId) || dw.multipliers[0];
+    const b = cur.baseline || {}, s = cur.stressed || {};
+    host.innerHTML = `<section class="whatif-box" id="whatif-drought" aria-label="Yağış stresi testi">
+      <h3>${esc(dw.title)}</h3>
+      <p class="small">${kindsLine(wi.source_kinds || [wi.kind])} <span>Son ${num(dw.tail_months)} aylık yağışı 0,5× ile 2× arasında değiştirerek SPI-3, baraj doluluğu ve alarm durumunun duyarlılığını görün.</span></p>
+      <div class="whatif-row" role="group" aria-label="Yağış çarpanı">
+        <span class="small muted">Yağış çarpanı:</span>
+        ${dw.multipliers.map(x => `<button type="button" class="pill${x.id === cur.id ? " active" : ""}" data-wi-rain="${esc(x.id)}">${esc(x.label)}</button>`).join("")}
+      </div>
+      <div class="grid">
+        ${card("Stresli SPI-3", num1(s.spi_3), `referans ${num1(b.spi_3)} · ${esc(s.category_3 || "")}`)}
+        ${card("Stresli baraj doluluğu", s.current_fill_pct !== null && s.current_fill_pct !== undefined ? `%${num1(s.current_fill_pct)}` : "veri yok", `referans %${num1(b.current_fill_pct)}`)}
+        ${card("Stresli seviye", s.current_level || "—", `referans ${b.current_level || "—"}`)}
+        ${card("Stresli alarm durumu", s.alarm_status?.label || "—", s.alarm_status?.text || "")}
+      </div>
+      <p class="small muted">${esc(dw.disclaimer)}</p>
+    </section>`;
+    for (const btn of $$("[data-wi-rain]", host)) btn.addEventListener("click", () => { activeId = btn.getAttribute("data-wi-rain"); draw(); });
+  };
+  draw();
+}
+
 async function pageFlood(main, token = state.routeSeq) {
   const readiness = await cityJSON("readiness.json");
   if (token !== state.routeSeq) return;
@@ -540,10 +620,17 @@ async function pageFlood(main, token = state.routeSeq) {
   const hasVariants = list.some(s => s.variant);
   main.innerHTML = `<h2>Sel · ani afet, sonrası</h2>
     ${hasVariants ? `<div class="variant-bar" role="group" aria-label="Şiddet varyantı"><span class="small muted">Varyant:</span>${list.map(s =>
-      `<button type="button" class="pill" data-fl-sid="${esc(s.scenario_id)}">${esc(VARIANT_LABEL[s.variant] || s.label || s.scenario_id)}</button>`).join("")}</div>` : ""}
+      `<button type="button" class="pill" data-fl-sid="${esc(s.scenario_id)}">${esc(VARIANT_LABEL[s.variant] || s.label || s.scenario_id)}</button>`).join("")}
+      ${state.city.has_whatif ? `<a class="pill" href="#whatif-a2" id="fl-jump-wi">Önlem + 2× stres testi ↓</a>` : ""}</div>` : ""}
     <div class="controls"><label>Senaryo <select id="fl-s">${list.map(s => `<option value="${esc(s.scenario_id)}">${esc(s.label || s.scenario_id)}</option>`).join("")}</select></label></div>
     <p class="small muted">Sel alanı yol kapanması demek değildir; kesişim kuralı senaryo varsayımıdır. Köprüler kapatılmaz, yavaşlatılır.</p>
-    <div id="fl-basis"></div><div id="fl-body"></div>`;
+    <div id="fl-basis"></div><div id="fl-body"></div><div id="fl-whatif"></div>`;
+  const jumpBtn = $("#fl-jump-wi", main);
+  if (jumpBtn) jumpBtn.addEventListener("click", ev => {
+    ev.preventDefault();
+    const target = $("#whatif-a2", main);
+    if (target && target.scrollIntoView) target.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
   const selEl = $("#fl-s");
   if (selEl) selEl.value = initialSid;
   let showSeq = 0;
@@ -569,6 +656,12 @@ async function pageFlood(main, token = state.routeSeq) {
     b.addEventListener("click", () => { if (selEl) selEl.value = b.getAttribute("data-fl-sid"); show(); });
   }
   await show();
+  if (state.city.has_whatif && token === state.routeSeq) {
+    try {
+      const wi = await getJSON(`${state.cityId}/whatif.json`);
+      if (token === state.routeSeq) renderFloodWhatIf($("#fl-whatif", main), wi);
+    } catch { /* optional whatif */ }
+  }
 }
 
 async function pageEarthquake(main, token = state.routeSeq) {
@@ -709,6 +802,7 @@ async function pageDrought(main, token = state.routeSeq) {
     ${variants.length ? `<div class="variant-bar" role="group" aria-label="Kuraklık varyantı"><span class="small muted">Varyant (A5):</span>${variants.map(v =>
       `<button type="button" class="pill" data-dr-var="${esc(v.variant)}">${esc(VARIANT_LABEL[v.variant] || v.label)}</button>`).join("")}</div>` : ""}
     <div id="dr-top"></div>
+    <div id="dr-whatif"></div>
     <h3>Aylık yağış ve tahmin</h3><div id="rain-chart"></div>
     <h3>Tahmin sınaması (kayan başlangıç, geçmişte tahmin)</h3>
     <p class="small"><strong>Baraj:</strong> ${esc(bt.reservoir?.verdict || "Baraj serisi yok — sınama yapılamadı.")}</p>
@@ -718,6 +812,12 @@ async function pageDrought(main, token = state.routeSeq) {
     <p class="small muted">Yağış/baraj tahmini su kesintisi demek değildir. Litre/kişi ihtiyacı ve kesinti tarihi hesaplanmaz. ${esc(fc.alarm_levels_note || "")}</p>
     <h3>Su dağıtım noktası planı</h3><div id="dr-body"></div>`;
   renderTop();
+  if (state.city.has_whatif && token === state.routeSeq) {
+    try {
+      const wi = await getJSON(`${state.cityId}/whatif.json`);
+      if (token === state.routeSeq) renderDroughtWhatIf($("#dr-whatif", main), wi);
+    } catch { /* optional whatif */ }
+  }
   for (const b of $$("[data-dr-var]", main)) {
     b.addEventListener("click", () => {
       activeVariant = variants.find(v => v.variant === b.getAttribute("data-dr-var")) || activeVariant;
