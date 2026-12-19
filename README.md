@@ -19,7 +19,8 @@ Afet/iklim senaryolarında temel hizmet erişimini analiz eden ve sabit bütçey
 
 `web/public/data/` içindeki hazır export'lar:
 - **SYNTHETIC** demolar (`atlasova`, `synthetic_grid`, `tiny_city`): site bunları mor "SENTETİK GÖSTERİM" bandıyla gösterir (kanıt sekmesinde gizli). Varsayılan açılış **`atlasova`** (A1 orta sel, sentetik maliyet tablosu + daraltılabilir 5 adımlı rehber).
-- **`valencia_south`**: yerelde üretilmiş gerçek veri export'u (2025 WorldPop, güncel OSM, 2024 CEMS EMSR773 AOI03 GRA v2 — **retrospektif senaryo**; 30 dk bütçe 5 → 10: +37.562 → +38.449; 15 dk bütçe 5: +43.616; [`reports/VALENCIA_GERCEK_KOSU.md`](reports/VALENCIA_GERCEK_KOSU.md)).
+- **`valencia_south`**: yerelde üretilmiş gerçek veri export'u (2025 WorldPop, güncel OSM, 2024 CEMS EMSR773 AOI03 GRA v2 `damage_gra` + resmî kamu hastaneleri — **retrospektif senaryo**). Merkez rekonstrüksiyonda 30 dk erişim kaybı **12** kişi; ihtiyatlı stres testinde (yüksek etki) **641** kişi, 15 dk eşikte **2.951** kişi ve bütçe 10 ile **+2.275**. Asıl çıktı **3 ekip × 8 saatlik vardiya çizelgesi**: 24 iş, tahmini **18.266 kişi-dakika** yol süresi tasarrufu ve web sitesinde adım adım simülasyon ([`reports/VALENCIA_SCENARIO_SAVUNMA_NOTLARI.md`](reports/VALENCIA_SCENARIO_SAVUNMA_NOTLARI.md)).
+- **`barcelona_ciutat_vella`**: Landsat 9 LST/NDVI yüzey ısı adası ızgarası (15 Ağustos 2025 geçişi), El Raval istasyon kanıtı ve OSM park/meydan vekiliyle serinleme noktasına yürüyerek erişim. OSM noktaları resmî iklim sığınağı değildir; yüzey sıcaklığı hava sıcaklığı değildir.
 - **`manisa_center`**: yerelde üretilmiş gerçek veri + parametrik deprem export'u (varsayılan M6,5 Manisa Fayı, bütçe 5 → 10: +670 → +1.590; Ulupark `mns_wp01` dahil tüm geometri referansları çözüldü; [`reports/MANISA_GERCEK_KOSU.md`](reports/MANISA_GERCEK_KOSU.md)).
 - **`evidence/`**: 8 gerçek şehir için şema-doğrulanmış kanıt kartları (Cape Town 2000–2026 baseline sınaması, Barcelona El Raval X4 + ASPB, İstanbul İBB 959/959, Noto MLIT/USGS, Buffalo NOAA, Kahramanmaraş EMSR648).
 
@@ -32,7 +33,7 @@ uv pip install --python .venv/bin/python -e '.[all]'        # veya sabit sürüm
 source .venv/bin/activate
 
 pytest -q -o addopts=""                                      # tüm testler, offline
-python -m http.server -d web 8080                            # statik site (Atlasova + València + Manisa + Kanıt)
+python -m http.server -d web 8080                            # statik site (Atlasova + València + Manisa + İstanbul + Barcelona + Kanıt)
 RESILIENCE_DATA_MODE=fixture streamlit run app.py            # ağsız SYNTHETIC analiz paneli
 
 # Atlasova sentetik paketi yeniden üret + export et (≈8 sn)

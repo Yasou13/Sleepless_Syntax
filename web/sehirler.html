@@ -25,7 +25,7 @@
     <section class="page-head">
       <p class="eyebrow">Gerçek veri</p>
       <h1>Gerçek şehirler</h1>
-      <p class="lead">Atlasova'daki adımlar gerçek yol ağı, gerçek nüfus tahmini ve gerçek olay verisiyle de çalışıyor. Şehri seçin, olaydan önceyi ve sonrayı karşılaştırın. Haritayı yakınlaştırdıkça daha çok yol ve ad görünür.</p>
+      <p class="lead">Atlasova'daki adımlar gerçek yol ağı, gerçek nüfus tahmini ve gerçek olay verisiyle de çalışıyor. Şehri seçin, olaydan önceyi ve sonrayı karşılaştırın. València'da ekiplerin vardiya planını adım adım oynatabilirsiniz. Haritayı yakınlaştırdıkça daha çok yol ve ad görünür.</p>
     </section>
     <section class="real" id="gercek">
       <div class="real-controls">
@@ -40,6 +40,11 @@
           <button type="button" role="radio" aria-checked="false" data-v="3d">3B</button>
         </div>
       </div>
+      <div class="real-controls real-options">
+        <div class="opt"><span>Senaryo</span><div class="segmented" id="real-case" role="radiogroup" aria-label="Senaryo"></div></div>
+        <div class="opt"><span>Süre eşiği</span><div class="segmented" id="real-threshold" role="radiogroup" aria-label="Süre eşiği"></div></div>
+        <div class="opt"><span>Bütçe</span><div class="segmented" id="real-budget" role="radiogroup" aria-label="Bütçe"></div></div>
+      </div>
       <div class="real-grid">
         <figure class="map-frame real-frame" id="real-frame">
           <svg id="real-svg" role="img" aria-label="Seçili şehrin haritası"></svg>
@@ -50,6 +55,7 @@
         </figure>
         <div class="real-text" id="real-text" aria-live="polite"></div>
       </div>
+      <div class="crew" id="real-crew" hidden></div>
     </section>
 
     <!-- 6 · Gerçek şehirler -->
