@@ -30,6 +30,8 @@ def configure_osmnx(cfg: dict[str, Any]) -> None:
     overpass = cfg.get("sources", {}).get("osm", {}).get("overpass_url")
     if overpass:
         ox.settings.overpass_url = overpass
+    if "overpass_rate_limit" in cfg.get("sources", {}).get("osm", {}):
+        ox.settings.overpass_rate_limit = bool(cfg["sources"]["osm"]["overpass_rate_limit"])
     # bridge/tunnel ve ref edge'de kalsın (sel adaptörü kullanır)
     tags = list(ox.settings.useful_tags_way)
     for t in ("bridge", "tunnel", "ref", "layer"):

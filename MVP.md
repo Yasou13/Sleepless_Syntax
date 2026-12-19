@@ -5,6 +5,7 @@
 > (oradaki sahiplik/paralel branch kuralları geçersiz). Çelişki olursa: `resilience/schema.py` > bu dosya > `AGENTS.md` > `docs/archive/`.
 >
 > **Teslim:** Pazar 20 Aralık 2026, 12:00 (Europe/Istanbul). **Kod dondurma:** Pazar 09:00.
+> **Hackathon teslim kabulü:** Kalan 12 saat için [teslim planındaki](docs/URUN_PLANI.md#0-hackathon-teslim-kararı--12-saat) doğrulanmış akışlar ve kabul ölçütleri esas alınır. Belediye pilotu bu teslimin kapsamında değildir. Fazlar ve v2 sözleşmesi yürürlüktedir.
 
 ---
 
@@ -122,6 +123,15 @@ Faz 1–8 kodu, testleri, web sitesi, panel ve dokümanlar tamam; tümü SYNTHET
 çalışıyor. Gerçek veri çıktıları ekip makinesinde üretilecek (`docs/GERCEK_VERI_KOSUSU.md`). Faz bazında
 MET/PARTIAL/NOT MET tablosu ve açık maddeler: `reports/FINAL_REPORT.md`.
 
+### 4.2 Hackathon teslim durumu (`feature/urun-hackathon`, `docs/URUN_PLANI.md` §0)
+| Parça | Durum | Kanıt |
+|---|---|---|
+| P0: Tek kaynak readiness, 4 durumlu alarm, `default_case`, `geometry_ref` (Ulupark `mns_wp01`), istek yaşam döngüsü & 390 px mobil | ✅ | `tests/test_p0_consistency.py`, yeniden export edilen València & Manisa |
+| P1: Atlasova sentetik omurgası (A1 seri darboğaz, A3 devre dışı hastane, A4/A5/A7, 3 varyant, dayanak kartı, 5 adımlı rehber) | ✅ | `resilience/atlasova.py`, `tests/test_atlasova.py`, `web/public/data/atlasova/` |
+| P2: "Gerçek şehirlerden kanıt" görünümü (`#kanit`, 8 şehir kartı + Cape Town baseline sınaması) | ✅ | `web/schema/evidence.schema.json`, `scripts/forecast_series.py`, `tests/test_evidence.py` |
+| P3: TimesFM devir paketi (Cape Town + València/Manisa ERA5 aylık yağış CSV'leri) | ✅ | `docs/TIMESFM_DEVIR.md`, `data/inputs/{cape_town,valencia_south,manisa_center}/` |
+| P4: "Nasıl hesaplandı?" 4 duraklı panel, paylaşılabilir URL durumu, demo provası, tarayıcı doğrulama | ✅ | `docs/DEMO_AKISI.md`, `reports/URUN_HACKATHON_RAPORU.md`, `reports/screens/` |
+
 ---
 
 ## 5. Veri stratejisi: her şehirde València kadar veri yok
@@ -228,7 +238,10 @@ Zorunlu alanlar değişmedi; aşağıdakiler yalnız **eklenen** opsiyonel alan/
 | PlanResult (sıcak/kuraklık/ağaçlandırma) | `weighting: "uniform"\|"cell_vulnerability"` | üniformda DEGRADED uyarısı |
 | PlanResult (hepsi) | `capacity_utilization` (`facilities[].assigned_pop_est`, `utilization_ratio`, `overloaded_ids`) | yük raporu; plan kapasiteyi kısıt olarak kullanmaz |
 | Eylem planı `totals` | `spent_by_type` | tek skaler toplam yerine müdahale türüne göre |
-| Config | `uhi`, `greening`, `forecast.timesfm_checkpoint`, `forecast.timesfm_allow_noncommercial`, `facilities.water_candidate_tags`, `facilities.water_cost_units` | hepsi opsiyonel |
+| Config | `uhi`, `greening`, `forecast.timesfm_checkpoint`, `forecast.timesfm_allow_noncommercial`, `facilities.water_candidate_tags`, `facilities.water_cost_units`, `default_cases`, `<hazard>.default_case` | hepsi opsiyonel |
+| Kuraklık / Eylem planı (hackathon §0) | `alarm_status` (`missing_evidence` \| `already_exceeded` \| `date_computed` \| `not_crossed_in_horizon`), `drought_alarm_status`, `deadline_status`, `water_alarm_status`, `water_alarm_status_text`, `variants[]` | 4 durumlu alarm ayrımı ve A5 varyantları |
+| Senaryo / Export (hackathon §0) | `label`, `variant`, `basis_card`, `default_cases`, `run_id`, `run_params` | "Neden bu düzey?" dayanak kartı ve "Nasıl hesaplandı?" yöntem kaydı |
+| Kanıt kartları (hackathon §0) | `web/schema/evidence.schema.json`, `web/public/data/evidence/<şehir>.json` | opsiyonel kanıt kartı sözleşmesi |
 
 ---
 
@@ -326,11 +339,11 @@ Zorunlu alanlar değişmedi; aşağıdakiler yalnız **eklenen** opsiyonel alan/
 
 ## 10. Demo hikâyesi (2 dakika, web sitesinden)
 
-1. **Problem (15 sn):** Ekim 2024, València. Paiporta'da sel. Hastaneye kim ulaşabiliyor?
-2. **Sel (30 sn):** Harita: su basan alan, kapanan yollar. 30 dakikada hastaneye ulaşan nüfus: önce → sonra. Onarım yol haritası adım adım; rastgele seçim ve en ucuz önce ile kıyas.
-3. **Önceden hazırlık (30 sn):** Kuraklık ve su: baraj doluluğu + TimesFM tahmini, sınama tablosu, "alarm seviyesine ~N ay", su dağıtım noktası planı. Sıcak: serinleme merkezleri.
-4. **Manisa (25 sn):** Aynı motor, farklı şehir, farklı tehlike: deprem senaryosu, sağlam onarım sırası. Readiness: hangi veri var, hangisi eksik.
-5. **Şehir eylem planı (20 sn):** Tek sayfa yol haritası: önce hazırlık, sonra müdahale. Benchmark: büyük şehirde de çalışır.
+1. **0:00–0:45 · Atlasova.** Sentetik şehirde afet öncesi ve sonrası erişimi göster. Bütçeyi değiştir, ilk müdahaleyi ve tahmini erişim katkısını aç.
+2. **0:45–1:30 · Gerçek şehirlerden kanıt.** València ve Manisa'da aynı karar zincirinin gerçek veriyle çalışan örneklerini işaretle. İstanbul ile Noto'yu deprem girdisi ve doğrulama, Barcelona ile Cape Town ve Buffalo'yu sıcak, kuraklık ve kar kanıtı olarak göster. Kahramanmaraş deprem grubunda ek hasar kaynağıdır. Her kartta veri tarihi ve kanıt düzeyi okunur.
+3. **1:30–2:00 · Kaynaktan karara.** Bir şehir kartından yerel kaynağı ve Atlasova'daki karşılığını aç. Eylem planına dön. Baraj doluluğu eksikse alarm zamanı hesaplanamadı görünür. TimesFM yalnız gerçek koşu ve baseline kıyası hazırsa gösterilir.
+
+**Yedek demo.** València verisinin yeni sürümü gecikirse son doğrulanan sürüm kullanılır. Erişim hesabı tamamlanmayan şehir kaynak kartıyla gösterilir. Atlasova kararı yerel demo paketinden açılır.
 
 ---
 

@@ -1,0 +1,34 @@
+{
+  "schema_version": "2",
+  "city_id": "atlasova",
+  "core_bbox": [
+    0.0025,
+    0.0025,
+    0.045,
+    0.045
+  ],
+  "crs": "EPSG:4326",
+  "population_year": null,
+  "datasets": [
+    {
+      "id": "atlasova_synthetic_generator",
+      "url": null,
+      "version": "seed=101, n=20, v1",
+      "units": "persons per cell",
+      "resolution": "0.0025 deg grid (~278 m)",
+      "kind": "SYNTHETIC",
+      "license": "CC0 (generated)",
+      "sha256": null,
+      "status": "generated",
+      "limitations": [
+        "SYNTHETIC: gerçek şehir adı taşımaz; sayılar gösterim ve yöntem kıyaslaması içindir."
+      ]
+    }
+  ],
+  "kind": "SYNTHETIC",
+  "buffer_m": 300.0,
+  "metric_crs": "EPSG:3857",
+  "notes": [
+    "Atlasova prototipi · sentetik (URUN_PLANI §3.1): tek ortak envanter üzerinde A1 sel, A3 deprem, A4 sıcak ve A5 kuraklık."
+  ]
+}

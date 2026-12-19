@@ -1,0 +1,8 @@
+intervention_type,label,cost_units,kind,rationale
+bridge,Köprü onarımı / geçiş açma,3.0,SYNTHETIC,Yapısal kontrol ve ağır ekipman gerektiren nehir geçidi (Kuzey/Güney Köprüsü).
+approach_road,Ana yaklaşım / bağlantı yolu,1.0,SYNTHETIC,Köprüye bağlanan tek şeritli yaklaşım kesimi (seri darboğaz parçası).
+road_segment,Mahalle / ova içi sokak,1.0,SYNTHETIC,Standart tahliye / enkaz temizliği gerektiren iç yol segmenti.
+hospital_temp_access,Hastane geçici erişim düzenlemesi,4.0,SYNTHETIC,Yalnız maliyet kataloğu referansı; bu senaryo optimizasyonunda uygulanmaz.
+cooling_center,Serinleme merkezi adayı,1.0,SYNTHETIC,Standart kamu binası açma 1 birim; büyük salon 2 birim.
+water_point,Geçici su dağıtım noktası,1.0,SYNTHETIC,Mobil tanker / çeşme noktası 1 birim; depo destekli nokta 2 birim.
+greening,Gölgelik / ağaçlandırma koridoru,1.0,SYNTHETIC,Gölgelik 1 birim; uzun ağaç koridoru 2 birim.

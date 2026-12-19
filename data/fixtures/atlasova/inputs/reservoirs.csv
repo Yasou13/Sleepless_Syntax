@@ -1,0 +1,3 @@
+reservoir_id,name,lon,lat,capacity_hm3,serves_city,source
+ATL_BARAJ_1,Atlasova Ana Barajı,0.055,0.045,140.0,True,SYNTHETIC
+ATL_BARAJ_2,Kuzey Göleti,0.0425,0.0525,45.0,True,SYNTHETIC

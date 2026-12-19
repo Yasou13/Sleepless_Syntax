@@ -136,8 +136,8 @@ class Exporter:
             exported_total_pop=round(exported, 2), note="Core nüfus kütle korunarak grid'e toplandı."), "geojson")
 
         fac_feats = [{"type": "Feature", "id": f.facility_id, "properties": {
-            "facility_id": f.facility_id, "type": f.type, "name": f.name, "availability": f.availability,
-            "cost_units": f.cost_units, "capacity": f.capacity, "source": f.source,
+            "facility_id": f.facility_id, "intervention_id": f.facility_id, "type": f.type, "name": f.name,
+            "availability": f.availability, "cost_units": f.cost_units, "capacity": f.capacity, "source": f.source,
             "snapped_walk": f.walk_node_id is not None, "snapped_drive": f.drive_node_id is not None},
             "geometry": {"type": "Point", "coordinates": [_r(f.lon), _r(f.lat)]}} for f in city.facilities]
         self.write("layers/facilities.geojson", self.fc(fac_feats, "OBSERVED" if pop_kind != "SYNTHETIC" else "SYNTHETIC",
@@ -156,7 +156,21 @@ class Exporter:
         self.write("layers/roads_major.geojson", self.fc(roads, "OBSERVED" if pop_kind != "SYNTHETIC" else "SYNTHETIC",
                                                           self.base_kinds, filter="major highways" if major else "all"),
                    "geojson")
-        return {"population_total": total, "population_cells": len(feats), "roads": len(roads)}
+        has_bexp = False
+        bexp_src = inputs_dir(self.cfg) / "building_exposure.geojson"
+        if bexp_src.exists():
+            bdoc = read_json(bexp_src)
+            bfeats = [
+                {"type": "Feature", "id": f.get("id"), "properties": f.get("properties") or {},
+                 "geometry": _coords(f["geometry"])}
+                for f in bdoc.get("features", [])
+            ]
+            self.write("layers/building_exposure.geojson", self.fc(
+                bfeats, "SCENARIO", sorted(set(self.base_kinds) | {"OBSERVED", "SCENARIO"}),
+                formula=bdoc.get("formula"), note=bdoc.get("note")), "geojson")
+            has_bexp = True
+        return {"population_total": total, "population_cells": len(feats), "roads": len(roads),
+                "has_building_exposure": has_bexp}
 
     # -------------------------------------------------------------- plans
     @staticmethod
@@ -180,6 +194,7 @@ class Exporter:
             "shortlist_policy": row.get("shortlist_policy"), "candidate_count": row.get("candidate_count"),
             "total_candidate_count": row.get("total_candidate_count"),
             "deadline_month": row.get("drought_deadline_month"),
+            "drought_alarm_status": row.get("drought_alarm_status"),
             "weighting": row.get("weighting"), "disabled_facility_ids": row.get("disabled_facility_ids", []),
             "capacity_utilization": Exporter._capacity(row.get("capacity_utilization")),
         }
@@ -241,8 +256,11 @@ class Exporter:
                    self.fc(extent + feats, "SCENARIO", ref_kinds + ["SCENARIO"], scenario_id=sid,
                            assumptions=sc.get("assumptions", [])), "geojson")
         self.write(f"scenarios/flood/{sid}/plans.json",
-                   self.plans_doc("flood", sid, rows, assumptions=sc.get("assumptions", [])), "plans")
-        return {"scenario_id": sid, "severity": sc.get("severity"), "source_kinds": ref_kinds}
+                   self.plans_doc("flood", sid, rows, assumptions=sc.get("assumptions", []),
+                                  label=sc.get("label"), variant=sc.get("variant"),
+                                  basis_card=sc.get("basis_card")), "plans")
+        return {"scenario_id": sid, "severity": sc.get("severity"), "label": sc.get("label"),
+                "variant": sc.get("variant"), "source_kinds": ref_kinds}
 
     def earthquake(self, sid: str) -> dict[str, Any]:
         base = self.src / "earthquake" / sid
@@ -255,22 +273,42 @@ class Exporter:
         feats = [{"type": "Feature", "properties": {"layer": "epicenter", "magnitude": sim["scenario"]["magnitude"],
                                                     "depth_km": sim["scenario"]["depth_km"]},
                   "geometry": {"type": "Point", "coordinates": [_r(sim["scenario"]["lon"]), _r(sim["scenario"]["lat"])]}}]
-        for p in sim["segment_probabilities"]:
+        must_keep = {st.get("intervention_id") for r in rows for st in r.get("steps", []) if st.get("intervention_id")}
+        must_keep |= {cid for r in rows for cid in r.get("chosen_ids", [])}
+        probs = sim["segment_probabilities"]
+        if len(probs) > 4000:
+            priority_p = [p for p in probs if p["physical_segment_id"] in must_keep or p.get("class") == "bridge"]
+            keep_ids = {p["physical_segment_id"] for p in priority_p}
+            rest = [p for p in probs if p["physical_segment_id"] not in keep_ids]
+            rest.sort(key=lambda p: (-float(p.get("closure_probability") or 0.0), -float(p.get("median_pga_g") or 0.0)))
+            probs = priority_p + rest[: max(0, 4000 - len(priority_p))]
+        for p in probs:
             if p["physical_segment_id"] not in by_seg:
                 continue
             u, v, d = by_seg[p["physical_segment_id"]]
-            feats.append({"type": "Feature", "id": p["physical_segment_id"], "properties": {
+            props = {
                 "layer": "segment", "physical_segment_id": p["physical_segment_id"],
                 "intervention_id": p["physical_segment_id"], "class": p["class"],
                 "closure_probability": p["closure_probability"], "median_pga_g": p["median_pga_g"],
-                "name": d.get("name")}, "geometry": _edge_line(G, u, v, d)})
+                "name": d.get("name"),
+            }
+            for extra_k in ("neighborhood", "district", "debris_risk_index", "share_5plus_kat", "share_pre1980"):
+                if p.get(extra_k) is not None:
+                    props[extra_k] = p[extra_k]
+            feats.append({"type": "Feature", "id": p["physical_segment_id"], "properties": props,
+                          "geometry": _edge_line(G, u, v, d)})
         self.write(f"scenarios/earthquake/{sid}/hazard.geojson", self.fc(
             feats, "SCENARIO", ["SCENARIO"], scenario_id=sid, realizations=sim["realizations"],
-            gmpe_status=sim["gmpe"]["status"]), "geojson")
+            gmpe_status=sim["gmpe"]["status"],
+            building_exposure=(sim.get("building_exposure") or {}).get("status")), "geojson")
         self.write(f"scenarios/earthquake/{sid}/plans.json", self.plans_doc(
             "earthquake", sid, rows, scenario=sim["scenario"], realizations=sim["realizations"],
-            gmpe=sim["gmpe"], fragility=sim["fragility"]), "plans")
-        return {"scenario_id": sid, "magnitude": sim["scenario"]["magnitude"]}
+            gmpe=sim["gmpe"], fragility=sim["fragility"],
+            building_exposure=sim.get("building_exposure"),
+            label=sim["scenario"].get("label"), variant=sim["scenario"].get("variant"),
+            basis_card=sim["scenario"].get("basis_card")), "plans")
+        return {"scenario_id": sid, "magnitude": sim["scenario"]["magnitude"],
+                "label": sim["scenario"].get("label"), "variant": sim["scenario"].get("variant")}
 
     def greening(self) -> dict[str, Any]:
         base = self.src / "greening" / "greening"
@@ -314,7 +352,9 @@ class Exporter:
                   **{k: status.get(k) for k in ("readiness", "reason", "rainfall", "spi", "rainfall_forecast",
                                                 "reservoir", "current_fill_pct", "current_month", "current_level",
                                                 "fill_forecast", "time_to_levels", "alarm_levels",
-                                                "alarm_levels_note")}}
+                                                "alarm_levels_note", "alarm_status")}}
+        if (base / "variants.json").exists():
+            fc_doc["variants"] = read_json(base / "variants.json").get("variants", [])
         self.write("scenarios/drought/drought_water/forecast.json", fc_doc, "forecast")
         bt = {**self.meta("FORECAST", kinds),
               "rainfall": status.get("rainfall_backtest"), "reservoir": status.get("fill_backtest"),
@@ -328,11 +368,75 @@ class Exporter:
         return {"scenario_id": "drought_water", "readiness": status["readiness"],
                 "has_plans": (base / "plans.json").exists()}
 
+    def _default_cases(self, scenarios: dict[str, list]) -> dict[str, str]:
+        defaults: dict[str, str] = {}
+        top = self.cfg.get("default_cases") or {}
+        for hazard, items in scenarios.items():
+            ids = [x["scenario_id"] for x in items if x and x.get("scenario_id")]
+            if not ids:
+                continue
+            wanted = top.get(hazard) or (self.cfg.get(hazard) or {}).get("default_case")
+            defaults[hazard] = wanted if wanted in ids else ids[0]
+        return defaults
+
+    def validate_geometry_refs(self) -> list[str]:
+        """Resolve every steps[].geometry_ref in exported plans.json and action_plan.json."""
+        key_cache: dict[str, set[str]] = {}
+
+        def layer_keys(rel: str) -> set[str] | None:
+            if rel in key_cache:
+                return key_cache[rel]
+            p = self.dir / rel
+            if not p.exists():
+                return None
+            doc = read_json(p)
+            keys: set[str] = set()
+            for feat in doc.get("features", []):
+                if feat.get("id") is not None:
+                    keys.add(str(feat["id"]))
+                props = feat.get("properties") or {}
+                for field in ("intervention_id", "facility_id", "physical_segment_id"):
+                    if props.get(field) is not None:
+                        keys.add(str(props[field]))
+            key_cache[rel] = keys
+            return keys
+
+        unresolved: list[str] = []
+        plan_files = [f for f in self.files if f.endswith("/plans.json")]
+        for rel in plan_files:
+            doc = read_json(self.dir / rel)
+            for p in doc.get("plans", []):
+                for st in p.get("steps", []):
+                    ref = st.get("geometry_ref")
+                    if not ref or "#" not in ref:
+                        unresolved.append(f"{rel}: step {st.get('intervention_id')} missing geometry_ref ({ref!r})")
+                        continue
+                    layer_rel, frag = ref.split("#", 1)
+                    keys = layer_keys(layer_rel)
+                    if keys is None or frag not in keys:
+                        unresolved.append(f"{rel}: unresolved geometry_ref {ref!r}")
+        if "action_plan.json" in self.files:
+            act = read_json(self.dir / "action_plan.json")
+            for sec in list(act.get("preparedness", [])) + list(act.get("response", [])):
+                for st in sec.get("steps", []):
+                    ref = st.get("geometry_ref")
+                    if not ref or "#" not in ref:
+                        unresolved.append(f"action_plan.json: step {st.get('intervention_id')} missing geometry_ref")
+                        continue
+                    layer_rel, frag = ref.split("#", 1)
+                    keys = layer_keys(layer_rel)
+                    if keys is None or frag not in keys:
+                        unresolved.append(f"action_plan.json: unresolved geometry_ref {ref!r}")
+        if unresolved:
+            raise ExportError("Geometri referansı çözülemedi: " + "; ".join(unresolved[:10]))
+        return unresolved
+
     # -------------------------------------------------------------- run
     def run(self) -> dict[str, Any]:
         if not self.src.exists():
             raise ExportError(f"{self.src} yok; önce scripts/run_scenarios.py çalıştırın")
         readiness = read_json(self.src / "readiness.json")
+        run_summary = read_json(self.src / "run_summary.json") if (self.src / "run_summary.json").exists() else {}
         stats = self.layers()
         scenarios: dict[str, list] = {"flood": [], "earthquake": [], "heat": [], "drought": [], "greening": []}
         for sid_dir in sorted((self.src / "flood").glob("*/plans.json")):
@@ -351,14 +455,26 @@ class Exporter:
         action.update(self.meta("SCENARIO", action.get("source_kinds", ["SCENARIO"]),
                                 **action.get("provenance", {})))
         self.write("action_plan.json", action, "action_plan")
+        has_whatif = False
+        if (self.src / "whatif.json").exists():
+            wi = read_json(self.src / "whatif.json")
+            wi_kind = "SYNTHETIC" if self.city.manifest.kind == "SYNTHETIC" else "SCENARIO"
+            wi_sources = sorted(set(self.base_kinds) | {"SCENARIO"})
+            self.write("whatif.json", {**self.meta(wi_kind, wi_sources), **wi}, "whatif")
+            has_whatif = True
+        self.validate_geometry_refs()
         city = self.city
         w, s, e, n = city.manifest.core_bbox
         pop = city.population_summary("drive")
         snap = city.snap_summary("drive")
+        run_id = f"{city.city_id}-{self.generated_at[:19].replace(':', '')}"
         self.write("city.json", {
-            **self.meta(city.manifest.kind, self.base_kinds), "city_id": city.city_id,
+            **self.meta(city.manifest.kind, self.base_kinds, run_id=run_id), "city_id": city.city_id,
+            "run_id": run_id, "has_whatif": has_whatif,
+            "has_building_exposure": bool(stats.get("has_building_exposure")),
             "name": self.cfg.get("name", city.city_id), "bbox": [_r(w), _r(s), _r(e), _r(n)],
             "center": [_r((w + e) / 2), _r((s + n) / 2)], "population_year": city.manifest.population_year,
+            "default_cases": self._default_cases(scenarios),
             "summary": {"core_total_pop": pop["total_pop"], "core_mapped_pop_drive": pop["mapped_pop"],
                         "core_unmapped_pop_drive": pop["unmapped_pop"], "snap_drive": snap,
                         "drive_nodes": len(city.drive), "drive_edges": city.drive.number_of_edges(),
@@ -366,6 +482,8 @@ class Exporter:
                         "facility_counts": {t: len(city.facilities_of(t)) for t in sorted({f.type for f in city.facilities})},
                         **stats},
             "plan_grid": plan_grid(self.cfg), "scenarios": scenarios,
+            "run_params": {"use_timesfm": run_summary.get("use_timesfm"),
+                           "intervention_costs": run_summary.get("intervention_costs") or {}},
             "sources": [{"id": d.id, "kind": d.kind, "url": d.url, "version": d.version, "license": d.license,
                          "units": d.units, "resolution": d.resolution, "status": d.status,
                          "limitations": d.limitations} for d in city.manifest.datasets],

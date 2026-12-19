@@ -2,25 +2,25 @@
 
 Afet/iklim senaryolarında temel hizmet erişimini analiz eden ve sabit bütçeyle müdahale planlayan karar destek prototipi. Operasyonel acil durum navigasyonu değildir. Amaç ve yol haritası: [`MVP.md`](MVP.md); ajan kuralları: [`AGENTS.md`](AGENTS.md); eski rol dosyaları: `docs/archive/`.
 
-## Final ürün (feature/final-app)
+## Final ürün (hackathon teslimi · `feature/urun-hackathon`)
 
 | Parça | Nerede | Nasıl açılır |
 |---|---|---|
-| Web sitesi (7 sayfa, harita, Türkçe) | `web/` | `python -m http.server -d web 8000` → http://localhost:8000 |
+| Web sitesi (8 sayfa, harita, Türkçe, mobil uyumlu) | `web/` | `python -m http.server -d web 8080` → http://localhost:8080 |
+| Atlasova sentetik ana demo (A1/A3/A4/A5/A7, 3 varyant, 5 adımlı rehber) | `resilience/atlasova.py`, `scripts/make_atlasova.py` | Site açılışında varsayılan olarak Atlasova → orta sel açılır |
+| Gerçek şehirlerden kanıt (8 şehir kartı) | `web/public/data/evidence/`, `scripts/build_evidence.py` | `#kanit` sekmesi (València, Manisa, Cape Town, Barcelona, İstanbul, Noto, Buffalo, Kahramanmaraş) |
 | Analiz paneli (sel, sıcak, kuraklık/su, deprem) | `app.py` | `streamlit run app.py` (`RESILIENCE_DATA_MODE=fixture` ağsız demo) |
-| Senaryo hesaplama | `scripts/run_scenarios.py` | `python scripts/run_scenarios.py --city configs/<city>.yaml` |
-| Web export (+ JSON Schema doğrulama) | `scripts/export_web.py`, `web/schema/` | `python scripts/export_web.py --city configs/<city>.yaml --out web/public/data` |
-| Yeni şehir / hazırlık durumu | `scripts/new_city.py`, `scripts/city_readiness.py` | bkz. MVP §5.3 |
+| Senaryo hesaplama ve seri sınaması | `scripts/run_scenarios.py`, `scripts/forecast_series.py` | `python scripts/run_scenarios.py --city configs/<city>.yaml` |
+| Web export (+ JSON Schema + `geometry_ref` doğrulama) | `scripts/export_web.py`, `web/schema/` | `python scripts/export_web.py --city configs/<city>.yaml --out web/public/data` |
+| 2 dakikalık demo provası ve TimesFM devir paketi | `docs/DEMO_AKISI.md`, `docs/TIMESFM_DEVIR.md` | — |
 | Veri girişi, gerçek veri koşusu, TimesFM | `docs/VERI_GIRISI.md`, `docs/GERCEK_VERI_KOSUSU.md`, `docs/TIMESFM.md` | — |
-| Son rapor ve kabul tablosu | `reports/FINAL_REPORT.md` | — |
+| Raporlar ve kabul tablosu | `reports/URUN_HACKATHON_RAPORU.md`, `reports/DUZELTME_RAPORU.md`, `reports/YONTEM_BASARI.md`, `reports/FINAL_REPORT.md` | — |
 
 `web/public/data/` içindeki hazır export'lar:
-- **SYNTHETIC** demolar (`synthetic_grid`, `tiny_city`): site bunları mor "sentetik gösterim" bandıyla gösterir.
-- **`valencia_south`**: bu repoda yerelde üretilmiş gerçek veri export'u. 2025 WorldPop nüfus tahmini, OSM anlık
-  görüntüsü ve 2024 CEMS sel ürünüyle kurulmuş **retrospektif senaryodur**; olay anındaki gerçek erişim kaybının
-  ölçümü değildir. Ham raster ve graf dosyaları repoda yoktur. Sayılar ve süreler:
-  [`reports/VALENCIA_GERCEK_KOSU.md`](reports/VALENCIA_GERCEK_KOSU.md); yeniden üretmek için
-  `docs/GERCEK_VERI_KOSUSU.md`.
+- **SYNTHETIC** demolar (`atlasova`, `synthetic_grid`, `tiny_city`): site bunları mor "SENTETİK GÖSTERİM" bandıyla gösterir (kanıt sekmesinde gizli). Varsayılan açılış **`atlasova`** (A1 orta sel, sentetik maliyet tablosu + daraltılabilir 5 adımlı rehber).
+- **`valencia_south`**: yerelde üretilmiş gerçek veri export'u (2025 WorldPop, güncel OSM, 2024 CEMS EMSR773 AOI03 GRA v2 — **retrospektif senaryo**; 30 dk bütçe 5 → 10: +37.562 → +38.449; 15 dk bütçe 5: +43.616; [`reports/VALENCIA_GERCEK_KOSU.md`](reports/VALENCIA_GERCEK_KOSU.md)).
+- **`manisa_center`**: yerelde üretilmiş gerçek veri + parametrik deprem export'u (varsayılan M6,5 Manisa Fayı, bütçe 5 → 10: +670 → +1.590; Ulupark `mns_wp01` dahil tüm geometri referansları çözüldü; [`reports/MANISA_GERCEK_KOSU.md`](reports/MANISA_GERCEK_KOSU.md)).
+- **`evidence/`**: 8 gerçek şehir için şema-doğrulanmış kanıt kartları (Cape Town 2000–2026 baseline sınaması, Barcelona El Raval X4 + ASPB, İstanbul İBB 959/959, Noto MLIT/USGS, Buffalo NOAA, Kahramanmaraş EMSR648).
 
 ## Hızlı başlangıç (tüm proje)
 
@@ -30,19 +30,21 @@ uv pip install --python .venv/bin/python -e '.[all]'        # veya sabit sürüm
 # Bağımlılıkların tek kaynağı pyproject.toml; requirements.txt yalnız kilit (sabit sürüm) dosyasıdır.
 source .venv/bin/activate
 
-pytest -q                                                    # tüm testler, offline
-RESILIENCE_DATA_MODE=fixture streamlit run app.py           # ağsız SYNTHETIC demo (tiny_city + grid şehir)
-python -m http.server -d web 8000                           # statik site (SYNTHETIC export hazır)
+pytest -q -o addopts=""                                      # tüm testler, offline
+python -m http.server -d web 8080                            # statik site (Atlasova + València + Manisa + Kanıt)
+RESILIENCE_DATA_MODE=fixture streamlit run app.py            # ağsız SYNTHETIC analiz paneli
 
-# SYNTHETIC grid şehirde uçtan uca zincir (≈15 sn)
-python scripts/make_grid_city.py                             # fixture'ı yeniden üret (deterministik)
-python scripts/city_readiness.py --city configs/grid_city.yaml
-python scripts/run_scenarios.py  --city configs/grid_city.yaml --no-timesfm
-python scripts/export_web.py     --city configs/grid_city.yaml --out web/public/data
+# Atlasova sentetik paketi yeniden üret + export et (≈8 sn)
+python scripts/make_atlasova.py
+python scripts/run_scenarios.py  --city configs/atlasova.yaml --no-timesfm
+python scripts/export_web.py     --city configs/atlasova.yaml --out web/public/data
 
-# Gerçek veri (internet gerekir): docs/GERCEK_VERI_KOSUSU.md
-python scripts/fetch_data.py --city configs/valencia_south.yaml
-python scripts/build_city.py --city configs/valencia_south.yaml
+# Gerçek şehir kanıt kartlarını (ve Cape Town baseline sınamasını) yenile
+python scripts/forecast_series.py --series data/inputs/cape_town/reservoir_levels.csv \
+  --reservoirs data/inputs/cape_town/reservoirs.csv --no-timesfm --out reports/cape_town/series_forecast.json
+python scripts/build_evidence.py
+
+# Gerçek veri (internet gerekir): docs/GERCEK_VERI_KOSUSU.md · Demo akışı: docs/DEMO_AKISI.md
 ```
 
 - `RESILIENCE_DATA_MODE`: `auto` (varsayılan; `data/processed/valencia_south/` varsa onu kullanır) veya `fixture`.

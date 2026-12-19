@@ -188,6 +188,18 @@ Bizim temin etmemiz gereken veriler (`docs/VERI_GIRISI.md`):
 | Gerçek veri çıktıları (València, Manisa) | NOT MET | erişim yok |
 | > 5 MB dosya yok, `data/raw|processed` commit edilmedi | MET | en büyük export dosyası < 1 MB |
 
+### 7.1 Hackathon teslimi güncellemesi (`feature/urun-hackathon` + `fix/algoritma-demo`, `docs/URUN_PLANI.md` §0)
+| Kriter | Durum | Kanıt / not |
+|---|---|---|
+| Gerçek València sel koşusu (30 dk bütçe 5→10: +37.562→+38.449; 15 dk b=5: +43.616) | MET | `web/public/data/valencia_south/`, `reports/VALENCIA_GERCEK_KOSU.md` |
+| Gerçek Manisa deprem/ısı/kuraklık koşusu (M6,5 +670→+1.590, Ulupark `mns_wp01` çözüldü) | MET | `web/public/data/manisa_center/`, `reports/MANISA_GERCEK_KOSU.md`, `tests/test_p0_consistency.py` |
+| P0 tutarlılık: tek kaynak readiness, 4 durumlu alarm, `default_case`, `geometry_ref` doğrulama, istek yaşam döngüsü & 390 px mobil | MET | `tests/test_p0_consistency.py`, Chrome doğrulaması (`reports/screens/`) |
+| P1 Atlasova omurgası (A1 seri darboğaz, A3 devre dışı hastane, A4/A5/A7, 3 varyant, dayanak kartı, 5 adımlı rehber) | MET | `resilience/atlasova.py`, `tests/test_atlasova.py`, `web/public/data/atlasova/` |
+| P2 "Gerçek şehirlerden kanıt" (`#kanit`, 8 şehir, Cape Town baseline sınaması, Barcelona/İstanbul/Noto/Buffalo/Kahramanmaraş) | MET | `web/schema/evidence.schema.json`, `web/public/data/evidence/`, `tests/test_evidence.py` |
+| P3 TimesFM devir paketi (Cape Town + València/Manisa ERA5 CSV + komut zinciri) | MET (devir hazır) | `docs/TIMESFM_DEVIR.md` (TimesFM gerçek koşusu ekip arkadaşının PC'sinde) |
+| P4 "Nasıl hesaplandı?" 4 duraklı panel, paylaşılabilir URL, demo provası, gerçek Chrome masaüstü + 390 px mobil doğrulama | MET | `docs/DEMO_AKISI.md`, `tests/test_web_site.py`, `reports/URUN_HACKATHON_RAPORU.md` |
+| D1–D5 Düzeltme turu: SHA-256 ad-nötr tie-break, genişletilmiş ikili ileri bakış + 1-değişim, Atlasova maliyet tablosu & nötr ID, Yöntem başarısı raporu, 1280×800 harita + TR ondalık | MET | `reports/DUZELTME_RAPORU.md`, `reports/YONTEM_BASARI.md`, `tests/test_search_fairness.py`, `tests/test_method_report.py` |
+
 ## 8. Açık riskler
 - **Gerçek veri süresi**: València'da 15 sel planı + Manisa'da deprem Monte Carlo süresi ölçülmedi. Zaman aşımı
   olursa sonuçlar `timeout` etiketli çıkar; config'teki `time_budget_s` değerleri artırılmalı.

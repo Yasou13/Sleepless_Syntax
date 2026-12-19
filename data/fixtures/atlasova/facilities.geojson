@@ -1,0 +1,551 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          0.0175,
+          0.02
+        ]
+      },
+      "properties": {
+        "facility_id": "ATL-H001",
+        "type": "hospital",
+        "name": "Atlasova Merkez Hastanesi",
+        "drive_node_id": "n8_7",
+        "walk_node_id": "n8_7",
+        "availability": "assumed",
+        "capacity": 4000,
+        "cost_units": null,
+        "source": "SYNTHETIC"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          0.005,
+          0.03
+        ]
+      },
+      "properties": {
+        "facility_id": "ATL-H002",
+        "type": "hospital",
+        "name": "Yeni Yaka Bölge Hastanesi",
+        "drive_node_id": "n12_2",
+        "walk_node_id": "n12_2",
+        "availability": "assumed",
+        "capacity": 5000,
+        "cost_units": null,
+        "source": "SYNTHETIC"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          0.035,
+          0.0325
+        ]
+      },
+      "properties": {
+        "facility_id": "ATL-H003",
+        "type": "hospital",
+        "name": "Nehir Ovası Sağlık Tesisi",
+        "drive_node_id": "n13_14",
+        "walk_node_id": "n13_14",
+        "availability": "assumed",
+        "capacity": 2500,
+        "cost_units": null,
+        "source": "SYNTHETIC"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          0.005,
+          0.0125
+        ]
+      },
+      "properties": {
+        "facility_id": "ATL-CE01",
+        "type": "cooling_existing",
+        "name": "Yeni Yaka Parkı Serinleme Merkezi",
+        "drive_node_id": "n5_2",
+        "walk_node_id": "n5_2",
+        "availability": "assumed",
+        "capacity": 800,
+        "cost_units": null,
+        "source": "SYNTHETIC"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          0.01,
+          0.04
+        ]
+      },
+      "properties": {
+        "facility_id": "ATL-CE02",
+        "type": "cooling_existing",
+        "name": "Kuzey Sırtı Kültür Evi",
+        "drive_node_id": "n16_4",
+        "walk_node_id": "n16_4",
+        "availability": "assumed",
+        "capacity": 600,
+        "cost_units": null,
+        "source": "SYNTHETIC"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          0.015,
+          0.0225
+        ]
+      },
+      "properties": {
+        "facility_id": "ATL-WE01",
+        "type": "water_point_existing",
+        "name": "Eski Merkez Çeşme İstasyonu",
+        "drive_node_id": "n9_6",
+        "walk_node_id": "n9_6",
+        "availability": "assumed",
+        "capacity": 1200,
+        "cost_units": null,
+        "source": "SYNTHETIC"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          0.0175,
+          0.015
+        ]
+      },
+      "properties": {
+        "facility_id": "ATL-C001",
+        "type": "cooling_candidate",
+        "name": "Eski Merkez Kütüphanesi (aday)",
+        "drive_node_id": "n6_7",
+        "walk_node_id": "n6_7",
+        "availability": "unknown",
+        "capacity": null,
+        "cost_units": 1.0,
+        "source": "SYNTHETIC"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          0.02,
+          0.0225
+        ]
+      },
+      "properties": {
+        "facility_id": "ATL-C002",
+        "type": "cooling_candidate",
+        "name": "Eski Merkez Belediye Salonu (aday)",
+        "drive_node_id": "n9_8",
+        "walk_node_id": "n9_8",
+        "availability": "unknown",
+        "capacity": null,
+        "cost_units": 1.0,
+        "source": "SYNTHETIC"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          0.015,
+          0.0275
+        ]
+      },
+      "properties": {
+        "facility_id": "ATL-C003",
+        "type": "cooling_candidate",
+        "name": "Eski Merkez Çarşı Holü (aday)",
+        "drive_node_id": "n11_6",
+        "walk_node_id": "n11_6",
+        "availability": "unknown",
+        "capacity": null,
+        "cost_units": 2.0,
+        "source": "SYNTHETIC"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          0.0325,
+          0.01
+        ]
+      },
+      "properties": {
+        "facility_id": "ATL-C004",
+        "type": "cooling_candidate",
+        "name": "Nehir Ovası Kuzey Okulu (aday)",
+        "drive_node_id": "n4_13",
+        "walk_node_id": "n4_13",
+        "availability": "unknown",
+        "capacity": null,
+        "cost_units": 1.0,
+        "source": "SYNTHETIC"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          0.0375,
+          0.0175
+        ]
+      },
+      "properties": {
+        "facility_id": "ATL-C005",
+        "type": "cooling_candidate",
+        "name": "Nehir Ovası Spor Salonu (aday)",
+        "drive_node_id": "n7_15",
+        "walk_node_id": "n7_15",
+        "availability": "unknown",
+        "capacity": null,
+        "cost_units": 2.0,
+        "source": "SYNTHETIC"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          0.0325,
+          0.03
+        ]
+      },
+      "properties": {
+        "facility_id": "ATL-C006",
+        "type": "cooling_candidate",
+        "name": "Nehir Ovası Güney Merkezi (aday)",
+        "drive_node_id": "n12_13",
+        "walk_node_id": "n12_13",
+        "availability": "unknown",
+        "capacity": null,
+        "cost_units": 1.0,
+        "source": "SYNTHETIC"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          0.04,
+          0.035
+        ]
+      },
+      "properties": {
+        "facility_id": "ATL-C007",
+        "type": "cooling_candidate",
+        "name": "Sulama Havzası Toplum Merkezi (aday)",
+        "drive_node_id": "n14_16",
+        "walk_node_id": "n14_16",
+        "availability": "unknown",
+        "capacity": null,
+        "cost_units": 2.0,
+        "source": "SYNTHETIC"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          0.0075,
+          0.0075
+        ]
+      },
+      "properties": {
+        "facility_id": "ATL-C008",
+        "type": "cooling_candidate",
+        "name": "Yeni Yaka Gençlik Merkezi (aday)",
+        "drive_node_id": "n3_3",
+        "walk_node_id": "n3_3",
+        "availability": "unknown",
+        "capacity": null,
+        "cost_units": 1.0,
+        "source": "SYNTHETIC"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          0.0075,
+          0.025
+        ]
+      },
+      "properties": {
+        "facility_id": "ATL-C009",
+        "type": "cooling_candidate",
+        "name": "Yeni Yaka Kapalı Pazar (aday)",
+        "drive_node_id": "n10_3",
+        "walk_node_id": "n10_3",
+        "availability": "unknown",
+        "capacity": null,
+        "cost_units": 2.0,
+        "source": "SYNTHETIC"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          0.02,
+          0.04
+        ]
+      },
+      "properties": {
+        "facility_id": "ATL-C010",
+        "type": "cooling_candidate",
+        "name": "Kuzey Sırtı İlkokulu (aday)",
+        "drive_node_id": "n16_8",
+        "walk_node_id": "n16_8",
+        "availability": "unknown",
+        "capacity": null,
+        "cost_units": 1.0,
+        "source": "SYNTHETIC"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          0.0325,
+          0.0125
+        ]
+      },
+      "properties": {
+        "facility_id": "ATL-W001",
+        "type": "water_point_candidate",
+        "name": "Nehir Ovası Kuzey Su Noktası (aday)",
+        "drive_node_id": "n5_13",
+        "walk_node_id": "n5_13",
+        "availability": "unknown",
+        "capacity": null,
+        "cost_units": 1.0,
+        "source": "SYNTHETIC"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          0.04,
+          0.02
+        ]
+      },
+      "properties": {
+        "facility_id": "ATL-W002",
+        "type": "water_point_candidate",
+        "name": "Doğu Ova Meydanı Su Noktası (aday)",
+        "drive_node_id": "n8_16",
+        "walk_node_id": "n8_16",
+        "availability": "unknown",
+        "capacity": null,
+        "cost_units": 1.0,
+        "source": "SYNTHETIC"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          0.03,
+          0.03
+        ]
+      },
+      "properties": {
+        "facility_id": "ATL-W003",
+        "type": "water_point_candidate",
+        "name": "Güney Köprübaşı Su Noktası (aday)",
+        "drive_node_id": "n12_12",
+        "walk_node_id": "n12_12",
+        "availability": "unknown",
+        "capacity": null,
+        "cost_units": 1.0,
+        "source": "SYNTHETIC"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          0.0375,
+          0.0375
+        ]
+      },
+      "properties": {
+        "facility_id": "ATL-W004",
+        "type": "water_point_candidate",
+        "name": "Sulama Havzası Depo Noktası (aday)",
+        "drive_node_id": "n15_15",
+        "walk_node_id": "n15_15",
+        "availability": "unknown",
+        "capacity": null,
+        "cost_units": 2.0,
+        "source": "SYNTHETIC"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          0.02,
+          0.0175
+        ]
+      },
+      "properties": {
+        "facility_id": "ATL-W005",
+        "type": "water_point_candidate",
+        "name": "Eski Merkez Meydan Su Noktası (aday)",
+        "drive_node_id": "n7_8",
+        "walk_node_id": "n7_8",
+        "availability": "unknown",
+        "capacity": null,
+        "cost_units": 1.0,
+        "source": "SYNTHETIC"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          0.0175,
+          0.0275
+        ]
+      },
+      "properties": {
+        "facility_id": "ATL-W006",
+        "type": "water_point_candidate",
+        "name": "Eski Merkez Cami Avlusu (aday)",
+        "drive_node_id": "n11_7",
+        "walk_node_id": "n11_7",
+        "availability": "unknown",
+        "capacity": null,
+        "cost_units": 1.0,
+        "source": "SYNTHETIC"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          0.015,
+          0.01
+        ]
+      },
+      "properties": {
+        "facility_id": "ATL-W007",
+        "type": "water_point_candidate",
+        "name": "Güney Merkez Parkı Su Noktası (aday)",
+        "drive_node_id": "n4_6",
+        "walk_node_id": "n4_6",
+        "availability": "unknown",
+        "capacity": null,
+        "cost_units": 2.0,
+        "source": "SYNTHETIC"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          0.005,
+          0.015
+        ]
+      },
+      "properties": {
+        "facility_id": "ATL-W008",
+        "type": "water_point_candidate",
+        "name": "Yeni Yaka İstasyon Su Noktası (aday)",
+        "drive_node_id": "n6_2",
+        "walk_node_id": "n6_2",
+        "availability": "unknown",
+        "capacity": null,
+        "cost_units": 1.0,
+        "source": "SYNTHETIC"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          0.0075,
+          0.0325
+        ]
+      },
+      "properties": {
+        "facility_id": "ATL-W009",
+        "type": "water_point_candidate",
+        "name": "Yeni Yaka Spor Sahası (aday)",
+        "drive_node_id": "n13_3",
+        "walk_node_id": "n13_3",
+        "availability": "unknown",
+        "capacity": null,
+        "cost_units": 2.0,
+        "source": "SYNTHETIC"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          0.015,
+          0.0425
+        ]
+      },
+      "properties": {
+        "facility_id": "ATL-W010",
+        "type": "water_point_candidate",
+        "name": "Kuzey Sırtı Su Tankeri Noktası (aday)",
+        "drive_node_id": "n17_6",
+        "walk_node_id": "n17_6",
+        "availability": "unknown",
+        "capacity": null,
+        "cost_units": 1.0,
+        "source": "SYNTHETIC"
+      }
+    }
+  ]
+}

@@ -1,0 +1,148 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://resilience-atlas.local/schema/evidence.schema.json",
+  "title": "evidence_card",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "generated_at",
+    "kind",
+    "source_kinds",
+    "provenance",
+    "city_id",
+    "name",
+    "hazard",
+    "evidence_level",
+    "evaluated_module",
+    "module_status",
+    "question",
+    "local_data",
+    "atlasova_link",
+    "result_or_gap",
+    "sources"
+  ],
+  "properties": {
+    "schema_version": { "type": "string" },
+    "generated_at": { "type": "string", "minLength": 10 },
+    "kind": {
+      "enum": ["OBSERVED", "MODEL_ESTIMATE", "FORECAST", "SCENARIO", "SYNTHETIC"]
+    },
+    "source_kinds": {
+      "type": "array",
+      "items": {
+        "enum": ["OBSERVED", "MODEL_ESTIMATE", "FORECAST", "SCENARIO", "SYNTHETIC"]
+      },
+      "uniqueItems": true
+    },
+    "provenance": { "type": "object" },
+    "city_id": { "type": "string", "minLength": 1 },
+    "name": { "type": "string", "minLength": 1 },
+    "hazard": {
+      "enum": ["flood", "earthquake", "heat", "drought", "snow"]
+    },
+    "hazard_label": { "type": "string" },
+    "evidence_level": {
+      "enum": ["run_available", "series_backtest", "source_card"]
+    },
+    "evaluated_module": { "type": "string", "minLength": 1 },
+    "module_status": {
+      "enum": ["READY", "DEGRADED", "MISSING", "SOURCE_ONLY"]
+    },
+    "question": { "type": "string", "minLength": 5 },
+    "local_data": {
+      "type": "object",
+      "required": ["summary", "period", "resolution"],
+      "properties": {
+        "summary": { "type": "string" },
+        "period": { "type": "string" },
+        "resolution": { "type": "string" },
+        "records_verified": { "type": ["string", "null"] },
+        "latest_observation": { "type": ["string", "null"] },
+        "freshness_label": { "type": ["string", "null"] }
+      }
+    },
+    "atlasova_link": {
+      "type": "object",
+      "required": ["relation", "tab"],
+      "properties": {
+        "relation": { "type": "string" },
+        "tab": { "type": "string" },
+        "case_id": { "type": ["string", "null"] }
+      }
+    },
+    "result_or_gap": {
+      "type": "object",
+      "required": ["summary", "claim_limit"],
+      "properties": {
+        "summary": { "type": "string" },
+        "metrics": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["label", "value"],
+            "properties": {
+              "label": { "type": "string" },
+              "value": { "type": "string" },
+              "note": { "type": ["string", "null"] }
+            }
+          }
+        },
+        "table": {
+          "type": ["object", "null"],
+          "properties": {
+            "headers": { "type": "array", "items": { "type": "string" } },
+            "rows": {
+              "type": "array",
+              "items": { "type": "array", "items": { "type": "string" } }
+            }
+          }
+        },
+        "missing_for_next_step": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "claim_limit": { "type": "string" },
+        "unverified_notes": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "app_link": {
+      "type": ["object", "null"],
+      "properties": {
+        "city_id": { "type": "string" },
+        "tab": { "type": "string" },
+        "case_id": { "type": ["string", "null"] },
+        "label": { "type": "string" }
+      }
+    },
+    "map_layer": { "type": ["string", "null"] },
+    "map_bbox": {
+      "type": ["array", "null"],
+      "minItems": 4,
+      "maxItems": 4,
+      "items": { "type": "number" }
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["title", "url", "kind", "verified"],
+        "properties": {
+          "title": { "type": "string" },
+          "url": { "type": "string" },
+          "kind": {
+            "enum": ["OBSERVED", "MODEL_ESTIMATE", "FORECAST", "SCENARIO", "SYNTHETIC"]
+          },
+          "license": { "type": ["string", "null"] },
+          "accessed_at": { "type": ["string", "null"] },
+          "sha256": { "type": ["string", "null"] },
+          "verified": { "type": "boolean" },
+          "status_note": { "type": ["string", "null"] }
+        }
+      }
+    }
+  }
+}

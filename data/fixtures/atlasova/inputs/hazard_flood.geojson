@@ -1,0 +1,46 @@
+{
+  "type": "FeatureCollection",
+  "kind": "SYNTHETIC",
+  "metadata": {
+    "kind": "SYNTHETIC",
+    "source_id": "atlasova_synthetic_generator",
+    "valid_time": null
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "kind": "SCENARIO",
+        "zone": "Nehir Ovası taşkın alanı",
+        "source": "SYNTHETIC"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              0.0225,
+              0.0025
+            ],
+            [
+              0.035,
+              0.0025
+            ],
+            [
+              0.035,
+              0.035
+            ],
+            [
+              0.0225,
+              0.035
+            ],
+            [
+              0.0225,
+              0.0025
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

@@ -132,7 +132,9 @@ def test_expensive_candidates_are_skipped_without_overspending(tiny_city):
     assert_feasible(result)
 
 
-def test_greedy_uses_gain_per_cost_and_lexicographic_tie_break():
+def test_greedy_uses_gain_per_cost_and_sha256_tie_break():
+    from resilience.search import tie_key
+
     graph = nx.MultiDiGraph(kind="SYNTHETIC")
     # The highest individual gain (A) is less cost-efficient than B or C.
     for segment in ["C", "A", "B"]:
@@ -140,10 +142,11 @@ def test_greedy_uses_gain_per_cost_and_lexicographic_tie_break():
     city = city_with_graph(graph, [demand_cell("a", "A", 100), demand_cell("b", "B", 60), demand_cell("c", "C", 60)])
     impacts = [impact("C", "H", "0", "C"), impact("A", "H", "0", "A", cost=2), impact("B", "H", "0", "B")]
     result = plan(city, flood_scenario(city, impacts), 2, 1)
-    assert result["chosen_ids"] == ["B", "C"]
+    expected_bc = sorted(["B", "C"], key=tie_key)
+    assert result["chosen_ids"] == expected_bc
     assert result["gain_accessible_pop_est"] == 120
-    assert comparison(result, "cheapest")["chosen_ids"] == ["B", "C"]
-    assert comparison(result, "exhaustive")["chosen_ids"] == ["B", "C"]
+    assert comparison(result, "cheapest")["chosen_ids"] == expected_bc
+    assert comparison(result, "exhaustive")["chosen_ids"] == expected_bc
     assert_feasible(result)
 
 

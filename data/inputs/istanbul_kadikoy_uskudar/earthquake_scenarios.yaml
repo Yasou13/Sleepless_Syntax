@@ -1,0 +1,60 @@
+# İstanbul Kadıköy–Üsküdar deprem "olursa" senaryoları (SCENARIO; deprem tahmini değildir).
+# İBB 2017 bina stoğu (1-4 / 5-9 / 9-19 kat + 1980 öncesi) ve İBB Mw 7,5 mahalle hasar oranları
+# building_exposure.geojson üzerinden dar sokak moloz/kapanma ağırlığı olarak bağlanır (kalibre değil).
+scenarios:
+  - id: istanbul_mw75_ibb_bina_kati
+    label: "Mw 7,5 Marmara Fayı · İBB bina katı & yaşı dahil"
+    variant: cok_kotu
+    magnitude: 7.5
+    lon: 29.02
+    lat: 40.82
+    depth_km: 12.0
+    use_building_exposure: true
+    source: "İBB–Kandilli 2019 Mw 7,5 gece senaryosu referans büyüklüğü + İBB 2017 mahalle bina katı (5-9 / 9-19 kat) ve 1980 öncesi stoğu (data.ibb.gov.tr, 54/54 Kadıköy–Üsküdar mahallesi)."
+    basis_card:
+      variant_level: cok_kotu
+      decision_variable: "Mw 7,5 Adalar güneyi Marmara Fayı + İBB mahalle bina katı (5+ kat), 1980 öncesi oran ve Mw 7,5 ağır hasar moloz ağırlığı"
+      basis_type: "Gerçek İBB mahalle bina stoğu + parametrik GMPE (SCENARIO, kalibre değil)"
+      threshold_method: "54/54 Kadıköy–Üsküdar mahallesinde debris_risk_index = 0,40×(5+ kat payı) + 0,30×(1980 öncesi payı) + 0,30×min(1, 5×İBB ağır hasar oranı); dar sokak moloz kapanma medyanı PGA ölçeklenir"
+      real_reference: "İBB Açık Veri Portalı: 2017 Bina Sayıları (959 mahalle) & Mw 7,5 Deprem Senaryosu (959 mahalle) + Kadıköy 2021 Kat/Yaş CSV — https://data.ibb.gov.tr"
+      transfer_to_atlasova: "Atlasova Eski Merkez / Yeni Yaka bina dönemi farkının gerçek İstanbul Kadıköy–Üsküdar yol ağı üzerindeki karşılığı."
+      model_rule: "Mahalle dağılımı tekil binaya atanmaz; yalnız sokak koridorunun moloz kapanma olasılığı ağırlıklandırılır. 10 Monte Carlo tekrarında ortalama hastane erişimi optimize edilir."
+      synthetic_notice: "SCENARIO: deprem tahmini değildir; kalibre yapısal yıkım veya can kaybı modeli içermez."
+
+  - id: istanbul_mw75_yalniz_gmpe
+    label: "Mw 7,5 Marmara Fayı · yalnız yol/köprü GMPE (kıyas)"
+    variant: orta
+    magnitude: 7.5
+    lon: 29.02
+    lat: 40.82
+    depth_km: 12.0
+    use_building_exposure: false
+    source: "Aynı Mw 7,5 Marmara Fayı senaryosu, İBB bina katı/yaşı moloz ağırlığı KAPALI — bina stoğu katkısını doğrudan kıyaslamak için."
+    basis_card:
+      variant_level: orta
+      decision_variable: "Aynı Mw 7,5 merkez üssü ve GMPE, mahalle bina katı/yaşı ağırlığı devre dışı"
+      basis_type: "Kontrol / kıyas senaryosu (yalnız yol ve köprü kırılganlığı)"
+      threshold_method: "Yalnız köprü (0,45 g) ve yol (1,20 g) baz kırılganlık eğrileri; dar sokak bina katı moloz ağırlığı yok"
+      real_reference: "İBB–Kandilli 2019 Mw 7,5 referans büyüklüğü — bina katı/yaşı ağırlığının yol kapanmasına ek etkisini ölçmek için kontrol koşusu."
+      transfer_to_atlasova: "Bina katı ve yaşı eklendiğinde dar sokak kapanmalarının ve hastane erişim kaybının nasıl değiştiğini gösterir."
+      model_rule: "building_exposure=None ile 10 Monte Carlo tekrarı."
+      synthetic_notice: "SCENARIO: deprem tahmini değildir."
+
+  - id: istanbul_mw62_marmara
+    label: "Mw 6,2 Marmara orta senaryo · İBB bina katı dahil"
+    variant: cok_iyi
+    magnitude: 6.2
+    lon: 28.98
+    lat: 40.84
+    depth_km: 12.0
+    use_building_exposure: true
+    source: "Marmara Denizi orta büyüklükte (Mw 6,2) 'olursa' senaryosu + İBB mahalle bina katı/yaşı kırılganlığı."
+    basis_card:
+      variant_level: cok_iyi
+      decision_variable: "Mw 6,2 orta büyüklük sarsıntı + İBB mahalle bina katı/yaşı moloz ağırlığı"
+      basis_type: "Orta şiddet 'olursa' senaryosu (SCENARIO)"
+      threshold_method: "Mw 6,2 · derinlik 12 km · 10 Monte Carlo tekrarı · İBB bina katı/yaşı moloz ağırlığı aktif"
+      real_reference: "Marmara bölgesi orta büyüklükte deprem tarihsel referansı (KOERİ/AFAD) + İBB 2017 bina stoğu"
+      transfer_to_atlasova: "Düşük/orta sarsıntıda hangi yüksek katlı eski mahalle sokaklarının ilk etkilendiğini gösterir."
+      model_rule: "İBB mahalle kırılganlığı aktif, 10 Monte Carlo tekrarı."
+      synthetic_notice: "SCENARIO: deprem tahmini değildir."

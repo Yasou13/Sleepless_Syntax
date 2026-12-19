@@ -106,6 +106,7 @@ facilities:
 flood:
   severities: [low, medium, high]
   default_severity: medium
+  default_case: cems_emsr773_aoi03_gra_v2_medium
   seed: 42
   # f = sel poligonu içinde kalan uzunluk / edge uzunluğu. null = o durum yok.
   thresholds:
