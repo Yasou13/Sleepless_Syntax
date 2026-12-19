@@ -13,9 +13,15 @@ const SERVICE_TEXT = { hospital: "Hastane (araç)", cooling: "Serinleme merkezi 
 const ALARM_MISSING_TEXT = "Alarm zamanı hesaplanamadı (baraj doluluk verisi yok)";
 const state = {
   index: null, city: null, cityId: null, cache: new Map(), maps: [], leafletMaps: [],
-  citySeq: 0, routeSeq: 0,
+  citySeq: 0, routeSeq: 0, guideHidden: true, verMismatch: false,
   sel: { case: null, variant: null, service: null, budget: null, threshold: null, method: "greedy", stage: "after", version: null, focus: null },
 };
+function loadGuidePref() {
+  try { return localStorage.getItem("ra_guide_open") !== "1"; } catch { return true; }
+}
+function saveGuidePref(hidden) {
+  try { localStorage.setItem("ra_guide_open", hidden ? "0" : "1"); } catch { /* ignore */ }
+}
 
 const $ = (sel, root = document) => (root && root.querySelector ? root.querySelector(sel) : null);
 const $$ = (sel, root = document) => (root && root.querySelectorAll ? [...root.querySelectorAll(sel)] : []);
@@ -299,14 +305,20 @@ function basisCardHtml(bc, open = false) {
 function renderHeroGuide() {
   const host = $("#hero-guide");
   if (!host) return;
+  const hasAtlasova = state.index?.cities?.some(c => c.city_id === "atlasova");
   if (state.guideHidden) {
-    host.innerHTML = `<div class="hero-inner"><div class="hero-top"><p class="hero-lead small"><strong>Resilience Atlas:</strong> Afet senaryolarında temel hizmet erişiminin nerede bozulduğunu ve sabit bütçeyle ilk hangi müdahalenin en çok ek erişim sağladığını karşılaştırır.</p>
-      <button type="button" class="btn secondary" id="guide-open">5 adımlı rehberi aç</button></div></div>`;
+    host.innerHTML = `<div class="hero-inner"><div class="hero-top hero-compact"><p class="hero-lead small"><strong>Ne hesaplıyoruz?</strong> Afet senaryolarında temel hizmet erişiminin nerede bozulduğunu ve sabit bütçeyle ilk müdahaleleri karşılaştırır.</p>
+      <div class="hero-actions">${hasAtlasova ? `<button type="button" class="btn btn-sm" id="guide-try">Atlasova'da dene</button>` : ""}
+        <a href="#kanit" class="btn secondary btn-sm">Gerçek şehirlerden kanıt</a>
+        <button type="button" class="btn secondary btn-sm" id="guide-open" aria-expanded="false">Rehberi aç</button></div></div></div>`;
     const btn = $("#guide-open", host);
-    if (btn) btn.addEventListener("click", () => { state.guideHidden = false; renderHeroGuide(); });
+    if (btn) btn.addEventListener("click", () => { state.guideHidden = false; saveGuidePref(false); renderHeroGuide(); });
+    const tryBtn = $("#guide-try", host);
+    if (tryBtn) tryBtn.addEventListener("click", async () => {
+      if (hasAtlasova) { state.sel.case = "atlasova_a1_sel_orta"; state.sel.budget = 4; state.sel.threshold = 10; location.hash = "#sel"; await selectCity("atlasova", { preserveSelection: true }); }
+    });
     return;
   }
-  const hasAtlasova = state.index?.cities?.some(c => c.city_id === "atlasova");
   const hasValencia = state.index?.cities?.some(c => c.city_id === "valencia_south");
   const steps = [
     { id: 1, title: "1 · Erişim kaybını gör", desc: "Atlasova orta sel: afet öncesi → sonrası fark", run: async () => {
@@ -339,7 +351,7 @@ function renderHeroGuide() {
     <div class="guide-steps" role="list">${steps.map(s => `<button type="button" class="guide-step${state.guideDone?.has(s.id) ? " done" : ""}" data-gstep="${s.id}"><strong>${esc(s.title)}</strong><span>${esc(s.desc)}</span></button>`).join("")}</div>
   </div>`;
   const closeBtn = $("#guide-close", host);
-  if (closeBtn) closeBtn.addEventListener("click", () => { state.guideHidden = true; renderHeroGuide(); });
+  if (closeBtn) closeBtn.addEventListener("click", () => { state.guideHidden = true; saveGuidePref(true); renderHeroGuide(); });
   const tryBtn = $("#guide-try", host);
   if (tryBtn) tryBtn.addEventListener("click", () => steps[0].run());
   for (const btn of $$("[data-gstep]", host)) {
@@ -404,7 +416,7 @@ function planView(doc, plan, opts = {}) {
   const capHtml = cap?.facilities?.length ? `<details><summary class="small">Tesis yükü (planın ardından en yakın tesise atanan kişi)${cap.overloaded_ids.length ? ` · <span class="warn">${num(cap.overloaded_ids.length)} tesis kapasite üstünde</span>` : ""}</summary>
     ${table(["Tesis", "Atanan (kişi)", "Kapasite", "Doluluk"], cap.facilities.map(f => [esc(f.facility_id), num(f.assigned_pop_est),
       f.capacity === null || f.capacity === undefined ? "bilinmiyor" : num(f.capacity),
-      f.utilization_ratio === null || f.utilization_ratio === undefined ? "—" : `${num1(f.utilization_ratio * 100)}%`]), [1, 2, 3])}
+      f.utilization_ratio === null || f.utilization_ratio === undefined ? "—" : `%${num1(f.utilization_ratio * 100)}`]), [1, 2, 3])}
     <p class="small muted">Plan kapasiteyi kısıt olarak kullanmaz; bu tablo yalnız yük dağılımını gösterir.</p></details>` : "";
   return `${disabled}<div class="grid">${cards.join("")}</div>
     ${howCalculatedHtml(doc, plan)}
@@ -1067,7 +1079,7 @@ async function pageEvidence(main, token = state.routeSeq) {
       <div class="ev-sec"><div class="ev-sec-title">1 · Soru</div><div>${esc(c.question)}</div></div>
       <div class="ev-sec"><div class="ev-sec-title">2 · Yerel veri ve tarihi</div>
         <div>${esc(c.local_data.summary)}</div>
-        <div class="small muted">Dönem: ${esc(c.local_data.period)} · Çözünürlük: ${esc(c.local_data.resolution)}</div>
+        <div class="small muted">Dönem: ${esc(c.local_data.period)} · Çözünürlük: ${esc(c.local_data.resolution)}${c.local_data.latest_observation ? ` · <strong>Son gözlem:</strong> ${esc(c.local_data.latest_observation)}${c.local_data.freshness_label ? ` (${esc(c.local_data.freshness_label)})` : ""}` : ""}</div>
       </div>
       <div class="ev-sec"><div class="ev-sec-title">3 · Atlasova ile bağı</div>
         <div>${esc(c.atlasova_link.relation)}</div>
@@ -1121,11 +1133,32 @@ async function pageEvidence(main, token = state.routeSeq) {
 
 const PAGES = { genel: pageOverview, sel: pageFlood, deprem: pageEarthquake, sicak: pageHeat, kuraklik: pageDrought, eylem: pageAction, kanit: pageEvidence, kaynaklar: pageSources };
 
+function updateKindBanner(page) {
+  const banner = $("#kind-banner");
+  if (!banner) return;
+  // On "Gerçek şehirlerden kanıt", hide the synthetic banner regardless of selected city; each card carries its own kind badge.
+  if (page === "kanit") {
+    banner.hidden = true;
+    banner.textContent = "";
+    return;
+  }
+  const isSyn = state.city && state.city.kind === "SYNTHETIC";
+  const parts = [];
+  if (isSyn) parts.push("SENTETİK GÖSTERİM: bu şehir ve sayıları sentetik test verisidir; gerçek sonuç değildir.");
+  if (state.verMismatch && state.city) {
+    const curVer = state.city.run_id || state.city.generated_at || "";
+    parts.push(`Paylaşılan bağlantı sürümü (${state.sel.version}) güncel paketten (${curVer}) farklı; mevcut paket gösteriliyor.`);
+  }
+  banner.hidden = parts.length === 0;
+  banner.textContent = parts.join(" · ");
+}
+
 async function route() {
   const token = ++state.routeSeq;
   cleanupMaps();
   const tab = (location.hash || "#genel").slice(1);
   const page = PAGES[tab] ? tab : "genel";
+  updateKindBanner(page);
   document.querySelectorAll("#tabs a").forEach(a => a.classList.toggle("active", a.dataset.tab === page));
   const main = $("#page");
   main.innerHTML = '<p class="muted">Yükleniyor…</p>';
@@ -1151,22 +1184,15 @@ async function selectCity(cityId, { preserveSelection = false } = {}) {
   state.city = cityDoc;
   const sel = $("#city-select");
   if (sel && sel.value !== cityId) sel.value = cityId;
-  const banner = $("#kind-banner");
   const curVer = cityDoc.run_id || cityDoc.generated_at || null;
-  const verMismatch = preserveSelection && state.sel.version && curVer && state.sel.version !== curVer;
-  if (banner) {
-    banner.hidden = state.city.kind !== "SYNTHETIC" && !verMismatch;
-    const parts = [];
-    if (state.city.kind === "SYNTHETIC") parts.push("SENTETİK GÖSTERİM: bu şehir ve sayıları sentetik test verisidir; gerçek sonuç değildir.");
-    if (verMismatch) parts.push(`Paylaşılan bağlantı sürümü (${state.sel.version}) güncel paketten (${curVer}) farklı; mevcut paket gösteriliyor.`);
-    banner.textContent = parts.join(" · ");
-  }
+  state.verMismatch = Boolean(preserveSelection && state.sel.version && curVer && state.sel.version !== curVer);
   syncUrl({ version: curVer });
   await route();
 }
 
 async function init() {
   if (window.leafletReady) await Promise.race([window.leafletReady, new Promise(r => setTimeout(r, 5000))]);
+  state.guideHidden = loadGuidePref();
   readUrlSelection();
   try { state.index = await getJSON("index.json"); } catch (err) {
     $("#page").innerHTML = `<div class="missing">public/data/index.json bulunamadı (${esc(err.message)}). Önce

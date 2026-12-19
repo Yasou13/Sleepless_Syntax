@@ -56,7 +56,9 @@
         "summary": { "type": "string" },
         "period": { "type": "string" },
         "resolution": { "type": "string" },
-        "records_verified": { "type": ["string", "null"] }
+        "records_verified": { "type": ["string", "null"] },
+        "latest_observation": { "type": ["string", "null"] },
+        "freshness_label": { "type": ["string", "null"] }
       }
     },
     "atlasova_link": {

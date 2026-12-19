@@ -45,6 +45,21 @@ def _fmt1(v: float) -> str:
     return f"{v:.1f}".replace(".", ",")
 
 
+def _freshness(latest_obs: str | None, gen_iso: str) -> str | None:
+    """Compute 'N ay önce' freshness label relative to export generation month."""
+    if not latest_obs or len(latest_obs) < 7 or len(gen_iso) < 7:
+        return None
+    try:
+        oy, om = int(latest_obs[:4]), int(latest_obs[5:7])
+        gy, gm = int(gen_iso[:4]), int(gen_iso[5:7])
+    except ValueError:
+        return None
+    diff = (gy - oy) * 12 + (gm - om)
+    if diff <= 0:
+        return "güncel (bu ay)"
+    return f"{diff} ay önce"
+
+
 def _sha(path: Path) -> str | None:
     return hashlib.sha256(path.read_bytes()).hexdigest() if path.exists() else None
 
@@ -207,8 +222,8 @@ def build_cape_town(gen: str, probes: dict[str, Any]) -> dict[str, Any]:
         if r["model"] == "timesfm" and not use_tfm:
             continue
         r108 = next((x for x in fc108["backtest"]["rows"] if x["model"] == r["model"]), None)
-        hit = f"%{r108['hit_rate'] * 100:.1f}" if r108 and r108["hit_rate"] is not None else "—"
-        far = f"%{r108['false_alarm_ratio'] * 100:.1f}" if r108 and r108["false_alarm_ratio"] is not None else "—"
+        hit = f"%{_fmt1(r108['hit_rate'] * 100)}" if r108 and r108["hit_rate"] is not None else "—"
+        far = f"%{_fmt1(r108['false_alarm_ratio'] * 100)}" if r108 and r108["false_alarm_ratio"] is not None else "—"
         rows_tbl.append([
             r["model"], _fmt1(r["mae"]), f"%{_fmt1(r['smape_pct'])}",
             _fmt1(r108["mae"]) if r108 else "—", hit, far,
@@ -238,7 +253,7 @@ def build_cape_town(gen: str, probes: dict[str, Any]) -> dict[str, Any]:
             "case_id": None,
         },
         "result_or_gap": {
-            "summary": f"Baseline sınaması (TimesFM bu makinede çalıştırılmadı): son 36 ayda en düşük MAE {best36['model']} ({_fmt1(best36['mae'])} puan, sMAPE %{_fmt1(best36['smape_pct'])}). 2017–2018 krizini kapsayan 108 aylık sınamada {best108['model']} %30 alarm yakalamada %{best108['hit_rate'] * 100:.1f} başarı sağladı. Son gözlem {fc36['current_month']} (%{_fmt1(fc36['current_fill_pct'])}, '{fc36['current_level']}'); 12 aylık tahminde alarm eşiği geçilmiyor.",
+            "summary": f"Baseline sınaması (TimesFM bu makinede çalıştırılmadı): son 36 ayda en düşük MAE {best36['model']} ({_fmt1(best36['mae'])} puan, sMAPE %{_fmt1(best36['smape_pct'])}). 2017–2018 krizini kapsayan 108 aylık sınamada {best108['model']} %30 alarm yakalamada %{_fmt1(best108['hit_rate'] * 100)} başarı sağladı. Son gözlem {fc36['current_month']} (%{_fmt1(fc36['current_fill_pct'])}, '{fc36['current_level']}'); 12 aylık tahminde alarm eşiği geçilmiyor.",
             "metrics": [
                 {"label": "Son birleşik doluluk", "value": f"%{_fmt1(fc36['current_fill_pct'])}", "note": f"{fc36['current_month']} · seviye: {fc36['current_level']}"},
                 {"label": "2015–2018 tarihsel en düşük", "value": "%19,5", "note": "2017-05 ay sonu gözlemi"},
@@ -721,8 +736,22 @@ def main() -> int:
         build_buffalo(gen, probes),
         build_kahramanmaras(gen, probes),
     ]
+    latest_obs_map = {
+        "valencia": "2024-10-29",
+        "manisa": "2026-11",
+        "cape_town": read_json(ROOT / "reports" / "cape_town" / "series_forecast.json").get("current_month", "2026-04"),
+        "barcelona": "2025-09-30",
+        "istanbul": "2026-11",
+        "noto": "2024-02-14",
+        "buffalo": "2022-12-31",
+        "kahramanmaras": "2023-02",
+    }
     index_items = []
     for card in builders:
+        obs = latest_obs_map.get(card["city_id"])
+        if obs:
+            card["local_data"]["latest_observation"] = obs
+            card["local_data"]["freshness_label"] = _freshness(obs, gen)
         VALIDATOR.validate(card)
         text = dumps_strict(card, indent=None, separators=(",", ":"), sort_keys=True) + "\n"
         (OUT_DIR / f"{card['city_id']}.json").write_text(text, encoding="utf-8", newline="\n")

@@ -127,3 +127,37 @@ def test_url_state_roundtrip_and_how_calculated_panel():
     assert out["sel"]["threshold"] == 10
     assert out["sel"]["budget"] == 5
     assert "budget=5" in out["replaced"] and "version=v1" in out["replaced"] and "stage=after" in out["replaced"]
+
+
+def test_turkish_decimal_formatting_freshness_and_banner_rules():
+    """D4: no English decimals in Turkish evidence/report exports; freshness labels present;
+    synthetic banner hidden on #kanit; collapsed guide persisted in localStorage."""
+    eng_dec = re.compile(r"%\d+\.\d+|\b\d+\.\d+\s*(?:puan|°C|km|cm|hm³|mm|dk|birim|×)")
+    for p in sorted((DATA / "evidence").glob("*.json")):
+        if p.name == "index.json":
+            continue
+        doc = json.loads(p.read_text(encoding="utf-8"))
+        assert doc["local_data"].get("latest_observation"), p.name
+        assert doc["local_data"].get("freshness_label"), p.name
+
+        def check_strings(obj):
+            if isinstance(obj, str):
+                if obj.startswith("http"):
+                    return
+                assert not eng_dec.search(obj), (p.name, obj)
+            elif isinstance(obj, dict):
+                for k, v in obj.items():
+                    if k in ("url", "sha256", "generated_at", "accessed_at", "file", "map_layer", "run_id"):
+                        continue
+                    check_strings(v)
+            elif isinstance(obj, list):
+                for item in obj:
+                    check_strings(item)
+
+        check_strings(doc)
+
+    md = (ROOT / "reports" / "YONTEM_BASARI.md").read_text(encoding="utf-8")
+    assert not eng_dec.search(md), "YONTEM_BASARI.md contains English decimal"
+
+    js = (WEB / "app.js").read_text(encoding="utf-8")
+    assert 'if (page === "kanit")' in js and "ra_guide_open" in js and "updateKindBanner" in js
