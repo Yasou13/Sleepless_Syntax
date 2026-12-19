@@ -7,7 +7,8 @@
 ```bash
 cd ~/Desktop/Sleepless_Syntax
 python -m http.server -d web 8080
-# Tarayıcıda aç: http://localhost:8080/
+# Web sitesi: http://localhost:8080/ (Ana sayfa → Atlasova → Gerçek şehirler)
+# Ayrıntılı panel (aşağıdaki tıklama sırası): http://localhost:8080/panel.html
 ```
 (8000 portu bu makinede başka uygulamada; `8080` kullanın.)
 
@@ -17,7 +18,7 @@ Tarayıcıda otomatik olarak **Atlasova prototipi · sentetik** ve **A1 Sel · O
 
 ## Canlı tıklama sırası (2:00)
 
-### 0:00 – 0:45 · Atlasova sentetik omurgası (`http://localhost:8080/`)
+### 0:00 – 0:45 · Atlasova sentetik omurgası (`http://localhost:8080/panel.html`)
 1. **0:00–0:10 · Ne hesaplıyoruz?** İlk ziyarette rehber tek satırlık şerit olarak daraltılmış açılır; böylece harita ve üst KPI'lar 1280×800 ekranda kaydırmadan görünür. Gerekirse **`Rehberi aç`** ile 5 adımı açın. Mor `SENTETİK GÖSTERİM` şeridini özellikle vurgula.
 2. **0:10–0:22 · Seri darboğaz & bütçe değişimi:**
    - Başlangıçta `Bütçe = 4`, `Eşik = 10 dk` (sentetik maliyet tablosu: köprü = 3, yaklaşım = 1, sokak = 1): afet öncesi **33.422** → sel sonrası **23.383** (kayıp **10.039**) → plan sonrası **33.422** (`+10.039` kişi, `ATL-S001` Kuzey Köprüsü + `ATL-S002` Yaklaşım Yolu birlikte `pair_1` olarak açılır; tam arama ile fark **%0,0**).

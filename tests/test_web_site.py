@@ -16,7 +16,7 @@ TABS = ["genel", "sel", "deprem", "sicak", "kuraklik", "eylem", "kanit", "kaynak
 
 
 def test_index_has_all_pages_and_assets():
-    html = (WEB / "index.html").read_text(encoding="utf-8")
+    html = (WEB / "panel.html").read_text(encoding="utf-8")
     assert re.findall(r'data-tab="(\w+)"', html) == TABS
     assert 'src="app.js"' in html and 'href="style.css"' in html
     assert "OpenStreetMap" in html and 'lang="tr"' in html
@@ -99,7 +99,7 @@ def test_clicking_a_step_focuses_the_map():
 
 
 def test_local_leaflet_fallback_is_vendored():
-    html = (WEB / "index.html").read_text(encoding="utf-8")
+    html = (WEB / "panel.html").read_text(encoding="utf-8")
     assert 'onerror="loadVendorLeaflet()"' in html and "vendor/leaflet/leaflet.js" in html
     vendor = WEB / "vendor" / "leaflet"
     assert (vendor / "leaflet.js").read_text(encoding="utf-8").startswith("/* @preserve\n * Leaflet 1.9")

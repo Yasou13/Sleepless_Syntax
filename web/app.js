@@ -168,8 +168,17 @@ function makeMap(el, layers, bbox) {
   if (window.L) {
     const map = L.map(el, { preferCanvas: true });
     state.leafletMaps.push(map);
-    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    // Synthetic cities sit at lon/lat ~0 (open sea on OSM tiles): draw them on a plain land background instead.
+    if (state.city && state.city.kind === "SYNTHETIC") el.style.background = "#f4f1ea";
+    else L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 18, attribution: "© OpenStreetMap contributors (ODbL)" }).addTo(map);
+    if (state.streets) {
+      const st = state.streets, ring = r => [r.map(([x, y]) => [y, x])];
+      for (const d of st.districts) L.polygon(ring(d.ring), { stroke: false, fillColor: "#e9e3d6", fillOpacity: 0.7, interactive: false }).addTo(map);
+      for (const w of st.water) L.polyline(w.coords.map(([x, y]) => [y, x]), { color: "#9cc3e4", weight: w.kind === "river" ? 10 : 4, interactive: false }).addTo(map);
+      for (const r of st.roads) L.polyline(r.coords.map(([x, y]) => [y, x]), { color: r.bridge ? "#8a8378" : "#ffffff",
+        weight: r.class === "arterial" ? 4 : 2, interactive: false }).addTo(map);
+    }
     const byKey = new Map();
     for (const layer of layers) {
       if (!layer.data) continue;
@@ -1286,6 +1295,9 @@ async function selectCity(cityId, { preserveSelection = false } = {}) {
     state.sel.focus = null;
   }
   const cityDoc = await loadCityView(cityId);
+  if (myCitySeq !== state.citySeq) return;
+  // Atlasova has no OSM basemap: its full street grid (same file the presentation page uses) is drawn under every map.
+  state.streets = cityId === "atlasova" ? await getJSON("site/atlasova_map.json").catch(() => null) : null;
   if (myCitySeq !== state.citySeq) return;
   state.cityId = cityId;
   state.city = cityDoc;

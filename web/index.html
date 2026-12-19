@@ -3,53 +3,89 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Resilience Atlas — şehir eylem planı</title>
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-  <link rel="stylesheet" href="style.css">
+  <title>Resilience Atlas — afetten sonra kim ulaşabilir?</title>
+  <meta name="description" content="Afet ve iklim senaryolarında hastane, serinleme ve suya erişimi ölçen, sınırlı bütçeyle onarım sırasını gösteren karar destek prototipi.">
+  <link rel="stylesheet" href="site.css">
 </head>
-<body>
-  <header>
-    <div class="brand">
-      <h1>Resilience Atlas</h1>
-      <p>Afet ve iklim senaryolarında temel hizmet erişimi · karar destek prototipi · acil durum navigasyonu değildir</p>
-    </div>
-    <label class="city-picker">Şehir
-      <select id="city-select" aria-label="Şehir seçimi"></select>
-    </label>
+<body data-page="index">
+  <header class="bar">
+    <a class="bar-brand" href="index.html">Resilience Atlas</a>
+    <button class="bar-menu" type="button" aria-expanded="false" aria-controls="site-nav">Menü</button>
+    <nav id="site-nav" aria-label="Site">
+      <a href="atlasova.html">Atlasova</a>
+      <a href="sehirler.html">Gerçek şehirler</a>
+      <a href="plan.html">Planı dene</a>
+      <a href="yontem.html">Yöntem</a>
+      <a href="hakkinda.html">Hakkında</a>
+      <a class="bar-cta" id="panel-link" href="panel.html">Panel</a>
+    </nav>
   </header>
-  <div id="kind-banner" class="banner" hidden></div>
-  <section id="hero-guide" class="hero-guide" aria-label="Başlangıç rehberi"></section>
-  <nav id="tabs" aria-label="Sayfalar">
-    <a href="#genel" data-tab="genel">Genel bakış</a>
-    <a href="#sel" data-tab="sel">Sel</a>
-    <a href="#deprem" data-tab="deprem">Deprem</a>
-    <a href="#sicak" data-tab="sicak">Sıcak hava</a>
-    <a href="#kuraklik" data-tab="kuraklik">Kuraklık ve su</a>
-    <a href="#eylem" data-tab="eylem">Şehir eylem planı</a>
-    <a href="#kanit" data-tab="kanit">Gerçek şehirlerden kanıt</a>
-    <a href="#kaynaklar" data-tab="kaynaklar">Kaynaklar ve sınırlar</a>
-  </nav>
-  <main id="page" aria-live="polite">
-    <p class="muted">Veri yükleniyor…</p>
+
+  <main>
+    <section class="hero">
+      <div class="hero-text">
+        <p class="eyebrow">Sleepless Syntax · Resilience Atlas</p>
+        <h1>Afetten sonra<br>hastaneye kim ulaşabilir?</h1>
+        <p class="lead">Bir şehrin yollarını, nüfusunu ve hastanelerini birlikte okuyoruz. Sonra sınırlı bir bütçeyle
+          hangi yolu önce açarsanız en çok insanın yeniden hizmete ulaşacağını gösteriyoruz.</p>
+        <p class="hero-actions"><a class="button" href="atlasova.html">Atlasova'yı keşfedin</a>
+          <a class="button button-quiet" href="sehirler.html">Gerçek şehirler</a></p>
+      </div>
+      <div class="hero-map" aria-hidden="true"><svg id="hero-svg"></svg></div>
+    </section>
+
+    <section class="problem">
+      <div class="section-head">
+        <p class="eyebrow">Sorun</p>
+        <h2>Afet yolu keser. Bütçe sınırlıdır.</h2>
+        <p class="lead">Bir sel ya da deprem birkaç yolu kapattığında, bazı mahalleler hastaneye ulaşamaz hâle gelir.
+          Belediyenin elindeki ekip ve bütçe her yolu aynı anda açmaya yetmez. Asıl soru şudur: hangi yol önce?</p>
+      </div>
+      <div class="problem-grid">
+        <div><h3>Kim kopuyor?</h3><p>Yol ağı, nüfus ve hastaneleri birleştirip senaryo sonrası kimin eşik süresi içinde hizmete ulaşamadığını hesaplarız.</p></div>
+        <div><h3>Hangi yol önce?</h3><p>Aynı bütçeyle farklı onarım sıralarını karşılaştırır, en çok insanı yeniden bağlayan sırayı öneririz.</p></div>
+        <div><h3>Ne kadar emin?</h3><p>Her sayının kaynağı, tarihi ve türü yazılıdır. Gözlem, model tahmini, senaryo ve sentetik veri ayrı tutulur.</p></div>
+      </div>
+      <figure class="highlight" id="home-highlight" aria-live="polite"></figure>
+    </section>
+
+    <section class="how">
+      <div class="section-head">
+        <p class="eyebrow">Nasıl çalışır</p>
+        <h2>Dört adımda karar.</h2>
+      </div>
+      <ol class="how-steps">
+        <li><span class="how-n"></span><h3>Tehlike</h3><p>Taşkın alanı, deprem sarsıntısı, sıcak ya da kuraklık senaryosu kurulur.</p></li>
+        <li><span class="how-n"></span><h3>Erişim</h3><p>Yol ağında kimin hastaneye, serinleme merkezine ya da suya ulaşabildiği hesaplanır.</p></li>
+        <li><span class="how-n"></span><h3>Müdahale</h3><p>Sınırlı bütçeyle hangi onarımın hangi sırayla yapılacağı seçilir.</p></li>
+        <li><span class="how-n"></span><h3>Kanıt</h3><p>Aynı akış gerçek şehir verisiyle sınanır; eksik veri açıkça gösterilir.</p></li>
+      </ol>
+      <p><a href="yontem.html">Yöntemin ayrıntıları →</a></p>
+    </section>
+
+    <section class="explore">
+      <div class="section-head">
+        <p class="eyebrow">Keşfedin</p>
+        <h2>Nereden başlamak istersiniz?</h2>
+      </div>
+      <div class="explore-grid">
+        <a class="tile" href="atlasova.html"><span>Ütopya şehri</span><h3>Atlasova</h3><p>Yöntemi tek bir test şehrinde adım adım görün. Haritayı yakınlaştırın, seli ve planı izleyin.</p></a>
+        <a class="tile" href="sehirler.html"><span>Gerçek veri</span><h3>Gerçek şehirler</h3><p>València seli, Manisa ve İstanbul deprem senaryoları. Önce, sonra ve 3B görünüm.</p></a>
+        <a class="tile" href="plan.html"><span>Etkileşimli</span><h3>Planı dene</h3><p>Bütçeyi ve senaryonun şiddetini siz seçin, onarım sırasının nasıl değiştiğine bakın.</p></a>
+        <a class="tile" href="panel.html"><span>Analist görünümü</span><h3>Ayrıntılı panel</h3><p>Her şehir, eşik, yöntem ve veri kaynağı için tüm tablolar ve haritalar.</p></a>
+      </div>
+    </section>
   </main>
-  <footer>
-    <p>Sayılar yalnız <code>public/data/</code> altındaki hesap çıktılarından okunur. Kazançlar
-      “senaryoda ek erişim kazanan tahmini nüfus”tur; kurtarılan kişi, önlenen ölüm veya hizmet garantisi değildir.</p>
-    <p>Harita altlığı © OpenStreetMap contributors (ODbL). Diğer kaynaklar ve lisanslar: “Kaynaklar ve sınırlar”.</p>
+
+  <footer class="foot">
+    <div class="foot-grid">
+      <div><strong>Resilience Atlas</strong><p>Afet ve iklim senaryolarında temel hizmet erişimi için karar destek prototipi. Acil durum navigasyonu değildir.</p></div>
+      <div><strong>Site</strong><p><a href="index.html">Ana sayfa</a> · <a href="atlasova.html">Atlasova</a> · <a href="sehirler.html">Gerçek şehirler</a> · <a href="plan.html">Planı dene</a> · <a href="yontem.html">Yöntem</a> · <a href="hakkinda.html">Hakkında</a> · <a href="panel.html">Panel</a></p></div>
+      <div><strong>Veri</strong><p>Sayılar yalnızca <code>public/data/</code> altındaki hesap çıktılarından okunur. Atlasova ve sayıları sentetiktir.
+        Gerçek şehirler: © OpenStreetMap contributors (ODbL), WorldPop (CC BY 4.0), Copernicus EMS ve kartlarda belirtilen diğer kaynaklar.</p></div>
+    </div>
   </footer>
-  <script>
-    // CDN Leaflet; on failure the local copy in vendor/leaflet/; if both fail app.js draws a plain SVG map.
-    window.leafletReady = new Promise(done => {
-      window.loadVendorLeaflet = () => {
-        const css = document.createElement("link"); css.rel = "stylesheet"; css.href = "vendor/leaflet/leaflet.css";
-        document.head.appendChild(css);
-        const js = document.createElement("script"); js.src = "vendor/leaflet/leaflet.js";
-        js.onload = js.onerror = () => done(); document.body.appendChild(js);
-      };
-      window.leafletLoaded = () => done();
-    });
-  </script>
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="" onload="leafletLoaded()" onerror="loadVendorLeaflet()"></script>
-  <script src="app.js"></script>
+
+  <script src="site.js"></script>
 </body>
 </html>

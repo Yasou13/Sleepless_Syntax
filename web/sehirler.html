@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gerçek şehirler — Resilience Atlas</title>
+  <meta name="description" content="València seli, Manisa ve İstanbul deprem senaryoları gerçek haritada.">
+  <link rel="stylesheet" href="site.css">
+</head>
+<body data-page="sehirler">
+  <header class="bar">
+    <a class="bar-brand" href="index.html">Resilience Atlas</a>
+    <button class="bar-menu" type="button" aria-expanded="false" aria-controls="site-nav">Menü</button>
+    <nav id="site-nav" aria-label="Site">
+      <a href="atlasova.html">Atlasova</a>
+      <a href="sehirler.html" aria-current="page">Gerçek şehirler</a>
+      <a href="plan.html">Planı dene</a>
+      <a href="yontem.html">Yöntem</a>
+      <a href="hakkinda.html">Hakkında</a>
+      <a class="bar-cta" id="panel-link" href="panel.html">Panel</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="page-head">
+      <p class="eyebrow">Gerçek veri</p>
+      <h1>Gerçek şehirler</h1>
+      <p class="lead">Atlasova'daki adımlar gerçek yol ağı, gerçek nüfus tahmini ve gerçek olay verisiyle de çalışıyor. Şehri seçin, olaydan önceyi ve sonrayı karşılaştırın. Haritayı yakınlaştırdıkça daha çok yol ve ad görünür.</p>
+    </section>
+    <section class="real" id="gercek">
+      <div class="real-controls">
+        <div class="segmented" id="real-cities" role="radiogroup" aria-label="Şehir"></div>
+        <div class="segmented" id="real-stage" role="radiogroup" aria-label="Aşama">
+          <button type="button" role="radio" aria-checked="true" data-v="before">Önce</button>
+          <button type="button" role="radio" aria-checked="false" data-v="event">Sonra</button>
+          <button type="button" role="radio" aria-checked="false" data-v="plan">Plan</button>
+        </div>
+        <div class="segmented" id="real-view" role="radiogroup" aria-label="Görünüm">
+          <button type="button" role="radio" aria-checked="true" data-v="map">Harita</button>
+          <button type="button" role="radio" aria-checked="false" data-v="3d">3B</button>
+        </div>
+      </div>
+      <div class="real-grid">
+        <figure class="map-frame real-frame" id="real-frame">
+          <svg id="real-svg" role="img" aria-label="Seçili şehrin haritası"></svg>
+          <canvas id="real-3d" aria-label="Seçili şehrin şematik 3B görünümü"></canvas>
+          <p class="note-3d" id="real-3d-note" hidden>Şematik 3B: sütun yüksekliği o hücredeki nüfus tahminidir, bina modeli değildir.
+            Su yüksekliği ve sarsıntı yalnızca temsilîdir. Sürükleyerek döndürün.</p>
+          <figcaption class="map-caption"><span id="real-caption"></span><span class="legend" id="real-legend"></span></figcaption>
+        </figure>
+        <div class="real-text" id="real-text" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- 6 · Gerçek şehirler -->
+    <section id="kanit" class="evidence">
+      <div class="section-head">
+        <p class="eyebrow">Gerçek şehirlerden kanıt</p>
+        <h2>Aynı yöntem, gerçek veriyle.</h2>
+        <p class="lead">Atlasova'da gördüğünüz her adımın gerçek bir şehirde karşılığı var. Bazılarında hesap tamamlandı,
+          bazılarında yalnızca veri kaynağı hazır. Her kart hangisi olduğunu açıkça söyler.</p>
+      </div>
+      <div class="cards" id="evidence-cards"></div>
+    </section>
+
+  </main>
+
+  <footer class="foot">
+    <div class="foot-grid">
+      <div><strong>Resilience Atlas</strong><p>Afet ve iklim senaryolarında temel hizmet erişimi için karar destek prototipi. Acil durum navigasyonu değildir.</p></div>
+      <div><strong>Site</strong><p><a href="index.html">Ana sayfa</a> · <a href="atlasova.html">Atlasova</a> · <a href="sehirler.html">Gerçek şehirler</a> · <a href="plan.html">Planı dene</a> · <a href="yontem.html">Yöntem</a> · <a href="hakkinda.html">Hakkında</a> · <a href="panel.html">Panel</a></p></div>
+      <div><strong>Veri</strong><p>Sayılar yalnızca <code>public/data/</code> altındaki hesap çıktılarından okunur. Atlasova ve sayıları sentetiktir.
+        Gerçek şehirler: © OpenStreetMap contributors (ODbL), WorldPop (CC BY 4.0), Copernicus EMS ve kartlarda belirtilen diğer kaynaklar.</p></div>
+    </div>
+  </footer>
+
+  <script src="site.js"></script>
+</body>
+</html>

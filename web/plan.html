@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Planı dene — Resilience Atlas</title>
+  <meta name="description" content="Bütçe ve senaryo şiddetine göre onarım sırasını deneyin.">
+  <link rel="stylesheet" href="site.css">
+</head>
+<body data-page="plan">
+  <header class="bar">
+    <a class="bar-brand" href="index.html">Resilience Atlas</a>
+    <button class="bar-menu" type="button" aria-expanded="false" aria-controls="site-nav">Menü</button>
+    <nav id="site-nav" aria-label="Site">
+      <a href="atlasova.html">Atlasova</a>
+      <a href="sehirler.html">Gerçek şehirler</a>
+      <a href="plan.html" aria-current="page">Planı dene</a>
+      <a href="yontem.html">Yöntem</a>
+      <a href="hakkinda.html">Hakkında</a>
+      <a class="bar-cta" id="panel-link" href="panel.html">Panel</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="page-head">
+      <p class="eyebrow">Etkileşimli</p>
+      <h1>Planı dene</h1>
+      <p class="lead">Atlasova'da sel senaryosu. Her seçenek önceden hesaplandı; bütçeyi ya da senaryonun şiddetini değiştirin, sonucun nasıl değiştiğine bakın.</p>
+    </section>
+    <!-- 3 · Etkileşimli plan -->
+    <section id="plan" class="lab">
+      <div class="lab-grid">
+        <div class="lab-controls">
+          <div class="control">
+            <span class="control-label">Senaryo</span>
+            <div class="segmented" id="variant-control" role="radiogroup" aria-label="Senaryo şiddeti"></div>
+          </div>
+          <div class="control">
+            <span class="control-label">Bütçe <small>(sentetik birim)</small></span>
+            <div class="segmented" id="budget-control" role="radiogroup" aria-label="Bütçe"></div>
+          </div>
+          <div class="result">
+            <p class="result-label">Senaryoda ek erişim kazanan tahmini nüfus</p>
+            <p class="result-big">+<span id="lab-gain">0</span></p>
+            <div class="bars" id="lab-bars"></div>
+          </div>
+          <div class="lab-steps">
+            <h3>Onarım sırası</h3>
+            <ol id="lab-steps"></ol>
+          </div>
+          <div class="lab-methods">
+            <h3>Aynı bütçe, farklı yöntemler</h3>
+            <div id="lab-methods"></div>
+            <p class="muted small">Hepsi aynı aday listesi, maliyet ve eşikle çalıştı. Rastgele seçim birden fazla
+              denemenin ortalamasıdır.</p>
+          </div>
+        </div>
+        <figure class="map-frame lab-map">
+          <svg id="lab-svg" role="img" aria-label="Seçili planın haritası"></svg>
+          <figcaption class="map-caption"><span id="lab-caption"></span><span class="legend" id="lab-legend"></span></figcaption>
+        </figure>
+      </div>
+      <p class="note" id="lab-note"></p>
+    </section>
+
+  </main>
+
+  <footer class="foot">
+    <div class="foot-grid">
+      <div><strong>Resilience Atlas</strong><p>Afet ve iklim senaryolarında temel hizmet erişimi için karar destek prototipi. Acil durum navigasyonu değildir.</p></div>
+      <div><strong>Site</strong><p><a href="index.html">Ana sayfa</a> · <a href="atlasova.html">Atlasova</a> · <a href="sehirler.html">Gerçek şehirler</a> · <a href="plan.html">Planı dene</a> · <a href="yontem.html">Yöntem</a> · <a href="hakkinda.html">Hakkında</a> · <a href="panel.html">Panel</a></p></div>
+      <div><strong>Veri</strong><p>Sayılar yalnızca <code>public/data/</code> altındaki hesap çıktılarından okunur. Atlasova ve sayıları sentetiktir.
+        Gerçek şehirler: © OpenStreetMap contributors (ODbL), WorldPop (CC BY 4.0), Copernicus EMS ve kartlarda belirtilen diğer kaynaklar.</p></div>
+    </div>
+  </footer>
+
+  <script src="site.js"></script>
+</body>
+</html>
