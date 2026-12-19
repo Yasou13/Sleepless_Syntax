@@ -27,7 +27,7 @@ h3 { margin: 1.2rem 0 .4rem; font-size: 1.05rem; }
 .card .value { font-size: 1.35rem; font-weight: 650; margin-top: .15rem; }
 .card .note { font-size: .75rem; color: var(--muted); margin-top: .2rem; }
 .map { height: 460px; border: 1px solid var(--line); border-radius: 6px; background: #e8edf3; }
-.map svg { width: 100%; height: 100%; }
+.map > svg { width: 100%; height: 100%; }  /* yalniz altliksiz yedek cizim; Leaflet SVG'lerine dokunma */
 table { border-collapse: collapse; width: 100%; background: var(--panel); font-size: .88rem; }
 th, td { border-bottom: 1px solid var(--line); padding: .35rem .5rem; text-align: left; vertical-align: top; }
 th { background: #eef1f5; font-weight: 600; }
@@ -47,5 +47,5 @@ ul.tight { margin: .3rem 0; padding-left: 1.2rem; }
 .steps tr.clickable { cursor: pointer; }
 .steps tr.clickable:hover, .steps tr.clickable:focus { background: #f1ecfd; outline: none; }
 .steps tr.active { background: #e4dafb; }
-.map svg .lit { stroke: #7c3aed !important; stroke-width: 9 !important; }
-.map svg circle.lit { r: 10; stroke-width: 3 !important; }
+.map > svg .lit { stroke: #7c3aed !important; stroke-width: 9 !important; }
+.map > svg circle.lit { r: 10; stroke-width: 3 !important; }

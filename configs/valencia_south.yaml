@@ -1,6 +1,8 @@
 # València güney pilot şehir paketi (sahibi: kişi 1).
 # Core AOI bir demo dikdörtgenidir, idari sınır değildir. AOI'yi tek taraflı değiştirmeyin.
 city_id: valencia_south
+name: "València güneyi (Paiporta · Benetússer)"
+country: ESP
 core_bbox: [-0.46, 39.39, -0.34, 39.48]   # [west, south, east, north], EPSG:4326
 buffer_m: 3000                            # yollar/tesisler buffer içinden de alınır
 metric_crs: "EPSG:25830"                  # ETRS89 / UTM 30N: mesafe, alan, snap, kesişim

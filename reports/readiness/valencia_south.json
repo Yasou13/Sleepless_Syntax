@@ -1,0 +1,68 @@
+{
+  "schema_version": "2",
+  "city_id": "valencia_south",
+  "name": "valencia_south",
+  "generated_at": "2026-12-19T07:08:26+00:00",
+  "kind": "SCENARIO",
+  "modules": {
+    "city": {
+      "status": "READY",
+      "reason": null,
+      "needs": [],
+      "data_kinds": [
+        "MODEL_ESTIMATE",
+        "OBSERVED",
+        "SCENARIO"
+      ],
+      "counts": {
+        "drive_nodes": 19058,
+        "walk_nodes": 78922,
+        "demand_cells": 31121,
+        "facilities": 284
+      }
+    },
+    "flood": {
+      "status": "READY",
+      "reason": null,
+      "needs": [],
+      "data_kinds": [
+        "OBSERVED"
+      ],
+      "scenarios": [
+        "cems_emsr773_aoi03_gra_v2_high",
+        "cems_emsr773_aoi03_gra_v2_low",
+        "cems_emsr773_aoi03_gra_v2_medium"
+      ]
+    },
+    "earthquake": {
+      "status": "MISSING",
+      "reason": "Deprem senaryosu tanımlı değil.",
+      "needs": [
+        "data/inputs/<city>/earthquake_scenarios.yaml"
+      ]
+    },
+    "heat": {
+      "status": "DEGRADED",
+      "reason": "Hücre bazlı ısı/kırılganlık verisi yok; üniform ağırlık (ağırlıklı kapsama = nüfus kapsaması).",
+      "needs": [
+        "urban_heat_grid.geojson"
+      ],
+      "candidates": 183,
+      "weighting": "uniform"
+    },
+    "greening": {
+      "status": "MISSING",
+      "reason": "Isı adası verisi (LST + NDVI) yok.",
+      "needs": [
+        "data/inputs/<city>/urban_heat_grid.geojson"
+      ]
+    },
+    "drought": {
+      "status": "MISSING",
+      "reason": "Aylık yağış serisi yok (run_scenarios Open-Meteo ERA5'i dener).",
+      "needs": [
+        "data/inputs/<city>/rainfall_monthly.csv veya Open-Meteo erişimi"
+      ]
+    }
+  }
+}
