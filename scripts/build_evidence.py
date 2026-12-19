@@ -17,6 +17,7 @@ import csv
 import hashlib
 import io
 import json
+import re
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -571,6 +572,7 @@ def build_noto(gen: str, probes: dict[str, Any]) -> dict[str, Any]:
     uprops = usgs.get("properties", {})
     pr_m = probes.get("noto_mlit", {})
     pr_u = probes.get("noto_usgs", {})
+    noto_title = re.sub(r"(\d)\.(\d)", r"\1,\2", str(uprops.get("title", "M7,5 Noto 2024")))
     return {
         **_meta(gen, "OBSERVED", ["OBSERVED"], event_id="us6000m0xl"),
         "city_id": "noto",
@@ -582,7 +584,7 @@ def build_noto(gen: str, probes: dict[str, Any]) -> dict[str, Any]:
         "module_status": "SOURCE_ONLY",
         "question": "Tarihli olay sonrası yol durumu kayıtları ve gerçek USGS ShakeMap PGA konturları, Atlasova ve Manisa yol kapanması kuralını nasıl sınar?",
         "local_data": {
-            "summary": f"Japonya MLIT Noto yol durumu arşiv sayfası (12 Ocak / 0112 ve 14 Şubat / 0214 tarihli kayıtlar) ve USGS ComCat {uprops.get('title', 'M7.5 Noto 2024')} gerçek ShakeMap kontur dosyası (cont_pga.json → data/inputs/noto/usgs_us6000m0xl_cont_pga.geojson) indirilip load_shakemap() ile sınandı.",
+            "summary": f"Japonya MLIT Noto yol durumu arşiv sayfası (12 Ocak / 0112 ve 14 Şubat / 0214 tarihli kayıtlar) ve USGS ComCat {noto_title} gerçek ShakeMap kontur dosyası (cont_pga.json → data/inputs/noto/usgs_us6000m0xl_cont_pga.geojson) indirilip load_shakemap() ile sınandı.",
             "period": "1 Ocak 2024 olayı · MLIT arşiv kesitleri Ocak–Şubat 2024",
             "resolution": "USGS ShakeMap PGA konturları (0,2–100 %g, 17 kapalı kontur poligonu) + MLIT karayolu kesimi kayıtları",
             "records_verified": "Gerçek USGS cont_pga.json load_shakemap() ile okundu: Wajima 1,0 g · Suzu 0,5 g · Kanazawa 0,2 g. MLIT 0112/0214 tarihleri doğrulandı.",

@@ -160,6 +160,30 @@ def test_pair_lookahead_timeout_falls_back_cleanly_to_single_step():
     assert sel.stop_reason == "pair_lookahead_time_budget_fallback"
 
 
+def test_pair_time_fraction_prevents_single_step_starvation():
+    """Pair lookahead uses at most pair_time_fraction of the budget when single gains exist,
+    so single-step greedy still finishes spending the full budget with status='complete'."""
+    from time import perf_counter
+
+    class BudgetedPairSearch(_BudgetSearch):
+        lookahead = 2
+        pair_time_fraction = 0.0  # force pair_deadline to expire immediately while full deadline remains
+        enable_local_swap = False
+
+        def __init__(self):
+            super().__init__(budget_units=3, candidate_costs={"a": 1, "b": 1, "c": 1, "d": 1}, initial_value=0.0)
+
+        def objective(self, chosen_ids):
+            return 10.0 * len(chosen_ids)
+
+    s = BudgetedPairSearch()
+    sel = s.greedy(deadline=perf_counter() + 5.0)
+    assert sel.status == "complete"
+    assert sel.stop_reason == "pair_lookahead_time_budget_fallback"
+    assert len(sel.chosen_ids) == 3
+    assert sel.accessible_pop == 30.0
+
+
 def test_atlasova_flood_cok_kotu_greedy_matches_optimum_and_beats_baselines():
     city = load_city(ROOT / "configs" / "atlasova.yaml")
     scs = {s["scenario_id"]: s for s in atlasova.flood_scenarios(city)}

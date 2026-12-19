@@ -34,6 +34,7 @@ class _BudgetSearch:
 
     lookahead = 1  # 2: compare best single vs best pair (gain/cost) from top-K shortlist
     pair_shortlist_k = 12
+    pair_time_fraction = 0.35  # reserve at least 65% of time budget for single-step greedy when single gains exist
     enable_local_swap = True
 
     def __init__(self, budget_units, candidate_costs, initial_value, *,
@@ -81,6 +82,9 @@ class _BudgetSearch:
     def greedy(self, deadline):
         selected = self.initial
         pair_fallback = False
+        start_t = perf_counter()
+        total_budget = max(0.0, deadline - start_t)
+        pair_deadline = start_t + total_budget * self.pair_time_fraction
         try:
             while True:
                 self.check_time(deadline)
@@ -108,8 +112,11 @@ class _BudgetSearch:
 
                 best_pair, best_pair_ratio = None, Fraction(0)
                 if self.lookahead >= 2 and not pair_fallback and len(feasible) >= 2:
+                    # When single-step already yields positive gain, cap pair lookahead to pair_deadline
+                    # so single-step greedy always has ample time to spend the remaining budget.
+                    step_pair_deadline = min(deadline, pair_deadline) if best_single is not None else deadline
                     try:
-                        best_pair, best_pair_ratio = self._pair_step(selected, feasible, remaining, deadline)
+                        best_pair, best_pair_ratio = self._pair_step(selected, feasible, remaining, step_pair_deadline)
                     except _SearchTimeout:
                         if best_single is None:
                             raise

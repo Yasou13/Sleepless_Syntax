@@ -29,12 +29,12 @@ hastane değildir; erişim sonuçlarını hafifçe iyimser yapabilir). Bu yüzde
 city READY · earthquake READY · heat DEGRADED (hücre bazlı ısı verisi yok) · drought DEGRADED (ERA5 yağışı var, baraj
 yok) · flood MISSING (Gediz taşkın planının GIS katmanı açık değil) · greening MISSING.
 
-## Deprem ("olursa", 10 Monte Carlo tekrarı, 30 dk araç eşiği)
-| Senaryo | Önce | Deprem sonrası (ort.) | Greedy, bütçe 5 | Bütçe 10 | Rastgele / en ucuz (bütçe 10) |
+## Deprem ("olursa", 10 Monte Carlo tekrarı, 30 dk araç eşiği · D1 güncel)
+| Senaryo | Önce | Deprem sonrası (ort.) | Greedy, bütçe 5 | Bütçe 10 | Rastgele / en ucuz (bütçe 10, SHA-256 tie-break) |
 |---|---|---|---|---|---|
 | M5,4 Akhisar 2020 tekrarı (~45 km) | 350 553 | 350 551 | 0 | 0 | 0 / 0 |
-| M6,5 Manisa Fayı (merkez) | 350 553 | 345 241 (−5 312) | +670 | +1 590 | +368 / +71 |
-| M6,8 Gediz doğu | 350 553 | 346 857 (−3 696) | +866 | +1 257 | +300 / +41 |
+| M6,5 Manisa Fayı (merkez, varsayılan) | 350 553 | 345 241 (−5 312) | +670 | +1 590 | +269 / +298 |
+| M6,8 Gediz doğu | 350 553 | 346 857 (−3 696) | +866 | +1 257 | +285 / +90 |
 
 İlk adımlar: Manisa–Balıkesir/Bursa yolu (köprü/geçit grubu, 5 birim) ve Dumlupınar Caddesi onarımı.
 
@@ -45,19 +45,19 @@ kırılganlık katsayıları gösterim amaçlıdır, kalibre değildir. Sonuç "
 
 ## Sıcak hava (bütçe 5, 10 dk yürüme)
 4 klimalı kamusal alan (2 AVM, İl Halk Kütüphanesi, Kültür Merkezi; **resmî serinleme merkezi değil, varsayım**) ile mevcut
-erişim 65 652 kişi → 5 yeni nokta ile 82 112 (greedy +16 460; rastgele ort. +8 822; en ucuz +16 460). İlk adım: Manisa
-Büyükşehir Belediyesi binası (+8 908).
+erişim 65 652 kişi → 5 yeni nokta ile 82 112 (greedy +16 460; rastgele ort. +12 074; en ucuz +8 504). İlk adım: Manisa
+Büyükşehir Belediyesi binası.
 
 ## Kuraklık ve su (bütçe 5, 10 dk yürüme)
 - Manisa merkez içme suyu **yeraltı kuyularından** sağlanıyor (MASKİ); kuyu seviyesi serisi açık değil. Ekibin gönderdiği
   baraj serisi İzmir'e su veren **Gördes Barajı**'na ait ve yalnız 2 yıl / 13 ölçüm: su planına **girmedi**, referans olarak
   `reports/manisa_center/gordes_baraj_doluluk_referans.csv`'de (2025'te %0'a düşüşü bölgesel kuraklık kanıtıdır).
-- Yağış: Open-Meteo ERA5; SPI-3 son ay (2026-11) "normal veya nemli".
+- Yağış: Open-Meteo ERA5; SPI-3 son ay (2026-11) "normal veya nemli"; alarm zamanı hesaplanamadı (`missing_evidence`).
 - Su dağıtım noktası planı (6 ekip adayı + OSM okul/toplum merkezi adayları, varsayımsal): greedy 109 543 kişi kapsama
-  (rastgele ort. 78 555, en ucuz 68 365). İlk adım: Ulupark (+33 601).
+  (rastgele ort. 78 211, en ucuz 51 792; 15 dk bütçe 5'te 168 404). İlk adım: Ulupark (`mns_wp01`, haritada çözüldü).
 
 ## Eksik / sonraki
 - `su_kaynaklari.csv` zip'te yanlış içerikle geldi (su noktalarının kopyası); doğru dosya istenecek.
 - TimesFM çalıştırılmadı (ayrı makinede yapılacak).
 - Sel: Gediz Havzası taşkın haritası GIS olarak bulunamadı → MISSING.
-- Web sitesinde deprem sekmesi varsayılan olarak etkisiz Akhisar senaryosunu açıyor; sunumda M6,5 seçilmeli.
+- ~~Web sitesinde deprem sekmesi varsayılan olarak etkisiz Akhisar senaryosunu açıyor~~ → P0'da `default_case: manisa_m65_manisa_fayi` ile düzeltildi.

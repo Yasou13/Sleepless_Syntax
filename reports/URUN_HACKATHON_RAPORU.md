@@ -25,10 +25,10 @@
 ### 2.1 Otomatik Testler
 ```text
 pytest -q -o addopts=""
-371 passed, 1 skipped in ~35 s
+392 passed, 1 skipped in ~35 s   # (ilk P0-P4 tesliminde 371; D1-D5 düzeltme turuyla +21 yeni test)
 ```
 - **Korunan sözleşme:** `tiny_city` 360 / 350 / 10; 300 sn'de erişen 250 → 170 → `BC` ile 250.
-- **Yeni testler:** `tests/test_p0_consistency.py`, `tests/test_atlasova.py`, `tests/test_evidence.py`, `tests/test_real_data_inputs.py` (tüm şehirlerin gerçek açık veri dosyaları üzerinde doğrudan parser/adaptör testi), genişletilen `tests/test_web_site.py`.
+- **Yeni testler:** `tests/test_p0_consistency.py`, `tests/test_atlasova.py`, `tests/test_evidence.py`, `tests/test_real_data_inputs.py`, `tests/test_search_fairness.py`, `tests/test_method_report.py`, genişletilen `tests/test_web_site.py`.
 - **Gerçek veriyle yakalanıp düzeltilen hata:** Gerçek USGS Noto 2024 ShakeMap (`cont_pga.json`) `MultiLineString` kontur çizgileri içerdiği için `load_shakemap()` ilk sınamada 0,0 g döndürdü; kapalı kontur halkaları `polygonize` ile poligona çevrilerek düzeltildi ve gerçek USGS verisinde doğrulandı (Wajima 1,0 g, Suzu 0,5 g, Kanazawa 0,2 g).
 - **Dosya boyutu ve git hijyeni:** Commit'li hiçbir dosya > 5 MB değil; `data/raw/`, `data/cache/`, `data/processed/` commit edilmedi.
 
@@ -47,7 +47,7 @@ Tüm görünümlerde `undefined`/`NaN` = **0**, konsol hatası = **0**, 390 px m
 
 **Canlı tarayıcı mutabakat kontrolleri:**
 - Hızlı şehir geçişi (`manisa_center → valencia_south → atlasova`): son seçim (`atlasova`) ekranda kaldı, eski KPI/harita geri gelmedi.
-- València Eylem Planı (`#eylem`): bütçe `5 → 10` geçişinde `+37.547 → +38.449`, ilk adım `41729056:253098819-513743249:15c21d2a` (maliyet 1), kuraklık satırı `"Alarm zamanı hesaplanamadı (baraj doluluk verisi yok)"`.
+- València Eylem Planı (`#eylem`): 30 dk bütçe `5 → 10` geçişinde `+37.562 → +38.449` (15 dk bütçe 5: `+43.616`), kuraklık satırı `"Alarm zamanı hesaplanamadı (baraj doluluk verisi yok)"`.
 - Manisa Eylem Planı (`#eylem`): `manisa_m65_manisa_fayi` (+670, Ulupark `mns_wp01` haritada çözüldü) ↔ `manisa_m54_akhisar2020_tekrar` (+0) tutarlı.
 
 ---
@@ -79,22 +79,22 @@ Tam kayıt: `reports/evidence_fetch_log.json` ve `reports/cape_town/veri_kaynakl
 
 ## 4. Atlasova (`SYNTHETIC`) Sonuçları ve Gerçek Şehir Kartları
 
-### 4.1 Atlasova (`kind: SYNTHETIC`, gerçek şehir değildir)
-Core nüfus: **33.452** (eşlenen 33.422, `unmapped` **30** — A7 testi). Tüm tehlikelerde ortak varlık kimlikleri (`atl_bridge_kuzey`, `atl_ova_yaklasim`, `atl_bridge_guney`, `ATL_HOSP_MERKEZ`, `ATL_HOSP_YENI`, `ATL_HOSP_OVA`).
+### 4.1 Atlasova (`kind: SYNTHETIC`, gerçek şehir değildir · D2 maliyet tablosu ve nötr ID'ler güncel)
+Core nüfus: **33.452** (eşlenen 33.422, `unmapped` **30** — A7 testi). Tüm tehlikelerde ortak, ad-nötr varlık kimlikleri (`ATL-S001` Kuzey Köprüsü, `ATL-S002` Yaklaşım Yolu, `ATL-S003` Güney Köprüsü, `ATL-H001`, `ATL-H002`, `ATL-H003`). Sentetik maliyet tablosu (`data/fixtures/atlasova/inputs/intervention_costs.csv`): köprü = 3, yaklaşım = 1, sokak = 1, hastane geçici erişim = 4; bütçe ızgarası `[0, 2, 4, 6, 8, 10]`.
 
 | Vaka / Varyant | Eşik / Bütçe | Önce → Sonra (kişi) | Ek Erişim (kişi) | Doğrulanan Davranış |
 |---|---|---|---|---|
-| **A1 Sel · Çok iyi** | 10 dk / bütçe 3 | 33.422 → 33.422 | +0 | Yalnız geçit yavaşlaması; tüm hastaneler açık |
-| **A1 Sel · Orta (varsayılan)** | 10 dk / bütçe 1 vs 2–3 | 33.422 → 23.383 | **bütçe 1: +0 · bütçe 2+: +10.039** | Seri 2-segment darboğaz: tek onarım = 0, ikili onarım (`atl_bridge_kuzey` + `atl_ova_yaklasim`) = +10.039 |
-| **A1 Sel · Çok kötü** | 10 dk / bütçe 2 vs 5 | 33.422 → 15.004 | **bütçe 2: +8.379 · bütçe 5: +18.418** | `ATL_HOSP_OVA` devre dışı; batıdaki açık hastanelere iki köprü onarımı |
-| **A3 Deprem · Çok iyi / Orta / Çok kötü** | 10 dk / bütçe 5 | 33.422 → 33.422 / 33.368 / 15.004 (M6,9) | M5,2: 0 · M6,3: pozitif · M6,9: `ATL_HOSP_OVA` devre dışı | Devre dışı hastaneye giden yol erişim sayılmaz (`test_atlasova.py`) |
-| **A4 Sıcak + Eşitsizlik** | 10 dk yürüme | Hücre ağırlıklı (`cell_vulnerability`) | — | Eski Merkez yüksek LST/yaşlı, Yeni Yaka park; üniform DEGRADED değil |
+| **A1 Sel · Çok iyi** | 10 dk / bütçe 4 | 33.422 → 33.422 | +0 | Yalnız geçit yavaşlaması; tüm hastaneler açık |
+| **A1 Sel · Orta (varsayılan)** | 10 dk / bütçe 2 vs 4 | 33.422 → 23.383 | **bütçe 2: +0 · bütçe 4+: +10.039** | Seri 2-segment darboğaz: tek onarım veya ucuz sokaklar = 0, ikili onarım (`ATL-S001` + `ATL-S002`, maliyet 3+1=4, `pair_1`) = +10.039 (tam arama farkı %0,0) |
+| **A1 Sel · Çok kötü** | 10 dk / bütçe 4 vs 8 | 33.422 → 15.004 | **bütçe 4: +10.039 · bütçe 8: +18.418** | `ATL-H003` senaryo varsayımıyla devre dışı; her bütçede greedy == tam arama (fark %0,0) |
+| **A3 Deprem · Çok iyi / Orta / Çok kötü** | 10 dk / bütçe 4–10 | 33.422 → 33.422 / 31.881 / **13.521** (M6,9) | M5,2: 0 · M6,3 b=4: +1.541 · M6,9 b=4→10: **+3.489 → +8.530** | Eski Merkez dar sokak moloz kapanmasıyla A1 çok kötüden ayrışır (13.521 vs 15.004); `ATL-H003` devre dışı = senaryo varsayımı |
+| **A4 Sıcak + Eşitsizlik** | 10 dk yürüme | Hücre ağırlıklı (`cell_vulnerability`) | Ağırlıklı öncelikte tam arama farkı %0,0 | Eski Merkez yüksek LST/yaşlı, Yeni Yaka park; üniform DEGRADED değil |
 | **A5 Kuraklık · 4 Varyant** | 12 ay ufuk, %30 alarm | `cok_iyi` (%65,6) · `orta` (%30,8) · `cok_kotu` (%17,5) · `seri_eksik` (yok) | — | 4 ayrı alarm durumu: `not_crossed_in_horizon`, `date_computed` (2026-09), `already_exceeded`, `missing_evidence` |
 
 ### 4.2 Gerçek Şehirler Kanıt Düzeyi (`#kanit`)
 | Şehir | Tehlike | Kanıt Düzeyi | Değerlendirilen Modül Durumu | Öne Çıkan Çıktı / Sınır |
 |---|---|---|---|---|
-| **València güneyi** | Sel | `run_available` | `flood: READY` (`drought: DEGRADED`) | 30 dk, bütçe 5→10: **+37.547 → +38.449** (retrospektif senaryo) |
+| **València güneyi** | Sel | `run_available` | `flood: READY` (`drought: DEGRADED`) | 30 dk bütçe 5→10: **+37.562 → +38.449**; 15 dk b=5: **+43.616** (retrospektif senaryo) |
 | **Manisa merkez** | Deprem | `run_available` | `earthquake: READY` (`drought: DEGRADED`, `flood: MISSING`) | M6,5 Manisa Fayı, 30 dk, bütçe 5→10: **+670 → +1.590**; Ulupark haritada |
 | **Cape Town** | Kuraklık | `series_backtest` | `drought: DEGRADED` (yalnız seri) | 316 ay gerçek seri; baseline `persistence_seasonal` 36 ay MAE **4,65**, 108 ay alarm yakalama **%76,2**; TimesFM satırı yok |
 | **Barcelona** | Sıcak | `source_card` | `heat: MISSING` (tesis 403) | El Raval 31,4 / 35,5 / 37,3 °C + ASPB 34,3 / 36,3 °C doğrulandı; tesis verisi bekleniyor |
@@ -124,3 +124,15 @@ Core nüfus: **33.452** (eşlenen 33.422, `unmapped` **30** — A7 testi). Tüm 
 3. **Manisa `su_kaynaklari.csv`:** Önceki zip'te hatalı gelen dosyanın doğru sürümü (ve bulunabilirse MASKİ kuyu serisi) eklenebilir; kuyu serisi yoksa Manisa kuraklık `DEGRADED` (yalnız yağış) olarak dürüstçe kalır.
 4. **Sunum öncesi 2 dk ekran kaydı:** İnternetsiz/altlıksız yedek mekanizması (`web/vendor/leaflet/` + SVG fallback) hazırdır; yine de sunumdan önce `docs/DEMO_AKISI.md` sırasıyla tek bir yerel ekran kaydı alınması önerilir.
 5. **Açık riskler:** Deprem GMPE/kırılganlık katsayıları gösterim amaçlıdır (kalibre değil); València sel kapanmaları retrospektif kesişim varsayımıdır; OSM altlık karoları internet ister (kesilirse vektör katmanları altlıksız çizilir).
+
+---
+
+## 7. Düzeltme Turu (`fix/algoritma-demo`, D1–D5)
+
+Bağımsız incelemede tespit edilen algoritma isim sızıntısı, dar ikili ileri bakış, Atlasova tek tip maliyetleri ve arayüz eksikleri `fix/algoritma-demo` branch'inde giderilmiştir (ayrıntılı eski→yeni tablosu ve doğrulama kanıtları: [`reports/DUZELTME_RAPORU.md`](DUZELTME_RAPORU.md)):
+
+- **D1 (`d7f309f` + D5 süre bütçesi koruyucusu):** Tüm deterministik eşitlik bozmalarda alfabetik ID yerine ad-nötr `sha256(id)` (`tie_key`); her greedy adımında en iyi tek aday ile ilk `K=12` kısa listeden en iyi çiftin (`kazanç/maliyet`) kıyası (`step_group` etiketi ve `pair_time_fraction = 0,35` süre bütçesi koruyucusu); 1-değişim yerel iyileştirme. 6 şehrin 224/224 bütçe > 0 satırında greedy ≥ rastgele ve ≥ en ucuz; gerçek şehirlerde **0 regresyon**, València sel ve tüm gerçek şehir su/ısı planlarında kazanım artışı.
+- **D2 (`318d2b6`):** Atlasova için belgelenmiş sentetik maliyet tablosu (`data/fixtures/atlasova/inputs/intervention_costs.csv`: köprü 3, yaklaşım 1, sokak 1, hastane geçici erişim 4), nötr ID'ler (`ATL-S001..`, `ATL-H001..`) + ayrı okunur `label`, bütçe ızgarası `[0, 2, 4, 6, 8, 10]`, A3 deprem çok kötü varyantının dar sokak moloz kapanmasıyla A1 çok kötüden ayrıştırılması (`13.521` vs `15.004`) ve açık `"senaryo varsayımı"` metni.
+- **D3 (`92c279a`):** `scripts/method_report.py` → `reports/YONTEM_BASARI.md` ve `web/public/data/method_report.json` (şemalı, testli); `#kaynaklar` sekmesinde ve her yöntem kıyası tablosunun altında zorunlu `"Model içi kıyas: aynı varsayımlar altında yöntemler arası fark. Gerçek olayla dış doğrulama değildir."` notu.
+- **D4 (`00ecad2`):** `#kanit` sekmesinde mor sentetik bandın gizlenmesi; ilk ziyarette tek satırlık daraltılmış rehber şeridiyle 1280×800 ekranda harita + üst KPI'ların kaydırmadan görünmesi; tüm export ve arayüz metinlerinde Türkçe ondalık virgül (`0` İngilizce ondalık); kanıt kartlarında `Son gözlem` + `N ay önce` güncellik etiketi.
+- **D5:** 6 şehrin tamamı (`atlasova`, `valencia_south`, `manisa_center`, `istanbul_kadikoy_uskudar`, `synthetic_grid`, `tiny_city`) yeni algoritmayla yeniden koşuldu ve export edildi; `docs/DEMO_AKISI.md`'ye València 15 dk görünümü eklendi; 9 görünümde (1280×800 + 390 px) gerçek Chrome doğrulaması ve `392 passed, 1 skipped` test sonucuyla tamamlandı.

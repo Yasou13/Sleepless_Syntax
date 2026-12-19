@@ -14,11 +14,11 @@ Afet/iklim senaryolarında temel hizmet erişimini analiz eden ve sabit bütçey
 | Web export (+ JSON Schema + `geometry_ref` doğrulama) | `scripts/export_web.py`, `web/schema/` | `python scripts/export_web.py --city configs/<city>.yaml --out web/public/data` |
 | 2 dakikalık demo provası ve TimesFM devir paketi | `docs/DEMO_AKISI.md`, `docs/TIMESFM_DEVIR.md` | — |
 | Veri girişi, gerçek veri koşusu, TimesFM | `docs/VERI_GIRISI.md`, `docs/GERCEK_VERI_KOSUSU.md`, `docs/TIMESFM.md` | — |
-| Raporlar ve kabul tablosu | `reports/URUN_HACKATHON_RAPORU.md`, `reports/FINAL_REPORT.md` | — |
+| Raporlar ve kabul tablosu | `reports/URUN_HACKATHON_RAPORU.md`, `reports/DUZELTME_RAPORU.md`, `reports/YONTEM_BASARI.md`, `reports/FINAL_REPORT.md` | — |
 
 `web/public/data/` içindeki hazır export'lar:
-- **SYNTHETIC** demolar (`atlasova`, `synthetic_grid`, `tiny_city`): site bunları mor "SENTETİK GÖSTERİM" bandıyla gösterir. Varsayılan açılış **`atlasova`** (A1 orta sel + 5 adımlı rehber).
-- **`valencia_south`**: yerelde üretilmiş gerçek veri export'u (2025 WorldPop, güncel OSM, 2024 CEMS EMSR773 AOI03 GRA v2 — **retrospektif senaryo**; bütçe 5 → 10: +37.547 → +38.449; [`reports/VALENCIA_GERCEK_KOSU.md`](reports/VALENCIA_GERCEK_KOSU.md)).
+- **SYNTHETIC** demolar (`atlasova`, `synthetic_grid`, `tiny_city`): site bunları mor "SENTETİK GÖSTERİM" bandıyla gösterir (kanıt sekmesinde gizli). Varsayılan açılış **`atlasova`** (A1 orta sel, sentetik maliyet tablosu + daraltılabilir 5 adımlı rehber).
+- **`valencia_south`**: yerelde üretilmiş gerçek veri export'u (2025 WorldPop, güncel OSM, 2024 CEMS EMSR773 AOI03 GRA v2 — **retrospektif senaryo**; 30 dk bütçe 5 → 10: +37.562 → +38.449; 15 dk bütçe 5: +43.616; [`reports/VALENCIA_GERCEK_KOSU.md`](reports/VALENCIA_GERCEK_KOSU.md)).
 - **`manisa_center`**: yerelde üretilmiş gerçek veri + parametrik deprem export'u (varsayılan M6,5 Manisa Fayı, bütçe 5 → 10: +670 → +1.590; Ulupark `mns_wp01` dahil tüm geometri referansları çözüldü; [`reports/MANISA_GERCEK_KOSU.md`](reports/MANISA_GERCEK_KOSU.md)).
 - **`evidence/`**: 8 gerçek şehir için şema-doğrulanmış kanıt kartları (Cape Town 2000–2026 baseline sınaması, Barcelona El Raval X4 + ASPB, İstanbul İBB 959/959, Noto MLIT/USGS, Buffalo NOAA, Kahramanmaraş EMSR648).
 

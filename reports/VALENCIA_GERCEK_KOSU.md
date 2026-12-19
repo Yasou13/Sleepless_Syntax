@@ -19,34 +19,35 @@ city READY · flood READY · heat DEGRADED (hücre bazlı ısı verisi yok, üni
 (Open-Meteo ERA5 yağışı alındı, baraj serisi yok → yalnız SPI) · earthquake MISSING (senaryo dosyası yok) ·
 greening MISSING (LST/NDVI yok).
 
-## Sel (medium senaryo, 30 dk araç eşiği)
+## Sel (medium senaryo, 30 dk araç eşiği · D1 düzeltme turu güncel)
 | | Hastaneye 30 dk'da erişen tahmini nüfus |
 |---|---|
 | Sel öncesi | 704 651 |
 | Sel sonrası | 622 459 (kayıp 82 192) |
-| Plan sonrası, bütçe 5 (4 birim kullanıldı) | 660 006 |
+| Plan sonrası, bütçe 5 (5 birim kullanıldı) | 660 021 |
 
-| Yöntem (bütçe 5) | Senaryoda ek erişim kazanan tahmini nüfus |
+| Yöntem (bütçe 5, 30 dk) | Senaryoda ek erişim kazanan tahmini nüfus |
 |---|---|
-| **Greedy** | **37 547** |
-| Rastgele (10 seed ortalaması) | 6 643 |
-| En ucuz önce | 0 |
+| **Greedy (ileri bakış + 1-değişim)** | **37 562** *(önceki tek adımlı: 37 547)* |
+| Rastgele (10 seed ortalaması, SHA-256 tie-break) | 1 872 |
+| En ucuz önce (SHA-256 tie-break) | 16 342 |
 | Önceki sürüm (kenar sayısı kuralı, 10 sn) | 73 |
 
-Yol haritası (bütçe 5): 1) Avinguda del País Valencià onarımı +16 342 · 2) Avinguda del Doctor Gómez Ferrer
-onarımı +20 894 (kümülatif 37 236) · 3) bir yol segment grubu +311. Bütçe 10'da greedy 38 449, en ucuz önce
-37 236. Su basan hastane yok. Uyarılar: ortak kısa aday listesi; tam arama aday > 12 olduğu için atlandı;
-hastane kapasitesi bilinmiyor; açıklık varsayımı.
+Yol haritası (30 dk, bütçe 5): 1) Carrer d'Alacant onarımı (maliyet 2) · 2) Avinguda del Doctor Gómez Ferrer
+onarımı (maliyet 1) · 3) bir yol segment grubu (`grp:23376007`, maliyet 2) → toplam +37 562. Bütçe 10'da
+greedy 38 449, en ucuz önce 37 236 (60 dk bütçe 10'da greedy 39 271). **15 dk eşiğinde** (kayıp 148 108):
+bütçe 3'te greedy 43 350, bütçe 5'te 43 616, bütçe 10'da 44 493. Su basan hastane yok. Uyarılar: ortak kısa
+aday listesi; tam arama aday > 12 olduğu için atlandı; hastane kapasitesi bilinmiyor; açıklık varsayımı.
 
-## Sıcak hava (bütçe 5, yürüme)
+## Sıcak hava (bütçe 5, 10 dk yürüme)
 Mevcut serinleme merkezleriyle erişen: 0 (katalogdaki kayıtların açıklık durumu `unknown`, erişimde
-aktif sayılmıyor). 5 aday merkez ile greedy 140 939 kişi (rastgele ort. 106 048, en ucuz 101 237).
-DEGRADED: ağırlıklar üniform.
+aktif sayılmıyor). 5 aday merkez ile greedy 140 939 kişi (rastgele ort. 105 255, en ucuz 116 592;
+15 dk bütçe 10'da 374 622). DEGRADED: ağırlıklar üniform.
 
-## Kuraklık ve su (bütçe 5)
-SPI-3 son ay (2026-11): normal veya nemli. Baraj verisi yok. Alarm seviyesi tahmin ufkunda görülmüyor.
-Su dağıtım noktası planı (OSM adayları, varsayımsal): greedy 137 184 kişi kapsama (rastgele ort. 97 109,
-en ucuz 108 173).
+## Kuraklık ve su (bütçe 5, 10 dk yürüme)
+SPI-3 son ay (2026-11): normal veya nemli. Baraj verisi yok; alarm zamanı hesaplanamadı (`missing_evidence`).
+Su dağıtım noktası planı (OSM adayları, varsayımsal): greedy 137 184 kişi kapsama (rastgele ort. 93 466,
+en ucuz 95 465; 15 dk bütçe 5'te 258 247).
 
 ## Bu koşuda düzeltilenler
 - `web/style.css`: `.map svg` kuralı Leaflet'in kendi SVG'lerine de uygulanıyordu (atıf bayrağı dev boyutta,
