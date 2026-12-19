@@ -47,6 +47,11 @@ def test_dashboard_renders_from_recorded_snapshot_offline(monkeypatch):
     assert metrics["Mevcut merkezlerle erişim"].endswith("kişi")
     assert metrics["Aday planı sonrası ağırlıklı kapsama"].endswith("birim")
     assert not any(value == "unknown" for value in metrics.values())
+    # Kuraklık ve deprem sekmeleri SYNTHETIC grid şehirde gerçek hesapla
+    assert metrics["Güncel baraj doluluğu"].startswith("%")
+    assert metrics["Plan sonrası erişen"].endswith("kişi")
+    assert metrics["Sağlam plan sonrası (ortalama)"].endswith("kişi")
+    assert not result.error, [e.value for e in result.error]
 
 
 def test_dashboard_budget_change_recomputes_plan(monkeypatch):
