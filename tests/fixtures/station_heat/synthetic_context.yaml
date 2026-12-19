@@ -1,0 +1,23 @@
+kind: SYNTHETIC
+thresholds:
+  unit: "°C"
+  favorable_max: 34.3
+  reference_max: 36.3
+  labels:
+    favorable: "elverişli"
+    reference: "referans"
+    stress: "stres"
+  source_url: "https://example.invalid/synthetic/thresholds"
+  source_pages: [1]
+  derivation: "SYNTHETIC sınır testi"
+health_context:
+  kind: SYNTHETIC
+  estimate_value: 20
+  confidence_interval_95: [10, 30]
+  unit: "sentetik tahmin birimi"
+  period: "2000 test dönemi"
+  geographic_scope: "Sentetik şehir geneli"
+  label: "SYNTHETIC sağlık bağlamı testi"
+  source_url: "https://example.invalid/synthetic/health"
+  source_pages: [2]
+  note: "SYNTHETIC test sayısı"
