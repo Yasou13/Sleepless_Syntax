@@ -162,7 +162,7 @@ def test_plans_report_capacity_utilization(grid):
     util = res["capacity_utilization"]
     assert {r["facility_id"] for r in util["facilities"]} <= {"H1", "H2", "H3"}
     assert sum(r["assigned_pop_est"] for r in util["facilities"]) == pytest.approx(res["after"]["accessible_pop_est"])
-    forecast = json.loads((ROOT / "data" / "fixtures" / "member2" / "heat_forecast.json").read_text())
+    forecast = json.loads((ROOT / "data" / "fixtures" / "member2" / "heat_forecast.json").read_text(encoding="utf-8"))
     scenario = build_heat_scenario({"city_id": grid.city_id}, forecast, 20,
                                    demand_ids=[c.cell_id for c in grid.core_demand()],
                                    candidate_ids=[f.facility_id for f in grid.facilities_of("cooling_candidate")])
@@ -184,7 +184,7 @@ def test_official_facilities_merged_for_any_city(tmp_path):
          "geometry": {"type": "Point", "coordinates": [0.03, 0.03]}},
         {"type": "Feature", "properties": {"facility_id": "H3", "type": "hospital", "name": "replaced"},
          "geometry": {"type": "Point", "coordinates": [0.025, 0.03]}}]}))
-    cfg = yaml.safe_load((ROOT / "configs" / "grid_city.yaml").read_text())
+    cfg = yaml.safe_load((ROOT / "configs" / "grid_city.yaml").read_text(encoding="utf-8"))
     cfg["paths"] = {"processed_dir": str(GRID), "inputs_dir": str(inputs)}
     (tmp_path / "city.yaml").write_text(yaml.safe_dump(cfg))
     city = load_city(tmp_path / "city.yaml")

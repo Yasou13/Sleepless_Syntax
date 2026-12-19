@@ -1507,10 +1507,11 @@ async function pageAction(main, token = state.routeSeq) {
   if (flList.length) ctrlParts.push(`<label>Sel senaryosu <select id="act-fl">${flList.map(s => `<option value="${esc(s.scenario_id)}">${esc(s.label || s.scenario_id)}</option>`).join("")}</select></label>`);
   if (eqList.length) ctrlParts.push(`<label>Deprem senaryosu <select id="act-eq">${eqList.map(s => `<option value="${esc(s.scenario_id)}">${esc(s.label || s.scenario_id)}</option>`).join("")}</select></label>`);
   ctrlParts.push(`<label>Bütçe <select id="act-b">${(grid.budgets || [initBudget]).map(v => `<option value="${v}">${num1(v)} birim</option>`).join("")}</select></label>`);
-  ctrlParts.push(`<label>Araç eşiği <select id="act-t">${(grid.thresholds_min || [initThr]).map(v => `<option value="${v}">${num1(v)} dk</option>`).join("")}</select></label>`);
+  const thrLabel = state.city.network === "walk" ? "Yürüme eşiği" : "Araç eşiği";
+  ctrlParts.push(`<label>${thrLabel} <select id="act-t">${(grid.thresholds_min || [initThr]).map(v => `<option value="${v}">${num1(v)} dk</option>`).join("")}</select></label>`);
   ctrlParts.push(`<button type="button" class="btn secondary" id="act-share">Bağlantıyı paylaş</button><span class="share-msg" id="act-share-msg" aria-live="polite"></span>`);
   main.innerHTML = `<h2>Şehir eylem planı · ${esc(state.city.name)}</h2>${kindsLine(a.source_kinds)}
-    ${state.city.heat_context_file ? '<p class="warn">Bu birleşik eylem planı arşiv OSM proxy koşusudur. Resmî tesis B3 yol haritası için <a href="#sicak">sıcak hava sekmesini aç</a>.</p>' : ""}
+    ${state.city.registry_analysis ? '<p class="warn">Bu birleşik eylem planı B3 resmî serinleme merkezleri senaryosunu (kapasitesiz, DEGRADED) kullanır. Isı ağırlıklı (LST/NDVI) plan ve OSM proxy kıyası için <a href="#sicak">sıcak hava sekmesini aç</a>.</p>' : state.city.heat_context_file ? '<p class="warn">Bu birleşik eylem planı arşiv OSM proxy koşusudur. Resmî tesis B3 yol haritası için <a href="#sicak">sıcak hava sekmesini aç</a>.</p>' : ""}
     <div class="controls">${ctrlParts.join("")}</div>
     <p class="small muted">Eylem planı seçili senaryo, bütçe ve eşikle aynı <code>plans.json</code> kaydından okunur. ${esc(a.totals.combined_note)}</p>
     <div id="act-body"></div>`;
@@ -1532,7 +1533,7 @@ async function pageAction(main, token = state.routeSeq) {
     const loads = [];
     if (flSid) loads.push(cityJSON(`scenarios/flood/${flSid}/plans.json`).then(d => ["flood", d]).catch(() => null));
     if (eqSid) loads.push(cityJSON(`scenarios/earthquake/${eqSid}/plans.json`).then(d => ["earthquake", d]).catch(() => null));
-    if ((sc.heat || []).length) loads.push(cityJSON("scenarios/heat/heat/plans.json").then(d => ["heat", d]).catch(() => null));
+    if ((sc.heat || []).length) loads.push(cityJSON(state.city.registry_analysis ? "scenarios/heat/registry/plans.json" : "scenarios/heat/heat/plans.json").then(d => ["heat", d]).catch(() => null));
     if ((sc.drought || []).some(d => d && d.has_plans)) loads.push(cityJSON("scenarios/drought/drought_water/plans.json").then(d => ["drought", d]).catch(() => null));
     if ((sc.greening || []).length) loads.push(cityJSON("scenarios/greening/greening/plans.json").then(d => ["greening", d]).catch(() => null));
     const loaded = Object.fromEntries((await Promise.all(loads)).filter(Boolean));

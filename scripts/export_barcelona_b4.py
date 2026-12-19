@@ -47,6 +47,17 @@ def export():
     existing={s['id'] for s in city['sources']};city['sources'].extend(s for s in manifest['datasets'] if s['id'].startswith('bcn_b1_') and s['id'] not in existing)
     city['files']=sorted(set(city['files'])|{f'scenarios/heat/registry/{f.name}' for f in target.iterdir()});write_json(city,WEB/'city.json')
     readiness=read_json(WEB/'readiness.json');readiness['modules']['heat']['reason']='Resmî belediye kaynaklı kayıtlar ve OSM proxy kıyası. Isı ağırlıklı (SCENARIO), kapasitesiz; açıklık, kapasite ve aday fizibilitesi bilinmiyor.';write_json(readiness,WEB/'readiness.json')
+    act_path=WEB/'action_plan.json'
+    if act_path.exists():
+        act=read_json(act_path)
+        p5=next(p for p in plans if p['threshold_min']==5 and p['budget_units']==5)
+        steps=[dict(s,deadline='sıcak sezon öncesi (tarih kullanıcı tarafından belirlenir)',note=None,priority=False,scenarios=['registry']) for s in p5['steps']]
+        act['generated_at']=city['generated_at']
+        act['preparedness']=[{'hazard':'heat','label':'Sıcak hava · resmî serinleme merkezleri','method':'greedy','mode':'single_scenario','scenario_id':'registry','service_type':'cooling','source_kinds':meta['source_kinds'],'steps':steps,'warnings':p5.get('warnings',[])}]
+        act['provenance'].update(inputs=['heat/registry'],access_basis='official_registry')
+        act['totals']['per_hazard']['heat']={'budget_units':float(p5['budget_units']),'gain_pop_est':float(p5['gain_pop_est']),'spent_units':float(p5['spent_units']),'threshold_s':float(p5['threshold_s'])}
+        act['totals']['spent_by_type']={'cooling_center':{'cost_units':float(p5['spent_units']),'steps':len(steps)}}
+        write_json(act,act_path)
     evidence=WEB.parent/'evidence/barcelona.json';card=update_evidence(read_json(evidence),data,qc['roles']);write_json(card,evidence)
     index_path=evidence.parent/'index.json';index=read_json(index_path)
     for entry in index['cities']:

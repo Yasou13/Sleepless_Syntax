@@ -80,20 +80,20 @@ def test_export_files_validate_and_fit(outputs):
 
 def test_export_numbers_come_from_plans(outputs):
     grid = outputs / "web" / "synthetic_grid"
-    city = json.loads((grid / "city.json").read_text())
+    city = json.loads((grid / "city.json").read_text(encoding="utf-8"))
     assert set(city["scenarios"]) == {"flood", "earthquake", "heat", "drought", "greening"}
-    plans = json.loads((grid / "scenarios" / "flood" / "synthetic_flood" / "plans.json").read_text())
-    raw = json.loads((outputs / "scenarios" / "synthetic_grid" / "flood" / "synthetic_flood" / "plans.json").read_text())
+    plans = json.loads((grid / "scenarios" / "flood" / "synthetic_flood" / "plans.json").read_text(encoding="utf-8"))
+    raw = json.loads((outputs / "scenarios" / "synthetic_grid" / "flood" / "synthetic_flood" / "plans.json").read_text(encoding="utf-8"))
     assert [p["after"]["accessible_pop_est"] for p in plans["plans"]] == [r["after"]["accessible_pop_est"] for r in raw]
     assert len(plans["plans"]) == 15  # 5 budgets x 3 thresholds
-    hazard = json.loads((grid / "scenarios" / "flood" / "synthetic_flood" / "hazard.geojson").read_text())
+    hazard = json.loads((grid / "scenarios" / "flood" / "synthetic_flood" / "hazard.geojson").read_text(encoding="utf-8"))
     ids = {f["properties"].get("intervention_id") for f in hazard["features"]}
     for p in plans["plans"]:
         for s in p["steps"]:
             assert s["intervention_id"] in ids
-    pop = json.loads((grid / "layers" / "population_grid.geojson").read_text())
+    pop = json.loads((grid / "layers" / "population_grid.geojson").read_text(encoding="utf-8"))
     assert pop["provenance"]["core_total_pop"] == pytest.approx(city["summary"]["core_total_pop"], abs=0.5)
-    bt = json.loads((grid / "scenarios" / "drought" / "drought_water" / "backtest.json").read_text())
+    bt = json.loads((grid / "scenarios" / "drought" / "drought_water" / "backtest.json").read_text(encoding="utf-8"))
     assert "çalıştırılmadı" in bt["reservoir"]["verdict"]
 
 
