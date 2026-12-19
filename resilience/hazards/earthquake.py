@@ -24,9 +24,10 @@ from typing import Any
 
 import yaml
 
-from resilience.access import _population_sum, calculate_access
+from resilience.access import _field, _population_sum, calculate_access
 from resilience.optimize import (
-    _BudgetSearch, _FloodSearch, _comparison, _flood_steps, _random_comparison, _run_searches, prepare_flood,
+    _BudgetSearch, _FloodSearch, _carried, _comparison, _flood_steps, _random_comparison, _run_searches,
+    _shortest_path_tree, prepare_flood,
 )
 from resilience.schema import SCHEMA_VERSION
 
@@ -143,6 +144,20 @@ def simulate(city, eq: dict[str, Any], *, realizations: int = 30, seed: int = 42
             "segment_probabilities": prob, "scenarios": scenarios}
 
 
+def _realization_impact(graph, state, threshold_s):
+    """Lost population carried by each closed segment of one realization, on the
+    original shortest-path tree to the nearest working hospital."""
+    lost = {}
+    for cell_id, cell in state.before["cell_access"].items():
+        if cell["accessible"] and not state.disrupted["cell_access"][cell_id]["accessible"]:
+            lost[cell["node_id"]] = lost.get(cell["node_id"], 0.0) + cell["pop_est"]
+    if not lost:
+        return {}
+    sources = [node for node in state.disrupted["active_facility_nodes"] if node in graph]
+    _, pred = _shortest_path_tree(graph, sources, threshold_s)
+    return dict(_carried(graph, pred, lost, {c: c for c in state.candidate_costs}))
+
+
 class _RobustSearch(_BudgetSearch):
     """Mean accessible population over N damage realizations."""
 
@@ -180,7 +195,7 @@ def _mean_metrics(metrics_list):
 
 def prepare_states(city, simulation: dict[str, Any], threshold_s: float) -> list:
     """Disrupted graphs + before/disrupted access per realization (reusable across budgets)."""
-    return [prepare_flood(city, city.drive, sc["edge_impacts"], threshold_s) for sc in simulation["scenarios"]]
+    return [prepare_flood(city, _field(city, "drive"), sc["edge_impacts"], threshold_s) for sc in simulation["scenarios"]]
 
 
 def plan_robust(city, simulation: dict[str, Any], budget_units: float, threshold_s: float, *,
@@ -193,12 +208,17 @@ def plan_robust(city, simulation: dict[str, Any], budget_units: float, threshold
     """
     started = perf_counter()
     states = states if states is not None else prepare_states(city, simulation, threshold_s)
-    costs, freq = {}, {}
+    costs, freq, impact_sum = {}, {}, {}
     for st in states:
         for c, cost in st.candidate_costs.items():
             costs[c] = cost
             freq[c] = freq.get(c, 0) + 1
-    ranked = sorted(costs, key=lambda c: (-freq[c], c))
+        for c, pop in _realization_impact(_field(city, "drive"), st, threshold_s).items():
+            impact_sum[c] = impact_sum.get(c, 0.0) + pop
+    n = len(states)
+    # expected_impact = P(closed) x lost population carried when closed (original shortest-path tree)
+    expected = {c: impact_sum.get(c, 0.0) / n for c in costs}
+    ranked = sorted(costs, key=lambda c: (-expected[c], -freq[c], c))
     candidates = sorted(ranked[:max_candidates])
     searches = [_FloodSearch(city, st, threshold_s, budget_units, [c for c in candidates if c in st.candidate_costs])
                 for st in states]
@@ -219,7 +239,7 @@ def plan_robust(city, simulation: dict[str, Any], budget_units: float, threshold
     if len(candidates) < len(ranked):
         warnings.add("A shared candidate shortlist was applied; excluded segments were not optimized.")
     return {
-        "schema_version": "2", "city_id": city.city_id, "scenario_id": simulation["scenario"]["id"],
+        "schema_version": "2", "city_id": _field(city, "city_id"), "scenario_id": simulation["scenario"]["id"],
         "kind": "SCENARIO", "hazard_type": "earthquake", "mode": "robust_mean",
         "realizations": simulation["realizations"], "simulation_seed": simulation["seed"],
         "source_kinds": sorted(set(disrupted["source_kinds"]) | {"SCENARIO"}), "service_type": "hospital",
@@ -230,7 +250,9 @@ def plan_robust(city, simulation: dict[str, Any], budget_units: float, threshold
         "candidate_count": len(candidates), "total_candidate_count": len(ranked),
         "candidate_costs": {c: costs[c] for c in candidates},
         "candidate_closure_frequency": {c: freq[c] / len(states) for c in candidates},
-        "shortlist_policy": "descending_closure_frequency_then_id", "steps": steps,
+        "candidate_expected_impact_pop_est": {c: expected[c] for c in candidates},
+        "shortlist_policy": "descending_expected_impact_(closure_frequency_x_lost_population_on_shortest_path_tree)"
+                            "_then_closure_frequency_then_id", "steps": steps,
         "units": {"population": "people", "travel_time": "seconds", "cost": "scenario_units",
                   "coverage": "fraction"},
         "runtime_s": perf_counter() - started, "warnings": sorted(warnings),

@@ -189,7 +189,8 @@ def drought_status(rainfall: dict[str, Any] | None, levels: dict[str, Any] | Non
 
 
 def build_drought_scenario(city_id: str, status: dict[str, Any], demand_ids: list[str],
-                           candidate_ids: list[str], *, scenario_id: str = "drought_water") -> dict[str, Any]:
+                           candidate_ids: list[str], *, scenario_id: str = "drought_water",
+                           vulnerability: dict[str, float] | None = None) -> dict[str, Any]:
     """Coverage scenario for water distribution points (heat format).
 
     The weight reflects the forecast level reached within the horizon (pessimistic
@@ -212,14 +213,17 @@ def build_drought_scenario(city_id: str, status: dict[str, Any], demand_ids: lis
         "kind": "SCENARIO", "valid_time": None,
         "assumptions": [
             f"Öncelik ağırlığı {weight:g} (ufuk içindeki en kötü seviye: {level}); boyutsuz, kişi sayısı değildir.",
-            "Tüm hücrelere aynı ağırlık uygulanır; mekânsal kırılganlık verisi kullanılmadı.",
+            ("Hücre ağırlığı = seviye ağırlığı x (1 + kırılganlık skoru); skor nüfus yoğunluğu ve yaşlı oranından."
+             if vulnerability else
+             "DEGRADED: hücre bazlı kırılganlık verisi yok; tüm hücrelere aynı (üniform) ağırlık uygulandı."),
             "Su dağıtım noktası adayları varsayımsal (hypothetical); kapasite ve su miktarı modellenmez.",
             "Litre/kişi ihtiyacı, kesinti tarihi veya şebeke arızası hesaplanmaz.",
         ],
         "source_refs": [{"id": "drought_status", "kind": k} for k in status.get("source_kinds", [])],
         "forecast": {"kind": "FORECAST", "model": (status.get("fill_forecast") or status["rainfall_forecast"])["model"]},
-        "planning_level": level,
-        "demand_weights": [{"cell_id": c, "weight": weight} for c in demand_ids],
+        "planning_level": level, "weighting": "cell_vulnerability" if vulnerability else "uniform",
+        "demand_weights": [{"cell_id": c, "weight": round(weight * (1 + float((vulnerability or {}).get(c, 0.0))), 6)}
+                           for c in demand_ids],
         "candidate_facility_ids": list(candidate_ids),
     }
 

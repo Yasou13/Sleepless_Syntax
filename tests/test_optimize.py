@@ -161,7 +161,9 @@ def test_greedy_recomputes_marginal_gain_after_each_restoration():
     assert_feasible(result)
 
 
-def test_two_segment_synergy_documents_greedy_limit_and_exact_gap():
+def test_two_segment_serial_bottleneck_solved_by_pair_lookahead():
+    """Serial bottleneck: each segment alone gains 0. The 2-step lookahead (P0)
+    restores both; before it, greedy stopped at no_positive_marginal_gain."""
     graph = nx.MultiDiGraph(kind="SYNTHETIC")
     graph.add_edge("A", "B", key="0", physical_segment_id="AB", travel_time_s=1)
     graph.add_edge("B", "H", key="0", physical_segment_id="BH", travel_time_s=1)
@@ -170,19 +172,20 @@ def test_two_segment_synergy_documents_greedy_limit_and_exact_gap():
 
     greedy = plan(city, scenario, 2, 2)
     exact = plan(city, scenario, 2, 2, method="exhaustive")
-    assert greedy["chosen_ids"] == []
-    assert greedy["gain_accessible_pop_est"] == 0
-    assert comparison(greedy, "greedy")["stop_reason"] == "no_positive_marginal_gain"
-    assert greedy["greedy_gap"] == 1
-    assert any("combined restorations" in warning for warning in greedy["warnings"])
-    assert any("cheapest baseline" in warning for warning in greedy["warnings"])
+    assert greedy["chosen_ids"] == ["AB", "BH"]
+    assert greedy["gain_accessible_pop_est"] == 100
+    assert greedy["greedy_pair_steps"] == 1
+    assert greedy["greedy_gap"] == 0
     assert comparison(greedy, "cheapest")["gain_accessible_pop_est"] == 100
-    assert comparison(greedy, "random")["gain_accessible_pop_est"] == 100
     assert exact["chosen_ids"] == ["AB", "BH"]
     assert exact["gain_accessible_pop_est"] == 100
     assert exact["coverage_gain_pp"] == 100
     assert exact["relative_gain_pct"] == "N/A"
-    assert exact["greedy_gap"] == 1
+    assert exact["greedy_gap"] == 0
+    # Budget for only one segment: nothing reconnects, greedy reports the stop honestly.
+    single = plan(city, scenario, 1, 2)
+    assert single["chosen_ids"] == []
+    assert comparison(single, "greedy")["stop_reason"] == "no_positive_marginal_gain"
     assert_feasible(greedy)
     assert_feasible(exact)
 
