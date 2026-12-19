@@ -93,3 +93,44 @@ def test_h05_concurrent_live_requests_do_not_mix_results():
     assert c0 == c4 == 200
     assert r0["budget_units"] == 0 and r0["gain_pop_est"] == 0
     assert r4["budget_units"] == 4 and r4["gain_pop_est"] > 9000
+
+
+# O5: scan every user-visible source (pages, scripts, served data) for wording the
+# final review flagged, instead of only checking one string per item.
+FORBIDDEN_PHRASES = (
+    "saha emri",
+    "önleyici yatırım",
+    "canlı stüdyo",
+    "canlı karar",
+    "kişi-dakika tasarruf",
+    "hayat kurtar",
+)
+NEGATED_CLAIMS = ("kurtarılan kişi", "hizmet garantisi", "önlenen ölüm")
+NEGATIONS = ("değil", "edilmez", "hesaplanmaz", "yapılmaz", "içermez", "üretilmez", "iddia edilmez")
+
+
+def _visible_sources() -> list[Path]:
+    files = sorted(WEB.glob("*.html")) + sorted(WEB.glob("*.js"))
+    return files + sorted(DATA.rglob("*.json"))
+
+
+def test_o5_no_flagged_wording_on_any_visible_surface():
+    hits = []
+    for path in _visible_sources():
+        low = path.read_text(encoding="utf-8").lower()
+        hits += [f"{path.relative_to(ROOT)}: {p}" for p in FORBIDDEN_PHRASES if p in low]
+    assert not hits, hits
+
+
+def test_o5_safety_claims_only_appear_negated():
+    bad = []
+    for path in _visible_sources():
+        low = path.read_text(encoding="utf-8").lower()
+        for phrase in NEGATED_CLAIMS:
+            for m in re.finditer(re.escape(phrase), low):
+                if low[m.end():m.end() + 1] == "|":  # part of a filter regex, not shown text
+                    continue
+                sentence = re.split(r"[.!?\"<]", low[m.start():m.end() + 160])[0]
+                if not any(n in sentence for n in NEGATIONS):
+                    bad.append(f"{path.relative_to(ROOT)}: {low[m.start():m.end() + 60]!r}")
+    assert not bad, bad
