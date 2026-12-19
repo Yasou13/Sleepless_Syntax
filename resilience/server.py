@@ -404,6 +404,13 @@ async def api_plan_live(request: Request) -> JSONResponse:
     protected_segments = [str(x) for x in (body.get("protected_segments") or [])]
     disabled_facility_ids = body.get("disabled_facility_ids")
     extra_closed_segments = [str(x) for x in (body.get("extra_closed_segments") or [])]
+    try:
+        # E03: probability that the existing protection package works in this event (1 = fully effective).
+        protection_effectiveness = float(body.get("protection_effectiveness", 1.0))
+    except (TypeError, ValueError):
+        return _bad_param("protection_effectiveness 0 ile 1 arasında bir sayı olmalıdır")
+    if not 0.0 <= protection_effectiveness <= 1.0:
+        return _bad_param("protection_effectiveness 0 ile 1 arasında olmalıdır")
     currency = body.get("currency")
     budget_unit_cost = body.get("budget_unit_cost")
     repair_crew_hour_cost = body.get("repair_crew_hour_cost")
@@ -539,8 +546,14 @@ async def api_plan_live(request: Request) -> JSONResponse:
         "existing_protection": {
             "protected_segments": protected_segments,
             "protected_pop_est": round(mitigation_protected_pop, 1),
+            # E03: the package either works (probability p) or fails like no protection.
+            "effectiveness": protection_effectiveness,
+            "expected_protected_pop_est": round(protection_effectiveness * mitigation_protected_pop, 1),
+            "expected_loss_pop_est": round(protection_effectiveness * loss_pop
+                                           + (1.0 - protection_effectiveness) * unmitigated_loss_pop, 1),
             "spent_units": 0.0,
-            "note": "Mevcut koruma varsayımı: bütçe dışı girdi, yeni yatırım değildir.",
+            "note": ("Mevcut koruma varsayımı: bütçe dışı girdi, yeni yatırım değildir. Kısmi başarı, koruma "
+                     "paketinin p olasılıkla tam çalıştığı, aksi hâlde korumasız gibi davrandığı varsayımıdır."),
         },
         "new_investment": {
             "spent_units": 0.0,

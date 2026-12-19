@@ -298,3 +298,26 @@ def test_e01_same_identity_same_numbers():
     assert abs(a["after_accessible_pop_est"] - b["after_accessible_pop_est"]) <= IDENTITY_TOLERANCE_POP
     code, _, body = _asgi_request("POST", "/api/plan/live", {**req, "budget": 4})
     assert json.loads(body)["identity"]["identity_sha256"] != a["identity"]["identity_sha256"]
+
+
+def test_e02_e03_protection_repair_split_and_partial_success():
+    """E02: protected loss and recovered access are not double counted. E03: p=0 and p=1 end points."""
+    req = {"city_id": "atlasova", "hazard": "flood", "scenario_id": "atlasova_a1_sel_orta", "budget": 4,
+           "threshold_min": 10, "protected_segments": ["ATL-S001"]}
+    out = {}
+    for p in (0.0, 0.5, 1.0):
+        code, _, body = _asgi_request("POST", "/api/plan/live", {**req, "protection_effectiveness": p})
+        assert code == 200
+        out[p] = json.loads(body)
+    r = out[1.0]
+    before, unmit = r["before_accessible_pop_est"], r["unmitigated_disrupted_pop_est"]
+    protected, repaired = r["existing_protection"]["protected_pop_est"], r["post_event_repair"]["gain_pop_est"]
+    assert unmit + protected + repaired <= before + 0.5  # E02: never more than what was lost
+    assert out[0.0]["existing_protection"]["expected_protected_pop_est"] == 0.0
+    assert out[0.0]["existing_protection"]["expected_loss_pop_est"] == r["unmitigated_loss_pop_est"]
+    assert out[1.0]["existing_protection"]["expected_protected_pop_est"] == protected
+    assert out[1.0]["existing_protection"]["expected_loss_pop_est"] == r["loss_pop_est"]
+    mid = out[0.5]["existing_protection"]["expected_protected_pop_est"]
+    assert abs(mid - 0.5 * protected) <= 0.1
+    code, _, body = _asgi_request("POST", "/api/plan/live", {**req, "protection_effectiveness": 2})
+    assert code == 400
