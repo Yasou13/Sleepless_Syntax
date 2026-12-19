@@ -1,0 +1,17 @@
+{
+  "checked_at": "2026-12-19T01:24:00Z",
+  "environment": "bulut ajanı oturumu (agent proxy)",
+  "method": "curl HEAD/GET, 20 sn zaman aşımı; engel aşılmaya çalışılmadı",
+  "results": [
+    {"host": "pypi.org", "status": "ok", "note": "timesfm 3.0.2 sürüm/lisans bilgisi buradan okundu; paket kurulmadı"},
+    {"host": "huggingface.co", "status": "failed", "note": "proxy 403; TimesFM checkpoint indirilemez"},
+    {"host": "archive-api.open-meteo.com", "status": "failed", "note": "proxy 403"},
+    {"host": "data.worldpop.org", "status": "failed", "note": "proxy 403"},
+    {"host": "overpass-api.de", "status": "failed", "note": "proxy 403"},
+    {"host": "data.chc.ucsb.edu", "status": "failed", "note": "proxy 403 (CHIRPS)"},
+    {"host": "emergency.copernicus.eu", "status": "failed", "note": "proxy 403"},
+    {"host": "earthquake.usgs.gov", "status": "failed", "note": "proxy 403"},
+    {"host": "unpkg.com", "status": "failed", "note": "proxy 403 (Leaflet CDN; ekip tarayıcısında açık olmalı)"}
+  ],
+  "conclusion": "Gerçek veri yok; tüm modüller SYNTHETIC grid şehir ve tiny_city fixture ile uçtan uca çalıştırıldı. TimesFM çalıştırılmadı."
+}
