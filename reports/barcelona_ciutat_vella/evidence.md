@@ -9,6 +9,7 @@
 | B-3: OSM şehir paketi ve serinleme erişim hesabı | DEGRADED / proxy veriyle çalıştı | [qc_report.json](qc_report.json), [b3_access_results.json](b3_access_results.json) |
 | B-4: web export'u | Tam şehir + gözlem ve sağlık bağlamı | [city.json](../../web/public/data/barcelona_ciutat_vella/city.json), [heat_context.json](../../web/public/data/barcelona_ciutat_vella/heat_context.json), [plans.json](../../web/public/data/barcelona_ciutat_vella/scenarios/heat/heat/plans.json) |
 | U-2 / U-3: uydu LST & NDVI öncelikli inceleme alanı ve web export'u | READY (`inspection_only`) | [urban_heat_grid.geojson](../../data/inputs/barcelona_ciutat_vella/urban_heat_grid.geojson), [layers/urban_heat_grid.geojson](../../web/public/data/barcelona_ciutat_vella/layers/urban_heat_grid.geojson), [urban_heat_grid_status.json](urban_heat_grid_status.json) |
+| U-4: uydu LST/NDVI ağırlıklı serinleme erişim optimizasyonu (opt-in) | DEGRADED (`Isı ağırlıklı (SCENARIO)`) | [u4_heat_weighted_results.json](u4_heat_weighted_results.json), ayrı yerel web export [u4_web_export/barcelona_ciutat_vella/scenarios/heat/heat/plans.json](u4_web_export/barcelona_ciutat_vella/scenarios/heat/heat/plans.json) |
 
 ## Kaynaklar ve veri türleri
 
@@ -114,3 +115,26 @@ Resmî belediye AOI ve iklim sığınağı belgeleri erişilebilir olursa OSM pr
   - Yüzey sıcaklığı (LST) hava sıcaklığı değildir; uydu geçiş anındaki (10:30 UTC) anlık yüzey ölçümüdür ve 14–16 Ağustos 2025 olay gününün tamamını temsil etmez.
   - Hücre seviyesinde mahalle uydurması yapılmaz; öncelik skoru boyutsuz bir senaryodur (`SCENARIO`), sıcaklık düşüşü, önlenen ölüm veya dikim noktası üretilmez.
   - Önceki B-1 (El Raval gözlem kartı), B-3 (OSM proxy serinleme erişimi) ve ASPB sağlık bağlamı çıktıları korunmuştur.
+
+## U-4 — uydu LST/NDVI ağırlıklı serinleme erişim optimizasyonu (opt-in)
+
+- **Ağırlık formülü (nüfussuz, `SCENARIO`, `varsayımsal`):** `w_cell = clip(1.0 + a_lst * z(LST) + b_ndvi * (-z(NDVI)), w_min, w_max)`. Parametreler (`configs/barcelona_ciutat_vella.yaml`): `a_lst = 0,5`, `b_ndvi = 0,5`, `w_min = 1,0`, `w_max = 2,0`. U-1 `priority_score` ve nüfus kullanılmaz (nüfus iki kez sayılmaz).
+- **Eşleme ve kütle korunumu:** Ağırlık her talep hücresinin merkezine uygulanır (`pop_est × w_cell`), ardından mevcut yaya düğümü snap'iyle toplanır. Çekirdek nüfus (`83.998,43` kişi) birebir korunur; ısı ağırlıklı toplam ayrı alandır (`114.554,11` birimsiz). Maskeli/null ısı hücresine düşen **9 / 648** talep hücresi (%1,39; `95,36` kişi, %0,11) nötr `1,0` ağırlık ve `heat_grid_masked_or_null` etiketi aldı; ısı ızgarası dışında kalan talep yoktur (`0 / 648`). Gerçekleşen ağırlık aralığı: `1,000–1,993` (ortalama `1,263`).
+- **İki plan karşılaştırması — Plan A (yalnız nüfus, 1,0) vs Plan B (ısı ağırlıklı):** İki plan ve tüm baseline'lar (greedy, rastgele 10 seed, en ucuz önce) her eşikte **aynı birleşik aday havuzuyla** (5 dk'da 61, 10/15 dk'da 60 aday) çalıştırıldı.
+
+| Eşik · Bütçe | Ortak aday | Plan A ek nüfus (kişi) | Plan B ek nüfus (kişi) | Nüfus farkı (B − A) | Plan A ısı ağırlıklı kazanç (birimsiz) | Plan B ısı ağırlıklı kazanç (birimsiz) | Isı ağırlıklı fark (B − A) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 5 dk · 3 | 2 / 3 (`osm_way_20355807` → `osm_way_249408855`) | 8.638,27 | 8.631,72 | −6,55 (−0,008 yp) | 11.569,63 | 12.010,10 | +440,47 (+0,385 yp) |
+| 5 dk · 5 | 5 / 5 (aynı küme) | 12.979,29 | 12.979,29 | 0,00 (0,000 yp) | 17.219,73 | 17.219,73 | 0,00 (0,000 yp) |
+| 10 dk · 3 | 3 / 3 (aynı küme) | 2.346,59 | 2.346,59 | 0,00 (0,000 yp) | 2.603,23 | 2.603,23 | 0,00 (0,000 yp) |
+| 10 dk · 5 | 4 / 4 (aynı küme) | 2.383,24 | 2.383,24 | 0,00 (0,000 yp) | 2.639,88 | 2.639,88 | 0,00 (0,000 yp) |
+| 15 dk · 3 | 3 / 3 (aynı küme) | 460,48 | 460,48 | 0,00 (0,000 yp) | 585,26 | 585,26 | 0,00 (0,000 yp) |
+| 15 dk · 5 | 3 / 3 (aynı küme) | 460,48 | 460,48 | 0,00 (0,000 yp) | 585,26 | 585,26 | 0,00 (0,000 yp) |
+
+- **Plan B baseline kıyası (5 dk · 3 bütçe, ısı ağırlıklı kapsama `SCENARIO, birimsiz`):** Greedy `12.010,1`, rastgele 10 seed ortalaması `5.791,6` (`1.646,0–10.457,4`), en ucuz önce `3.045,3`.
+- **Duyarlılık (yalnız LST, yalnız NDVI, birleşik):** Tüm eşik ve bütçelerde (`5/10/15 dk × 3/5 bütçe`) yalnız LST, yalnız NDVI ve birleşik ağırlık **aynı aday kümesini** (`3/3`, `5/5`, `4/4`) seçmiştir. Ağırlıklandırmanın seçime etkisi 5 dk / 3 bütçede 1 aday değişimiyle sınırlıdır; 5 dk / 5 bütçede ve 10–15 dk eşiklerinde üniform ve ağırlıklı planlar aynı aday kümesinde birleşmektedir.
+- **Sınırlamalar:**
+  - LST tek sahneli (`LC09_L2SP_197031_20250815_02_T1`, 2025-08-15 10:30 UTC) uydu yüzey sıcaklığıdır; hava sıcaklığı değildir ve 14–16 Ağustos 2025 olay gününü temsil etmez. Düşük NDVI az bitki örtüsünü gösterir.
+  - Mevcut serinleme tesisleri hâlâ OSM proxy'dir (resmî belediye sığınağı listesi 403); bu nedenle `heat` modülü genel durumu `DEGRADED` kalır.
+  - Ağırlık parametreleri (`a_lst`, `b_ndvi`, `w_min`, `w_max`) varsayımsaldır; ısı ağırlıklı kapsama birimsiz bir senaryo metriğidir, kişi sayısı değildir.
+  - Ortak `web/public/data/index.json` ve `web/` kodu değiştirilmemiştir; U-4 web çıktısı ayrı yerel kök altında ([u4_web_export](u4_web_export/barcelona_ciutat_vella/scenarios/heat/heat/plans.json)) üretilmiştir.

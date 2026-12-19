@@ -170,35 +170,85 @@ def run_scenarios(config_path: str | Path, out_root: str | Path | None = None, *
     # ---------------- heat ------------------------------------------------- #
     proxy_access = bool((cfg.get("heat") or {}).get("osm_proxy_access"))
     if proxy_access and mods["heat"]["status"] in {"READY", "DEGRADED"}:
-        from resilience.hazards.osm_proxy_access import run_proxy_access
+        from resilience.hazards.osm_proxy_access import run_proxy_access, run_weighted_proxy_comparison
 
         t0 = perf_counter()
         h_thresholds = cfg["heat"]["thresholds_min"]
-        scenario, results, maps = run_proxy_access(city, budgets, h_thresholds,
-                                                   time_budget_s=float(grid.get("time_budget_s", 30)))
-        rows = [slim_plan(result) for result in results]
-        _write(root / "heat" / "heat" / "plans.json", rows)
-        _write(root / "heat" / "heat" / "proxy_access.json",
-               {"scenario": scenario, "maps": maps})
-        headline["heat"] = _headline(rows, grid, h_thresholds)
-        summary["modules"]["heat"] = {"thresholds_min": h_thresholds, "seconds": round(perf_counter() - t0, 2),
-                                      "access_basis": "osm_proxy", "note": scenario["assumptions"]}
-        report = {"schema_version": "2", "city_id": city.city_id, "kind": "SCENARIO",
-                  "generated_at": datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
-                  "provenance": {"source_refs": scenario["source_refs"], "plan_method": "greedy",
-                                 "candidate_policy": "same shortlist and unit cost for all methods", "seed": 42},
-                  "source_kinds": sorted({k for r in rows for k in r["source_kinds"]}),
-                  "status": "DEGRADED", "scenario": scenario["assumptions"],
-                  "plans": [{"budget_units": r["budget_units"], "threshold_s": r["threshold_s"],
-                             "status": r["status"], "chosen_ids": r["chosen_ids"], "spent_units": r["spent_units"],
-                             "total_pop": r["before"]["total_pop"], "mapped_pop": r["before"]["mapped_pop"],
-                             "unmapped_pop": r["before"]["unmapped_pop"],
-                             "baseline_accessible_pop_est": r["before"]["accessible_pop_est"],
-                             "after_accessible_pop_est": r["after"]["accessible_pop_est"],
-                             "gain_pop_est": r["after"]["accessible_pop_est"] - r["before"]["accessible_pop_est"],
-                             "comparisons": r["comparisons"]} for r in rows]}
-        _write(Path(cfg["paths"]["reports_dir"]) / "b3_access_results.json", report)
-        log(f"[run] heat OSM proxy: {summary['modules']['heat']['seconds']} s")
+        hw_cfg = (cfg.get("heat") or {}).get("heat_weighted") or {}
+        uhi_path = inp / "urban_heat_grid.geojson"
+        use_heat_weights = (
+            bool(hw_cfg.get("enabled"))
+            and uhi_path.is_file()
+            and mods["greening"]["status"] == "READY"
+            and mods["greening"].get("scope") == "inspection_only"
+        )
+        if use_heat_weights:
+            grid_doc = read_json(uhi_path)
+            u4 = run_weighted_proxy_comparison(
+                city,
+                budgets,
+                h_thresholds,
+                grid_doc,
+                heat_weighted_cfg=hw_cfg,
+                time_budget_s=float(grid.get("time_budget_s", 30)),
+            )
+            scenario = u4["scenario_b"]
+            rows = [slim_plan(result) for result in u4["plan_b_rows"]]
+            maps = u4["maps_b"]
+            u4_payload = {
+                "schema_version": u4["schema_version"],
+                "city_id": u4["city_id"],
+                "kind": u4["kind"],
+                "generated_at": datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
+                "status": u4["status"],
+                "status_reason": u4["status_reason"],
+                "weighting_mode": u4["weighting_mode"],
+                "weighting_label": u4["weighting_label"],
+                "weighted_metric_label": u4["weighted_metric_label"],
+                "ui_summary": u4["ui_summary"],
+                "weight_metadata": u4["weight_metadata"],
+                "plan_comparisons": u4["plan_comparisons"],
+                "sensitivity": u4["sensitivity"],
+            }
+            _write(root / "heat" / "heat" / "plans.json", rows)
+            _write(root / "heat" / "heat" / "proxy_access.json",
+                   {"scenario": scenario, "maps": maps, "u4_weighted_comparison": u4_payload})
+            _write(Path(cfg["paths"]["reports_dir"]) / "u4_heat_weighted_results.json", u4_payload)
+            headline["heat"] = _headline(rows, grid, h_thresholds)
+            summary["modules"]["heat"] = {
+                "thresholds_min": h_thresholds,
+                "seconds": round(perf_counter() - t0, 2),
+                "access_basis": "osm_proxy",
+                "weighting": "heat_weighted",
+                "note": scenario["assumptions"],
+            }
+            log(f"[run] heat OSM proxy (U-4 ısı ağırlıklı): {summary['modules']['heat']['seconds']} s")
+        else:
+            scenario, results, maps = run_proxy_access(city, budgets, h_thresholds,
+                                                       time_budget_s=float(grid.get("time_budget_s", 30)))
+            rows = [slim_plan(result) for result in results]
+            _write(root / "heat" / "heat" / "plans.json", rows)
+            _write(root / "heat" / "heat" / "proxy_access.json",
+                   {"scenario": scenario, "maps": maps})
+            headline["heat"] = _headline(rows, grid, h_thresholds)
+            summary["modules"]["heat"] = {"thresholds_min": h_thresholds, "seconds": round(perf_counter() - t0, 2),
+                                          "access_basis": "osm_proxy", "note": scenario["assumptions"]}
+            report = {"schema_version": "2", "city_id": city.city_id, "kind": "SCENARIO",
+                      "generated_at": datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
+                      "provenance": {"source_refs": scenario["source_refs"], "plan_method": "greedy",
+                                     "candidate_policy": "same shortlist and unit cost for all methods", "seed": 42},
+                      "source_kinds": sorted({k for r in rows for k in r["source_kinds"]}),
+                      "status": "DEGRADED", "scenario": scenario["assumptions"],
+                      "plans": [{"budget_units": r["budget_units"], "threshold_s": r["threshold_s"],
+                                 "status": r["status"], "chosen_ids": r["chosen_ids"], "spent_units": r["spent_units"],
+                                 "total_pop": r["before"]["total_pop"], "mapped_pop": r["before"]["mapped_pop"],
+                                 "unmapped_pop": r["before"]["unmapped_pop"],
+                                 "baseline_accessible_pop_est": r["before"]["accessible_pop_est"],
+                                 "after_accessible_pop_est": r["after"]["accessible_pop_est"],
+                                 "gain_pop_est": r["after"]["accessible_pop_est"] - r["before"]["accessible_pop_est"],
+                                 "comparisons": r["comparisons"]} for r in rows]}
+            _write(Path(cfg["paths"]["reports_dir"]) / "b3_access_results.json", report)
+            log(f"[run] heat OSM proxy: {summary['modules']['heat']['seconds']} s")
     elif not proxy_access and mods["heat"]["status"] in {"READY", "DEGRADED"}:
         from resilience.hazards.heat import build_heat_scenario
         t0 = perf_counter()

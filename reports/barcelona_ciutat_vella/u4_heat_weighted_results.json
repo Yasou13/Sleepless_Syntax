@@ -1,0 +1,1692 @@
+{
+  "schema_version": "2",
+  "city_id": "barcelona_ciutat_vella",
+  "kind": "SCENARIO",
+  "generated_at": "2026-12-19T13:43:22+00:00",
+  "status": "DEGRADED",
+  "status_reason": "Mevcut tesisler hâlâ OSM proxy'dir (resmî belediye sığınağı listesi 403); ağırlık Isı ağırlıklı (SCENARIO).",
+  "weighting_mode": "heat_weighted",
+  "weighting_label": "Isı ağırlıklı (SCENARIO)",
+  "weighted_metric_label": "ısı ağırlıklı kapsama (SCENARIO, birimsiz)",
+  "ui_summary": "yüzey ısısı ve yeşillik eksikliği yüksek alanlara öncelik veren senaryo",
+  "weight_metadata": {
+    "kind": "SCENARIO",
+    "source_kinds": [
+      "OBSERVED",
+      "SCENARIO"
+    ],
+    "formula": "w_cell = clip(1.0 + a_lst * z(LST) + b_ndvi * (-z(NDVI)), w_min, w_max)",
+    "population_excluded_from_weight": true,
+    "params": {
+      "a_lst": 0.5,
+      "b_ndvi": 0.5,
+      "w_min": 1.0,
+      "w_max": 2.0
+    },
+    "params_label": "varsayımsal",
+    "scene_id": "LC09_L2SP_197031_20250815_02_T1",
+    "scene_date": "2025-08-15T10:30:32Z",
+    "sensor": "Landsat 9 OLI/TIRS (Collection 2 Level-2)",
+    "resolution": "30 m (Landsat TIRS 100 m -> 30 m)",
+    "cloud_cover_pct": 0.09,
+    "grid_cells": 547,
+    "lst_valid_cells": 520,
+    "ndvi_valid_cells": 520,
+    "masked_grid_cells": 27,
+    "weight_min_actual": 1.0,
+    "weight_max_actual": 1.993063,
+    "weight_mean_actual": 1.263364,
+    "weighted_metric_label": "ısı ağırlıklı kapsama (SCENARIO, birimsiz)",
+    "ui_summary": "yüzey ısısı ve yeşillik eksikliği yüksek alanlara öncelik veren senaryo",
+    "core_demand_cells": 648,
+    "core_total_pop": 83998.43149966002,
+    "weighted_total_pop_est": 114554.11468448122,
+    "flagged_demand_cells": 9,
+    "flagged_pop_est": 95.35795104503632,
+    "flagged_demand_fraction": 0.013888888888888888,
+    "flagged_pop_fraction": 0.0011352349007305246,
+    "flags_breakdown": {
+      "heat_grid_masked_or_null": {
+        "cells": 9,
+        "pop_est": 95.35795104503632
+      },
+      "outside_heat_grid": {
+        "cells": 0,
+        "pop_est": 0.0
+      }
+    }
+  },
+  "plan_comparisons": [
+    {
+      "threshold_min": 5.0,
+      "budget_units": 0.0,
+      "shared_candidate_count": 61,
+      "shared_candidate_policy": "union_of_uniform_weighted_and_sensitivity_top_k",
+      "plan_a_uniform": {
+        "chosen_ids": [],
+        "spent_units": 0.0,
+        "accessible_pop_est": 66093.92215716839,
+        "gain_pop_est": 0.0,
+        "coverage_all_core": 0.7868470991322726,
+        "heat_weighted": {
+          "weighted_total_units": 114554.11468448132,
+          "before_weighted_units": 90990.52377563022,
+          "after_weighted_units": 90990.52377563022,
+          "gain_weighted_units": 0.0,
+          "before_weighted_coverage": 0.7943016628101682,
+          "after_weighted_coverage": 0.7943016628101682,
+          "weighted_coverage_gain_pp": 0.0
+        },
+        "comparisons": [
+          {
+            "method": "greedy",
+            "status": "complete",
+            "spent_units": 0.0,
+            "chosen_ids": [],
+            "accessible_pop_est": 66093.92215716839,
+            "gain_accessible_pop_est": 0.0,
+            "coverage_all_core": 0.7868470991322726,
+            "weighted_accessible_pop_est": 66093.92215716839,
+            "weighted_gain_accessible_pop_est": 0.0,
+            "weighted_coverage": 0.7868470991322726
+          },
+          {
+            "method": "random",
+            "status": "complete",
+            "spent_units": 0.0,
+            "chosen_ids": null,
+            "accessible_pop_est": 66093.92215716839,
+            "gain_accessible_pop_est": 0.0,
+            "coverage_all_core": 0.7868470991322726,
+            "weighted_accessible_pop_est": 66093.92215716839,
+            "weighted_gain_accessible_pop_est": 0.0,
+            "weighted_coverage": 0.7868470991322726,
+            "min_gain_accessible_pop_est": 0.0,
+            "max_gain_accessible_pop_est": 0.0,
+            "min_weighted_gain_accessible_pop_est": 0.0,
+            "max_weighted_gain_accessible_pop_est": 0.0,
+            "completed_runs": 10
+          },
+          {
+            "method": "cheapest",
+            "status": "complete",
+            "spent_units": 0.0,
+            "chosen_ids": [],
+            "accessible_pop_est": 66093.92215716839,
+            "gain_accessible_pop_est": 0.0,
+            "coverage_all_core": 0.7868470991322726,
+            "weighted_accessible_pop_est": 66093.92215716839,
+            "weighted_gain_accessible_pop_est": 0.0,
+            "weighted_coverage": 0.7868470991322726
+          },
+          {
+            "method": "exhaustive",
+            "status": "skipped"
+          }
+        ]
+      },
+      "plan_b_heat_weighted": {
+        "chosen_ids": [],
+        "spent_units": 0.0,
+        "accessible_pop_est": 66093.92215716839,
+        "gain_pop_est": 0.0,
+        "coverage_all_core": 0.7868470991322726,
+        "heat_weighted": {
+          "weighted_total_units": 114554.11468448132,
+          "before_weighted_units": 90990.52377563022,
+          "after_weighted_units": 90990.52377563022,
+          "gain_weighted_units": 0.0,
+          "before_weighted_coverage": 0.7943016628101682,
+          "after_weighted_coverage": 0.7943016628101682,
+          "weighted_coverage_gain_pp": 0.0
+        },
+        "comparisons": [
+          {
+            "method": "greedy",
+            "status": "complete",
+            "spent_units": 0.0,
+            "chosen_ids": [],
+            "accessible_pop_est": 66093.92215716839,
+            "gain_accessible_pop_est": 0.0,
+            "coverage_all_core": 0.7868470991322726,
+            "weighted_accessible_pop_est": 90990.52377563022,
+            "weighted_gain_accessible_pop_est": 0.0,
+            "weighted_coverage": 0.7943016628101682
+          },
+          {
+            "method": "random",
+            "status": "complete",
+            "spent_units": 0.0,
+            "chosen_ids": null,
+            "accessible_pop_est": 66093.92215716839,
+            "gain_accessible_pop_est": 0.0,
+            "coverage_all_core": 0.7868470991322726,
+            "weighted_accessible_pop_est": 90990.52377563022,
+            "weighted_gain_accessible_pop_est": 0.0,
+            "weighted_coverage": 0.7943016628101682,
+            "min_gain_accessible_pop_est": 0.0,
+            "max_gain_accessible_pop_est": 0.0,
+            "min_weighted_gain_accessible_pop_est": 0.0,
+            "max_weighted_gain_accessible_pop_est": 0.0,
+            "completed_runs": 10
+          },
+          {
+            "method": "cheapest",
+            "status": "complete",
+            "spent_units": 0.0,
+            "chosen_ids": [],
+            "accessible_pop_est": 66093.92215716839,
+            "gain_accessible_pop_est": 0.0,
+            "coverage_all_core": 0.7868470991322726,
+            "weighted_accessible_pop_est": 90990.52377563022,
+            "weighted_gain_accessible_pop_est": 0.0,
+            "weighted_coverage": 0.7943016628101682
+          },
+          {
+            "method": "exhaustive",
+            "status": "skipped"
+          }
+        ]
+      },
+      "common_chosen_ids": [],
+      "common_count": 0,
+      "only_in_plan_a": [],
+      "only_in_plan_b": [],
+      "pop_gain_diff_b_minus_a": 0.0,
+      "pop_coverage_diff_pp_b_minus_a": 0.0,
+      "weighted_gain_diff_b_minus_a": 0.0,
+      "weighted_coverage_diff_pp_b_minus_a": 0.0
+    },
+    {
+      "threshold_min": 5.0,
+      "budget_units": 3.0,
+      "shared_candidate_count": 61,
+      "shared_candidate_policy": "union_of_uniform_weighted_and_sensitivity_top_k",
+      "plan_a_uniform": {
+        "chosen_ids": [
+          "osm_way_20351277",
+          "osm_way_126596684",
+          "osm_way_20355807"
+        ],
+        "spent_units": 3.0,
+        "accessible_pop_est": 74732.19654452801,
+        "gain_pop_est": 8638.27438735962,
+        "coverage_all_core": 0.8896856192467175,
+        "heat_weighted": {
+          "weighted_total_units": 114554.11468448132,
+          "before_weighted_units": 90990.52377563022,
+          "after_weighted_units": 102560.15016568749,
+          "gain_weighted_units": 11569.626390057267,
+          "before_weighted_coverage": 0.7943016628101682,
+          "after_weighted_coverage": 0.8952987018246438,
+          "weighted_coverage_gain_pp": 10.099703901447556
+        },
+        "comparisons": [
+          {
+            "method": "greedy",
+            "status": "complete",
+            "spent_units": 3.0,
+            "chosen_ids": [
+              "osm_way_20351277",
+              "osm_way_126596684",
+              "osm_way_20355807"
+            ],
+            "accessible_pop_est": 74732.19654452801,
+            "gain_accessible_pop_est": 8638.27438735962,
+            "coverage_all_core": 0.8896856192467175,
+            "weighted_accessible_pop_est": 74732.19654452801,
+            "weighted_gain_accessible_pop_est": 8638.27438735962,
+            "weighted_coverage": 0.8896856192467175
+          },
+          {
+            "method": "random",
+            "status": "complete",
+            "spent_units": 3.0,
+            "chosen_ids": null,
+            "accessible_pop_est": 70205.16210267544,
+            "gain_accessible_pop_est": 4111.23994550705,
+            "coverage_all_core": 0.8357913457343498,
+            "weighted_accessible_pop_est": 70205.16210267544,
+            "weighted_gain_accessible_pop_est": 4111.23994550705,
+            "weighted_coverage": 0.8357913457343498,
+            "min_gain_accessible_pop_est": 1313.1930866241455,
+            "max_gain_accessible_pop_est": 7073.513092041016,
+            "min_weighted_gain_accessible_pop_est": 1313.1930866241455,
+            "max_weighted_gain_accessible_pop_est": 7073.513092041016,
+            "completed_runs": 10
+          },
+          {
+            "method": "cheapest",
+            "status": "complete",
+            "spent_units": 3.0,
+            "chosen_ids": [
+              "osm_node_14108213691",
+              "osm_relation_10322494",
+              "osm_relation_1714642"
+            ],
+            "accessible_pop_est": 68137.53158938885,
+            "gain_accessible_pop_est": 2043.609432220459,
+            "coverage_all_core": 0.811176237138007,
+            "weighted_accessible_pop_est": 68137.53158938885,
+            "weighted_gain_accessible_pop_est": 2043.609432220459,
+            "weighted_coverage": 0.811176237138007
+          },
+          {
+            "method": "exhaustive",
+            "status": "skipped"
+          }
+        ]
+      },
+      "plan_b_heat_weighted": {
+        "chosen_ids": [
+          "osm_way_20351277",
+          "osm_way_249408855",
+          "osm_way_126596684"
+        ],
+        "spent_units": 3.0,
+        "accessible_pop_est": 74725.64509189129,
+        "gain_pop_est": 8631.7229347229,
+        "coverage_all_core": 0.889607624306577,
+        "heat_weighted": {
+          "weighted_total_units": 114554.11468448132,
+          "before_weighted_units": 90990.52377563022,
+          "after_weighted_units": 103000.62350295077,
+          "gain_weighted_units": 12010.099727320543,
+          "before_weighted_coverage": 0.7943016628101682,
+          "after_weighted_coverage": 0.8991438132680561,
+          "weighted_coverage_gain_pp": 10.484215045788796
+        },
+        "comparisons": [
+          {
+            "method": "greedy",
+            "status": "complete",
+            "spent_units": 3.0,
+            "chosen_ids": [
+              "osm_way_20351277",
+              "osm_way_249408855",
+              "osm_way_126596684"
+            ],
+            "accessible_pop_est": 74725.64509189129,
+            "gain_accessible_pop_est": 8631.7229347229,
+            "coverage_all_core": 0.889607624306577,
+            "weighted_accessible_pop_est": 103000.62350295077,
+            "weighted_gain_accessible_pop_est": 12010.099727320543,
+            "weighted_coverage": 0.8991438132680561
+          },
+          {
+            "method": "random",
+            "status": "complete",
+            "spent_units": 3.0,
+            "chosen_ids": null,
+            "accessible_pop_est": 70205.16210267544,
+            "gain_accessible_pop_est": 4111.23994550705,
+            "coverage_all_core": 0.8357913457343498,
+            "weighted_accessible_pop_est": 96782.16628367512,
+            "weighted_gain_accessible_pop_est": 5791.642508044902,
+            "weighted_coverage": 0.8448597987967885,
+            "min_gain_accessible_pop_est": 1313.1930866241455,
+            "max_gain_accessible_pop_est": 7073.513092041016,
+            "min_weighted_gain_accessible_pop_est": 1646.021386777371,
+            "max_weighted_gain_accessible_pop_est": 10457.376976657048,
+            "completed_runs": 10
+          },
+          {
+            "method": "cheapest",
+            "status": "complete",
+            "spent_units": 3.0,
+            "chosen_ids": [
+              "osm_node_14108213691",
+              "osm_relation_10322494",
+              "osm_relation_1714642"
+            ],
+            "accessible_pop_est": 68137.53158938885,
+            "gain_accessible_pop_est": 2043.609432220459,
+            "coverage_all_core": 0.811176237138007,
+            "weighted_accessible_pop_est": 94035.8711217409,
+            "weighted_gain_accessible_pop_est": 3045.347346110677,
+            "weighted_coverage": 0.8208860186362208
+          },
+          {
+            "method": "exhaustive",
+            "status": "skipped"
+          }
+        ]
+      },
+      "common_chosen_ids": [
+        "osm_way_126596684",
+        "osm_way_20351277"
+      ],
+      "common_count": 2,
+      "only_in_plan_a": [
+        "osm_way_20355807"
+      ],
+      "only_in_plan_b": [
+        "osm_way_249408855"
+      ],
+      "pop_gain_diff_b_minus_a": -6.55145263671875,
+      "pop_coverage_diff_pp_b_minus_a": -0.0077994940140581875,
+      "weighted_gain_diff_b_minus_a": 440.47333726327633,
+      "weighted_coverage_diff_pp_b_minus_a": 0.38451114434123923
+    },
+    {
+      "threshold_min": 5.0,
+      "budget_units": 5.0,
+      "shared_candidate_count": 61,
+      "shared_candidate_policy": "union_of_uniform_weighted_and_sensitivity_top_k",
+      "plan_a_uniform": {
+        "chosen_ids": [
+          "osm_way_20351277",
+          "osm_way_126596684",
+          "osm_way_20355807",
+          "osm_way_249408855",
+          "osm_relation_21279781"
+        ],
+        "spent_units": 5.0,
+        "accessible_pop_est": 79073.2150028944,
+        "gain_pop_est": 12979.292845726013,
+        "coverage_all_core": 0.9413653754143546,
+        "heat_weighted": {
+          "weighted_total_units": 114554.11468448132,
+          "before_weighted_units": 90990.52377563022,
+          "after_weighted_units": 108210.24890733021,
+          "gain_weighted_units": 17219.72513169999,
+          "before_weighted_coverage": 0.7943016628101682,
+          "after_weighted_coverage": 0.9446212316805542,
+          "weighted_coverage_gain_pp": 15.031956887038604
+        },
+        "comparisons": [
+          {
+            "method": "greedy",
+            "status": "complete",
+            "spent_units": 5.0,
+            "chosen_ids": [
+              "osm_way_20351277",
+              "osm_way_126596684",
+              "osm_way_20355807",
+              "osm_way_249408855",
+              "osm_relation_21279781"
+            ],
+            "accessible_pop_est": 79073.2150028944,
+            "gain_accessible_pop_est": 12979.292845726013,
+            "coverage_all_core": 0.9413653754143546,
+            "weighted_accessible_pop_est": 79073.2150028944,
+            "weighted_gain_accessible_pop_est": 12979.292845726013,
+            "weighted_coverage": 0.9413653754143546
+          },
+          {
+            "method": "random",
+            "status": "complete",
+            "spent_units": 5.0,
+            "chosen_ids": null,
+            "accessible_pop_est": 71873.02883813977,
+            "gain_accessible_pop_est": 5779.106680971384,
+            "coverage_all_core": 0.8556472728711687,
+            "weighted_accessible_pop_est": 71873.02883813977,
+            "weighted_gain_accessible_pop_est": 5779.106680971384,
+            "weighted_coverage": 0.8556472728711687,
+            "min_gain_accessible_pop_est": 4021.347065925598,
+            "max_gain_accessible_pop_est": 7743.568817138672,
+            "min_weighted_gain_accessible_pop_est": 4021.347065925598,
+            "max_weighted_gain_accessible_pop_est": 7743.568817138672,
+            "completed_runs": 10
+          },
+          {
+            "method": "cheapest",
+            "status": "complete",
+            "spent_units": 5.0,
+            "chosen_ids": [
+              "osm_node_14108213691",
+              "osm_relation_10322494",
+              "osm_relation_1714642",
+              "osm_relation_18708617",
+              "osm_relation_18708618"
+            ],
+            "accessible_pop_est": 69668.64766299725,
+            "gain_accessible_pop_est": 3574.7255058288574,
+            "coverage_all_core": 0.8294041498058119,
+            "weighted_accessible_pop_est": 69668.64766299725,
+            "weighted_gain_accessible_pop_est": 3574.7255058288574,
+            "weighted_coverage": 0.8294041498058119
+          },
+          {
+            "method": "exhaustive",
+            "status": "skipped"
+          }
+        ]
+      },
+      "plan_b_heat_weighted": {
+        "chosen_ids": [
+          "osm_way_20351277",
+          "osm_way_249408855",
+          "osm_way_126596684",
+          "osm_way_20355807",
+          "osm_relation_21279781"
+        ],
+        "spent_units": 5.0,
+        "accessible_pop_est": 79073.2150028944,
+        "gain_pop_est": 12979.292845726013,
+        "coverage_all_core": 0.9413653754143546,
+        "heat_weighted": {
+          "weighted_total_units": 114554.11468448132,
+          "before_weighted_units": 90990.52377563022,
+          "after_weighted_units": 108210.24890733021,
+          "gain_weighted_units": 17219.72513169999,
+          "before_weighted_coverage": 0.7943016628101682,
+          "after_weighted_coverage": 0.9446212316805542,
+          "weighted_coverage_gain_pp": 15.031956887038604
+        },
+        "comparisons": [
+          {
+            "method": "greedy",
+            "status": "complete",
+            "spent_units": 5.0,
+            "chosen_ids": [
+              "osm_way_20351277",
+              "osm_way_249408855",
+              "osm_way_126596684",
+              "osm_way_20355807",
+              "osm_relation_21279781"
+            ],
+            "accessible_pop_est": 79073.2150028944,
+            "gain_accessible_pop_est": 12979.292845726013,
+            "coverage_all_core": 0.9413653754143546,
+            "weighted_accessible_pop_est": 108210.24890733021,
+            "weighted_gain_accessible_pop_est": 17219.72513169999,
+            "weighted_coverage": 0.9446212316805542
+          },
+          {
+            "method": "random",
+            "status": "complete",
+            "spent_units": 5.0,
+            "chosen_ids": null,
+            "accessible_pop_est": 71873.02883813977,
+            "gain_accessible_pop_est": 5779.106680971384,
+            "coverage_all_core": 0.8556472728711687,
+            "weighted_accessible_pop_est": 99220.93026467496,
+            "weighted_gain_accessible_pop_est": 8230.406489044737,
+            "weighted_coverage": 0.8661489859003418,
+            "min_gain_accessible_pop_est": 4021.347065925598,
+            "max_gain_accessible_pop_est": 7743.568817138672,
+            "min_weighted_gain_accessible_pop_est": 5060.976353628052,
+            "max_weighted_gain_accessible_pop_est": 11476.399117765293,
+            "completed_runs": 10
+          },
+          {
+            "method": "cheapest",
+            "status": "complete",
+            "spent_units": 5.0,
+            "chosen_ids": [
+              "osm_node_14108213691",
+              "osm_relation_10322494",
+              "osm_relation_1714642",
+              "osm_relation_18708617",
+              "osm_relation_18708618"
+            ],
+            "accessible_pop_est": 69668.64766299725,
+            "gain_accessible_pop_est": 3574.7255058288574,
+            "coverage_all_core": 0.8294041498058119,
+            "weighted_accessible_pop_est": 96525.98187770542,
+            "weighted_gain_accessible_pop_est": 5535.458102075194,
+            "weighted_coverage": 0.842623437347221
+          },
+          {
+            "method": "exhaustive",
+            "status": "skipped"
+          }
+        ]
+      },
+      "common_chosen_ids": [
+        "osm_relation_21279781",
+        "osm_way_126596684",
+        "osm_way_20351277",
+        "osm_way_20355807",
+        "osm_way_249408855"
+      ],
+      "common_count": 5,
+      "only_in_plan_a": [],
+      "only_in_plan_b": [],
+      "pop_gain_diff_b_minus_a": 0.0,
+      "pop_coverage_diff_pp_b_minus_a": 0.0,
+      "weighted_gain_diff_b_minus_a": 0.0,
+      "weighted_coverage_diff_pp_b_minus_a": 0.0
+    },
+    {
+      "threshold_min": 10.0,
+      "budget_units": 0.0,
+      "shared_candidate_count": 60,
+      "shared_candidate_policy": "union_of_uniform_weighted_and_sensitivity_top_k",
+      "plan_a_uniform": {
+        "chosen_ids": [],
+        "spent_units": 0.0,
+        "accessible_pop_est": 81453.04581564665,
+        "gain_pop_est": 0.0,
+        "coverage_all_core": 0.9696972236437097,
+        "heat_weighted": {
+          "weighted_total_units": 114554.11468448132,
+          "before_weighted_units": 111752.09112353253,
+          "after_weighted_units": 111752.09112353253,
+          "gain_weighted_units": 0.0,
+          "before_weighted_coverage": 0.975539738850355,
+          "after_weighted_coverage": 0.975539738850355,
+          "weighted_coverage_gain_pp": 0.0
+        },
+        "comparisons": [
+          {
+            "method": "greedy",
+            "status": "complete",
+            "spent_units": 0.0,
+            "chosen_ids": [],
+            "accessible_pop_est": 81453.04581564665,
+            "gain_accessible_pop_est": 0.0,
+            "coverage_all_core": 0.9696972236437097,
+            "weighted_accessible_pop_est": 81453.04581564665,
+            "weighted_gain_accessible_pop_est": 0.0,
+            "weighted_coverage": 0.9696972236437097
+          },
+          {
+            "method": "random",
+            "status": "complete",
+            "spent_units": 0.0,
+            "chosen_ids": null,
+            "accessible_pop_est": 81453.04581564665,
+            "gain_accessible_pop_est": 0.0,
+            "coverage_all_core": 0.9696972236437097,
+            "weighted_accessible_pop_est": 81453.04581564665,
+            "weighted_gain_accessible_pop_est": 0.0,
+            "weighted_coverage": 0.9696972236437097,
+            "min_gain_accessible_pop_est": 0.0,
+            "max_gain_accessible_pop_est": 0.0,
+            "min_weighted_gain_accessible_pop_est": 0.0,
+            "max_weighted_gain_accessible_pop_est": 0.0,
+            "completed_runs": 10
+          },
+          {
+            "method": "cheapest",
+            "status": "complete",
+            "spent_units": 0.0,
+            "chosen_ids": [],
+            "accessible_pop_est": 81453.04581564665,
+            "gain_accessible_pop_est": 0.0,
+            "coverage_all_core": 0.9696972236437097,
+            "weighted_accessible_pop_est": 81453.04581564665,
+            "weighted_gain_accessible_pop_est": 0.0,
+            "weighted_coverage": 0.9696972236437097
+          },
+          {
+            "method": "exhaustive",
+            "status": "skipped"
+          }
+        ]
+      },
+      "plan_b_heat_weighted": {
+        "chosen_ids": [],
+        "spent_units": 0.0,
+        "accessible_pop_est": 81453.04581564665,
+        "gain_pop_est": 0.0,
+        "coverage_all_core": 0.9696972236437097,
+        "heat_weighted": {
+          "weighted_total_units": 114554.11468448132,
+          "before_weighted_units": 111752.09112353253,
+          "after_weighted_units": 111752.09112353253,
+          "gain_weighted_units": 0.0,
+          "before_weighted_coverage": 0.975539738850355,
+          "after_weighted_coverage": 0.975539738850355,
+          "weighted_coverage_gain_pp": 0.0
+        },
+        "comparisons": [
+          {
+            "method": "greedy",
+            "status": "complete",
+            "spent_units": 0.0,
+            "chosen_ids": [],
+            "accessible_pop_est": 81453.04581564665,
+            "gain_accessible_pop_est": 0.0,
+            "coverage_all_core": 0.9696972236437097,
+            "weighted_accessible_pop_est": 111752.09112353253,
+            "weighted_gain_accessible_pop_est": 0.0,
+            "weighted_coverage": 0.975539738850355
+          },
+          {
+            "method": "random",
+            "status": "complete",
+            "spent_units": 0.0,
+            "chosen_ids": null,
+            "accessible_pop_est": 81453.04581564665,
+            "gain_accessible_pop_est": 0.0,
+            "coverage_all_core": 0.9696972236437097,
+            "weighted_accessible_pop_est": 111752.09112353253,
+            "weighted_gain_accessible_pop_est": 0.0,
+            "weighted_coverage": 0.975539738850355,
+            "min_gain_accessible_pop_est": 0.0,
+            "max_gain_accessible_pop_est": 0.0,
+            "min_weighted_gain_accessible_pop_est": 0.0,
+            "max_weighted_gain_accessible_pop_est": 0.0,
+            "completed_runs": 10
+          },
+          {
+            "method": "cheapest",
+            "status": "complete",
+            "spent_units": 0.0,
+            "chosen_ids": [],
+            "accessible_pop_est": 81453.04581564665,
+            "gain_accessible_pop_est": 0.0,
+            "coverage_all_core": 0.9696972236437097,
+            "weighted_accessible_pop_est": 111752.09112353253,
+            "weighted_gain_accessible_pop_est": 0.0,
+            "weighted_coverage": 0.975539738850355
+          },
+          {
+            "method": "exhaustive",
+            "status": "skipped"
+          }
+        ]
+      },
+      "common_chosen_ids": [],
+      "common_count": 0,
+      "only_in_plan_a": [],
+      "only_in_plan_b": [],
+      "pop_gain_diff_b_minus_a": 0.0,
+      "pop_coverage_diff_pp_b_minus_a": 0.0,
+      "weighted_gain_diff_b_minus_a": 0.0,
+      "weighted_coverage_diff_pp_b_minus_a": 0.0
+    },
+    {
+      "threshold_min": 10.0,
+      "budget_units": 3.0,
+      "shared_candidate_count": 60,
+      "shared_candidate_policy": "union_of_uniform_weighted_and_sensitivity_top_k",
+      "plan_a_uniform": {
+        "chosen_ids": [
+          "osm_relation_21279781",
+          "osm_way_210764973",
+          "osm_way_19911579"
+        ],
+        "spent_units": 3.0,
+        "accessible_pop_est": 83799.63743895292,
+        "gain_pop_est": 2346.5916233062744,
+        "coverage_all_core": 0.9976333598478218,
+        "heat_weighted": {
+          "weighted_total_units": 114554.11468448132,
+          "before_weighted_units": 111752.09112353253,
+          "after_weighted_units": 114355.32062377423,
+          "gain_weighted_units": 2603.229500241694,
+          "before_weighted_coverage": 0.975539738850355,
+          "after_weighted_coverage": 0.9982646274971909,
+          "weighted_coverage_gain_pp": 2.2724888646835786
+        },
+        "comparisons": [
+          {
+            "method": "greedy",
+            "status": "complete",
+            "spent_units": 3.0,
+            "chosen_ids": [
+              "osm_relation_21279781",
+              "osm_way_210764973",
+              "osm_way_19911579"
+            ],
+            "accessible_pop_est": 83799.63743895292,
+            "gain_accessible_pop_est": 2346.5916233062744,
+            "coverage_all_core": 0.9976333598478218,
+            "weighted_accessible_pop_est": 83799.63743895292,
+            "weighted_gain_accessible_pop_est": 2346.5916233062744,
+            "weighted_coverage": 0.9976333598478218
+          },
+          {
+            "method": "random",
+            "status": "complete",
+            "spent_units": 3.0,
+            "chosen_ids": null,
+            "accessible_pop_est": 82224.83646816015,
+            "gain_accessible_pop_est": 771.790652513504,
+            "coverage_all_core": 0.9788853791691688,
+            "weighted_accessible_pop_est": 82224.83646816015,
+            "weighted_gain_accessible_pop_est": 771.790652513504,
+            "weighted_coverage": 0.9788853791691688,
+            "min_gain_accessible_pop_est": 0.0,
+            "max_gain_accessible_pop_est": 1807.7947125434875,
+            "min_weighted_gain_accessible_pop_est": 0.0,
+            "max_weighted_gain_accessible_pop_est": 1807.7947125434875,
+            "completed_runs": 10
+          },
+          {
+            "method": "cheapest",
+            "status": "complete",
+            "spent_units": 3.0,
+            "chosen_ids": [
+              "osm_node_14108213691",
+              "osm_relation_10322494",
+              "osm_relation_1714642"
+            ],
+            "accessible_pop_est": 81489.69418543577,
+            "gain_accessible_pop_est": 36.648369789123535,
+            "coverage_all_core": 0.9701335219070799,
+            "weighted_accessible_pop_est": 81489.69418543577,
+            "weighted_gain_accessible_pop_est": 36.648369789123535,
+            "weighted_coverage": 0.9701335219070799
+          },
+          {
+            "method": "exhaustive",
+            "status": "skipped"
+          }
+        ]
+      },
+      "plan_b_heat_weighted": {
+        "chosen_ids": [
+          "osm_relation_21279781",
+          "osm_way_210764973",
+          "osm_way_19911579"
+        ],
+        "spent_units": 3.0,
+        "accessible_pop_est": 83799.63743895292,
+        "gain_pop_est": 2346.5916233062744,
+        "coverage_all_core": 0.9976333598478218,
+        "heat_weighted": {
+          "weighted_total_units": 114554.11468448132,
+          "before_weighted_units": 111752.09112353253,
+          "after_weighted_units": 114355.32062377423,
+          "gain_weighted_units": 2603.229500241694,
+          "before_weighted_coverage": 0.975539738850355,
+          "after_weighted_coverage": 0.9982646274971909,
+          "weighted_coverage_gain_pp": 2.2724888646835786
+        },
+        "comparisons": [
+          {
+            "method": "greedy",
+            "status": "complete",
+            "spent_units": 3.0,
+            "chosen_ids": [
+              "osm_relation_21279781",
+              "osm_way_210764973",
+              "osm_way_19911579"
+            ],
+            "accessible_pop_est": 83799.63743895292,
+            "gain_accessible_pop_est": 2346.5916233062744,
+            "coverage_all_core": 0.9976333598478218,
+            "weighted_accessible_pop_est": 114355.32062377423,
+            "weighted_gain_accessible_pop_est": 2603.229500241694,
+            "weighted_coverage": 0.9982646274971909
+          },
+          {
+            "method": "random",
+            "status": "complete",
+            "spent_units": 3.0,
+            "chosen_ids": null,
+            "accessible_pop_est": 82224.83646816015,
+            "gain_accessible_pop_est": 771.790652513504,
+            "coverage_all_core": 0.9788853791691688,
+            "weighted_accessible_pop_est": 112597.82330245609,
+            "weighted_gain_accessible_pop_est": 845.7321789235633,
+            "weighted_coverage": 0.9829225568421224,
+            "min_gain_accessible_pop_est": 0.0,
+            "max_gain_accessible_pop_est": 1807.7947125434875,
+            "min_weighted_gain_accessible_pop_est": 0.0,
+            "max_weighted_gain_accessible_pop_est": 1995.0523864891293,
+            "completed_runs": 10
+          },
+          {
+            "method": "cheapest",
+            "status": "complete",
+            "spent_units": 3.0,
+            "chosen_ids": [
+              "osm_node_14108213691",
+              "osm_relation_10322494",
+              "osm_relation_1714642"
+            ],
+            "accessible_pop_est": 81489.69418543577,
+            "gain_accessible_pop_est": 36.648369789123535,
+            "coverage_all_core": 0.9701335219070799,
+            "weighted_accessible_pop_est": 111788.73949332166,
+            "weighted_gain_accessible_pop_est": 36.648369789123535,
+            "weighted_coverage": 0.9758596607483163
+          },
+          {
+            "method": "exhaustive",
+            "status": "skipped"
+          }
+        ]
+      },
+      "common_chosen_ids": [
+        "osm_relation_21279781",
+        "osm_way_19911579",
+        "osm_way_210764973"
+      ],
+      "common_count": 3,
+      "only_in_plan_a": [],
+      "only_in_plan_b": [],
+      "pop_gain_diff_b_minus_a": 0.0,
+      "pop_coverage_diff_pp_b_minus_a": 0.0,
+      "weighted_gain_diff_b_minus_a": 0.0,
+      "weighted_coverage_diff_pp_b_minus_a": 0.0
+    },
+    {
+      "threshold_min": 10.0,
+      "budget_units": 5.0,
+      "shared_candidate_count": 60,
+      "shared_candidate_policy": "union_of_uniform_weighted_and_sensitivity_top_k",
+      "plan_a_uniform": {
+        "chosen_ids": [
+          "osm_relation_21279781",
+          "osm_way_210764973",
+          "osm_way_19911579",
+          "osm_node_14108213691"
+        ],
+        "spent_units": 4.0,
+        "accessible_pop_est": 83836.28580874205,
+        "gain_pop_est": 2383.239993095398,
+        "coverage_all_core": 0.998069658111192,
+        "heat_weighted": {
+          "weighted_total_units": 114554.11468448132,
+          "before_weighted_units": 111752.09112353253,
+          "after_weighted_units": 114391.96899356335,
+          "gain_weighted_units": 2639.8778700308176,
+          "before_weighted_coverage": 0.975539738850355,
+          "after_weighted_coverage": 0.9985845493951521,
+          "weighted_coverage_gain_pp": 2.304481054479698
+        },
+        "comparisons": [
+          {
+            "method": "greedy",
+            "status": "complete",
+            "spent_units": 4.0,
+            "chosen_ids": [
+              "osm_relation_21279781",
+              "osm_way_210764973",
+              "osm_way_19911579",
+              "osm_node_14108213691"
+            ],
+            "accessible_pop_est": 83836.28580874205,
+            "gain_accessible_pop_est": 2383.239993095398,
+            "coverage_all_core": 0.998069658111192,
+            "weighted_accessible_pop_est": 83836.28580874205,
+            "weighted_gain_accessible_pop_est": 2383.239993095398,
+            "weighted_coverage": 0.998069658111192
+          },
+          {
+            "method": "random",
+            "status": "complete",
+            "spent_units": 5.0,
+            "chosen_ids": null,
+            "accessible_pop_est": 82675.88874291182,
+            "gain_accessible_pop_est": 1222.8429272651672,
+            "coverage_all_core": 0.9842551493743839,
+            "weighted_accessible_pop_est": 82675.88874291182,
+            "weighted_gain_accessible_pop_est": 1222.8429272651672,
+            "weighted_coverage": 0.9842551493743839,
+            "min_gain_accessible_pop_est": 0.0,
+            "max_gain_accessible_pop_est": 2169.861597061157,
+            "min_weighted_gain_accessible_pop_est": 0.0,
+            "max_weighted_gain_accessible_pop_est": 2169.861597061157,
+            "completed_runs": 10
+          },
+          {
+            "method": "cheapest",
+            "status": "complete",
+            "spent_units": 5.0,
+            "chosen_ids": [
+              "osm_node_14108213691",
+              "osm_relation_10322494",
+              "osm_relation_1714642",
+              "osm_relation_18708575",
+              "osm_relation_18708578"
+            ],
+            "accessible_pop_est": 81489.69418543577,
+            "gain_accessible_pop_est": 36.648369789123535,
+            "coverage_all_core": 0.9701335219070799,
+            "weighted_accessible_pop_est": 81489.69418543577,
+            "weighted_gain_accessible_pop_est": 36.648369789123535,
+            "weighted_coverage": 0.9701335219070799
+          },
+          {
+            "method": "exhaustive",
+            "status": "skipped"
+          }
+        ]
+      },
+      "plan_b_heat_weighted": {
+        "chosen_ids": [
+          "osm_relation_21279781",
+          "osm_way_210764973",
+          "osm_way_19911579",
+          "osm_node_14108213691"
+        ],
+        "spent_units": 4.0,
+        "accessible_pop_est": 83836.28580874205,
+        "gain_pop_est": 2383.239993095398,
+        "coverage_all_core": 0.998069658111192,
+        "heat_weighted": {
+          "weighted_total_units": 114554.11468448132,
+          "before_weighted_units": 111752.09112353253,
+          "after_weighted_units": 114391.96899356335,
+          "gain_weighted_units": 2639.8778700308176,
+          "before_weighted_coverage": 0.975539738850355,
+          "after_weighted_coverage": 0.9985845493951521,
+          "weighted_coverage_gain_pp": 2.304481054479698
+        },
+        "comparisons": [
+          {
+            "method": "greedy",
+            "status": "complete",
+            "spent_units": 4.0,
+            "chosen_ids": [
+              "osm_relation_21279781",
+              "osm_way_210764973",
+              "osm_way_19911579",
+              "osm_node_14108213691"
+            ],
+            "accessible_pop_est": 83836.28580874205,
+            "gain_accessible_pop_est": 2383.239993095398,
+            "coverage_all_core": 0.998069658111192,
+            "weighted_accessible_pop_est": 114391.96899356335,
+            "weighted_gain_accessible_pop_est": 2639.8778700308176,
+            "weighted_coverage": 0.9985845493951521
+          },
+          {
+            "method": "random",
+            "status": "complete",
+            "spent_units": 5.0,
+            "chosen_ids": null,
+            "accessible_pop_est": 82675.88874291182,
+            "gain_accessible_pop_est": 1222.8429272651672,
+            "coverage_all_core": 0.9842551493743839,
+            "weighted_accessible_pop_est": 113085.75608485288,
+            "weighted_gain_accessible_pop_est": 1333.6649613203494,
+            "weighted_coverage": 0.9871819654521117,
+            "min_gain_accessible_pop_est": 0.0,
+            "max_gain_accessible_pop_est": 2169.861597061157,
+            "min_weighted_gain_accessible_pop_est": 0.0,
+            "max_weighted_gain_accessible_pop_est": 2377.1346670277126,
+            "completed_runs": 10
+          },
+          {
+            "method": "cheapest",
+            "status": "complete",
+            "spent_units": 5.0,
+            "chosen_ids": [
+              "osm_node_14108213691",
+              "osm_relation_10322494",
+              "osm_relation_1714642",
+              "osm_relation_18708575",
+              "osm_relation_18708578"
+            ],
+            "accessible_pop_est": 81489.69418543577,
+            "gain_accessible_pop_est": 36.648369789123535,
+            "coverage_all_core": 0.9701335219070799,
+            "weighted_accessible_pop_est": 111788.73949332166,
+            "weighted_gain_accessible_pop_est": 36.648369789123535,
+            "weighted_coverage": 0.9758596607483163
+          },
+          {
+            "method": "exhaustive",
+            "status": "skipped"
+          }
+        ]
+      },
+      "common_chosen_ids": [
+        "osm_node_14108213691",
+        "osm_relation_21279781",
+        "osm_way_19911579",
+        "osm_way_210764973"
+      ],
+      "common_count": 4,
+      "only_in_plan_a": [],
+      "only_in_plan_b": [],
+      "pop_gain_diff_b_minus_a": 0.0,
+      "pop_coverage_diff_pp_b_minus_a": 0.0,
+      "weighted_gain_diff_b_minus_a": 0.0,
+      "weighted_coverage_diff_pp_b_minus_a": 0.0
+    },
+    {
+      "threshold_min": 15.0,
+      "budget_units": 0.0,
+      "shared_candidate_count": 60,
+      "shared_candidate_policy": "union_of_uniform_weighted_and_sensitivity_top_k",
+      "plan_a_uniform": {
+        "chosen_ids": [],
+        "spent_units": 0.0,
+        "accessible_pop_est": 83375.80460995436,
+        "gain_pop_est": 0.0,
+        "coverage_all_core": 0.9925876367142858,
+        "heat_weighted": {
+          "weighted_total_units": 114554.11468448132,
+          "before_weighted_units": 113806.70612489824,
+          "after_weighted_units": 113806.70612489824,
+          "gain_weighted_units": 0.0,
+          "before_weighted_coverage": 0.9934754979195494,
+          "after_weighted_coverage": 0.9934754979195494,
+          "weighted_coverage_gain_pp": 0.0
+        },
+        "comparisons": [
+          {
+            "method": "greedy",
+            "status": "complete",
+            "spent_units": 0.0,
+            "chosen_ids": [],
+            "accessible_pop_est": 83375.80460995436,
+            "gain_accessible_pop_est": 0.0,
+            "coverage_all_core": 0.9925876367142858,
+            "weighted_accessible_pop_est": 83375.80460995436,
+            "weighted_gain_accessible_pop_est": 0.0,
+            "weighted_coverage": 0.9925876367142858
+          },
+          {
+            "method": "random",
+            "status": "complete",
+            "spent_units": 0.0,
+            "chosen_ids": null,
+            "accessible_pop_est": 83375.80460995436,
+            "gain_accessible_pop_est": 0.0,
+            "coverage_all_core": 0.9925876367142858,
+            "weighted_accessible_pop_est": 83375.80460995436,
+            "weighted_gain_accessible_pop_est": 0.0,
+            "weighted_coverage": 0.9925876367142858,
+            "min_gain_accessible_pop_est": 0.0,
+            "max_gain_accessible_pop_est": 0.0,
+            "min_weighted_gain_accessible_pop_est": 0.0,
+            "max_weighted_gain_accessible_pop_est": 0.0,
+            "completed_runs": 10
+          },
+          {
+            "method": "cheapest",
+            "status": "complete",
+            "spent_units": 0.0,
+            "chosen_ids": [],
+            "accessible_pop_est": 83375.80460995436,
+            "gain_accessible_pop_est": 0.0,
+            "coverage_all_core": 0.9925876367142858,
+            "weighted_accessible_pop_est": 83375.80460995436,
+            "weighted_gain_accessible_pop_est": 0.0,
+            "weighted_coverage": 0.9925876367142858
+          },
+          {
+            "method": "exhaustive",
+            "status": "skipped"
+          }
+        ]
+      },
+      "plan_b_heat_weighted": {
+        "chosen_ids": [],
+        "spent_units": 0.0,
+        "accessible_pop_est": 83375.80460995436,
+        "gain_pop_est": 0.0,
+        "coverage_all_core": 0.9925876367142858,
+        "heat_weighted": {
+          "weighted_total_units": 114554.11468448132,
+          "before_weighted_units": 113806.70612489824,
+          "after_weighted_units": 113806.70612489824,
+          "gain_weighted_units": 0.0,
+          "before_weighted_coverage": 0.9934754979195494,
+          "after_weighted_coverage": 0.9934754979195494,
+          "weighted_coverage_gain_pp": 0.0
+        },
+        "comparisons": [
+          {
+            "method": "greedy",
+            "status": "complete",
+            "spent_units": 0.0,
+            "chosen_ids": [],
+            "accessible_pop_est": 83375.80460995436,
+            "gain_accessible_pop_est": 0.0,
+            "coverage_all_core": 0.9925876367142858,
+            "weighted_accessible_pop_est": 113806.70612489824,
+            "weighted_gain_accessible_pop_est": 0.0,
+            "weighted_coverage": 0.9934754979195494
+          },
+          {
+            "method": "random",
+            "status": "complete",
+            "spent_units": 0.0,
+            "chosen_ids": null,
+            "accessible_pop_est": 83375.80460995436,
+            "gain_accessible_pop_est": 0.0,
+            "coverage_all_core": 0.9925876367142858,
+            "weighted_accessible_pop_est": 113806.70612489822,
+            "weighted_gain_accessible_pop_est": 0.0,
+            "weighted_coverage": 0.9934754979195491,
+            "min_gain_accessible_pop_est": 0.0,
+            "max_gain_accessible_pop_est": 0.0,
+            "min_weighted_gain_accessible_pop_est": 0.0,
+            "max_weighted_gain_accessible_pop_est": 0.0,
+            "completed_runs": 10
+          },
+          {
+            "method": "cheapest",
+            "status": "complete",
+            "spent_units": 0.0,
+            "chosen_ids": [],
+            "accessible_pop_est": 83375.80460995436,
+            "gain_accessible_pop_est": 0.0,
+            "coverage_all_core": 0.9925876367142858,
+            "weighted_accessible_pop_est": 113806.70612489824,
+            "weighted_gain_accessible_pop_est": 0.0,
+            "weighted_coverage": 0.9934754979195494
+          },
+          {
+            "method": "exhaustive",
+            "status": "skipped"
+          }
+        ]
+      },
+      "common_chosen_ids": [],
+      "common_count": 0,
+      "only_in_plan_a": [],
+      "only_in_plan_b": [],
+      "pop_gain_diff_b_minus_a": 0.0,
+      "pop_coverage_diff_pp_b_minus_a": 0.0,
+      "weighted_gain_diff_b_minus_a": 0.0,
+      "weighted_coverage_diff_pp_b_minus_a": 0.0
+    },
+    {
+      "threshold_min": 15.0,
+      "budget_units": 3.0,
+      "shared_candidate_count": 60,
+      "shared_candidate_policy": "union_of_uniform_weighted_and_sensitivity_top_k",
+      "plan_a_uniform": {
+        "chosen_ids": [
+          "osm_way_210764973",
+          "osm_way_19911579",
+          "osm_relation_21213761"
+        ],
+        "spent_units": 3.0,
+        "accessible_pop_est": 83836.28580874205,
+        "gain_pop_est": 460.4811987876892,
+        "coverage_all_core": 0.998069658111192,
+        "heat_weighted": {
+          "weighted_total_units": 114554.11468448132,
+          "before_weighted_units": 113806.70612489824,
+          "after_weighted_units": 114391.96899356335,
+          "gain_weighted_units": 585.2628686651151,
+          "before_weighted_coverage": 0.9934754979195494,
+          "after_weighted_coverage": 0.9985845493951521,
+          "weighted_coverage_gain_pp": 0.5109051475602743
+        },
+        "comparisons": [
+          {
+            "method": "greedy",
+            "status": "complete",
+            "spent_units": 3.0,
+            "chosen_ids": [
+              "osm_way_210764973",
+              "osm_way_19911579",
+              "osm_relation_21213761"
+            ],
+            "accessible_pop_est": 83836.28580874205,
+            "gain_accessible_pop_est": 460.4811987876892,
+            "coverage_all_core": 0.998069658111192,
+            "weighted_accessible_pop_est": 83836.28580874205,
+            "weighted_gain_accessible_pop_est": 460.4811987876892,
+            "weighted_coverage": 0.998069658111192
+          },
+          {
+            "method": "random",
+            "status": "complete",
+            "spent_units": 3.0,
+            "chosen_ids": null,
+            "accessible_pop_est": 83412.25052164793,
+            "gain_accessible_pop_est": 36.445911693572995,
+            "coverage_all_core": 0.9930215247172269,
+            "weighted_accessible_pop_est": 83412.25052164793,
+            "weighted_gain_accessible_pop_est": 36.445911693572995,
+            "weighted_coverage": 0.9930215247172269,
+            "min_gain_accessible_pop_est": 0.0,
+            "max_gain_accessible_pop_est": 176.7300262451172,
+            "min_weighted_gain_accessible_pop_est": 0.0,
+            "max_weighted_gain_accessible_pop_est": 176.7300262451172,
+            "completed_runs": 10
+          },
+          {
+            "method": "cheapest",
+            "status": "complete",
+            "spent_units": 3.0,
+            "chosen_ids": [
+              "osm_node_14108213691",
+              "osm_relation_10322494",
+              "osm_relation_1714642"
+            ],
+            "accessible_pop_est": 83375.80460995436,
+            "gain_accessible_pop_est": 0.0,
+            "coverage_all_core": 0.9925876367142858,
+            "weighted_accessible_pop_est": 83375.80460995436,
+            "weighted_gain_accessible_pop_est": 0.0,
+            "weighted_coverage": 0.9925876367142858
+          },
+          {
+            "method": "exhaustive",
+            "status": "skipped"
+          }
+        ]
+      },
+      "plan_b_heat_weighted": {
+        "chosen_ids": [
+          "osm_way_210764973",
+          "osm_way_19911579",
+          "osm_relation_21213761"
+        ],
+        "spent_units": 3.0,
+        "accessible_pop_est": 83836.28580874205,
+        "gain_pop_est": 460.4811987876892,
+        "coverage_all_core": 0.998069658111192,
+        "heat_weighted": {
+          "weighted_total_units": 114554.11468448132,
+          "before_weighted_units": 113806.70612489824,
+          "after_weighted_units": 114391.96899356335,
+          "gain_weighted_units": 585.2628686651151,
+          "before_weighted_coverage": 0.9934754979195494,
+          "after_weighted_coverage": 0.9985845493951521,
+          "weighted_coverage_gain_pp": 0.5109051475602743
+        },
+        "comparisons": [
+          {
+            "method": "greedy",
+            "status": "complete",
+            "spent_units": 3.0,
+            "chosen_ids": [
+              "osm_way_210764973",
+              "osm_way_19911579",
+              "osm_relation_21213761"
+            ],
+            "accessible_pop_est": 83836.28580874205,
+            "gain_accessible_pop_est": 460.4811987876892,
+            "coverage_all_core": 0.998069658111192,
+            "weighted_accessible_pop_est": 114391.96899356335,
+            "weighted_gain_accessible_pop_est": 585.2628686651151,
+            "weighted_coverage": 0.9985845493951521
+          },
+          {
+            "method": "random",
+            "status": "complete",
+            "spent_units": 3.0,
+            "chosen_ids": null,
+            "accessible_pop_est": 83412.25052164793,
+            "gain_accessible_pop_est": 36.445911693572995,
+            "coverage_all_core": 0.9930215247172269,
+            "weighted_accessible_pop_est": 113848.08851728869,
+            "weighted_gain_accessible_pop_est": 41.38239239045943,
+            "weighted_coverage": 0.9938367454618523,
+            "min_gain_accessible_pop_est": 0.0,
+            "max_gain_accessible_pop_est": 176.7300262451172,
+            "min_weighted_gain_accessible_pop_est": 0.0,
+            "max_weighted_gain_accessible_pop_est": 226.09483321398147,
+            "completed_runs": 10
+          },
+          {
+            "method": "cheapest",
+            "status": "complete",
+            "spent_units": 3.0,
+            "chosen_ids": [
+              "osm_node_14108213691",
+              "osm_relation_10322494",
+              "osm_relation_1714642"
+            ],
+            "accessible_pop_est": 83375.80460995436,
+            "gain_accessible_pop_est": 0.0,
+            "coverage_all_core": 0.9925876367142858,
+            "weighted_accessible_pop_est": 113806.70612489824,
+            "weighted_gain_accessible_pop_est": 0.0,
+            "weighted_coverage": 0.9934754979195494
+          },
+          {
+            "method": "exhaustive",
+            "status": "skipped"
+          }
+        ]
+      },
+      "common_chosen_ids": [
+        "osm_relation_21213761",
+        "osm_way_19911579",
+        "osm_way_210764973"
+      ],
+      "common_count": 3,
+      "only_in_plan_a": [],
+      "only_in_plan_b": [],
+      "pop_gain_diff_b_minus_a": 0.0,
+      "pop_coverage_diff_pp_b_minus_a": 0.0,
+      "weighted_gain_diff_b_minus_a": 0.0,
+      "weighted_coverage_diff_pp_b_minus_a": 0.0
+    },
+    {
+      "threshold_min": 15.0,
+      "budget_units": 5.0,
+      "shared_candidate_count": 60,
+      "shared_candidate_policy": "union_of_uniform_weighted_and_sensitivity_top_k",
+      "plan_a_uniform": {
+        "chosen_ids": [
+          "osm_way_210764973",
+          "osm_way_19911579",
+          "osm_relation_21213761"
+        ],
+        "spent_units": 3.0,
+        "accessible_pop_est": 83836.28580874205,
+        "gain_pop_est": 460.4811987876892,
+        "coverage_all_core": 0.998069658111192,
+        "heat_weighted": {
+          "weighted_total_units": 114554.11468448132,
+          "before_weighted_units": 113806.70612489824,
+          "after_weighted_units": 114391.96899356335,
+          "gain_weighted_units": 585.2628686651151,
+          "before_weighted_coverage": 0.9934754979195494,
+          "after_weighted_coverage": 0.9985845493951521,
+          "weighted_coverage_gain_pp": 0.5109051475602743
+        },
+        "comparisons": [
+          {
+            "method": "greedy",
+            "status": "complete",
+            "spent_units": 3.0,
+            "chosen_ids": [
+              "osm_way_210764973",
+              "osm_way_19911579",
+              "osm_relation_21213761"
+            ],
+            "accessible_pop_est": 83836.28580874205,
+            "gain_accessible_pop_est": 460.4811987876892,
+            "coverage_all_core": 0.998069658111192,
+            "weighted_accessible_pop_est": 83836.28580874205,
+            "weighted_gain_accessible_pop_est": 460.4811987876892,
+            "weighted_coverage": 0.998069658111192
+          },
+          {
+            "method": "random",
+            "status": "complete",
+            "spent_units": 5.0,
+            "chosen_ids": null,
+            "accessible_pop_est": 83448.69643334151,
+            "gain_accessible_pop_est": 72.89182338714599,
+            "coverage_all_core": 0.9934554127201681,
+            "weighted_accessible_pop_est": 83448.69643334151,
+            "weighted_gain_accessible_pop_est": 72.89182338714599,
+            "weighted_coverage": 0.9934554127201681,
+            "min_gain_accessible_pop_est": 0.0,
+            "max_gain_accessible_pop_est": 270.5945715904236,
+            "min_weighted_gain_accessible_pop_est": 0.0,
+            "max_weighted_gain_accessible_pop_est": 270.5945715904236,
+            "completed_runs": 10
+          },
+          {
+            "method": "cheapest",
+            "status": "complete",
+            "spent_units": 5.0,
+            "chosen_ids": [
+              "osm_node_14108213691",
+              "osm_relation_10322494",
+              "osm_relation_1714642",
+              "osm_relation_18708575",
+              "osm_relation_18708578"
+            ],
+            "accessible_pop_est": 83375.80460995436,
+            "gain_accessible_pop_est": 0.0,
+            "coverage_all_core": 0.9925876367142858,
+            "weighted_accessible_pop_est": 83375.80460995436,
+            "weighted_gain_accessible_pop_est": 0.0,
+            "weighted_coverage": 0.9925876367142858
+          },
+          {
+            "method": "exhaustive",
+            "status": "skipped"
+          }
+        ]
+      },
+      "plan_b_heat_weighted": {
+        "chosen_ids": [
+          "osm_way_210764973",
+          "osm_way_19911579",
+          "osm_relation_21213761"
+        ],
+        "spent_units": 3.0,
+        "accessible_pop_est": 83836.28580874205,
+        "gain_pop_est": 460.4811987876892,
+        "coverage_all_core": 0.998069658111192,
+        "heat_weighted": {
+          "weighted_total_units": 114554.11468448132,
+          "before_weighted_units": 113806.70612489824,
+          "after_weighted_units": 114391.96899356335,
+          "gain_weighted_units": 585.2628686651151,
+          "before_weighted_coverage": 0.9934754979195494,
+          "after_weighted_coverage": 0.9985845493951521,
+          "weighted_coverage_gain_pp": 0.5109051475602743
+        },
+        "comparisons": [
+          {
+            "method": "greedy",
+            "status": "complete",
+            "spent_units": 3.0,
+            "chosen_ids": [
+              "osm_way_210764973",
+              "osm_way_19911579",
+              "osm_relation_21213761"
+            ],
+            "accessible_pop_est": 83836.28580874205,
+            "gain_accessible_pop_est": 460.4811987876892,
+            "coverage_all_core": 0.998069658111192,
+            "weighted_accessible_pop_est": 114391.96899356335,
+            "weighted_gain_accessible_pop_est": 585.2628686651151,
+            "weighted_coverage": 0.9985845493951521
+          },
+          {
+            "method": "random",
+            "status": "complete",
+            "spent_units": 5.0,
+            "chosen_ids": null,
+            "accessible_pop_est": 83448.69643334151,
+            "gain_accessible_pop_est": 72.89182338714599,
+            "coverage_all_core": 0.9934554127201681,
+            "weighted_accessible_pop_est": 113889.47090967915,
+            "weighted_gain_accessible_pop_est": 82.76478478091886,
+            "weighted_coverage": 0.9941979930041551,
+            "min_gain_accessible_pop_est": 0.0,
+            "max_gain_accessible_pop_est": 270.5945715904236,
+            "min_weighted_gain_accessible_pop_est": 0.0,
+            "max_weighted_gain_accessible_pop_est": 319.95937855928787,
+            "completed_runs": 10
+          },
+          {
+            "method": "cheapest",
+            "status": "complete",
+            "spent_units": 5.0,
+            "chosen_ids": [
+              "osm_node_14108213691",
+              "osm_relation_10322494",
+              "osm_relation_1714642",
+              "osm_relation_18708575",
+              "osm_relation_18708578"
+            ],
+            "accessible_pop_est": 83375.80460995436,
+            "gain_accessible_pop_est": 0.0,
+            "coverage_all_core": 0.9925876367142858,
+            "weighted_accessible_pop_est": 113806.70612489824,
+            "weighted_gain_accessible_pop_est": 0.0,
+            "weighted_coverage": 0.9934754979195494
+          },
+          {
+            "method": "exhaustive",
+            "status": "skipped"
+          }
+        ]
+      },
+      "common_chosen_ids": [
+        "osm_relation_21213761",
+        "osm_way_19911579",
+        "osm_way_210764973"
+      ],
+      "common_count": 3,
+      "only_in_plan_a": [],
+      "only_in_plan_b": [],
+      "pop_gain_diff_b_minus_a": 0.0,
+      "pop_coverage_diff_pp_b_minus_a": 0.0,
+      "weighted_gain_diff_b_minus_a": 0.0,
+      "weighted_coverage_diff_pp_b_minus_a": 0.0
+    }
+  ],
+  "sensitivity": [
+    {
+      "threshold_min": 5.0,
+      "budget_units": 3.0,
+      "shared_candidate_count": 61,
+      "combined_chosen_ids": [
+        "osm_way_20351277",
+        "osm_way_249408855",
+        "osm_way_126596684"
+      ],
+      "lst_only_chosen_ids": [
+        "osm_way_20351277",
+        "osm_way_126596684",
+        "osm_way_249408855"
+      ],
+      "ndvi_only_chosen_ids": [
+        "osm_way_20351277",
+        "osm_way_126596684",
+        "osm_way_249408855"
+      ],
+      "common_lst_vs_combined": 3,
+      "common_ndvi_vs_combined": 3,
+      "common_lst_vs_ndvi": 3,
+      "common_all_three": 3,
+      "lst_only_gain_pop_est": 8631.7229347229,
+      "ndvi_only_gain_pop_est": 8631.7229347229,
+      "combined_gain_pop_est": 8631.7229347229
+    },
+    {
+      "threshold_min": 5.0,
+      "budget_units": 5.0,
+      "shared_candidate_count": 61,
+      "combined_chosen_ids": [
+        "osm_way_20351277",
+        "osm_way_249408855",
+        "osm_way_126596684",
+        "osm_way_20355807",
+        "osm_relation_21279781"
+      ],
+      "lst_only_chosen_ids": [
+        "osm_way_20351277",
+        "osm_way_126596684",
+        "osm_way_249408855",
+        "osm_way_20355807",
+        "osm_relation_21279781"
+      ],
+      "ndvi_only_chosen_ids": [
+        "osm_way_20351277",
+        "osm_way_126596684",
+        "osm_way_249408855",
+        "osm_way_20355807",
+        "osm_relation_21279781"
+      ],
+      "common_lst_vs_combined": 5,
+      "common_ndvi_vs_combined": 5,
+      "common_lst_vs_ndvi": 5,
+      "common_all_three": 5,
+      "lst_only_gain_pop_est": 12979.292845726013,
+      "ndvi_only_gain_pop_est": 12979.292845726013,
+      "combined_gain_pop_est": 12979.292845726013
+    },
+    {
+      "threshold_min": 10.0,
+      "budget_units": 3.0,
+      "shared_candidate_count": 60,
+      "combined_chosen_ids": [
+        "osm_relation_21279781",
+        "osm_way_210764973",
+        "osm_way_19911579"
+      ],
+      "lst_only_chosen_ids": [
+        "osm_relation_21279781",
+        "osm_way_210764973",
+        "osm_way_19911579"
+      ],
+      "ndvi_only_chosen_ids": [
+        "osm_relation_21279781",
+        "osm_way_210764973",
+        "osm_way_19911579"
+      ],
+      "common_lst_vs_combined": 3,
+      "common_ndvi_vs_combined": 3,
+      "common_lst_vs_ndvi": 3,
+      "common_all_three": 3,
+      "lst_only_gain_pop_est": 2346.5916233062744,
+      "ndvi_only_gain_pop_est": 2346.5916233062744,
+      "combined_gain_pop_est": 2346.5916233062744
+    },
+    {
+      "threshold_min": 10.0,
+      "budget_units": 5.0,
+      "shared_candidate_count": 60,
+      "combined_chosen_ids": [
+        "osm_relation_21279781",
+        "osm_way_210764973",
+        "osm_way_19911579",
+        "osm_node_14108213691"
+      ],
+      "lst_only_chosen_ids": [
+        "osm_relation_21279781",
+        "osm_way_210764973",
+        "osm_way_19911579",
+        "osm_node_14108213691"
+      ],
+      "ndvi_only_chosen_ids": [
+        "osm_relation_21279781",
+        "osm_way_210764973",
+        "osm_way_19911579",
+        "osm_node_14108213691"
+      ],
+      "common_lst_vs_combined": 4,
+      "common_ndvi_vs_combined": 4,
+      "common_lst_vs_ndvi": 4,
+      "common_all_three": 4,
+      "lst_only_gain_pop_est": 2383.239993095398,
+      "ndvi_only_gain_pop_est": 2383.239993095398,
+      "combined_gain_pop_est": 2383.239993095398
+    },
+    {
+      "threshold_min": 15.0,
+      "budget_units": 3.0,
+      "shared_candidate_count": 60,
+      "combined_chosen_ids": [
+        "osm_way_210764973",
+        "osm_way_19911579",
+        "osm_relation_21213761"
+      ],
+      "lst_only_chosen_ids": [
+        "osm_way_210764973",
+        "osm_way_19911579",
+        "osm_relation_21213761"
+      ],
+      "ndvi_only_chosen_ids": [
+        "osm_way_210764973",
+        "osm_way_19911579",
+        "osm_relation_21213761"
+      ],
+      "common_lst_vs_combined": 3,
+      "common_ndvi_vs_combined": 3,
+      "common_lst_vs_ndvi": 3,
+      "common_all_three": 3,
+      "lst_only_gain_pop_est": 460.4811987876892,
+      "ndvi_only_gain_pop_est": 460.4811987876892,
+      "combined_gain_pop_est": 460.4811987876892
+    },
+    {
+      "threshold_min": 15.0,
+      "budget_units": 5.0,
+      "shared_candidate_count": 60,
+      "combined_chosen_ids": [
+        "osm_way_210764973",
+        "osm_way_19911579",
+        "osm_relation_21213761"
+      ],
+      "lst_only_chosen_ids": [
+        "osm_way_210764973",
+        "osm_way_19911579",
+        "osm_relation_21213761"
+      ],
+      "ndvi_only_chosen_ids": [
+        "osm_way_210764973",
+        "osm_way_19911579",
+        "osm_relation_21213761"
+      ],
+      "common_lst_vs_combined": 3,
+      "common_ndvi_vs_combined": 3,
+      "common_lst_vs_ndvi": 3,
+      "common_all_three": 3,
+      "lst_only_gain_pop_est": 460.4811987876892,
+      "ndvi_only_gain_pop_est": 460.4811987876892,
+      "combined_gain_pop_est": 460.4811987876892
+    }
+  ]
+}

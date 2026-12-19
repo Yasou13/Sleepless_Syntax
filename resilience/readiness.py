@@ -123,9 +123,19 @@ def city_readiness(config_path: str | Path, city=None) -> dict[str, Any]:
         modules["heat"] = _entry("MISSING", "Serinleme merkezi adayı yok.",
                                  ["OSM aday tesisleri veya official_facilities.geojson"])
     elif cfg.get("facilities", {}).get("osm_proxy"):
-        modules["heat"] = _entry("DEGRADED", "OSM_proxy park ve bahçeleri; resmî sığınak listesi 403. Üniform, kapasitesiz erişim senaryosu.",
-                                 candidates=len(cooling), weighting="uniform",
-                                 data_kinds=["OBSERVED", "MODEL_ESTIMATE", "SCENARIO"])
+        heat_weighted_on = bool((cfg.get("heat") or {}).get("heat_weighted", {}).get("enabled"))
+        if heat_weighted_on and inspection and grid_report["status"] == "READY":
+            modules["heat"] = _entry(
+                "DEGRADED",
+                "OSM_proxy park ve bahçeleri; resmî sığınak listesi 403. Isı ağırlıklı (SCENARIO), kapasitesiz erişim senaryosu.",
+                candidates=len(cooling),
+                weighting="heat_weighted",
+                data_kinds=["OBSERVED", "MODEL_ESTIMATE", "SCENARIO"],
+            )
+        else:
+            modules["heat"] = _entry("DEGRADED", "OSM_proxy park ve bahçeleri; resmî sığınak listesi 403. Üniform, kapasitesiz erişim senaryosu.",
+                                     candidates=len(cooling), weighting="uniform",
+                                     data_kinds=["OBSERVED", "MODEL_ESTIMATE", "SCENARIO"])
     elif heat_grid:
         modules["heat"] = _entry("READY", None, candidates=len(cooling), weighting="cell_vulnerability",
                                  data_kinds=sorted({city.manifest.kind, "FORECAST"}))

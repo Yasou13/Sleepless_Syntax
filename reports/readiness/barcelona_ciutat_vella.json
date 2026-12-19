@@ -2,7 +2,7 @@
   "schema_version": "2",
   "city_id": "barcelona_ciutat_vella",
   "name": "Barcelona · Ciutat Vella",
-  "generated_at": "2026-12-19T13:01:04+00:00",
+  "generated_at": "2026-12-19T13:40:50+00:00",
   "kind": "SCENARIO",
   "modules": {
     "city": {
@@ -37,10 +37,10 @@
     },
     "heat": {
       "status": "DEGRADED",
-      "reason": "OSM_proxy park ve bahçeleri; resmî sığınak listesi 403. Üniform, kapasitesiz erişim senaryosu.",
+      "reason": "OSM_proxy park ve bahçeleri; resmî sığınak listesi 403. Isı ağırlıklı (SCENARIO), kapasitesiz erişim senaryosu.",
       "needs": [],
       "candidates": 97,
-      "weighting": "uniform",
+      "weighting": "heat_weighted",
       "data_kinds": [
         "OBSERVED",
         "MODEL_ESTIMATE",
