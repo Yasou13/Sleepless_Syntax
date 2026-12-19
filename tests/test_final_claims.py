@@ -67,3 +67,29 @@ def test_b11_crew_outputs_are_drill_drafts():
 def test_b10_snapshot_telemetry_never_labeled_live():
     site = (WEB / "site.js").read_text(encoding="utf-8")
     assert "paintTelemetry(snap, { fromSnapshot: true })" in site
+
+
+def test_g04_forecast_never_drives_road_closures():
+    """G04: no validated physical link exists, so road closure modules must not read forecasts or river flow."""
+    for rel in ("resilience/hazards/flood.py", "resilience/hazards/road_damage.py", "resilience/hazards/earthquake.py",
+                "resilience/flood_opt.py", "resilience/sources/flood.py"):
+        src = (ROOT / rel).read_text(encoding="utf-8")
+        assert "resilience.forecast" not in src and "discharge" not in src.lower(), rel
+
+
+def test_h05_concurrent_live_requests_do_not_mix_results():
+    """H05: two users with different selections get their own results, also when requests overlap."""
+    import asyncio
+    from tests.test_live_platform import _asgi_request
+
+    async def both():
+        loop = asyncio.get_running_loop()
+        reqs = [{"city_id": "atlasova", "hazard": "flood", "scenario_id": "atlasova_a1_sel_orta", "budget": b,
+                 "threshold_min": 10} for b in (0, 4)]
+        return await asyncio.gather(*[loop.run_in_executor(None, _asgi_request, "POST", "/api/plan/live", r) for r in reqs])
+
+    (c0, _, b0), (c4, _, b4) = asyncio.run(both())
+    r0, r4 = json.loads(b0), json.loads(b4)
+    assert c0 == c4 == 200
+    assert r0["budget_units"] == 0 and r0["gain_pop_est"] == 0
+    assert r4["budget_units"] == 4 and r4["gain_pop_est"] > 9000
