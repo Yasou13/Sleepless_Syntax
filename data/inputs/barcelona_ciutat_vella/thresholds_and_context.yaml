@@ -1,0 +1,23 @@
+﻿thresholds:
+  unit: "°C"
+  favorable_max: 34.3
+  reference_max: 36.3
+  labels:
+    favorable: "elverişli"
+    reference: "referans"
+    stress: "stres"
+  source_url: "https://www.aspb.cat/wp-content/uploads/2026/02/Mortalitat-atribuible-calor-Barcelona-2025.pdf"
+  source_pages: [8, 12, 13, 14]
+  derivation: "34.3 °C (llindar de calor intensa): 2015-2024 Haziran-Temmuz-Ağustos dönemindeki El Raval günlük maksimum hava sıcaklıklarının 98. yüzdeliği (P98). 36.3 °C (llindar de calor molt intensa): yoğun sıcak eşiğinin 2 °C üstü."
+
+health_context:
+  estimate_value: 370
+  confidence_interval_95: [189, 533]
+  unit: "ısıya atfedilebilir ölüm"
+  period: "Mayıs-Eylül 2025 (POCS dönemi)"
+  geographic_scope: "Barcelona şehir geneli"
+  kind: "MODEL_ESTIMATE"
+  label: "ASPB şehir geneli, yayımlanmış model tahmini"
+  source_url: "https://www.aspb.cat/wp-content/uploads/2026/02/Mortalitat-atribuible-calor-Barcelona-2025.pdf"
+  source_pages: [4, 19, 34]
+  note: "ASPB DLNM Poisson regresyon modeli tahmini; mahallelere dağıtılmaz, müdahaleyle önlenen ölüm üretilmez."
