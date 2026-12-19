@@ -6,8 +6,8 @@ Afet/iklim senaryolarında temel hizmet erişimini analiz eden ve sabit bütçey
 
 | Parça | Nerede | Nasıl açılır |
 |---|---|---|
-| Web sitesi (8 sayfa, harita, Türkçe, mobil uyumlu) | `web/` | `python -m http.server -d web 8080` → http://localhost:8080 |
-| Etkileşimli sunum (Atlasova hikâyesi, bütçe denemesi, diğer riskler, kanıt kartları) | `web/sunum.html`, `scripts/export_sunum_map.py` | aynı sunucu → http://localhost:8080/sunum.html |
+| Web sitesi (Ana sayfa, Atlasova, Gerçek şehirler, Planı dene, Yöntem, Hakkında; yakınlaştırılabilir harita, 3B önce/sonra) | `web/*.html`, `web/site.js`, `web/site.css`, `scripts/export_site_map.py` | `python -m http.server -d web 8080` → http://localhost:8080 |
+| Ayrıntılı panel (8 sekme, analist görünümü) | `web/panel.html`, `web/app.js` | aynı sunucu → http://localhost:8080/panel.html |
 | Atlasova sentetik ana demo (A1/A3/A4/A5/A7, 3 varyant, 5 adımlı rehber) | `resilience/atlasova.py`, `scripts/make_atlasova.py` | Site açılışında varsayılan olarak Atlasova → orta sel açılır |
 | Gerçek şehirlerden kanıt (8 şehir kartı) | `web/public/data/evidence/`, `scripts/build_evidence.py` | `#kanit` sekmesi (València, Manisa, Cape Town, Barcelona, İstanbul, Noto, Buffalo, Kahramanmaraş) |
 | Analiz paneli (sel, sıcak, kuraklık/su, deprem) | `app.py` | `streamlit run app.py` (`RESILIENCE_DATA_MODE=fixture` ağsız demo) |
@@ -39,7 +39,7 @@ RESILIENCE_DATA_MODE=fixture streamlit run app.py            # ağsız SYNTHETIC
 python scripts/make_atlasova.py
 python scripts/run_scenarios.py  --city configs/atlasova.yaml --no-timesfm
 python scripts/export_web.py     --city configs/atlasova.yaml --out web/public/data
-python scripts/export_sunum_map.py                           # sunum ve panel için Atlasova sokak haritası
+python scripts/export_site_map.py                            # site ve panel için Atlasova sokak haritası
 
 # Gerçek şehir kanıt kartlarını (ve Cape Town baseline sınamasını) yenile
 python scripts/forecast_series.py --series data/inputs/cape_town/reservoir_levels.csv \
