@@ -68,7 +68,8 @@ const STYLE = {
   core: { color: "#13294b", weight: 2, fill: false, dashArray: "6 4" },
 };
 const FAC_COLOR = { hospital: "#ffffff", cooling_existing: "#2a9d8f", cooling_candidate: "#e9c46a",
-  water_point_existing: "#1d4ed8", water_point_candidate: "#93c5fd" };
+  cooling_proposed: "#6b3fa0", water_point_existing: "#1d4ed8", water_point_candidate: "#93c5fd" };
+const ACCESS_COLOR = { existing: "#3269a8", gained: "#18834a", inaccessible: "#b54035", unmapped: "#8c8c8c" };
 function popColor(v, max) {
   const t = max ? Math.min(1, v / max) : 0;
   return `rgba(${Math.round(255 - 120 * t)},${Math.round(230 - 170 * t)},${Math.round(200 - 160 * t)},0.55)`;
@@ -113,8 +114,8 @@ function makeMap(el, layers, bbox) {
       L.geoJSON(layer.data, {
         style: f => featureStyle(f, layer),
         pointToLayer: (f, latlng) => L.circleMarker(latlng, {
-          radius: f.properties.layer === "epicenter" ? 9 : 5, weight: 1, color: "#222",
-          fillColor: f.properties.layer === "epicenter" ? "#000" : (FAC_COLOR[f.properties.type] || "#999"),
+          radius: f.properties.layer === "epicenter" ? 9 : f.properties.access_status ? 3 : 5, weight: 1, color: "#222",
+          fillColor: f.properties.layer === "epicenter" ? "#000" : (ACCESS_COLOR[f.properties.access_status] || FAC_COLOR[f.properties.type] || "#999"),
           fillOpacity: 0.95 }),
         onEachFeature: (f, l) => {
           l.bindPopup(describe(f.properties));
@@ -166,7 +167,7 @@ function svgMap(el, layers, bbox) {
       const k = featureKey(f.properties), dk = k ? ` data-key="${esc(k)}"` : "";
       if (g.type === "Point") {
         grow(k, [g.coordinates]);
-        out += `<circle${dk} cx="${X(g.coordinates[0])}" cy="${Y(g.coordinates[1])}" r="5" fill="${FAC_COLOR[f.properties.type] || "#000"}" stroke="#222"/>`;
+        out += `<circle${dk} cx="${X(g.coordinates[0])}" cy="${Y(g.coordinates[1])}" r="${f.properties.access_status ? 3 : 5}" fill="${ACCESS_COLOR[f.properties.access_status] || FAC_COLOR[f.properties.type] || "#000"}" stroke="#222"/>`;
       } else if (g.type === "LineString" || g.type === "MultiLineString") {
         const lines = g.type === "LineString" ? [g.coordinates] : g.coordinates;
         for (const l of lines) { grow(k, l); out += `<polyline${dk} points="${ring(l)}" fill="none" stroke="${color}" stroke-width="${st.weight || 1}"/>`; }
@@ -309,13 +310,14 @@ function lineChart(el, series, opts = {}) {
 }
 
 /* ------------------------------------------------------------------ pages */
-function pageHeatContext(main) {
-  const { heat_observation: obs, cooling_access: access, health_context: health } = state.city;
+function pageHeatContext(main, context = state.city) {
+  const { heat_observation: obs, cooling_access: access, health_context: health } = context;
+  const calculated = !context.context_only && access.status !== "MISSING";
   const t = obs.thresholds;
   const interval = health.confidence_interval_95;
   const denied = new Set(access.source_failures.filter(s => s.http_status === 403).map(s => s.id));
   const bothDenied = denied.has("bcn_administrative_boundaries") && denied.has("bcn_climate_refuges");
-  const observationSource = state.city.sources.find(s => s.id === "station_observations");
+  const observationSource = context.sources.find(s => s.id === "station_observations");
   const limitList = limits => `<ul class="tight small">${(limits || []).map(l => `<li>${esc(l)}</li>`).join("")}</ul>`;
   main.innerHTML = `<h2>${esc(state.city.name)}</h2>
     <section class="context-section" aria-labelledby="heat-observation-heading">
@@ -338,13 +340,14 @@ function pageHeatContext(main) {
     </section>
     <section class="context-section" aria-labelledby="cooling-access-heading">
       <h2 id="cooling-access-heading">${esc(access.heading)}</h2>
-      <div class="missing">${badge(access.status)} <strong>${esc(access.status)} · hesaplanamadı</strong>
+      <div class="${calculated ? "warn" : "missing"}">${badge(access.status)} <strong>${esc(access.status)} · ${calculated ? "OSM proxy senaryosu" : "hesaplanamadı"}</strong>
         <p>Şehir verisi durumu: ${esc(access.city_data_status)}. ${esc(access.reason)}</p>
         ${bothDenied ? "<p>Resmî idari sınır ve iklim sığınağı verileri 403 Forbidden nedeniyle alınamadı.</p>" : ""}
         <ul class="tight">${access.source_failures.map(s =>
           `<li>${sourceLink(s.url, s.name || s.id)} — ${esc(s.reason)} (${esc(s.download_status)})</li>`).join("")}</ul>
-        <p>Onaylı çekirdek AOI ve belgeli iklim sığınakları sağlandığında serinlemeye erişim hesaplanabilir.</p>
+        <p>${calculated ? "OSM park ve bahçeleri mevcut açık alan proxy'sidir; adaylar gölgeleme/ağaçlandırma önerileridir. Resmî sığınak statüsü, kapasite ve sıcaklık etkisi doğrulanmadı. Varsayımsal erişim yalnız çekirdek nüfusu kapsar." : "Onaylı çekirdek AOI ve belgeli iklim sığınakları sağlandığında serinlemeye erişim hesaplanabilir."}</p>
       </div>
+      ${calculated ? '<div id="proxy-access-body"></div>' : ""}
     </section>
     <section class="context-section" aria-labelledby="health-context-heading">
       <h2 id="health-context-heading">${esc(health.heading)}</h2>
@@ -363,18 +366,20 @@ async function pageOverview(main) {
     cityJSON("layers/population_grid.geojson"), cityJSON("layers/facilities.geojson"),
     cityJSON("layers/roads_major.geojson"), cityJSON("layers/core.geojson")]);
   const s = state.city.summary, fc = s.facility_counts || {};
+  const walkOnly = state.city.network === "walk";
   const popMax = Math.max(...pop.features.map(f => f.properties.pop_est), 0);
   main.innerHTML = `<h2>${esc(state.city.name)} · genel bakış</h2>${kindsLine(state.city.source_kinds)}
     <div class="grid">
       ${card("Core nüfus tahmini", `${num(s.core_total_pop)} kişi`, "nüfus model tahmini; anlık kişi sayısı değil")}
-      ${card("Ağa bağlanamayan (unmapped)", `${num(s.core_unmapped_pop_drive)} kişi`, "erişilemez değil, eşlenemedi")}
-      ${card("Hastane", num(fc.hospital || 0))}
+      ${card("Ağa bağlanamayan (unmapped)", `${num(walkOnly ? s.core_unmapped_pop_walk : s.core_unmapped_pop_drive)} kişi`, "erişilemez değil, eşlenemedi")}
+      ${walkOnly ? card("Yaya ağına eşlenen nüfus", `${num(s.core_mapped_pop_walk)} kişi`) : card("Hastane", num(fc.hospital || 0))}
       ${card("Serinleme adayı / mevcut", `${num(fc.cooling_candidate || 0)} / ${num(fc.cooling_existing || 0)}`)}
-      ${card("Su noktası adayı / mevcut", `${num(fc.water_point_candidate || 0)} / ${num(fc.water_point_existing || 0)}`)}
-      ${card("Araç ağı", `${num(s.drive_nodes)} düğüm · ${num(s.drive_edges)} kenar`)}
+      ${walkOnly ? "" : card("Su noktası adayı / mevcut", `${num(fc.water_point_candidate || 0)} / ${num(fc.water_point_existing || 0)}`)}
+      ${walkOnly ? card("Yaya ağı", `${num(s.walk_nodes)} düğüm · ${num(s.walk_edges)} kenar`) : card("Araç ağı", `${num(s.drive_nodes)} düğüm · ${num(s.drive_edges)} kenar`)}
     </div>
     <div class="two"><div><div class="map" id="ov-map"></div>
-      ${legend([["#13294b", "Core AOI"], ["#7d8796", "Ana yollar"], ["#fff", "Hastane", 1], ["#e9c46a", "Serinleme adayı", 1], ["#93c5fd", "Su noktası adayı", 1], ["rgba(135,60,40,.55)", "Nüfus yoğunluğu (koyu = yüksek)"]])}</div>
+      ${walkOnly ? legend([["#13294b", "OSM core AOI"], ["#7d8796", "Yaya ağı"], ["#2a9d8f", "Mevcut OSM proxy", 1], ["#e9c46a", "Senaryo adayı", 1], ["rgba(135,60,40,.55)", "Nüfus yoğunluğu"]]) :
+        legend([["#13294b", "Core AOI"], ["#7d8796", "Ana yollar"], ["#fff", "Hastane", 1], ["#e9c46a", "Serinleme adayı", 1], ["#93c5fd", "Su noktası adayı", 1], ["rgba(135,60,40,.55)", "Nüfus yoğunluğu (koyu = yüksek)"]])}</div>
     <div><h3>Modül hazırlık durumu</h3>
       ${table(["Modül", "Durum", "Neden / gerekli veri"], Object.entries(readiness.modules).map(([k, m]) =>
         [esc(MODULE_TEXT[k] || k), badge(m.status), esc([m.reason, ...(m.needs || [])].filter(Boolean).join(" · ") || "—")]))}
@@ -429,6 +434,29 @@ async function pageEarthquake(main) {
 }
 
 async function pageHeat(main) {
+  if (state.city.heat_context_file) {
+    const context = await cityJSON(state.city.heat_context_file);
+    pageHeatContext(main, context);
+    const info = state.city.scenarios.heat[0];
+    if (context.cooling_access.status === "MISSING" || !info) return;
+    const [doc, access, fac, core] = await Promise.all([cityJSON("scenarios/heat/heat/plans.json"),
+      cityJSON(info.access_layer), cityJSON("layers/facilities.geojson"), cityJSON("layers/core.geojson")]);
+    const accessLabels = { existing: "Mevcut erişim", gained: "Ek erişim", inaccessible: "Eşik dışında", unmapped: "Ağa eşlenemedi" };
+    await planSection($("#proxy-access-body"), doc, async plan => {
+      const key = `${plan.threshold_min}|${plan.budget_units}`;
+      const chosen = new Set(plan.chosen_ids);
+      return [{ data: core }, { data: { ...access, features: access.features.map(f => {
+        const status = f.properties.access_by_plan[key];
+        return { ...f, properties: { cell_id: f.properties.cell_id, pop_est: f.properties.pop_est,
+          access_status: status, erişim: accessLabels[status] || "unknown" } };
+      }) } }, { data: { ...fac, features: fac.features.map(f => ({ ...f,
+        properties: { ...f.properties, type: chosen.has(f.properties.facility_id) ? "cooling_proposed" : f.properties.type } })) } }];
+    }, { disruptedLabel: "Mevcut proxy erişimi", legend: legend([
+      ["#13294b", "OSM AOI"], ["#2a9d8f", "Mevcut park/bahçe proxy", 1], ["#e9c46a", "Aday nokta", 1],
+      ["#6b3fa0", "Önerilen gölge/ağaçlandırma noktası", 1],
+      ...Object.entries(accessLabels).map(([k, label]) => [ACCESS_COLOR[k], label, 1])]) });
+    return;
+  }
   const readiness = await cityJSON("readiness.json");
   if (!(state.city.scenarios.heat || []).length) { main.innerHTML = `<h2>Sıcak hava</h2>${missingBox("heat", readiness)}`; return; }
   const [doc, fc, fac] = await Promise.all([cityJSON("scenarios/heat/heat/plans.json"), cityJSON("scenarios/heat/heat/forecast.json"), cityJSON("layers/facilities.geojson")]);
@@ -518,6 +546,7 @@ async function pageAction(main) {
       num1(s.cost_units), num(s.gain_pop_est), num(s.cumulative_pop_est), esc(s.scenarios.join(", "))]), [3, 4, 5])}`;
   const totals = Object.entries(a.totals.per_hazard).map(([h, t]) => [esc(h), num1(t.budget_units), num1(t.spent_units), num1(t.threshold_s / 60), num(t.gain_pop_est)]);
   main.innerHTML = `<h2>Şehir eylem planı · ${esc(state.city.name)}</h2>${kindsLine(a.source_kinds)}
+    ${state.city.heat_context_file ? '<p class="warn">OSM proxy gölge/ağaçlandırma adayları için kapasitesiz erişim senaryosu. Resmî belediye sığınağı listesi 403 nedeniyle eksik.</p>' : ""}
     <p class="small muted">Her tehlike kendi bütçesiyle planlandı (varsayılan bütçe/eşik). ${esc(a.totals.combined_note)}</p>
     <h2>1 · Önceden hazırlık</h2>${a.preparedness.length ? a.preparedness.map(section).join("") : '<p class="muted">Hazırlık planı yok (modüller eksik).</p>'}
     <h2>2 · Afet sonrası müdahale</h2>${a.response.length ? a.response.map(section).join("") : '<p class="muted">Müdahale planı yok (modüller eksik).</p>'}

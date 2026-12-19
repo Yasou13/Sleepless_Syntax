@@ -23,7 +23,12 @@ def test_new_city_can_preserve_missing_boundary(tmp_path):
 
 def test_missing_barcelona_aoi_never_fetches(monkeypatch, tmp_path):
     cfg = yaml.safe_load((ROOT / "configs/barcelona_ciutat_vella.yaml").read_text(encoding="utf-8"))
-    assert cfg["core_bbox"] is None and cfg["metric_crs"] == "EPSG:25831"
+    assert cfg["metric_crs"] == "EPSG:25831"
+    cfg["core_bbox"] = None
+    cfg.pop("core_geometry", None)
+    cfg["sources"].pop("osm_boundary", None)
+    cfg["source_audit"].pop("additional_sources", None)
+    cfg["facilities"] = {"official_only": True}
     assert cfg["export_crs"] == "EPSG:4326" and cfg["timezone"] == "Europe/Madrid"
     cfg["paths"] = {k: str(tmp_path / k) for k in cfg["paths"]}
     config = tmp_path / "config.yaml"

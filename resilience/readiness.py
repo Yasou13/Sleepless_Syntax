@@ -53,7 +53,9 @@ def city_readiness(config_path: str | Path, city=None) -> dict[str, Any]:
             blocked = cfg["source_audit"].get("blocked_sources", [])
             if blocked or not city.facilities_of("cooling_existing", "cooling_candidate"):
                 modules["city"].update(status="DEGRADED",
-                                       reason="Resmî sınır/tesis kaynağı eksik; yalnız onaylı pilot AOI ve mevcut veri.")
+                                       reason="OSM idari ilişki sınırı ve açık alan proxy'leri kullanıldı; resmî sınır/tesis kaynağı 403."
+                                       if cfg.get("facilities", {}).get("osm_proxy") else
+                                       "Resmî sınır/tesis kaynağı eksik; yalnız onaylı pilot AOI ve mevcut veri.")
     if city is None:
         for name in MODULES[1:]:
             modules[name] = _entry("MISSING", "Şehir paketi yok; önce şehir verisi üretilmeli.", ["şehir paketi"])
@@ -91,12 +93,21 @@ def city_readiness(config_path: str | Path, city=None) -> dict[str, Any]:
                                        data_kinds=["SCENARIO"], bridge_edges=bridges)
 
     cooling = city.facilities_of("cooling_candidate")
+    if cfg.get("facilities", {}).get("osm_proxy"):
+        cooling = [f for f in cooling if f.walk_node_id is not None]
+        proxy_existing = [f for f in city.facilities_of("cooling_existing") if f.walk_node_id is not None]
+        if not proxy_existing:
+            cooling = []
     if cfg.get("facilities", {}).get("official_only"):
         cooling = [f for f in cooling if f.walk_node_id is not None]
     heat_grid = (inp / "urban_heat_grid.geojson").exists()
     if not cooling:
         modules["heat"] = _entry("MISSING", "Serinleme merkezi adayı yok.",
                                  ["OSM aday tesisleri veya official_facilities.geojson"])
+    elif cfg.get("facilities", {}).get("osm_proxy"):
+        modules["heat"] = _entry("DEGRADED", "OSM_proxy park ve bahçeleri; resmî sığınak listesi 403. Üniform, kapasitesiz erişim senaryosu.",
+                                 candidates=len(cooling), weighting="uniform",
+                                 data_kinds=["OBSERVED", "MODEL_ESTIMATE", "SCENARIO"])
     elif heat_grid:
         modules["heat"] = _entry("READY", None, candidates=len(cooling), weighting="cell_vulnerability",
                                  data_kinds=sorted({city.manifest.kind, "FORECAST"}))

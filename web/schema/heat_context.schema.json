@@ -13,7 +13,7 @@
     "provenance": {"type": "object"},
     "city_id": {"type": "string"},
     "name": {"type": "string"},
-    "context_only": {"const": true},
+    "context_only": {"type": "boolean"},
     "heat_observation": {
       "type": "object",
       "required": ["heading", "title", "kind", "status", "source_kinds", "rows", "station", "classification_description", "limitations"],
@@ -64,10 +64,10 @@
       "additionalProperties": false,
       "properties": {
         "heading": {"const": "Serinlemeye erişim"},
-        "status": {"const": "MISSING"},
+        "status": {"enum": ["MISSING", "DEGRADED"]},
         "reason": {"type": "string"},
         "kind": {"const": "SCENARIO"},
-        "source_kinds": {"const": []},
+        "source_kinds": {"$ref": "#/$defs/source_kinds"},
         "city_data_status": {"$ref": "#/$defs/status"},
         "source_failures": {"type": "array", "items": {"type": "object",
           "required": ["id", "readiness", "reason", "status", "download_status", "http_status"],
@@ -95,6 +95,8 @@
     "limitations": {"type": "array", "items": {"type": "string"}},
     "files": {"type": "array", "items": {"type": "string"}}
   },
+  "if": {"properties": {"context_only": {"const": true}}},
+  "then": {"properties": {"cooling_access": {"properties": {"status": {"const": "MISSING"}, "source_kinds": {"const": []}}}}},
   "$defs": {
     "status": {"enum": ["READY", "DEGRADED", "MISSING"]},
     "source_kinds": {"type": "array", "uniqueItems": true, "items": {

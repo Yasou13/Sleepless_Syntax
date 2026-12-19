@@ -30,6 +30,8 @@ def configure_osmnx(cfg: dict[str, Any]) -> None:
     overpass = cfg.get("sources", {}).get("osm", {}).get("overpass_url")
     if overpass:
         ox.settings.overpass_url = overpass
+    if "overpass_rate_limit" in cfg.get("sources", {}).get("osm", {}):
+        ox.settings.overpass_rate_limit = bool(cfg["sources"]["osm"]["overpass_rate_limit"])
     # bridge/tunnel ve ref edge'de kalsın (sel adaptörü kullanır)
     tags = list(ox.settings.useful_tags_way)
     for t in ("bridge", "tunnel", "ref", "layer"):
@@ -54,7 +56,10 @@ def raw_graph_from_pbf(pbf_path: str | Path, network: str, polygon_lonlat: Any) 
 
 def save_raw_graph(G: nx.MultiDiGraph, path: str | Path) -> None:
     import osmnx as ox
-    ox.save_graphml(G, path)
+    path = Path(path)
+    temporary = path.with_name(path.name + ".part")
+    ox.save_graphml(G, temporary)
+    temporary.replace(path)
 
 
 def load_raw_graph(path: str | Path) -> nx.MultiDiGraph:
@@ -76,14 +81,21 @@ def fetch_pois(polygon_lonlat: Any, cfg: dict[str, Any]):
     return ox.features_from_polygon(polygon_lonlat, poi_tags(cfg))
 
 
-def save_pois(gdf: Any, path: str | Path) -> None:
+def save_pois(gdf: Any, path: str | Path, *, extra_columns: tuple[str, ...] = ()) -> None:
     """POI GeoDataFrame'ini GeoJSON yazar (yalnız gerekli kolonlar, hepsi string)."""
     out = gdf.reset_index()
-    keep = [c for c in ("element", "id", *POI_COLUMNS) if c in out.columns]
+    keep = [c for c in ("element", "id", *POI_COLUMNS, *extra_columns) if c in out.columns]
     out = out[keep + ["geometry"]].copy()
     for c in keep:
         out[c] = out[c].map(lambda v: None if v is None or (isinstance(v, float) and math.isnan(v)) else str(v))
     out.to_file(path, driver="GeoJSON")
+
+
+def fetch_cooling_proxy_pois(polygon_lonlat: Any):
+    """OSM park/bahçe ve meydan kayıtları; resmî iklim sığınağı kataloğu değildir."""
+    import osmnx as ox
+
+    return ox.features_from_polygon(polygon_lonlat, {"leisure": ["park", "garden"], "place": "square"})
 
 
 def load_pois(path: str | Path):

@@ -25,9 +25,15 @@ def audit_sources(cfg: dict) -> list[dict]:
     population = cfg["sources"]["population"]
     osm = cfg["sources"]["osm"]
     sources = [population]
+    if cfg["sources"].get("osm_boundary"):
+        sources.append(cfg["sources"]["osm_boundary"])
     for net in cfg.get("graph", {}).get("networks", ("drive", "walk")):
         sources.append({**osm, "id": f"{osm['id']}_{net}", "url": osm["overpass_url"],
                         "units": "m", "resolution": "vector", "crs": "EPSG:4326"})
+    if cfg.get("facilities", {}).get("osm_proxy"):
+        sources.append({**osm, "id": f"{osm['id']}_cooling_proxy", "url": osm["overpass_url"],
+                        "units": "degrees", "resolution": "vector", "crs": "EPSG:4326"})
+    sources.extend(cfg.get("source_audit", {}).get("additional_sources", []))
     return sources
 
 
@@ -51,13 +57,17 @@ def source_records(cfg: dict, log: FetchLog) -> list[dict]:
             download_status = "not_attempted"
         sha = entry.get("sha256") if not denied and status in {"downloaded", "cached"} else None
         local_path = Path(entry["path"]) if sha and entry.get("path") else None
+        if local_path and not local_path.is_absolute() and cfg.get("_root"):
+            local_path = Path(cfg["_root"]) / local_path
         ready = bool(local_path and local_path.is_file())
         if sha and not ready:
             reason = "İndirme kaydı var; yerel dosya bulunamadı."
             limitations.append(reason)
         version = source.get("version")
-        if source["kind"] == "OBSERVED" and not denied and sha:
+        if source["kind"] == "OBSERVED" and not denied and sha and not source.get("snapshot_version"):
             version = entry.get("time_utc")
+        elif source.get("snapshot_version"):
+            version = source["snapshot_version"]
         records.append({"id": source["id"], "name": source.get("name"), "url": source.get("url"),
                         "catalog_url": source.get("catalog_url"), "version": version,
                         "units": source.get("units"), "resolution": source.get("resolution"),
@@ -73,9 +83,16 @@ def source_records(cfg: dict, log: FetchLog) -> list[dict]:
 def write_data_status(cfg: dict, log: FetchLog, qc: dict | None = None) -> dict[str, Any]:
     """Paket yokken bile kaynak durumunu ve bilinmeyen KPI'ları kaydet."""
     record_reported_failures(cfg, log)
+    if cfg.get("_root"):
+        root = Path(cfg["_root"])
+        for entry in log.entries:
+            path = Path(entry["path"]) if entry.get("path") else None
+            if path and path.is_absolute() and path.is_relative_to(root):
+                entry["path"] = path.relative_to(root).as_posix()
+        log.save()
     records = source_records(cfg, log)
     steps = (qc or {}).get("steps", {})
-    facilities = steps.get("official_facilities")
+    facilities = steps.get("osm_proxy_facilities") or steps.get("official_facilities")
     if facilities is None:
         path = Path(cfg["paths"]["inputs_dir"]) / "official_facilities.geojson"
         _, facilities = load_official_facilities(path, metric_crs=cfg["metric_crs"],
@@ -100,11 +117,17 @@ def write_data_status(cfg: dict, log: FetchLog, qc: dict | None = None) -> dict[
         "networks": {net: {"total_pop": None, "mapped_pop": None, "unmapped_pop": None}
                      for net in cfg.get("graph", {}).get("networks", ("drive", "walk"))}}
     status = "MISSING" if not built else "DEGRADED" if missing or facilities["status"] != "READY" else "READY"
+    proxy_ready = bool(built and cfg.get("facilities", {}).get("osm_proxy")
+                       and facilities.get("status") == "DEGRADED"
+                       and all(r["readiness"] == "READY" for r in records if not r["id"].startswith("bcn_")))
     report = {"schema_version": SCHEMA_VERSION, "generated_at": utc_now(), "city_id": cfg["city_id"],
               "kind": cfg.get("kind", "SCENARIO"), "source_kinds": source_kinds,
-              "status": status, "real_data_status": "UNVERIFIED" if status == "READY" else "NOT MET",
+              "status": status, "real_data_status": "UNVERIFIED" if status == "READY" or proxy_ready else "NOT MET",
+              **({"official_data_status": "NOT MET", "proxy_data_status": "DEGRADED" if proxy_ready else "MISSING"}
+                 if cfg.get("facilities", {}).get("osm_proxy") else {}),
               "reason": "; ".join(dict.fromkeys(reasons)) or None,
-              "coverage_scope": {"core_bbox": aoi, "official_boundary_status": "MISSING" if
+              "coverage_scope": {"core_bbox": aoi, "core_source": cfg["sources"].get("osm_boundary"),
+                                 "official_boundary_status": "MISSING" if
                                  cfg.get("source_audit", {}).get("blocked_sources") else "unknown",
                                  "core_status": "MISSING" if aoi is None else "READY",
                                  "crs": cfg["export_crs"], "metric_crs": cfg["metric_crs"],

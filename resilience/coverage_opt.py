@@ -215,7 +215,7 @@ def _heat_source_kinds(baseline, scenario, facilities, warnings):
     forecast_kind = _field(forecast, "kind")
     if forecast_kind in _SOURCE_KINDS:
         kinds.add(forecast_kind)
-    else:
+    elif _field(scenario, "access_basis") != "osm_proxy":
         warnings.add("Heat forecast provenance is unknown.")
     for reference in _field(scenario, "source_refs", ()):
         kind = _field(reference, "kind", reference if isinstance(reference, str) else None)

@@ -90,6 +90,23 @@ def fetch_osm(cfg, raw: Path, log: FetchLog, force: bool) -> bool:
             ok = False
             log.add(source_id=sid, url=src["overpass_url"], status="failed",
                     error=f"{type(exc).__name__}: {exc}")
+    if cfg.get("facilities", {}).get("osm_proxy"):
+        from resilience.geo.preprocess import core_polygon
+
+        pois = raw / "osm_cooling_proxy.geojson"
+        sid = f"{src['id']}_cooling_proxy"
+        if pois.exists() and not force:
+            log.add(source_id=sid, url=src["overpass_url"], status="cached", path=pois)
+        else:
+            try:
+                gdf = osm.fetch_cooling_proxy_pois(core_polygon(cfg))
+                osm.save_pois(gdf, pois, extra_columns=("leisure", "place", "access", "opening_hours", "fee", "garden:type"))
+                log.add(source_id=sid, url=src["overpass_url"], status="downloaded", path=pois,
+                        note=f"{len(gdf)} OSM park/bahçe/meydan; resmî sığınak değildir.")
+            except Exception as exc:
+                log.add(source_id=sid, url=src["overpass_url"], status="failed", error=str(exc))
+                ok = False
+        return ok
     if cfg.get("facilities", {}).get("official_only"):
         return ok
     pois = raw / "osm_pois.geojson"

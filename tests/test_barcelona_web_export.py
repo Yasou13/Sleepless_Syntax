@@ -9,7 +9,7 @@ import pytest
 import yaml
 from jsonschema import Draft202012Validator
 
-from resilience.schema import dumps_strict, read_json
+from resilience.schema import dumps_strict, read_json, write_json
 from resilience.sources.manifest import sha256_file
 from resilience.web_export import ExportError, MAX_BYTES, export_city
 
@@ -26,8 +26,29 @@ def schema(name):
     return Draft202012Validator(read_json(ROOT / "web/schema" / f"{name}.schema.json"))
 
 
-def test_context_export_uses_reports_without_spatial_package(tmp_path):
-    result = export_city(CONFIG, tmp_path, generated_at=GEN)
+@pytest.fixture
+def context_config(tmp_path):
+    """B-4 fallback is still executable when a spatial package is unavailable."""
+    cfg = yaml.safe_load(CONFIG.read_text(encoding="utf-8"))
+    cfg["web"]["heat_context_only"] = True
+    cfg["core_bbox"] = None
+    cfg.pop("core_geometry", None)
+    cfg["paths"]["reports_dir"] = str(REPORTS)
+    folder = tmp_path / "configs"
+    folder.mkdir()
+    config = folder / f"{CITY}.yaml"
+    config.write_text(yaml.safe_dump(cfg), encoding="utf-8")
+    readiness = tmp_path / "reports/readiness"
+    readiness.mkdir(parents=True)
+    fallback = read_json(ROOT / "reports/readiness" / f"{CITY}.json")
+    for module in fallback["modules"].values():
+        module.update(status="MISSING", reason="Onaylı AOI yok; şehir paketi eksik.")
+    write_json(fallback, readiness / f"{CITY}.json")
+    return config
+
+
+def test_context_export_uses_reports_without_spatial_package(tmp_path, context_config):
+    result = export_city(context_config, tmp_path, generated_at=GEN)
     assert result["files"] == ["heat_context.json", "readiness.json"]
     base = tmp_path / CITY
     assert {p.name for p in base.iterdir()} == set(result["files"])
@@ -37,7 +58,7 @@ def test_context_export_uses_reports_without_spatial_package(tmp_path):
     schema("heat_context").validate(context)
     assert context["heat_observation"] == card["heat_observation"]
     assert context["health_context"] == card["health_context"]
-    assert context["cooling_access"]["city_data_status"] == status["status"] == "MISSING"
+    assert context["cooling_access"]["city_data_status"] == status["status"]
     assert context["cooling_access"]["status"] == "MISSING"
     failures = context["cooling_access"]["source_failures"]
     assert {s["id"] for s in failures if s["http_status"] == 403} == {
@@ -59,16 +80,16 @@ def test_context_export_uses_reports_without_spatial_package(tmp_path):
         assert path.stat().st_size <= MAX_BYTES
         dumps_strict(read_json(path))
     before = {p.relative_to(tmp_path): p.read_bytes() for p in tmp_path.rglob("*.json")}
-    export_city(CONFIG, tmp_path, generated_at=GEN)
+    export_city(context_config, tmp_path, generated_at=GEN)
     assert before == {p.relative_to(tmp_path): p.read_bytes() for p in tmp_path.rglob("*.json")}
 
 
-def test_existing_city_export_files_are_preserved(tmp_path):
+def test_existing_city_export_files_are_preserved(tmp_path, context_config):
     cities = ("valencia_south", "manisa_center")
     for city in cities:
         shutil.copytree(DATA / city, tmp_path / city)
     before = {p.relative_to(tmp_path): sha256_file(p) for p in tmp_path.rglob("*") if p.is_file()}
-    export_city(CONFIG, tmp_path, generated_at=GEN)
+    export_city(context_config, tmp_path, generated_at=GEN)
     assert all(sha256_file(tmp_path / rel) == sha for rel, sha in before.items())
     entries = {c["city_id"]: c for c in read_json(tmp_path / "index.json")["cities"]}
     existing = {c["city_id"]: c for c in read_json(DATA / "index.json")["cities"]}
@@ -77,6 +98,7 @@ def test_existing_city_export_files_are_preserved(tmp_path):
 
 def test_missing_context_report_fails_explicitly(tmp_path):
     cfg = yaml.safe_load(CONFIG.read_text(encoding="utf-8"))
+    cfg["web"]["heat_context_only"] = True
     cfg["paths"]["reports_dir"] = str(tmp_path / "absent")
     local = tmp_path / "config.yaml"
     local.write_text(yaml.safe_dump(cfg), encoding="utf-8")
@@ -86,8 +108,11 @@ def test_missing_context_report_fails_explicitly(tmp_path):
 
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="node yok")
-def test_context_pages_show_all_three_sections_without_access_metrics():
-    run = subprocess.run(["node", str(ROOT / "tests/web_harness.js"), str(ROOT / "web"), CITY],
+def test_context_pages_show_all_three_sections_without_access_metrics(tmp_path, context_config):
+    web = tmp_path / "web"
+    export_city(context_config, web / "public/data", generated_at=GEN)
+    shutil.copyfile(ROOT / "web/app.js", web / "app.js")
+    run = subprocess.run(["node", str(ROOT / "tests/web_harness.js"), str(web), CITY],
                          capture_output=True, text=True, check=True, encoding="utf-8")
     pages = {row[1]: row for row in json.loads(run.stdout)}
     for page in ("genel", "sicak"):

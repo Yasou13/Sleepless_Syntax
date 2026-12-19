@@ -30,7 +30,7 @@ globalThis.__run = async (city) => {
       try {
         await renderPage(name, main);
         out.push([c, name, "ok", main.innerHTML.length, (main.innerHTML.match(/unknown/g)||[]).length,
-                  state.city.context_only ? main.innerHTML : null]);
+                  state.city.context_only || state.city.heat_context_file ? main.innerHTML : null]);
       }
       catch (e) { out.push([c, name, "ERROR " + e.stack]); }
     }
