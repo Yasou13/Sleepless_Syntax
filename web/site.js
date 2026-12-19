@@ -346,7 +346,7 @@ async function detectLiveEngine() {
   return engineState.live;
 }
 
-function paintTelemetry(data) {
+function paintTelemetry(data, { fromSnapshot = false } = {}) {
   engineState.telemetry = data;
   const bar = $("#telemetry-strip");
   if (!bar || !data || !data.cities?.length) return;
@@ -361,7 +361,8 @@ function paintTelemetry(data) {
     if (s && s.count_30d_m25 > 0) parts.push(`30g: ${num(s.count_30d_m25)} deprem (M${NUM1.format(s.max_mag_30d)})`);
     return `<span class="tel-chip" title="${esc(al.reason || "")}"><i class="tel-dot ${esc(al.level)}"></i><b>${esc(c.name)}</b><span>${esc(parts.join(" · ") || al.label)}</span></span>`;
   }).join("");
-  const modeTxt = data.mode === "live" ? "Canlı açık veri" : "Açık veri kaydı";
+  // B10: a stored snapshot is never presented as live, whatever its recorded mode.
+  const modeTxt = !fromSnapshot && data.mode === "live" ? "Canlı açık veri" : "Kayıtlı açık veri (canlı değil)";
   const ts = data.fetched_at ? new Date(data.fetched_at).toLocaleString("tr-TR", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
   bar.innerHTML = `<span class="tel-label">Açık Veri İzleme</span><div class="tel-chips">${chips}</div><span class="tel-meta">${esc(modeTxt)}${ts ? " · " + esc(ts) : ""} · Open-Meteo &amp; USGS</span>`;
 }
@@ -369,7 +370,7 @@ function paintTelemetry(data) {
 async function loadTelemetry() {
   // Paint instant snapshot first so header is never empty on load
   const snap = await getJSON("live_telemetry_snapshot.json").catch(() => null);
-  if (snap) paintTelemetry(snap);
+  if (snap) paintTelemetry(snap, { fromSnapshot: true });
   if (engineState.live) {
     try {
       const res = await fetch("/api/live/telemetry");
@@ -447,64 +448,63 @@ async function animateHero(base, atlasBounds) {
   }
 }
 
-// ---------- Operational ROI & Dispatch Export Helpers ----------
-const CITY_CURRENCY = cityId => /(istanbul|manisa|kahramanmaras)/i.test(cityId || "") ? { code: "TRY", sym: "₺", crewRate: 6800, inspectRate: 3500, unitCost: 42000, mob: 8500 } : { code: "EUR", sym: "€", crewRate: 185, inspectRate: 95, unitCost: 1200, mob: 240 };
+// B04: a skipped exhaustive search is "Çalıştırılmadı", a timed-out run is "Eksik";
+// only a measured zero is shown as +0.
+function methodGainText(c) {
+  if (c.status === "skipped") return "Çalıştırılmadı";
+  if (c.status === "timeout") return "Eksik";
+  const v = c.gain_accessible_pop_est ?? c.mean_gain_accessible_pop_est;
+  return v === null || v === undefined ? "Bilinmiyor" : "+" + num(v);
+}
+function methodRowsHtml(comps, names) {
+  const measured = c => c.status !== "skipped" && c.status !== "timeout" && Number.isFinite(Number(c.gain_accessible_pop_est ?? c.mean_gain_accessible_pop_est));
+  const best = Math.max(1, ...comps.filter(measured).map(c => Number(c.gain_accessible_pop_est ?? c.mean_gain_accessible_pop_est)));
+  return comps.map(c => {
+    const v = measured(c) ? Number(c.gain_accessible_pop_est ?? c.mean_gain_accessible_pop_est) : 0;
+    const extra = c.method === "random" && c.completed_runs ? ` <small class="muted">(${num(c.completed_runs)} deneme)</small>` : "";
+    const cls = [c.method === "greedy" ? "best" : "", measured(c) ? "" : "not-run"].filter(Boolean).join(" ");
+    return `<div class="method ${cls}"><span>${esc(names[c.method] || c.method)}${extra}</span><div class="track"><div class="fill" style="width:${(100 * v / best).toFixed(1)}%"></div></div><b>${esc(methodGainText(c))}</b></div>`;
+  }).join("");
+}
 
-function computeClientEconomics({ cityId, gainPop, lossPop, spentUnits, comparisons, crew, customRate }) {
-  const cur = CITY_CURRENCY(cityId);
-  const crewRate = customRate && customRate > 0 ? Number(customRate) : cur.crewRate;
-  const inspectRate = Math.round(crewRate * 0.52);
-  const unitCost = customRate && customRate > 0 ? Number(customRate) * 6 : cur.unitCost;
-  let dispatchCost = 0;
-  let effectiveGain = Math.max(0, Number(gainPop) || 0);
-  if (crew && crew.assignments?.length) {
-    let rh = 0, ih = 0;
-    for (const a of crew.assignments) {
-      const dur = Math.max(0, (a.finish_h || 0) - (a.start_h || 0));
-      if (/kontrol|doğrulama/i.test(a.crew_role || "")) ih += dur; else rh += dur;
-    }
-    dispatchCost = rh * crewRate + ih * inspectRate + crew.assignments.length * cur.mob;
-    effectiveGain = Math.max(effectiveGain, Number(crew.reconnected_population_est) || 0);
-  } else {
-    dispatchCost = Math.max(0, Number(spentUnits) || 0) * unitCost;
+// ---------- Planning-unit impact card & dispatch export helpers ----------
+// No verified municipal tariff exists, so this card never shows money amounts or
+// "equivalent savings": only planning units, crew-hours and people (plan B03).
+function computeClientEconomics({ gainPop, lossPop, spentUnits, comparisons, crew }) {
+  const effectiveGain = Math.max(0, Number(gainPop) || 0, Number(crew?.reconnected_population_est) || 0);
+  let repairH = 0, inspectH = 0;
+  for (const a of crew?.assignments || []) {
+    const dur = Math.max(0, (a.finish_h || 0) - (a.start_h || 0));
+    if (/kontrol|doğrulama/i.test(a.crew_role || "")) inspectH += dur; else repairH += dur;
   }
-  const per1000 = effectiveGain > 0 ? dispatchCost / (effectiveGain / 1000) : null;
-  const recPct = lossPop > 0 ? Math.min(100, 100 * effectiveGain / lossPop) : 0;
-  let randGain = null, cheapGain = null;
+  const spent = Math.max(0, Number(spentUnits) || 0);
+  const perUnit = !crew && spent > 0 ? effectiveGain / spent : null;
+  const recPct = lossPop > 0 ? Math.min(100, 100 * effectiveGain / lossPop) : null;
+  let randGain = null;
   if (Array.isArray(comparisons)) {
-    const r = comparisons.find(c => c.method === "random");
-    const ch = comparisons.find(c => c.method === "cheapest");
-    if (r) randGain = Number(r.gain_accessible_pop_est ?? r.mean_gain_accessible_pop_est ?? 0);
-    if (ch) cheapGain = Number(ch.gain_accessible_pop_est ?? 0);
-  } else if (comparisons && typeof comparisons === "object") {
-    if (comparisons.random) randGain = Number(comparisons.random.gain_accessible_pop_est ?? comparisons.random.mean_gain_accessible_pop_est ?? 0);
-    if (comparisons.cheapest) cheapGain = Number(comparisons.cheapest.gain_accessible_pop_est ?? 0);
+    const r = comparisons.find(c => c.method === "random" && c.status !== "skipped" && c.status !== "timeout");
+    if (r) randGain = Number(r.gain_accessible_pop_est ?? r.mean_gain_accessible_pop_est);
+  } else if (comparisons?.random) {
+    randGain = Number(comparisons.random.gain_accessible_pop_est ?? comparisons.random.mean_gain_accessible_pop_est);
   }
-  const vsRand = !crew && gainPop > 0 && randGain > 0 ? gainPop / randGain : null;
-  const savingPct = vsRand && vsRand > 1 ? (1 - 1 / vsRand) * 100 : (!crew && gainPop > 0 && randGain === 0 ? 95 : null);
-  return { cur, crewRate, dispatchCost, effectiveGain, per1000, recPct, vsRand, savingPct, personMin: Number(crew?.reduced_travel_time_person_minutes_est || 0) };
+  const vsRandDiff = !crew && Number.isFinite(randGain) ? Math.max(0, Number(gainPop) || 0) - randGain : null;
+  return { effectiveGain, repairH, inspectH, spent, perUnit, recPct, vsRandDiff, personMin: Number(crew?.reduced_travel_time_person_minutes_est || 0) };
 }
 
 function renderRoiCard(target, opts) {
   if (!target) return;
   const ec = computeClientEconomics(opts);
   target.hidden = false;
-  const rateLabel = opts.crew ? `Ekip-saat (${ec.cur.sym})` : `Birim tarife (${ec.cur.sym})`;
-  const rateVal = opts.crew ? ec.crewRate : (opts.customRate || ec.cur.crewRate);
+  const cells = opts.crew
+    ? [[`${NUM1.format(ec.repairH)} sa`, "Onarım ekip-saati (varsayım)"], [`${NUM1.format(ec.inspectH)} sa`, "Kontrol ekip-saati (varsayım)"],
+       [num(ec.effectiveGain), "Vardiya sonunda yeniden erişen tahmini kişi"], [ec.personMin > 0 ? num(ec.personMin) + " kişi-dk" : "—", "Yol süresi azalması (model)"]]
+    : [[NUM1.format(ec.spent), "Harcanan planlama birimi"], [ec.perUnit != null ? num(ec.perUnit) : "—", "Birim başına ek erişim (kişi)"],
+       [ec.vsRandDiff != null ? (ec.vsRandDiff >= 0 ? "+" : "") + num(ec.vsRandDiff) : "—", "Aynı bütçede rastgele seçime göre fark (kişi)"],
+       [ec.recPct != null ? "%" + NUM1.format(ec.recPct) : "—", "Senaryo kaybının geri kazanılan payı"]];
   target.innerHTML = `
-    <div class="roi-head">
-      <div><p class="eyebrow" style="margin:0">Operasyonel Maliyet ve Verimlilik Analizi</p><h4>Planlama bütçesi etkisi · ${esc(ec.cur.code)}</h4></div>
-      <label class="roi-rate-input"><span>${esc(rateLabel)}:</span><input type="number" min="10" step="50" value="${Math.round(rateVal)}" class="roi-rate-field" aria-label="Birim maliyet tarifesi"></label>
-    </div>
-    <div class="roi-grid">
-      <div><b>${ec.cur.sym}${num(ec.dispatchCost)}</b><span>Tahmini operasyon maliyeti</span></div>
-      <div><b>${ec.per1000 != null ? ec.cur.sym + num(ec.per1000) : "—"}</b><span>1.000 yeniden erişen kişi başı maliyet</span></div>
-      <div><b class="gain">${ec.vsRand ? NUM1.format(ec.vsRand) + "×" : (ec.personMin > 0 ? num(ec.personMin) + " k-dk" : "%" + NUM1.format(ec.recPct))}</b><span>${ec.vsRand ? "Rastgele sıraya göre verimlilik katı" : (ec.personMin > 0 ? "Yol süresi tasarrufu (kişi-dk)" : "Kayıp geri kazanım oranı")}</span></div>
-      <div><b class="gain">${ec.savingPct != null ? "%" + NUM1.format(ec.savingPct) : (ec.recPct > 0 ? "%" + NUM1.format(ec.recPct) : "—")}</b><span>${ec.savingPct != null ? "Aynı etki için eşdeğer kaynak tasarrufu" : "Kayıp geri kazanım oranı"}</span></div>
-    </div>
-    <p class="muted small" style="margin:10px 0 0">Birim tarifeler düzenlenebilir belediye planlama varsayımıdır; kurumun kendi ekip-saat ve iş makinesi maliyetini girerek anında güncelleyebilirsiniz.</p>`;
-  const inp = target.querySelector(".roi-rate-field");
-  if (inp) inp.onchange = () => renderRoiCard(target, { ...opts, customRate: Number(inp.value) });
+    <div class="roi-head"><div><p class="eyebrow" style="margin:0">Planlama birimiyle etki</p><h4>Para tutarı ve tasarruf gösterilmez</h4></div></div>
+    <div class="roi-grid">${cells.map(([v, t]) => `<div><b>${esc(v)}</b><span>${esc(t)}</span></div>`).join("")}</div>
+    <p class="muted small" style="margin:10px 0 0">Doğrulanmış belediye tarifesi olmadığı için sonuç planlama birimi, ekip-saat ve kişi olarak verilir. Planlama birimi para değildir; kurum kendi birim maliyetini ayrıca uygulamalıdır.</p>`;
 }
 
 async function downloadDispatch({ format, cityId, hazard, scenarioId, assignments = [], steps = [], hazardGeoJson = null }) {
@@ -536,7 +536,7 @@ async function downloadDispatch({ format, cityId, hazard, scenarioId, assignment
         ...assignments.map((a, i) => [i + 1, `Ekip ${a.crew}`, a.crew_role || "onarım", a.task_id, `"${String(a.label || a.task_id).replace(/"/g, '""')}"`, (a.start_h || 0).toFixed(2), (a.finish_h || 0).toFixed(2), Math.max(0, (a.finish_h || 0) - (a.start_h || 0)).toFixed(2), cityId, scenarioId])]
       : [["Sira", "Mudahale_ID", "Yol_Varlik_Adi", "Maliyet_Birimi", "Ek_Erisim_Kisi", "Sehir", "Senaryo"],
         ...steps.map((s, i) => [i + 1, s.intervention_id, `"${String(s.label || s.intervention_id).replace(/"/g, '""')}"`, s.cost_units ?? "", Math.round(s.gain_pop_est || 0), cityId, scenarioId])];
-    content = "\ufeff" + rows.map(r => r.join(",")).join("\n");
+    content = "\ufeff# TATBIKAT TASLAGI - is emri degildir. Depodan is yerine intikal suresi modelde yok; is sureleri varsayimdir; sahaya gondermeden once yetkili saha dogrulamasi gerekir.\n" + rows.map(r => r.join(",")).join("\n");
   } else {
     mime = "application/geo+json;charset=utf-8";
     const feats = [];
@@ -549,7 +549,7 @@ async function downloadDispatch({ format, cityId, hazard, scenarioId, assignment
         feats.push({ type: "Feature", geometry: m.geometry, properties: { priority_rank: idx + 1, city_id: cityId, hazard, scenario_id: scenarioId, id, label: row.label || id, crew: row.crew ?? null, crew_role: row.crew_role ?? null, start_h: row.start_h ?? null, finish_h: row.finish_h ?? null, gain_pop_est: row.gain_pop_est ?? null } });
       }
     });
-    content = JSON.stringify({ type: "FeatureCollection", metadata: { generator: "Resilience Atlas", city_id: cityId, scenario_id: scenarioId }, features: feats }, null, 2);
+    content = JSON.stringify({ type: "FeatureCollection", metadata: { generator: "Resilience Atlas", status: "DRILL_DRAFT", warning: "TATBIKAT TASLAGI - is emri degildir. Depodan is yerine intikal suresi modelde yok; is sureleri varsayimdir; sahaya gondermeden once yetkili saha dogrulamasi gerekir.", city_id: cityId, scenario_id: scenarioId }, features: feats }, null, 2);
   }
   const blob = new Blob([content], { type: mime });
   const url = URL.createObjectURL(blob);
@@ -725,7 +725,7 @@ async function init() {
 window.ResilienceKit = {
   getJSON, makeMap, drawAtlasovaBase, drawRealBase, stepFeatures, featureById,
   stepName, variantName, pickPlan, num, NUM1, esc, tip, legend, tween, bboxOf,
-  panelUrl, engineState, renderCapeTownDrought, renderRoiCard, downloadDispatch,
+  panelUrl, engineState, renderCapeTownDrought, renderRoiCard, downloadDispatch, methodRowsHtml, methodGainText,
 };
 
 function setupMenu() {
@@ -922,12 +922,7 @@ function lab(base, bounds, city, facilities, cases, docs, hazards, grid) {
 
     const names = { greedy: "Önerilen plan", cheapest: "En ucuz önce", random: "Rastgele", exhaustive: "Tam arama" };
     const comps = (plan.comparisons || []).filter(c => names[c.method]);
-    const best = Math.max(1, ...comps.map(c => c.gain_accessible_pop_est || 0));
-    $("#lab-methods").innerHTML = comps.map(c => {
-      const v = c.gain_accessible_pop_est || 0;
-      const extra = c.method === "random" && c.completed_runs ? ` <small class="muted">(${num(c.completed_runs)} deneme)</small>` : "";
-      return `<div class="method ${c.method === "greedy" ? "best" : ""}"><span>${names[c.method]}${extra}</span><div class="track"><div class="fill" style="width:${(100 * v / best).toFixed(1)}%"></div></div><b>+${num(v)}</b></div>`;
-    }).join("");
+    $("#lab-methods").innerHTML = methodRowsHtml(comps, names);
 
     map.clear("flood", "hazard", "fixes", "sites", "focus");
     for (const f of hazard.features) if (f.properties.layer === "flood_extent") map.polygon(f.geometry, "m-flood", "flood");
@@ -1479,12 +1474,12 @@ async function realCities(base, mode = "real") {
         <span class="sim-out" aria-live="polite"></span>
       </div>
       <div class="roi-card" id="crew-roi-box" style="margin-top:16px"></div>
+      <p class="warn drill-warn"><strong>Tatbikat taslağı, iş emri değildir.</strong> Depodan iş yerine intikal süresi modelde yok; iş süreleri planlama varsayımıdır. Sahaya göndermeden önce yetkili saha doğrulaması gerekir.</p>
       <div class="dispatch-bar">
-        <span class="muted small">Sahaya hazır operasyon çıktıları (Kriz Masası · QGIS/ArcGIS · Saha Ekibi)</span>
+        <span class="muted small">Tatbikat taslağı çıktıları (iş emri değildir)</span>
         <div class="dispatch-btns">
-          <button type="button" class="btn-sm primary" data-exp="print">Vardiya Emri Yazdır / PDF</button>
-          <button type="button" class="btn-sm" data-exp="geojson">QGIS GeoJSON İndir</button>
-          <button type="button" class="btn-sm" data-exp="csv">Saha Ekibi CSV İndir</button>
+          <button type="button" class="btn-sm" data-exp="geojson">Taslak GeoJSON</button>
+          <button type="button" class="btn-sm" data-exp="csv">Taslak CSV</button>
         </div>
       </div>
       <p class="muted small" style="margin-top:10px">${crew.destroyed_held_closed_count ? `${num(crew.destroyed_held_closed_count)} yıkılmış kesim bu vardiyada kapalı tutulur. ` : ""}Ekiplerin depodan iş yerine yolculuğu hesaba katılmaz. Simülasyon haritada tamamlanan işleri yeşil, sürenleri mor gösterir.</p>`;

@@ -474,9 +474,9 @@ function planView(doc, plan, opts = {}) {
     card("Kullanılan bütçe", `${num1(plan.spent_units)} / ${num1(plan.budget_units)}`, "senaryo birimi"),
   ];
   const comp = plan.comparisons.map(c => [
-    esc(METHOD_TEXT[c.method] || c.method), esc(c.status === "skipped" ? "atlandı (aday sayısı > 12)" : c.status),
-    c.status === "skipped" ? "—" : c.gain_accessible_pop_est === null || c.gain_accessible_pop_est === undefined
-      ? "unknown" : num(c.gain_accessible_pop_est),
+    esc(METHOD_TEXT[c.method] || c.method), esc(c.status === "skipped" ? "Çalıştırılmadı (aday sayısı > 12)" : c.status === "timeout" ? "Eksik (süre doldu)" : "Tamamlandı"),
+    c.status === "skipped" ? "Çalıştırılmadı" : c.status === "timeout" ? "Eksik" : c.gain_accessible_pop_est === null || c.gain_accessible_pop_est === undefined
+      ? "Bilinmiyor" : num(c.gain_accessible_pop_est),
     c.min_gain_accessible_pop_est !== null && c.min_gain_accessible_pop_est !== undefined
       ? `${num(c.min_gain_accessible_pop_est)} – ${num(c.max_gain_accessible_pop_est)}` : "",
     c.spent_units === null || c.spent_units === undefined ? "" : num1(c.spent_units)]);

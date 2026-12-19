@@ -31,7 +31,7 @@ from resilience.hazards.earthquake import load_scenarios, simulate
 from resilience.live_telemetry import fetch_live_telemetry
 from resilience.optimize import plan
 from resilience.preparedness import build_preparedness_brief
-from resilience.sources.city import flood_scenario_paths, load_city, load_flood_scenario
+from resilience.sources.city import flood_scenario_paths, load_city, load_flood_scenario, resolve_city_dir
 from resilience.whatif import apply_flood_whatif_scenario
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -48,6 +48,22 @@ LIVE_CITY_CONFIGS: dict[str, Path] = {
 _CITY_CACHE: dict[str, Any] = {}
 _SCENARIO_CACHE: dict[tuple[str, str, str], dict[str, Any]] = {}
 _STARTED_AT = time.time()
+
+
+DRILL_DRAFT_NOTE = "TATBIKAT TASLAGI - is emri degildir. Depodan is yerine intikal suresi modelde yok; is sureleri varsayimdir; sahaya gondermeden once yetkili saha dogrulamasi gerekir."
+_PACKAGE_FILES = ("manifest.json", "core.geojson", "drive.graphml", "walk.graphml", "demand.geojson", "facilities.geojson")
+
+
+def city_package_ready(city_id: str) -> bool:
+    """True when the city's network package is installed (B10: no live ops without it)."""
+    cfg_path = LIVE_CITY_CONFIGS.get(city_id)
+    if cfg_path is None or not cfg_path.is_file():
+        return False
+    try:
+        root = resolve_city_dir(cfg_path)
+    except Exception:
+        return False
+    return all((Path(root) / name).exists() for name in _PACKAGE_FILES)
 
 
 def _get_city(city_id: str):
@@ -244,7 +260,8 @@ async def api_health(request: Request) -> JSONResponse:
         "engine": "resilience-atlas-live",
         "version": "2.0",
         "uptime_s": round(time.time() - _STARTED_AT, 1),
-        "live_cities": sorted(LIVE_CITY_CONFIGS.keys()),
+        "live_cities": sorted(c for c in LIVE_CITY_CONFIGS if city_package_ready(c)),
+        "missing_package_cities": sorted(c for c in LIVE_CITY_CONFIGS if not city_package_ready(c)),
         "loaded_cities": sorted(_CITY_CACHE.keys()),
         "capabilities": [
             "live_network_optimization",
@@ -320,7 +337,7 @@ async def api_city_interactive(request: Request) -> JSONResponse:
     return JSONResponse({
         "city_id": city_id,
         "name": city_meta.get("name"),
-        "live_capable": city_id in LIVE_CITY_CONFIGS,
+        "live_capable": city_package_ready(city_id),
         "default_hazard": hazard,
         "default_case": default_case,
         "currency": default_currency_for_city(city_id),
@@ -354,6 +371,9 @@ async def api_plan_live(request: Request) -> JSONResponse:
     if threshold_min < 3 or threshold_min > 90:
         return JSONResponse({"error": "Erişim eşiği 3 ile 90 dakika arasında olmalıdır"}, status_code=400)
 
+    if city_id in LIVE_CITY_CONFIGS and not city_package_ready(city_id):
+        return JSONResponse({"error": "Şehir paketi yok; hazır plan kullanılmalı.", "code": "package_missing",
+                             "city_id": city_id}, status_code=409)
     try:
         city = _get_city(city_id)
         base_sc = _load_base_scenario(city, city_id, hazard, scenario_id)
@@ -435,12 +455,15 @@ async def api_plan_live(request: Request) -> JSONResponse:
             "geometries": geoms[:12],
         })
 
+    # Existing protection is an input assumption (no spend); only post-event repairs
+    # chosen within the budget are spending. New investment is not modeled here.
+    spent_units = float(res.get("spent_units") or 0.0)
     econ = estimate_plan_economics(
         city_id=city_id,
-        gain_pop=max(gain_pop, mitigation_protected_pop + gain_pop),
-        loss_pop=unmitigated_loss_pop,
-        spent_units=float(res.get("spent_units") or 0.0) or float(len(protected_segments)),
-        step_count=len(steps_out) or len(protected_segments),
+        gain_pop=gain_pop,
+        loss_pop=loss_pop,
+        spent_units=spent_units,
+        step_count=len(steps_out),
         comparisons=res.get("comparisons"),
         currency=currency,
         repair_crew_hour_cost=float(repair_crew_hour_cost) if repair_crew_hour_cost else None,
@@ -467,6 +490,21 @@ async def api_plan_live(request: Request) -> JSONResponse:
         "loss_pop_est": round(loss_pop, 1),
         "gain_pop_est": round(gain_pop, 1),
         "steps": steps_out,
+        "existing_protection": {
+            "protected_segments": protected_segments,
+            "protected_pop_est": round(mitigation_protected_pop, 1),
+            "spent_units": 0.0,
+            "note": "Mevcut koruma varsayımı: bütçe dışı girdi, yeni yatırım değildir.",
+        },
+        "new_investment": {
+            "spent_units": 0.0,
+            "effect_pop_est": 0.0,
+            "note": "Bu sürümde yeni yatırım ayrıca modellenmez.",
+        },
+        "post_event_repair": {
+            "spent_units": round(spent_units, 2),
+            "gain_pop_est": round(gain_pop, 1),
+        },
         "comparisons": res.get("comparisons") or {},
         "economics": econ,
         "assumptions": sc.get("assumptions") or [],
@@ -500,6 +538,9 @@ async def api_crew_live(request: Request) -> JSONResponse:
     if shift_hours < 2 or shift_hours > 24:
         return JSONResponse({"error": "Vardiya süresi 2 ile 24 saat arasında olmalıdır"}, status_code=400)
 
+    if city_id in LIVE_CITY_CONFIGS and not city_package_ready(city_id):
+        return JSONResponse({"error": "Şehir paketi yok; hazır vardiya planı kullanılmalı.", "code": "package_missing",
+                             "city_id": city_id}, status_code=409)
     try:
         city = _get_city(city_id)
         base_sc = _load_base_scenario(city, city_id, hazard, scenario_id)
@@ -631,6 +672,7 @@ async def api_dispatch_export(request: Request) -> Response:
         buf = io.StringIO()
         buf.write("\ufeff")  # UTF-8 BOM for Excel Turkish compatibility
         writer = csv.writer(buf)
+        writer.writerow([f"# {DRILL_DRAFT_NOTE}"])  # B11: never looks like a work order
         if assignments:
             writer.writerow([
                 "Sira", "Ekip", "Gorev_Rolu", "Is_ID", "Yol_Varlik_Adi",
@@ -707,6 +749,8 @@ async def api_dispatch_export(request: Request) -> Response:
             "type": "FeatureCollection",
             "metadata": {
                 "generator": "Resilience Atlas Live Dispatch Export",
+                "status": "DRILL_DRAFT",
+                "warning": DRILL_DRAFT_NOTE,
                 "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
                 "city_id": city_id,
                 "hazard": hazard,
