@@ -1,8 +1,8 @@
 {
   "schema_version": "2",
   "city_id": "valencia_south",
-  "name": "valencia_south",
-  "generated_at": "2026-12-19T07:12:00+00:00",
+  "name": "València güneyi (Paiporta · Benetússer)",
+  "generated_at": "2026-12-19T07:46:54+00:00",
   "kind": "SCENARIO",
   "modules": {
     "city": {
@@ -18,7 +18,7 @@
         "drive_nodes": 19059,
         "walk_nodes": 78923,
         "demand_cells": 31121,
-        "facilities": 215
+        "facilities": 284
       }
     },
     "flood": {

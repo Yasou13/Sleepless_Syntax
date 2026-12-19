@@ -10,6 +10,7 @@ import json
 import math
 from collections import defaultdict
 from pathlib import Path
+from pathlib import PurePosixPath
 from typing import Any
 
 from jsonschema import Draft202012Validator
@@ -395,6 +396,34 @@ def update_index(out: Path, generated_at: str) -> dict[str, Any]:
 
 def export_city(config_path: str | Path, out: str | Path, *, generated_at: str,
                 scenarios_root: str | Path | None = None) -> dict[str, Any]:
-    result = Exporter(config_path, out, generated_at=generated_at, scenarios_root=scenarios_root).run()
-    update_index(Path(out), generated_at)
+    out_path = Path(out)
+    city_id = str(load_config(config_path)["city_id"])
+    city_dir = out_path / city_id
+    previous_files: list[str] = []
+    previous_manifest = city_dir / "city.json"
+    if previous_manifest.exists():
+        try:
+            previous_files = list(read_json(previous_manifest).get("files", []))
+        except (OSError, ValueError, TypeError):
+            # A corrupt/older manifest is not permission to remove unknown files.
+            previous_files = []
+
+    result = Exporter(config_path, out_path, generated_at=generated_at, scenarios_root=scenarios_root).run()
+    update_index(out_path, generated_at)
+
+    current_files = set(result["files"])
+    removed = 0
+    city_root = city_dir.resolve()
+    for rel in sorted(set(previous_files) - current_files):
+        relative = PurePosixPath(str(rel))
+        if relative.is_absolute() or not relative.parts or any(part in {".", ".."} for part in relative.parts):
+            continue
+        stale_path = city_dir.joinpath(*relative.parts)
+        if stale_path.is_symlink():
+            stale_path.unlink()
+            removed += 1
+        elif stale_path.is_file() and stale_path.resolve().is_relative_to(city_root):
+            stale_path.unlink()
+            removed += 1
+    result["removed_stale_files"] = removed
     return result

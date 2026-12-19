@@ -11,6 +11,10 @@ Gerçek veri indirildi ve València paketi üretildi: `data/processed/valencia_s
 `python scripts/fetch_data.py` + `python scripts/build_city.py` ile yeniden üretilir). `load_city` ile
 yükleniyor ve `validate_city` geçiyor; üç sel senaryosu `validate_flood` geçiyor.
 
+İndirilen ham dosyalar 2026-12-19'da bu Windows çalışma alanında yeniden kullanılarak güncel `main` koduyla
+tekrar işlendi. Aşağıdaki QC sayıları ve süreler bu son `reports/member1/qc_report.json` kaydındandır;
+kaynak edinim günlükleri ilk Linux indirme koşusunu korur.
+
 İlk denemeler bulut ortamında ağ politikası nedeniyle başarısız oldu (`fetch_log.json`'daki eski
 `failed` kayıtları); bu kayıtlar silinmedi.
 
@@ -51,12 +55,11 @@ Tam sha256 değerleri `fetch_log.json` ve `data_manifest.json` içindedir.
 | Core nüfus (MODEL_ESTIMATE, 2025) | 712 273 kişi |
 | drive: snapped / too_far / unmapped | 711 425.9 / 847.1 / 0 |
 | walk: snapped / too_far / unmapped | 712 245.4 / 27.6 / 0 |
-| Drive graf | 19 058 düğüm, 36 360 edge, 29 099 fiziksel segment, 18 zayıf bileşen (en büyüğü 19 011), 3 396 km |
-| Walk graf | 78 922 düğüm, 240 914 edge, 120 457 fiziksel segment, 249 zayıf bileşen (en büyüğü 78 079), 10 686 km |
+| Drive graf | 19 059 düğüm, 36 360 edge, 29 099 fiziksel segment, 18 zayıf bileşen (en büyüğü 19 012), 3 396 km |
+| Walk graf | 78 923 düğüm, 240 916 edge, 120 458 fiziksel segment, 249 zayıf bileşen (en büyüğü 78 080), 10 686 km |
 | Hastane | 32 |
 | Serinleme adayı (hypothetical) | 183 |
-| Build süresi / en yüksek RSS | ~56 s / ~2.4 GB |
-| `load_city` + `validate_city` süresi | ~14 s |
+| Build süresi / en yüksek RSS | 86.2 s / 2.08 GB |
 
 ## Sel senaryoları (AOI03, drive ağı)
 
@@ -70,9 +73,9 @@ Eşikler ve maliyet formülü `assumptions.md` içinde; bunlar varsayımdır, g�
 
 ## Testler
 
-`pytest -q` → **69 passed**, offline (eski 20 + 49 yeni). AOI03'e geçiş sonrası
-`tests/test_city_build.py` sel kaynağı kimliğini sabit yazmak yerine config'ten okuyacak şekilde
-güncellendi.
+`pytest -q` → **353 passed**, offline (2026-12-19 main entegrasyonu sonrası tam proje paketi). Yeni export
+regresyon testi, bir modül sonraki koşuda `MISSING` olduğunda eski üretilmiş JSON dosyalarının temizlendiğini
+doğrular.
 
 ## Kabul kriterleri
 

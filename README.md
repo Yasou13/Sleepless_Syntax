@@ -14,11 +14,13 @@ Afet/iklim senaryolarında temel hizmet erişimini analiz eden ve sabit bütçey
 | Veri girişi, gerçek veri koşusu, TimesFM | `docs/VERI_GIRISI.md`, `docs/GERCEK_VERI_KOSUSU.md`, `docs/TIMESFM.md` | — |
 | Son rapor ve kabul tablosu | `reports/FINAL_REPORT.md` | — |
 
-`web/public/data/` includes the SYNTHETIC demos (`synthetic_grid`, `tiny_city`) and the locally generated
-`valencia_south` export. Valencia combines 2025 WorldPop population estimates, an OSM snapshot and a
-2024 CEMS flood input as a retrospective scenario; it does not measure access during the event. Raw
-raster and graph files are not included. Sources and reproduction steps: `reports/FINAL_REPORT.md`
-and `docs/GERCEK_VERI_KOSUSU.md`.
+`web/public/data/` içindeki hazır export'lar:
+- **SYNTHETIC** demolar (`synthetic_grid`, `tiny_city`): site bunları mor "sentetik gösterim" bandıyla gösterir.
+- **`valencia_south`**: bu repoda yerelde üretilmiş gerçek veri export'u. 2025 WorldPop nüfus tahmini, OSM anlık
+  görüntüsü ve 2024 CEMS sel ürünüyle kurulmuş **retrospektif senaryodur**; olay anındaki gerçek erişim kaybının
+  ölçümü değildir. Ham raster ve graf dosyaları repoda yoktur. Sayılar ve süreler:
+  [`reports/VALENCIA_GERCEK_KOSU.md`](reports/VALENCIA_GERCEK_KOSU.md); yeniden üretmek için
+  `docs/GERCEK_VERI_KOSUSU.md`.
 
 ## Hızlı başlangıç (tüm proje)
 
@@ -95,6 +97,35 @@ layers = map_layers(city, sc)                        # dict[str, GeoJSON Feature
 - Testler (offline): `pytest -q tests/test_city*.py tests/test_flood*.py tests/test_contract.py`. Ağ testleri `@pytest.mark.network` ile işaretlenir, `--run-network` ile çalışır.
 - Varsayımlar ve kanıt: `reports/member1/assumptions.md`, `reports/member1/evidence.md`.
 - Atıf: yol ağı ve tesisler © OpenStreetMap contributors (ODbL); nüfus WorldPop (CC BY 4.0); sel kapsamı © European Union, Copernicus Emergency Management Service.
+
+### Manisa merkez (ikinci şehir)
+
+`configs/manisa_center.yaml` aynı şehir paketi kodunu kullanır (WGS84 core AOI, 3 km buffer, UTM 35N, 30 dk hizmet eşiği). Gerçek veri koşusu:
+
+```bash
+python scripts/fetch_data.py --city configs/manisa_center.yaml --only population
+python scripts/fetch_data.py --city configs/manisa_center.yaml --only osm
+python scripts/build_city.py --city configs/manisa_center.yaml --no-flood
+```
+
+- Nüfus 2025 WorldPop Türkiye (MODEL_ESTIMATE, [kaynak kataloğu](https://hub.worldpop.org/geodata/summary?id=75775)); yol ağı ve tesisler indirme anındaki OSM (OBSERVED). Veri dosyaları bu görevde indirilmedi; gerçek Manisa paketi **NOT MET**. Sel kaynağı bulunmadığından sel modülü **MISSING**.
+- Ağsız demo, dondurulmuş SYNTHETIC `tiny_city` verisini ve aynı v2 rapor sözleşmesini kullanır.
+
+```bash
+python -m resilience.cli run --city configs/manisa_center.yaml --fixture --budget 1 --output reports/manisa_center/fixture_demo.json
+```
+
+### Manisa deprem kataloğu
+
+Geçmiş deprem kataloğunu [AFAD](https://deprem.afad.gov.tr/event-catalog) veya [USGS ComCat](https://earthquake.usgs.gov/earthquakes/search/) üzerinden CSV olarak dışa aktarın ve `data/raw/manisa_center/earthquake_catalog.csv` konumuna koyun. Dönem, coğrafi kapsam ve varsa kaynak sorgu URL'si/sürümü yerel config'te belgelenebilir. UTF-8 CSV'de AFAD için `Date,Latitude,Longitude,Depth,Magnitude`; USGS için `time,latitude,longitude,depth,mag` alanları gerekli. Varsa olay kimliği ve büyüklük türü de korunur.
+
+```bash
+python -m resilience.sources.earthquake_catalog --city configs/manisa_center.yaml --out reports/manisa_center/earthquake_catalog.geojson
+```
+
+- Komut yerel dosyayı okur. Şehrin diğer ham verileri olmadan da çalışır. `build_city.py` ayrıca şehir paketi üretilirken `hazards/earthquake/catalog.geojson` katmanını, kaynak manifestini ve QC durumunu yazar.
+- Katalogdan core + 3 km buffer içindeki episantr noktaları, olay sayıları, maksimum büyüklük ve config'teki `M >= 4.0` sayımı elde edilir. Eksik, boş veya geçersiz dosya **MISSING / NOT MET** ve bilinmeyen metrikler (`summary: null`) ile işaretlenir.
+- Geçmiş katalog, `OBSERVED` referans katmanıdır. Deprem tahmini veya yol hasarı senaryosu üretilmez. Ayrıntılar [deprem kataloğu varsayımlarında](reports/manisa_center/assumptions.md).
 
 ## Heat scenario and dashboard (member 2)
 

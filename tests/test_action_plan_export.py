@@ -97,3 +97,31 @@ def test_export_is_deterministic(outputs, tmp_path):
     for path in (tmp_path / "synthetic_grid").rglob("*"):
         if path.is_file():
             assert path.read_bytes() == (a / path.relative_to(tmp_path / "synthetic_grid")).read_bytes(), path
+
+
+def test_export_removes_scenario_files_no_longer_generated(tmp_path):
+    scenarios = tmp_path / "scenarios"
+    web = tmp_path / "web"
+    config = ROOT / "configs" / "grid_city.yaml"
+    run_scenarios(config, scenarios, use_timesfm=False, log=lambda *_: None)
+    export_city(config, web, generated_at=GEN, scenarios_root=scenarios)
+
+    city_dir = web / "synthetic_grid"
+    old_drought_files = [
+        city_dir / "scenarios" / "drought" / "drought_water" / "forecast.json",
+        city_dir / "scenarios" / "drought" / "drought_water" / "backtest.json",
+        city_dir / "scenarios" / "drought" / "drought_water" / "plans.json",
+    ]
+    assert all(path.exists() for path in old_drought_files)
+
+    status_path = scenarios / "synthetic_grid" / "drought" / "drought_water" / "status.json"
+    status = json.loads(status_path.read_text(encoding="utf-8"))
+    status["readiness"] = "MISSING"
+    status["reason"] = "fixture missing"
+    status_path.write_text(json.dumps(status), encoding="utf-8")
+
+    result = export_city(config, web, generated_at=GEN, scenarios_root=scenarios)
+    city = json.loads((city_dir / "city.json").read_text(encoding="utf-8"))
+    assert result["removed_stale_files"] == 3
+    assert not any(path.exists() for path in old_drought_files)
+    assert not any(path.startswith("scenarios/drought/") for path in city["files"])

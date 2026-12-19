@@ -36,7 +36,9 @@ def main(argv=None) -> int:
     args = parser.parse_args(argv)
     result = export_city(args.city, args.out, generated_at=args.generated_at or default_generated_at(),
                          scenarios_root=args.scenarios)
-    print(f"[export] {result['city_id']}: {len(result['files'])} dosya -> {args.out / result['city_id']}")
+    removed = result.get("removed_stale_files", 0)
+    suffix = f", {removed} eski dosya temizlendi" if removed else ""
+    print(f"[export] {result['city_id']}: {len(result['files'])} dosya{suffix} -> {args.out / result['city_id']}")
     return 0
 
 

@@ -206,21 +206,26 @@ Bizim temin etmemiz gereken veriler (`docs/VERI_GIRISI.md`):
   varsayımıdır; gerçek ShakeMap veya derinlik rasteriyle henüz koşulmadı.
 - **Isı adası skoru**: gerçek LST/NDVI dosyası yoksa ısı modülü DEGRADED (üniform ağırlık), ağaçlandırma MISSING.
 
-## 9. Local run after PR #10 (2026-12-19)
+## 9. Latest local Valencia run after main sync (2026-12-19)
 
-The updated main branch was merged into `feature/climate-dashboard`; Valencia was rerun using the new readiness, optimizer, capacity reporting and export code. Raw and processed inputs remain ignored. The compact attributed output is in `web/public/data/valencia_south/`.
+The current feature branch was synchronized with `origin/main` through PR #14. Valencia was rebuilt from the existing downloaded raw inputs, then readiness, scenarios and web export were regenerated. Raw and processed inputs remain ignored. The compact attributed output is in `web/public/data/valencia_south/`.
 
-Commands:
+Commands (PowerShell):
 
 ```powershell
+$env:PYTHONPATH = (Get-Location).Path
+$env:PYTHONUTF8 = '1'
+.venv\Scripts\python.exe scripts/build_city.py --city configs/valencia_south.yaml
 .venv\Scripts\python.exe scripts/city_readiness.py --city configs/valencia_south.yaml
 .venv\Scripts\python.exe scripts/run_scenarios.py --city configs/valencia_south.yaml --no-timesfm
-.venv\Scripts\python.exe scripts/export_web.py --city configs/valencia_south.yaml --out web/public/data
+.venv\Scripts\python.exe scripts/export_web.py --city configs/valencia_south.yaml --out web/public/data --scenarios reports/scenarios
 ```
 
-- Readiness: city/flood `READY`; heat `DEGRADED` (no cell-level LST/NDVI priority grid, so uniform weights); greening/earthquake/drought `MISSING`. The ERA5 rainfall request was blocked with Windows `WinError 10013`; TimesFM was disabled.
-- Runtime: flood 33.62 s, heat 30.53 s, drought readiness 0.11 s.
-- Flood: EMSR773 AOI03 GRA v2 medium, budget 5, 30-minute threshold. Estimated accessible population: 704,492 before -> 622,299 disrupted -> 659,847 after planning; estimated gain over disrupted is 37,547 people. The result includes unknown-capacity warnings and is a retrospective scenario, not actual event access measurement.
-- Heat: Open-Meteo Historical Forecast archive 2025-07-01 to 07, budget 5, 10-minute walk threshold. Uniform priority weighting is marked DEGRADED. Existing-center baseline is 0 because the official facility's operating status is unknown and excluded. Five hypothetical OSM candidates yield 140,939 estimated accessible people. Capacity is unknown; weighted values equal population coverage under uniform weighting.
-- Export: 11 Valencia files, 3,105,050 bytes total, largest 1,703,001 bytes; schema validation completed. Exported static data excludes raw raster and graph files.
-- Verification: full suite **295 passed** (`PYTHONUTF8=1`, repository root in `PYTHONPATH`, `.pytest-tmp` basetemp). The earlier 294-test count in the main-branch report predates the added tests.
+- QC: `build_status=ok`; core population 712,273.0 (WorldPop MODEL_ESTIMATE); drive 19,059 nodes / 36,360 edges; walk 78,923 nodes / 240,916 edges; 32 hospitals and 183 cooling candidates. Drive `too_far` population is 847.1 and remains unmapped for access reporting.
+- Readiness: city/flood `READY`; heat `DEGRADED` (no cell-level heat priority grid, so weights are uniform); earthquake/greening `MISSING`. The Open-Meteo ERA5 rainfall request was blocked with Windows `WinError 10013`, so drought is `MISSING` in this run. TimesFM was disabled.
+- Runtime: rebuild 86.2 s; flood 35.76 s; heat 25.24 s; drought attempt 0.03 s; export 11 files.
+- Flood: EMSR773 AOI03 GRA v2 medium, budget 5, 30-minute threshold. Estimated accessible population: **704,492 before → 622,299 disrupted → 659,847 after planning**; the plan adds **37,547 estimated accessible people** over the disrupted scenario and spends 4 of 5 budget units. Greedy gains 37,547; random (10 seeds) averages 6,643 (range 0–16,623); cheapest gains 0. The shared shortlist contains 32 of 1,149 candidates; exhaustive search was skipped. Hospitals have unknown capacity and availability is assumed. This is a retrospective scenario, not a measurement of actual access during the 2024 event.
+- Roadmap: Avinguda del País Valencià (+16,342), Avinguda del Doctor Gómez Ferrer (+20,894; cumulative 37,236), then a road segment group (+311; cumulative 37,547).
+- Heat: the 2025-07-01 to 07 Historical Forecast archive was used. Uniform priority weighting remains `DEGRADED`; existing-center baseline is 0 while official operating status is unknown. Five hypothetical OSM candidates produce 140,939 estimated accessible population at the 10-minute walking threshold; capacities are unknown.
+- Export: 11 Valencia files, 3,135,475 bytes total, largest 1,703,172 bytes; schema validation completed. Readiness modules in the report and web export match. Stale drought JSON files from an earlier successful run were removed; the exporter now prunes files listed in the previous generated manifest when a later run no longer emits them. Raw raster and graph files are not exported.
+- Verification: full suite **353 passed** (`PYTHONUTF8=1`, repository root in `PYTHONPATH`, `.pytest-tmp` basetemp). Regression test covers stale scenario export cleanup.
