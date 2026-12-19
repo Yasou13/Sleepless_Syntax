@@ -56,4 +56,7 @@ def load_dashboard_city(config_path: Path, official_data: dict[str, Any] | None)
         config.get("snap_max_m", {"drive": 500, "walk": 300}),
         config.get("metric_crs", "EPSG:25830"),
     )
+    # Keep the enriched list in memory so access/optimizer sees registered centers
+    # alongside OSM facilities without modifying the city bundle files.
+    city.facilities = combined
     return city, combined, {"snap": snap, "official_count": len(official), "dedup_radius_m": radius_m}

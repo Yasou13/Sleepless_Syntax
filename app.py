@@ -101,6 +101,14 @@ def cached_flood_plan(mode: str, scenario_path: str, budget_units: int, threshol
     return plan(city, scenario, budget_units, threshold_min * 60, method="greedy", seed=seed)
 
 
+@_cache_resource
+def cached_heat_plan(mode: str, scenario_json: str, budget_units: int, threshold_min: int, seed: int) -> dict:
+    """Run the real cooling-center maximum-coverage plan for the selected forecast day."""
+    city = cached_fixture_city() if mode == "fixture" else cached_dashboard_city()[0]
+    scenario = json.loads(scenario_json)
+    return plan(city, scenario, budget_units, threshold_min * 60, method="greedy", seed=seed)
+
+
 def main() -> None:
     try:
         import streamlit as st
@@ -196,8 +204,18 @@ def main() -> None:
                           for f in facilities if f.type in {"cooling_existing", "cooling_candidate"}],
                          use_container_width=True, hide_index=True)
         st.caption("Ağırlık gerçek kişi sayısı, sağlık riski veya tahmin doğruluğu değildir. Şehir çapında tek hava girdisi tüm hücrelere eşit uygulanır.")
-        render_access_comparison(st, "Sıcaklık · P1", controls.drive_threshold_min,
-                                 controls.walk_threshold_min, controls.budget_units)
+        if scenario is not None:
+            try:
+                with st.spinner("Yaya erişimi ve serinleme merkezi planı hesaplanıyor…"):
+                    heat_result = cached_heat_plan(
+                        mode, json.dumps(scenario, sort_keys=True), controls.budget_units,
+                        controls.walk_threshold_min, controls.seed)
+            except Exception as error:
+                st.error(f"Isı erişim planı hesaplanamadı: {error}")
+                render_access_comparison(st, "Sıcaklık · P1", controls.drive_threshold_min,
+                                         controls.walk_threshold_min, controls.budget_units)
+            else:
+                render_results(heat_result, st)
 
     with flood_tab:
         options = flood_scenario_options(mode)
