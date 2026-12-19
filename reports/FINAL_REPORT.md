@@ -1,7 +1,8 @@
 # Resilience Atlas — final raporu (bulut ajanı)
 
 - Dal: `feature/final-app` (başlangıç: `docs/mvp-plan` @ `0649822`). Push yalnız bu dala; PR, merge, deploy yok.
-- Son kod/doküman commit'i: **`7db4c8e`** (bu rapor onun üstünde ayrı bir commit'tir).
+- İlk tur son kod commit'i `7db4c8e`; düzeltme turu (P0–P3) son kod commit'i **`6decdf0`** (bu rapor onun
+  üstünde ayrı bir commit'tir).
 - Tarih: 19 Aralık 2026. Teslim: 20 Aralık 12:00, kod dondurma 09:00 (Europe/Istanbul).
 
 > Bu ortamda gerçek veri yoktu. Aşağıdaki tüm örnek sayılar **SYNTHETIC** grid şehirden gelir ve gerçek
@@ -20,24 +21,49 @@
 | 7+ | Panelde kuraklık/su ve deprem sekmeleri (fixture kipinde SYNTHETIC grid şehir) | `1663ec2` |
 | 8 | `scripts/new_city.py`, `data/inputs/_templates/`, yerel sel poligonu yolu, `intervention_costs.csv`; `docs/VERI_GIRISI.md`, `docs/GERCEK_VERI_KOSUSU.md`, `docs/TIMESFM.md`; README, MVP §4.1/§6.1, varsayımlar, benchmark | `636476b`, `7db4c8e` |
 
+### Düzeltme turu (P0–P3, 19–20 Aralık)
+| Madde | Yapılan | Commit |
+|---|---|---|
+| P0-1 | Sel poligonu (veya derinlik eşiği) içindeki hastaneler `disabled_facility_ids` ile devre dışı; tiny_city ve grid'de test | `855f183` |
+| P0-2 | Seri darboğaz: greedy'de 2 adımlı çift ileri bakış, `grouping="corridor"`, en ucuz yeniden bağlanma ağacına göre aday listesi; "ardışık iki kapalı segment" testi tam kurtarıyor | `855f183` |
+| P0-3 | Deprem kısa listesi beklenen etkiye göre (sıklık × kayıp nüfus); "sık kapanan boş köprü vs orta sıklıkta kalabalık köprü" testi | `855f183` |
+| P0-4 | Isı ve kuraklıkta hücre bazlı ağırlık; veri yoksa DEGRADED "uniform" uyarısı | `855f183` |
+| P1-5 | `sources/thermal.py`: `urban_heat_grid.geojson` → H, G, V, S skoru; sentetik şehir için sentetik desen; readiness | `70f90bc` |
+| P1-6 | `hazards/greening.py`: ağaç koridoru / gölgelik planı, zorunlu "°C düşüşü tahmin etmez" notu, kuraklık çatışma uyarısı, sitede katman | `70f90bc` |
+| P2-7 | Tesis yükü raporu (`utilization_ratio`, kapasite üstü uyarısı) sel, ısı, su, ağaçlandırma planlarında ve sitede | `3f6241b` |
+| P2-8 | Derinlik rasteri adaptörü (0,3 / 0,6 m), yüksek şiddette köprü kapatma seçeneği, ShakeMap adaptörü, mekânsal korelasyon, dar sokak moloz kapanması | `7afaaf9` |
+| P2-9 | Ters komşuluk listeli Dijkstra (50k greedy arama 7,9 → ~3,7 sn), GraphML pickle önbelleği | `7afaaf9` |
+| P2-10 | TimesFM 3.0 yalnız lisans bayrağıyla, 2.5 checkpoint seçeneği (doğrulanmadı), Holt-Winters (sönümlü trend + mevsim) | `7afaaf9` |
+| P3-11 | `official_facilities.geojson` her şehirde pakete ekleniyor; OSM'de opsiyonel `water_candidate_tags`; eylem planında `spent_by_type`, hazırlıkta ağaçlandırma | `93fe9a4`, `70f90bc` |
+| P3-12 | Sitede adıma tıklayınca harita yaklaşıyor + vurgu + açılır pencere; yerel Leaflet yedeği (`web/vendor/leaflet`); panelde `configs/*.yaml` şehir seçici | `d8a11f1` |
+| P3-13 | `optimize.py` → `search.py`, `flood_opt.py`, `coverage_opt.py`, `plan.py` (eski importlar çalışıyor); kişi bazlı requirements dosyaları arşivde, tek kaynak `pyproject.toml` + `requirements.txt` kilidi | `cb2fdf7` |
+| Çıkış kontrolü | Web çıktıları yeniden üretildi; 50k zincir ve 50k yoğun 2B grid benchmark | `6decdf0` |
+
+Bilerek yapılmayanlar: MILP (scipy yok; yerine çift ileri bakış), kapasiteli optimizasyon (fixture'larda kapasite
+verisi yok; yalnız yük raporu), MapLibre 2.5D (opsiyoneldi; CDN erişimi yok, sunumda risk), sağlam deprem planında
+paralel işlem (30 tekrar ~1,7 sn, gerek görülmedi).
+
 ### Tamamlanamayan / küçültülen maddeler
 | Madde | Durum | Neden |
 |---|---|---|
 | Gerçek València/Manisa çıktıları | yapılmadı | veri siteleri proxy 403; ekip koşusu: `docs/GERCEK_VERI_KOSUSU.md` |
 | TimesFM gerçek çalıştırma | yapılmadı | Hugging Face 403, ağırlık inmedi; paket kurulmadı. Adaptör mock ile test edildi, çıktılar baseline ile ve etiketli |
 | CHIRPS doğrudan indirme istemcisi | küçültüldü | erişim yok; CHIRPS alan ortalaması `rainfall_monthly.csv` olarak girilir. Open-Meteo ERA5 istemcisi var |
-| OSM'den otomatik su noktası adayı (okul, spor tesisi vb.) | küçültüldü | `build_city` OSM etiket sorgusu değiştirilmedi; adaylar `water_points.geojson` ile verilir, yoksa plan hesaplanmaz (DEGRADED) |
-| ShakeMap senaryo ürünü girişi | yapılmadı | yalnız parametrik GMPE; GMPE katsayıları gösterim amaçlı |
+| OSM'den otomatik su noktası adayı | düzeltme turunda yapıldı | opsiyonel `water_candidate_tags`; gerçek şehirde koşulmadı |
+| ShakeMap senaryo ürünü girişi | düzeltme turunda yapıldı | `load_shakemap` + `simulate(shakemap=...)`; gerçek ShakeMap dosyasıyla denenmedi |
 | Yayımlanmış GMPE / kalibre kırılganlık | yapılmadı | doğrulanabilir katsayı kaynağına erişim yoktu; varsayımsal olarak etiketlendi |
-| `official_facilities.geojson` genel birleştirme | küçültüldü | panelde yalnız València iklim sığınakları birleştiriliyor; diğer şehirlerde dosya henüz okunmuyor |
+| `official_facilities.geojson` genel birleştirme | düzeltme turunda yapıldı | `load_city(config)` her şehirde ekliyor |
 | Tarayıcıda (Playwright) smoke test | küçültüldü | tarayıcı yok; yerine node DOM stub'ıyla her sayfa her şehirde çizim testi + yapı testi |
 | Deprem planı eşik ızgarası | küçültüldü | süre için deprem yalnız varsayılan eşikte, tüm bütçelerle hesaplanır |
 
 ## 2. Test özeti
 ```
 pytest -q -o addopts=""
-266 passed, 1 skipped in 21.63s
+294 passed, 1 skipped in 20.79s     # düzeltme turu sonu (ilk tur sonu: 266 passed, 1 skipped)
 ```
+Düzeltme turunda yeni test dosyaları: `test_p0_p1_fixes`, `test_p2_fixes` (+ `tests/web_focus.js`);
+`test_optimize`, `test_earthquake`, `test_action_plan_export`, `test_forecast`, `test_city_osm`,
+`test_web_site`, `test_app_smoke` genişletildi.
 Başlangıç 222 passed, 1 skipped. Yeni test dosyaları: `test_flood_roadmap`, `test_forecast`, `test_drought`,
 `test_earthquake`, `test_action_plan_export`, `test_web_site` (+ `tests/web_harness.js`), `test_new_city`;
 `test_app_smoke` genişletildi. tiny_city sözleşme değerleri korunuyor: 360 / 350 / 10; 250 → 170 → `BC` ile 250.
@@ -65,15 +91,16 @@ Grid: 576 düğüm, core nüfus 46 296 (sentetik). Kaynak: `web/public/data/synt
 | Tam arama | atlandı (aday > 12) |
 
 Etkiye dayalı aday listesi: bütçe 6 / 8 adaylık kısa listede eski kuralın (kenar sayısı) bulduğundan fazla
-kazanç (`test_impact_shortlist_beats_edge_count_shortlist`).
+kazanç (`test_impact_shortlist_beats_edge_count_shortlist`). Sentetik selde hastane sel alanında olmadığı için
+devre dışı hastane yok; ilk iki adım "Yatay Cd. 13" ve "Yatay Cd. 9" onarımı.
 
 **Deprem sağlam plan** (M6.5 merkez senaryosu, 30 tekrar, eşik 5 dk): önce 32 168 → deprem sonrası ortalama
-22 322 → plan sonrası ortalama 24 439 (bütçe 5) / 24 554 (bütçe 10).
+22 322 → plan sonrası ortalama 24 439 (bütçe 5) / 25 278 (bütçe 10). Kısa liste artık beklenen etkiye göre.
 | Yöntem (bütçe 5) | Ortalama ek erişim |
 |---|---|
 | Greedy | 2 116 (ilk adım: "Köprü 13 onarımı") |
-| Rastgele (10 seed ort.) | 52 |
-| En ucuz önce | 1 |
+| Rastgele (10 seed ort.) | 146 |
+| En ucuz önce | 347 |
 
 **Kuraklık sınama tablosu** (son 36 ay, 3 ay ufuk, 34 başlangıç):
 | Seri | Model | MAE | sMAPE % |
@@ -81,22 +108,31 @@ kazanç (`test_impact_shortlist_beats_edge_count_shortlist`).
 | Baraj doluluğu (%) | climatology | 13,74 | 20,1 |
 | | seasonal_naive | 12,38 | 18,5 |
 | | persistence_seasonal | **3,42** | 5,3 |
+| | holt_winters_damped | 4,24 | 6,6 |
 | Aylık yağış (mm) | climatology | 18,79 | 60,2 |
 | | seasonal_naive | 18,16 | 56,4 |
 | | persistence_seasonal | **17,20** | 84,5 |
+| | holt_winters_damped | 18,02 | 84,3 |
 Sınama döneminde %30 altı olay olmadığı için alarm yakalama/yanlış alarm oranları hesaplanmadı ("—").
 
 **Su planı**: güncel doluluk %34,7 (dikkat), SPI-3 −2,67 (aşırı kurak). Alarm (%30) seviyesine kalan süre:
 kötümser 6 ay (2026-06), medyan 8 ay (2026-08), iyimser ufukta yok. Bütçe 5, 10 dk yürüme: mevcut noktalara
-erişen 721 → plan sonrası 6 092 kişi (greedy +5 371; rastgele ort. +3 938; en ucuz +3 602); 5 su noktası,
-en geç kurulum ayı 2026-06.
+erişen 721 → plan sonrası 5 910 kişi (greedy +5 189; rastgele ort. +3 938; en ucuz +3 602); 4 su noktası,
+en geç kurulum ayı 2026-06. Seçim artık hücre bazlı öncelik (V skoru) ağırlıklı olduğu için kişi kazancı ilk
+turdaki +5 371'den biraz düşük; öncelikli hücrelere daha çok kapsama veriyor.
 
-**Sıcak hava** (bütçe 5, 10 dk yürüme): 2 449 → 6 826 kişi (greedy +4 377; rastgele ort. +2 242; tam arama
-+4 639, yani greedy optimumun altında kaldı ve bu uyarıda yazıyor).
+**Sıcak hava** (bütçe 5, 10 dk yürüme, hücre bazlı ağırlık): 2 449 → 6 826 kişi (greedy +4 377; rastgele ort.
++2 242; tam arama +4 639 kişi; seçim ağırlıklı kapsamaya göre yapıldığı için kişi sayısında tam arama önde,
+bu uyarıda yazıyor).
 
-**Benchmark** (`reports/final/benchmark.csv`, SYNTHETIC zincir graf): 50 000 düğümde greedy 9,9 sn'de
-tamamlandı (önceki `reports/member3/benchmark.csv` kaydında 11,4 sn'de zaman aşımına düşüp 0 kazanç vermişti;
-ölçümler farklı makinelerde olabilir). Küçük boyutlarda kazançlar önceki kayıtla aynı.
+**Ağaçlandırma / gölgelendirme** (bütçe 5, 10 dk yürüme): ağırlıklı öncelik kazancı greedy 2 375, rastgele ort.
+1 189, en ucuz önce 594 birim (kişi değildir); 3 adım (2 ağaç koridoru, 1 gölgelik). Sentetik kuraklık seviyesi
+yüksek olduğu için kuraklık çatışma uyarısı açık. Plan °C düşüşü iddia etmez.
+
+**Benchmark** (`reports/final/benchmark.csv`, SYNTHETIC zincir graf): 50 000 düğümde greedy 5,9 sn'de
+tamamlandı (ilk turda 9,9 sn). Yoğun 2B grid (`scripts/bench_dense_grid.py`, 224×224 = 50 176 düğüm, 199 808
+kenar, nehir satırında 224 kapalı segment): plan 9,6 sn, greedy 5,7 sn'de tamamlandı, zaman aşımı yok
+(`reports/final/benchmark_dense_grid.json`). Bunlar çalışma süresi kanıtıdır, şehir sonucu değildir.
 
 ## 5. Web sitesi ve export
 ```bash
@@ -104,8 +140,11 @@ python scripts/run_scenarios.py --city configs/grid_city.yaml --no-timesfm
 python scripts/export_web.py    --city configs/grid_city.yaml --out web/public/data
 python -m http.server -d web 8000            # http://localhost:8000
 ```
-- Sayfalar: Genel bakış (harita + readiness), Sel, Deprem, Sıcak hava, Kuraklık ve su, Şehir eylem planı,
-  Kaynaklar ve sınırlar. Şehir seçici `index.json`'dan gelir.
+- Sayfalar: Genel bakış (harita + readiness), Sel, Deprem, Sıcak hava (+ ısı adası ve ağaçlandırma), Kuraklık
+  ve su, Şehir eylem planı, Kaynaklar ve sınırlar. Şehir seçici `index.json`'dan gelir.
+- Yol haritası tablosunda bir adıma tıklamak (veya Enter) haritayı o müdahaleye yaklaştırır, vurgular ve açılır
+  pencereyi açar; Leaflet yoksa SVG çizimde aynı adım vurgulanır.
+- Leaflet önce CDN'den, olmazsa `web/vendor/leaflet/` yerel kopyasından yüklenir; ikisi de yoksa SVG çizim.
 - Şemalar: `web/schema/{index,city,readiness,plans,action_plan,forecast,backtest,geojson}.schema.json`
   (JSON Schema 2020-12). Export her dosyayı doğrular, > 5 MB'ı reddeder, NaN/Infinity yazmaz.
 - Hazır export: `synthetic_grid` (tüm modüller READY) ve `tiny_city` (deprem/kuraklık MISSING örneği).
@@ -138,7 +177,9 @@ Bizim temin etmemiz gereken veriler (`docs/VERI_GIRISI.md`):
 | Faz 4: litre/kesinti tarihi uydurulmaz | MET | kod + test metin kontrolü |
 | Faz 5: deprem senaryosu `validate_flood`'dan geçer, seed determinizmi | MET | `test_earthquake` |
 | Faz 5: Manisa config + readiness (veri yokken MISSING) | MET | `reports/readiness/manisa_center.json` |
-| Faz 5: kalibre GMPE / ShakeMap | NOT MET | gösterim amaçlı katsayılar, etiketli |
+| Faz 5: kalibre GMPE / ShakeMap | PARTIAL | ShakeMap girişi var (test: sentetik PGA alanı); GMPE ve kırılganlık hâlâ gösterim amaçlı |
+| P0–P3 düzeltme listesi | MET (offline) | §1 düzeltme turu tablosu; MILP, kapasiteli optimizasyon ve MapLibre bilerek yapılmadı |
+| Çıkış listesi: testler, export şema/boyut, ağaçlandırma katmanı ve uyarılar, adım→harita, şehir seçici, 50k + yoğun grid | MET | `test_p2_fixes`, `test_web_site`, `test_app_smoke`, `reports/final/benchmark*.{csv,json}` |
 | Faz 6: action_plan.json şemadan geçer | MET | `test_action_plan_export` |
 | Faz 7: export şema + boyut + determinizm | MET | `test_export_*` |
 | Faz 7: site tüm sekmelerde veri okur | MET (stub) | `test_every_page_renders_from_exported_data_in_node_dom_stub`; gerçek tarayıcı testi yapılmadı |
@@ -157,5 +198,10 @@ Bizim temin etmemiz gereken veriler (`docs/VERI_GIRISI.md`):
 - **Manisa su kaynağı**: şehrin suyu büyük ölçüde yeraltından olabilir; baraj serisi yoksa kuraklık modülü
   SPI ile sınırlı kalır (doğrulanmalı).
 - **WorldPop TUR URL** türetildi; yanlışsa fetch başarısız olur (log'a düşer, sahte veri üretilmez).
-- **Leaflet CDN**: sunum makinesinde internet yoksa harita altlıksız SVG çizime düşer.
-- **Su noktası adayları**: OSM'den otomatik aday yok; dosya verilmezse su planı hesaplanmaz.
+- **Leaflet**: CDN yoksa yerel kopya yüklenir, ama OSM altlık karoları yine internet ister; internetsiz sunumda
+  harita katmanları altlıksız görünür. Yerel yedek gerçek tarayıcıda denenmedi (bu ortamda tarayıcı yok).
+- **Su noktası adayları**: OSM etiketinden gelen adaylar (okul, toplum merkezi, çeşme) varsayımsaldır;
+  belediyeyle doğrulanmalı.
+- **Yeni fizik katmanları**: derinlik eşikleri (0,3 / 0,6 m), moloz kırılganlığı ve korelasyon bloğu planlama
+  varsayımıdır; gerçek ShakeMap veya derinlik rasteriyle henüz koşulmadı.
+- **Isı adası skoru**: gerçek LST/NDVI dosyası yoksa ısı modülü DEGRADED (üniform ağırlık), ağaçlandırma MISSING.

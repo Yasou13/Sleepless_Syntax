@@ -104,6 +104,51 @@ class PersistenceSeasonalForecaster:
         return point, qs
 
 
+class HoltWintersForecaster:
+    """Additive Holt-Winters with damped trend (ETS(A,Ad,A)-like), smoothing
+    parameters chosen by one-step in-sample SSE on a small fixed grid.
+    Quantiles: empirical one-step residual quantiles widened by sqrt(h)."""
+
+    name, version = "holt_winters_damped", "1"
+    GRID = [(a, b, g) for a in (0.2, 0.4, 0.6) for b in (0.05, 0.15) for g in (0.1, 0.3)]
+    PHI = 0.9
+
+    def _fit(self, values, period, alpha, beta, gamma):
+        level = fmean(values[:period])
+        trend = (fmean(values[period:2 * period]) - level) / period if len(values) >= 2 * period else 0.0
+        season = [values[i] - level for i in range(period)]
+        sse, residuals = 0.0, []
+        for t in range(period, len(values)):
+            s_idx = t % period
+            pred = level + self.PHI * trend + season[s_idx]
+            err = values[t] - pred
+            residuals.append(err)
+            sse += err * err
+            new_level = alpha * (values[t] - season[s_idx]) + (1 - alpha) * (level + self.PHI * trend)
+            trend = beta * (new_level - level) + (1 - beta) * self.PHI * trend
+            season[s_idx] = gamma * (values[t] - new_level) + (1 - gamma) * season[s_idx]
+            level = new_level
+        return sse, level, trend, season, residuals
+
+    def predict(self, values, horizon, freq, quantiles):
+        period = PERIOD[freq]
+        n = len(values)
+        if n < 2 * period + 2:
+            raise ForecastError("series too short for holt_winters_damped")
+        best = min((self._fit(values, period, *params) + (params,) for params in self.GRID),
+                   key=lambda r: (r[0], r[5]))
+        _, level, trend, season, residuals, _ = best
+        point, qs = [], {q: [] for q in quantiles}
+        damp = 0.0
+        for step in range(1, horizon + 1):
+            damp += self.PHI ** step
+            value = level + damp * trend + season[(n - 1 + step) % period]
+            point.append(value)
+            for q in quantiles:
+                qs[q].append(value + (_quantile(residuals, q) - _quantile(residuals, 0.5)) * math.sqrt(step))
+        return point, qs
+
+
 class TimesFMUnavailable(ForecastError):
     """TimesFM package or checkpoint is not available in this environment."""
 
@@ -114,21 +159,36 @@ class TimesFMForecaster:
     Uses the documented ``timesfm3.TimesFM3Evaluator(ModelConfig(...)).predict_batch``
     API, which returns a median forecast and 9 deciles (0.1..0.9). A ``model``
     object with the same ``predict_batch`` method can be injected (tests use a mock).
-    TimesFM 3.0 weights are under a non-commercial licence; 2.5 weights are Apache-2.0.
+    TimesFM 3.0 weights are under a non-commercial licence, so they are used only
+    with ``allow_noncommercial=True`` (config ``forecast.timesfm_allow_noncommercial``
+    or env RESILIENCE_TIMESFM_ALLOW_NONCOMMERCIAL=1). 2.5 weights are Apache-2.0
+    (checkpoint ``google/timesfm-2.5-200m-pytorch``; its API branch is NOT verified here).
     """
 
     name = "timesfm"
     DECILES = tuple(round(0.1 * i, 1) for i in range(1, 10))
+    NONCOMMERCIAL = ("google/timesfm-3.0-pytorch",)
 
-    def __init__(self, checkpoint: str = "google/timesfm-3.0-pytorch", device: str = "cpu", model: Any = None):
+    def __init__(self, checkpoint: str = "google/timesfm-3.0-pytorch", device: str = "cpu", model: Any = None,
+                 allow_noncommercial: bool | None = None):
+        import os
         self.checkpoint = checkpoint
         self.version = checkpoint
         self.device = device
         self._model = model
+        self.allow_noncommercial = (os.environ.get("RESILIENCE_TIMESFM_ALLOW_NONCOMMERCIAL") == "1"
+                                    if allow_noncommercial is None else allow_noncommercial)
 
     def _load(self):
         if self._model is not None:
             return self._model
+        if self.checkpoint in self.NONCOMMERCIAL and not self.allow_noncommercial:
+            raise TimesFMUnavailable(
+                f"{self.checkpoint} ağırlıkları ticari olmayan lisanslı; açmak için config "
+                "forecast.timesfm_allow_noncommercial: true (veya RESILIENCE_TIMESFM_ALLOW_NONCOMMERCIAL=1) "
+                "ya da Apache-2.0 lisanslı 2.5 checkpoint'i verin (docs/TIMESFM.md)")
+        if "2.5" in self.checkpoint:
+            return self._load_25()
         try:
             from timesfm3 import ModelConfig, TimesFM3Evaluator  # type: ignore[import-not-found]
         except ImportError as exc:
@@ -139,6 +199,18 @@ class TimesFMForecaster:
                                                         per_core_batch_size=1, device=self.device))
         except Exception as exc:  # checkpoint download / device errors
             raise TimesFMUnavailable(f"TimesFM checkpoint yüklenemedi ({self.checkpoint}): {exc}") from exc
+        return self._model
+
+    def _load_25(self):
+        """TimesFM 2.5 (Apache-2.0) per the package's 2.5 documentation; not run in this environment."""
+        try:
+            import timesfm  # type: ignore[import-not-found]
+            model = timesfm.TimesFM_2p5_200M_torch.from_pretrained(self.checkpoint)
+            model.compile(timesfm.ForecastConfig(max_context=1024, max_horizon=256, normalize_inputs=True,
+                                                 use_continuous_quantile_head=True))
+        except Exception as exc:
+            raise TimesFMUnavailable(f"TimesFM 2.5 yüklenemedi ({self.checkpoint}): {exc}") from exc
+        self._model = _TimesFM25Adapter(model)
         return self._model
 
     def predict(self, values, horizon, freq, quantiles):
@@ -156,6 +228,19 @@ class TimesFMForecaster:
             idx = self.DECILES.index(round(q, 1))
             qs[q] = [float(row[idx]) for row in deciles][:horizon]
         return forecast, qs
+
+
+class _TimesFM25Adapter:
+    """Wraps the 2.5 ``forecast(horizon, inputs)`` API (mean + deciles) into predict_batch."""
+
+    def __init__(self, model):
+        self.model = model
+
+    def predict_batch(self, inputs, horizon, return_quantiles=True, use_symmetric_averaging=False):
+        from types import SimpleNamespace
+        point, quantiles = self.model.forecast(horizon=horizon, inputs=list(inputs))
+        for i in range(len(inputs)):
+            yield SimpleNamespace(forecast=point[i], quantiles=[row[1:10] for row in quantiles[i]])
 
 
 # --------------------------------------------------------------------------- #
@@ -294,8 +379,10 @@ def compare_forecasters(series, forecasters: Sequence[Forecaster], **kwargs: Any
 def available_forecasters(use_timesfm: bool = True) -> list[Forecaster]:
     out: list[Forecaster] = []
     if use_timesfm:
-        out.append(TimesFMForecaster())
-    out += [ClimatologyForecaster(), SeasonalNaiveForecaster(), PersistenceSeasonalForecaster()]
+        import os
+        out.append(TimesFMForecaster(os.environ.get("RESILIENCE_TIMESFM_CHECKPOINT", "google/timesfm-3.0-pytorch")))
+    out += [ClimatologyForecaster(), SeasonalNaiveForecaster(), PersistenceSeasonalForecaster(),
+            HoltWintersForecaster()]
     return out
 
 

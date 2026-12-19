@@ -94,5 +94,6 @@ def test_grid_readiness_ready(city):
     report = city_readiness(ROOT / "configs" / "grid_city.yaml")
     mods = report["modules"]
     assert {k: v["status"] for k, v in mods.items()} == {
-        "city": "READY", "flood": "READY", "earthquake": "READY", "heat": "READY", "drought": "READY"}
+        "city": "READY", "flood": "READY", "earthquake": "READY", "heat": "READY", "drought": "READY",
+        "greening": "READY"}
     assert "SYNTHETIC" in mods["city"]["data_kinds"]

@@ -11,7 +11,7 @@ from resilience.hazards.heat import build_heat_scenario
 from resilience.optimize import plan
 from dataclasses import replace
 
-from resilience.sources.city import load_city, load_flood_scenario
+from resilience.sources.city import load_city, load_config, load_flood_scenario, resolve_city_dir
 from resilience.ui.map_data import flood_deck, map_layers
 from resilience.sources.weather import WeatherDataError, fetch_forecast, fetch_historical_forecast
 from resilience.ui.city_adapter import load_dashboard_city
@@ -23,8 +23,9 @@ FIXTURE_PATH = ROOT / "data" / "fixtures" / "member2" / "heat_forecast.json"
 FORECAST_PATH = ROOT / "reports" / "member2" / "forecast_sample.json"
 ARCHIVE_PATH = ROOT / "reports" / "member2" / "historical_forecast_2025-07-01_07.json"
 CLIMATE_FACILITIES_PATH = ROOT / "data" / "processed" / "valencia_south" / "climate_facilities.geojson"
-CITY_CONFIG_PATH = ROOT / "configs" / "valencia_south.yaml"
-CITY_MANIFEST_PATH = ROOT / "data" / "processed" / "valencia_south" / "manifest.json"
+CONFIG_DIR = ROOT / "configs"
+CITY_CONFIG_PATH = CONFIG_DIR / "valencia_south.yaml"  # preferred default when its package exists
+DEMO_LABEL = "Offline demo · SYNTHETIC (tiny_city + grid)"
 FIXTURE_CITY_DIR = ROOT / "data" / "fixtures" / "tiny_city"
 FIXTURE_THRESHOLD_MIN = 5  # sözleşme v2 fixture eşiği (300 sn)
 # auto (varsayılan): şehir paketi varsa onu, yoksa fixture'ı kullan; fixture: her zaman tiny_city (offline, hızlı)
@@ -36,11 +37,52 @@ def _tr_int(value: float) -> str:
 
 
 
-def data_mode() -> str:
-    """Return ``city`` or ``fixture``; never pretends a missing city package exists."""
+def _package_exists(config: Path) -> bool:
+    try:
+        return (resolve_city_dir(config) / "manifest.json").exists()
+    except Exception:
+        return False
+
+
+def city_configs() -> dict[str, Path | None]:
+    """Picker options: every configs/*.yaml (built packages first), plus the offline demo.
+    A config without a built package is listed with "paket yok" and falls back to the demo."""
+    built, missing = {}, {}
+    for path in sorted(CONFIG_DIR.glob("*.yaml")):
+        try:
+            cfg = load_config(path)
+        except Exception:
+            continue
+        kind = " · SYNTHETIC" if cfg.get("kind") == "SYNTHETIC" else ""
+        label = f"{cfg.get('name') or cfg['city_id']} ({path.name}){kind}"
+        (built if _package_exists(path) else missing)[label] = path
+    real = {k: v for k, v in built.items() if "SYNTHETIC" not in k}
+    synthetic = {k: v for k, v in built.items() if k not in real}
+    return {**real, DEMO_LABEL: None, **synthetic, **{f"{k} · paket yok": v for k, v in missing.items()}}
+
+
+def default_city_index(options: dict[str, Path | None]) -> int:
+    labels = list(options)
+    for i, label in enumerate(labels):
+        if options[label] == CITY_CONFIG_PATH and "paket yok" not in label:
+            return i
+    return 0  # first built real city, else the offline demo
+
+
+def data_mode(config: Path | None = None) -> str:
+    """``fixture`` or the config path of a built city package; never pretends a missing package exists."""
     if os.environ.get(DATA_MODE_ENV, "auto").strip().lower() == "fixture":
         return "fixture"
-    return "city" if CITY_CONFIG_PATH.exists() and CITY_MANIFEST_PATH.exists() else "fixture"
+    config = CITY_CONFIG_PATH if config is None else config
+    return str(config) if config and config.exists() and _package_exists(config) else "fixture"
+
+
+def config_center(mode: str) -> tuple[float, float]:
+    """(lat, lon) of the core bbox; the demo keeps the recorded València point."""
+    if mode == "fixture":
+        return 39.435, -0.4
+    w, s, e, n = load_config(mode)["core_bbox"]
+    return (s + n) / 2, (w + e) / 2
 
 
 def _cache_resource(fn):
@@ -80,9 +122,9 @@ def load_climate_facilities(path: Path = CLIMATE_FACILITIES_PATH) -> dict | None
 
 
 @_cache_resource
-def cached_dashboard_city():
-    """València paketini (resmi iklim merkezleriyle) bir kez yükle; her yeniden çizimde tekrar okuma."""
-    return load_dashboard_city(CITY_CONFIG_PATH, load_climate_facilities())
+def cached_dashboard_city(config: str):
+    """Şehir paketini (varsa processed_dir/climate_facilities.geojson resmî merkezleriyle) bir kez yükle."""
+    return load_dashboard_city(Path(config), load_climate_facilities(resolve_city_dir(config) / "climate_facilities.geojson"))
 
 
 @_cache_resource
@@ -91,14 +133,14 @@ def cached_fixture_city():
 
 
 def flood_scenario_options(mode: str) -> dict[str, Path]:
-    root = FIXTURE_CITY_DIR if mode == "fixture" else CITY_MANIFEST_PATH.parent
+    root = FIXTURE_CITY_DIR if mode == "fixture" else resolve_city_dir(mode)
     return {path.stem: path for path in sorted((root / "hazards" / "flood").glob("*.json"))}
 
 
 @_cache_resource
 def cached_flood_plan(mode: str, scenario_path: str, budget_units: int, threshold_min: int, seed: int) -> dict:
     """Gerçek plan() çağrısı (etkiye dayalı aday listesi + yol grubu); sonuç önbellekten gelir."""
-    city = cached_fixture_city() if mode == "fixture" else cached_dashboard_city()[0]
+    city = cached_fixture_city() if mode == "fixture" else cached_dashboard_city(mode)[0]
     with open(scenario_path, encoding="utf-8") as stream:
         scenario = json.load(stream)
     return plan(city, scenario, budget_units, threshold_min * 60, method="greedy", seed=seed, grouping="road")
@@ -108,13 +150,13 @@ def heat_plan_city(mode: str):
     """Isı planı için şehir: fixture'da tiny_city, şehir kipinde resmî+OSM birleşik tesislerle paket."""
     if mode == "fixture":
         return cached_fixture_city()
-    city, facilities, _ = cached_dashboard_city()
+    city, facilities, _ = cached_dashboard_city(mode)
     return replace(city, facilities=facilities)
 
 
 def flood_map(mode: str, scenario_path: str, result: dict):
     """Sel alanı, etkilenen yollar, seçilen müdahaleler ve hastaneler için pydeck haritası."""
-    city = cached_fixture_city() if mode == "fixture" else cached_dashboard_city()[0]
+    city = cached_fixture_city() if mode == "fixture" else cached_dashboard_city(mode)[0]
     scenario = load_flood_scenario(scenario_path, city, validate=False)
     chosen = {seg for gid in result["chosen_ids"] for seg in result.get("intervention_groups", {}).get(gid, [gid])}
     return flood_deck(map_layers(city, scenario), chosen)
@@ -124,8 +166,8 @@ GRID_CONFIG_PATH = ROOT / "configs" / "grid_city.yaml"
 
 
 def slow_hazard_config(mode: str) -> Path:
-    """Kuraklık/deprem sekmeleri: fixture kipinde SYNTHETIC grid şehir, şehir kipinde València config."""
-    return GRID_CONFIG_PATH if mode == "fixture" else CITY_CONFIG_PATH
+    """Kuraklık/deprem sekmeleri: fixture kipinde SYNTHETIC grid şehir, şehir kipinde seçilen config."""
+    return GRID_CONFIG_PATH if mode == "fixture" else Path(mode)
 
 
 @_cache_resource
@@ -281,17 +323,25 @@ def main() -> None:
     st.set_page_config(page_title="Resilience Atlas", page_icon="🌍", layout="wide")
     st.title("Resilience Atlas")
     st.caption("Bölgesel hizmet erişimi için senaryo karar desteği · acil durum navigasyonu değildir")
-    controls = render_scenario_controls(st)
+    options = city_configs()
+    controls = render_scenario_controls(st, list(options), default_city_index(options))
     city = None
     facilities = []
     city_status = None
-    mode = data_mode()
-    if mode == "city":
+    selected = options.get(controls.city_label)
+    if controls.city_label.endswith("paket yok"):
+        st.warning(f"{selected.name} için şehir paketi yok. Önce `python scripts/fetch_data.py --city {selected.relative_to(ROOT)}` "
+                   "ve `build_city.py` çalıştırın. Aşağıda offline SYNTHETIC demo gösteriliyor.")
+        selected = None
+    mode = data_mode(selected) if selected is not None else "fixture"
+    city_kind = "SYNTHETIC"
+    if mode != "fixture":
         try:
-            with st.spinner("València şehir paketi yükleniyor (ilk açılışta ~15 sn)…"):
-                city, facilities, city_status = cached_dashboard_city()
+            with st.spinner("Şehir paketi yükleniyor (büyük şehirde ilk açılışta ~15 sn)…"):
+                city, facilities, city_status = cached_dashboard_city(mode)
+            city_kind = city.manifest.kind
         except Exception as error:
-            st.error(f"València şehir paketi yüklenemedi: {error}")
+            st.error(f"Şehir paketi yüklenemedi: {error}")
             mode = "fixture"
     if city is None:
         st.info("Gerçek şehir paketi bulunamadı. Önce `fetch_data.py` ve `build_city.py` komutlarını çalıştırın. Isı adapterı aşağıda açıkça SYNTHETIC fixture kipinde gösterilir.")
@@ -300,15 +350,17 @@ def main() -> None:
         demand_ids = None
         candidate_ids = None
     else:
-        heat_city = {"city_id": city.city_id, "demand_kind": "MODEL_ESTIMATE",
-                     "candidate_kind": "OBSERVED", "kind": "OBSERVED"}
+        heat_city = {"city_id": city.city_id, "demand_kind": "SYNTHETIC" if city_kind == "SYNTHETIC" else "MODEL_ESTIMATE",
+                     "candidate_kind": city_kind, "kind": city_kind}
         demand_ids = [cell.cell_id for cell in city.core_demand()]
         candidate_ids = [f.facility_id for f in facilities if f.type == "cooling_candidate"]
         st.subheader(controls.city_label)
         summary = city.population_summary("drive")
         snap = city.snap_summary("drive")
         columns = st.columns(4)
-        columns[0].metric("Core nüfus tahmini", _tr_int(summary['total_pop']), help="WorldPop MODEL_ESTIMATE; olay anındaki gerçek nüfus değildir.")
+        if city_kind == "SYNTHETIC":
+            st.info("Seçilen şehir SYNTHETIC test paketidir; gerçek yer veya gerçek sonuç değildir.")
+        columns[0].metric("Core nüfus tahmini", _tr_int(summary['total_pop']), help="Nüfus model tahmini (SYNTHETIC pakette sentetik); olay anındaki gerçek nüfus değildir.")
         columns[1].metric("Drive ağına snap", _tr_int(snap['snapped_pop']))
         columns[2].metric("Snap limiti dışında", _tr_int(snap['too_far_pop']), help="Erişilemez sayılmadı; ağ düğümüne eşlenemedi.")
         columns[3].metric("Ağa eşlenemedi", _tr_int(snap['unmapped_pop']))
@@ -325,9 +377,9 @@ def main() -> None:
     elif controls.weather_mode != "Offline demo · SYNTHETIC":
         try:
             if controls.weather_mode.startswith("Canlı"):
-                forecast = fetch_forecast(39.435, -0.4, days=7)
+                forecast = fetch_forecast(*config_center(mode), days=7)
             else:
-                forecast = fetch_historical_forecast(39.435, -0.4, "2025-07-01", "2025-07-07")
+                forecast = fetch_historical_forecast(*config_center(mode), "2025-07-01", "2025-07-07")
             st.success(f"Hava kaynağı alındı: {forecast['provider']} · {forecast['kind']}")
         except WeatherDataError as error:
             st.warning(f"Hava kaynağına erişilemedi ({error}); sentetik offline fixture kullanılıyor.")
@@ -448,12 +500,15 @@ def main() -> None:
             st.error(f"Deprem sekmesi hesaplanamadı: {error}")
     with sources_tab:
         st.write("Hava: Open-Meteo Forecast / Historical Forecast · Weather data by Open-Meteo.com, CC BY 4.0; ücretsiz API ticari olmayan kullanım içindir.")
-        if city is not None:
+        if city is not None and Path(mode).name != CITY_CONFIG_PATH.name:
+            st.write(f"Şehir paketi: {city.city_id} ({city_kind}). Kaynaklar paketin manifest.json dosyasındadır; "
+                     "OSM verisi © OpenStreetMap contributors, ODbL.")
+        elif city is not None:
             st.write("Nüfus: WorldPop Spain 2025, MODEL_ESTIMATE. Yol ve OSM tesisleri: OSM snapshot alım zamanında, © OpenStreetMap contributors, ODbL.")
             st.write("Sel: Copernicus EMS EMSR773 AOI03 Horta Sud GRA v2, 29 Ekim 2024 olay ürünü. Yol kesişimi otomatik gerçek kapanma kanıtı değildir.")
             st.write("Resmi serinleme merkezi: Generalitat Valenciana iklim alanları kataloğu; availability unknown, kapasite bilinmiyor.")
         else:
-            st.write("València nüfus, ağ ve tesis paketi henüz bulunamadı; sentetik demo verileri gerçek şehir metriği değildir.")
+            st.write("Seçili şehir paketi yok; sentetik demo verileri gerçek şehir metriği değildir.")
         render_layer_legend(st, city_status["official_count"] if city_status else None,
                             city_connected=city is not None)
 

@@ -6,11 +6,13 @@ const nf = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 0 });
 const nf1 = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 1 });
 const pct = new Intl.NumberFormat("tr-TR", { style: "percent", maximumFractionDigits: 1 });
 const STATUS_TEXT = { READY: "✓ hazır", DEGRADED: "⚠ kısıtlı", MISSING: "✕ veri yok" };
-const MODULE_TEXT = { city: "Şehir verisi", flood: "Sel", earthquake: "Deprem", heat: "Sıcak hava", drought: "Kuraklık ve su" };
+const MODULE_TEXT = { city: "Şehir verisi", flood: "Sel", earthquake: "Deprem", heat: "Sıcak hava", drought: "Kuraklık ve su",
+  greening: "Ağaçlandırma ve gölgelendirme" };
 const METHOD_TEXT = { greedy: "Greedy (bizim yöntem)", random: "Rastgele (10 seed ort.)", cheapest: "En ucuz önce", exhaustive: "Tam arama" };
 const state = { index: null, city: null, cityId: null, cache: new Map(), maps: [] };
 
 const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => (root.querySelectorAll ? [...root.querySelectorAll(sel)] : []);
 function esc(v) {
   return String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
@@ -71,6 +73,10 @@ function featureStyle(f, opts) {
   }
   if (p.status === "closed") return STYLE.closed;
   if (p.status === "slow") return STYLE.slow;
+  if (p.heat_priority !== undefined) {
+    const t = p.heat_priority;
+    return { stroke: false, fillColor: `rgba(${Math.round(255)},${Math.round(220 - 190 * t)},${Math.round(120 - 110 * t)},0.6)`, fillOpacity: 1 };
+  }
   if (p.pop_est !== undefined) return { stroke: false, fillColor: popColor(p.pop_est, opts.popMax), fillOpacity: 1 };
   if (p.highway !== undefined) return STYLE.road;
   return STYLE.core;
@@ -82,12 +88,16 @@ function describe(p) {
   }
   return parts.slice(0, 8).join("<br>");
 }
+const featureKey = p => (p && (p.intervention_id || p.facility_id)) || null;
+const HIGHLIGHT = { color: "#7c3aed", weight: 9, opacity: 1 };
 function makeMap(el, layers, bbox) {
+  // Returns { focus(key, label) }: zoom to and highlight the features of one plan step.
   state.maps.push(el);
   if (window.L) {
     const map = L.map(el, { preferCanvas: true });
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 18, attribution: "© OpenStreetMap contributors (ODbL)" }).addTo(map);
+    const byKey = new Map();
     for (const layer of layers) {
       if (!layer.data) continue;
       L.geoJSON(layer.data, {
@@ -96,13 +106,32 @@ function makeMap(el, layers, bbox) {
           radius: f.properties.layer === "epicenter" ? 9 : 5, weight: 1, color: "#222",
           fillColor: f.properties.layer === "epicenter" ? "#000" : (FAC_COLOR[f.properties.type] || "#999"),
           fillOpacity: 0.95 }),
-        onEachFeature: (f, l) => l.bindPopup(describe(f.properties)),
+        onEachFeature: (f, l) => {
+          l.bindPopup(describe(f.properties));
+          const k = featureKey(f.properties);
+          if (k) { if (!byKey.has(k)) byKey.set(k, []); byKey.get(k).push({ l, f, layer }); }
+        },
       }).addTo(map);
     }
     map.fitBounds([[bbox[1], bbox[0]], [bbox[3], bbox[2]]], { padding: [10, 10] });
-    return;
+    let lit = [];
+    return {
+      focus(key, label) {
+        for (const { l, f, layer } of lit) l.setStyle(l.setRadius ? { radius: 5, weight: 1, color: "#222" } : featureStyle(f, layer));
+        lit = byKey.get(key) || [];
+        if (!lit.length) return false;
+        for (const { l } of lit) {
+          l.setStyle(l.setRadius ? { radius: 10, weight: 3, color: HIGHLIGHT.color } : HIGHLIGHT);
+          if (l.bringToFront) l.bringToFront();
+        }
+        const group = L.featureGroup(lit.map(x => x.l));
+        map.fitBounds(group.getBounds(), { padding: [40, 40], maxZoom: 16 });
+        lit[0].l.bindPopup(`<strong>${esc(label || key)}</strong><br>${describe(lit[0].f.properties)}`).openPopup();
+        return true;
+      },
+    };
   }
-  svgMap(el, layers, bbox);
+  return svgMap(el, layers, bbox);
 }
 function svgMap(el, layers, bbox) {
   // Offline fallback (no tiles): equirectangular projection of the same layers.
@@ -111,22 +140,44 @@ function svgMap(el, layers, bbox) {
   const X = x => ((x - w + (e - w) * pad) / dx * W).toFixed(1), Y = y => (H - (y - s + (n - s) * pad) / dy * H).toFixed(1);
   const ring = r => r.map(c => `${X(c[0])},${Y(c[1])}`).join(" ");
   let out = "";
+  const extent = new Map();  // key -> [minX, minY, maxX, maxY] in SVG units
+  const grow = (k, cs) => {
+    if (!k) return;
+    const e = extent.get(k) || [Infinity, Infinity, -Infinity, -Infinity];
+    for (const c of cs) {
+      const x = +X(c[0]), y = +Y(c[1]);
+      e[0] = Math.min(e[0], x); e[1] = Math.min(e[1], y); e[2] = Math.max(e[2], x); e[3] = Math.max(e[3], y);
+    }
+    extent.set(k, e);
+  };
   for (const layer of layers) {
     for (const f of layer.data?.features || []) {
       const st = featureStyle(f, layer), g = f.geometry, color = st.color || "#666";
+      const k = featureKey(f.properties), dk = k ? ` data-key="${esc(k)}"` : "";
       if (g.type === "Point") {
-        out += `<circle cx="${X(g.coordinates[0])}" cy="${Y(g.coordinates[1])}" r="5" fill="${FAC_COLOR[f.properties.type] || "#000"}" stroke="#222"/>`;
+        grow(k, [g.coordinates]);
+        out += `<circle${dk} cx="${X(g.coordinates[0])}" cy="${Y(g.coordinates[1])}" r="5" fill="${FAC_COLOR[f.properties.type] || "#000"}" stroke="#222"/>`;
       } else if (g.type === "LineString" || g.type === "MultiLineString") {
         const lines = g.type === "LineString" ? [g.coordinates] : g.coordinates;
-        for (const l of lines) out += `<polyline points="${ring(l)}" fill="none" stroke="${color}" stroke-width="${st.weight || 1}"/>`;
+        for (const l of lines) { grow(k, l); out += `<polyline${dk} points="${ring(l)}" fill="none" stroke="${color}" stroke-width="${st.weight || 1}"/>`; }
       } else {
         const polys = g.type === "Polygon" ? [g.coordinates] : g.coordinates;
-        for (const p of polys) out += `<polygon points="${ring(p[0])}" fill="${st.fillColor || "none"}" fill-opacity="${st.fillOpacity ?? 0.3}" stroke="${st.stroke === false ? "none" : color}" stroke-width="1"/>`;
+        for (const p of polys) { grow(k, p[0]); out += `<polygon${dk} points="${ring(p[0])}" fill="${st.fillColor || "none"}" fill-opacity="${st.fillOpacity ?? 0.3}" stroke="${st.stroke === false ? "none" : color}" stroke-width="1"/>`; }
       }
     }
   }
   el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Harita (altlık haritasız çizim)">${out}</svg>
     <p class="small muted">Harita kütüphanesi yüklenemedi; altlıksız basit çizim gösteriliyor.</p>`;
+  return {
+    focus(key) {
+      const svg = el.querySelector ? el.querySelector("svg") : null, e = extent.get(key);
+      if (!svg || !e) return false;
+      for (const n of $$("[data-key]", svg)) n.classList.toggle("lit", n.getAttribute("data-key") === key);
+      const m = Math.max(40, (e[2] - e[0]) * 0.5, (e[3] - e[1]) * 0.5);
+      svg.setAttribute("viewBox", `${e[0] - m} ${e[1] - m} ${e[2] - e[0] + 2 * m} ${e[3] - e[1] + 2 * m}`);
+      return true;
+    },
+  };
 }
 function legend(items) {
   return `<div class="legend">${items.map(([c, t, pt]) => `<span class="${pt ? "pt" : ""}" style="--c:${c}">${esc(t)}</span>`).join("")}</div>`;
@@ -144,14 +195,15 @@ function pickPlan(doc, budget, threshold) {
   return doc.plans.find(p => p.budget_units === budget && p.threshold_min === threshold) || doc.plans[0];
 }
 function planView(doc, plan, opts = {}) {
-  const coverage = doc.hazard === "heat" || doc.hazard === "drought";
+  const coverage = doc.hazard === "heat" || doc.hazard === "drought" || doc.hazard === "greening";
   const unit = coverage ? "kişi (yürüme eşiği içinde)" : "kişi";
   const gain = plan.after.accessible_pop_est - plan.disrupted.accessible_pop_est;
   const cards = coverage ? [
     card("Mevcut tesislerle erişen", `${num(plan.before.accessible_pop_est)} ${unit}`, "senaryo altında tahmin"),
     card("Plan sonrası erişen", `${num(plan.after.accessible_pop_est)} ${unit}`, "senaryo altında tahmin"),
     card("Senaryoda ek erişim kazanan tahmini nüfus", num(gain), "kurtarılan kişi değildir"),
-    card("Ağırlıklı kapsama (plan sonrası)", frac(plan.after.weighted_coverage), "boyutsuz öncelik birimi; kişi değildir"),
+    card("Ağırlıklı kapsama (plan sonrası)", frac(plan.after.weighted_coverage),
+      plan.weighting === "uniform" ? "üniform ağırlık (DEGRADED): nüfus kapsamasıyla aynı" : "hücre bazlı öncelik; kişi değildir"),
     card("Kullanılan bütçe", `${num1(plan.spent_units)} / ${num1(plan.budget_units)}`, "senaryo birimi"),
   ] : [
     card("Önce: eşik içinde erişen", `${num(plan.before.accessible_pop_est)} kişi`, `toplam core nüfus ${num(plan.before.total_pop)}`),
@@ -172,8 +224,18 @@ function planView(doc, plan, opts = {}) {
     num(s.cumulative_pop_est), num1(s.cumulative_cost), esc(s.deadline_month || "")]);
   const stepHeaders = ["Sıra", "Müdahale", "Tür", "Maliyet", "Ek erişim (kişi)", "Kümülatif (kişi)", "Kümülatif maliyet"];
   if (doc.hazard === "drought") stepHeaders.push("En geç kurulum ayı");
-  return `<div class="grid">${cards.join("")}</div>
-    <h3>Yol haritası (adım adım)</h3>${table(stepHeaders, steps.map(r => doc.hazard === "drought" ? r : r.slice(0, 7)), [3, 4, 5, 6])}
+  const disabled = plan.disabled_facility_ids?.length
+    ? `<p class="warn">Sel alanında kalan ${num(plan.disabled_facility_ids.length)} hastane senaryo boyunca devre dışı sayıldı: ${plan.disabled_facility_ids.map(esc).join(", ")}</p>` : "";
+  const cap = plan.capacity_utilization;
+  const capHtml = cap?.facilities?.length ? `<details><summary class="small">Tesis yükü (planın ardından en yakın tesise atanan kişi)${cap.overloaded_ids.length ? ` · <span class="warn">${num(cap.overloaded_ids.length)} tesis kapasite üstünde</span>` : ""}</summary>
+    ${table(["Tesis", "Atanan (kişi)", "Kapasite", "Doluluk"], cap.facilities.map(f => [esc(f.facility_id), num(f.assigned_pop_est),
+      f.capacity === null || f.capacity === undefined ? "bilinmiyor" : num(f.capacity),
+      f.utilization_ratio === null || f.utilization_ratio === undefined ? "—" : `${num1(f.utilization_ratio * 100)}%`]), [1, 2, 3])}
+    <p class="small muted">Plan kapasiteyi kısıt olarak kullanmaz; bu tablo yalnız yük dağılımını gösterir.</p></details>` : "";
+  return `${disabled}<div class="grid">${cards.join("")}</div>
+    <h3>Yol haritası (adım adım)</h3><div class="steps">${table(stepHeaders, steps.map(r => doc.hazard === "drought" ? r : r.slice(0, 7)), [3, 4, 5, 6])}</div>
+    ${plan.steps.length ? `<p class="small muted">Bir adıma tıklayınca harita o müdahaleye yaklaşır ve vurgular.</p>` : ""}
+    ${capHtml}
     <h3>Aynı bütçe ve aday havuzuyla yöntem kıyası</h3>
     ${table(["Yöntem", "Durum", "Ek erişim (kişi)", "Rastgele aralığı", "Harcanan"], comp, [2, 3, 4])}
     <p class="small muted">Aday listesi politikası: ${esc(plan.shortlist_policy || "unknown")} · aday ${num(plan.candidate_count)} / ${num(plan.total_candidate_count)}.
@@ -193,7 +255,19 @@ async function planSection(root, doc, mapLayersFor, opts = {}) {
     const mapEl = $(`#${id}-map`, root);
     if (mapEl._leaflet_id && window.L) { mapEl.replaceWith(mapEl.cloneNode(false)); }
     const fresh = $(`#${id}-map`, root);
-    makeMap(fresh, await mapLayersFor(plan), state.city.bbox);
+    const handle = makeMap(fresh, await mapLayersFor(plan), state.city.bbox);
+    $$(`#${id}-body .steps tbody tr`, root).forEach((tr, i) => {
+      const step = plan.steps[i];
+      if (!step || !handle) return;
+      tr.tabIndex = 0;
+      tr.classList.add("clickable");
+      const go = () => {
+        for (const r of $$(`#${id}-body .steps tbody tr`, root)) r.classList.toggle("active", r === tr);
+        if (handle.focus(step.intervention_id, step.label) && fresh.scrollIntoView) fresh.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      };
+      tr.addEventListener("click", go);
+      tr.addEventListener("keydown", ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); go(); } });
+    });
   };
   bSel.addEventListener("change", render);
   tSel.addEventListener("change", render);
@@ -309,6 +383,22 @@ async function pageHeat(main) {
     const chosen = new Set(plan.chosen_ids);
     return [{ data: { ...fac, features: fac.features.filter(f => f.properties.type.startsWith("cooling") && (f.properties.type === "cooling_existing" || chosen.has(f.properties.facility_id))) } }];
   }, { legend: legend([["#2a9d8f", "Mevcut serinleme merkezi", 1], ["#e9c46a", "Planda açılan aday", 1]]) });
+  if (!(state.city.scenarios.greening || []).length) {
+    main.insertAdjacentHTML("beforeend", `<h2>Isı adası ve ağaçlandırma</h2>${missingBox("greening", readiness)}`);
+    return;
+  }
+  const [gdoc, gcand, hgrid] = await Promise.all([cityJSON("scenarios/greening/greening/plans.json"),
+    cityJSON("scenarios/greening/greening/candidates.geojson"), cityJSON("layers/heat_priority_grid.geojson")]);
+  main.insertAdjacentHTML("beforeend", `<h2>Isı adası ve ağaçlandırma / gölgelendirme önceliği</h2>
+    <p class="warn">${esc(gdoc.no_temperature_claim)}</p>
+    ${gdoc.drought_conflict ? `<p class="missing">${esc(gdoc.plans[0].warnings.find(w => w.startsWith("Kuraklık riski")) || "")}</p>` : ""}
+    <p class="small muted">${esc(gdoc.weighted_note)} Öncelik S = ısı aşımı (LST) + yeşil açığı (1 − NDVI) + nüfus/yaşlı oranı; katsayılar config'te.</p>
+    <div id="green-body"></div>`);
+  await planSection($("#green-body"), gdoc, async plan => {
+    const chosen = new Set(plan.chosen_ids);
+    return [{ data: hgrid }, { data: { ...gcand, features: gcand.features.map(f => ({ ...f, properties: { ...f.properties,
+      type: chosen.has(f.properties.facility_id) ? "cooling_existing" : "cooling_candidate" } })) } }];
+  }, { legend: legend([["rgba(255,60,20,.6)", "Isı önceliği yüksek"], ["rgba(255,210,110,.6)", "Düşük"], ["#2a9d8f", "Planda seçilen alan", 1], ["#e9c46a", "Aday alan", 1]]) });
 }
 
 async function pageDrought(main) {
@@ -365,7 +455,7 @@ async function pageAction(main) {
   const a = await cityJSON("action_plan.json");
   const section = sec => `<h3>${esc(sec.label)} · ${esc(sec.scenario_id)}</h3>${kindsLine(sec.source_kinds)}
     ${table(["Sıra", "Ne", "Ne zaman", "Maliyet", "Ek erişim (kişi)", "Kümülatif (kişi)", "Senaryolar"], sec.steps.map(s => [
-      String(s.order), `${esc(s.label)} ${s.priority ? '<span class="badge priority">öncelikli</span>' : ""}`, esc(s.deadline),
+      String(s.order), `${esc(s.label)} ${s.priority ? '<span class="badge priority">öncelikli</span>' : ""}${s.note ? `<br><span class="small">${esc(s.note)}</span>` : ""}`, esc(s.deadline),
       num1(s.cost_units), num(s.gain_pop_est), num(s.cumulative_pop_est), esc(s.scenarios.join(", "))]), [3, 4, 5])}`;
   const totals = Object.entries(a.totals.per_hazard).map(([h, t]) => [esc(h), num1(t.budget_units), num1(t.spent_units), num1(t.threshold_s / 60), num(t.gain_pop_est)]);
   main.innerHTML = `<h2>Şehir eylem planı · ${esc(state.city.name)}</h2>${kindsLine(a.source_kinds)}
@@ -373,7 +463,8 @@ async function pageAction(main) {
     <h2>1 · Önceden hazırlık</h2>${a.preparedness.length ? a.preparedness.map(section).join("") : '<p class="muted">Hazırlık planı yok (modüller eksik).</p>'}
     <h2>2 · Afet sonrası müdahale</h2>${a.response.length ? a.response.map(section).join("") : '<p class="muted">Müdahale planı yok (modüller eksik).</p>'}
     <h3>Özet</h3>${table(["Tehlike", "Bütçe", "Harcanan", "Eşik (dk)", "Ek erişim (kişi)"], totals, [1, 2, 3, 4])}
-    <p>Birleşik harcama (bilgi amaçlı): <strong>${num1(a.totals.combined_spent_units)}</strong> birim</p>
+    <h3>Müdahale türüne göre maliyet</h3>${table(["Tür", "Adım", "Maliyet (senaryo birimi)"],
+      Object.entries(a.totals.spent_by_type || {}).map(([t, v]) => [esc(t), num(v.steps), num1(v.cost_units)]), [1, 2])}
     ${Object.keys(a.missing_modules).length ? `<h3>Planda olmayan modüller</h3><ul class="tight">${Object.entries(a.missing_modules).map(([k, m]) => `<li>${esc(MODULE_TEXT[k] || k)}: ${badge(m.status)} ${esc(m.reason || "")}</li>`).join("")}</ul>` : ""}
     <h3>Notlar</h3><ul class="tight small">${a.warnings.map(w => `<li>${esc(w)}</li>`).join("")}</ul>`;
 }
@@ -426,6 +517,7 @@ async function selectCity(cityId) {
 }
 
 async function init() {
+  if (window.leafletReady) await Promise.race([window.leafletReady, new Promise(r => setTimeout(r, 5000))]);
   try { state.index = await getJSON("index.json"); } catch (err) {
     $("#page").innerHTML = `<div class="missing">public/data/index.json bulunamadı (${esc(err.message)}). Önce
       <code>python scripts/export_web.py --city &lt;config&gt;</code> çalıştırın ve siteyi <code>python -m http.server -d web 8000</code> ile açın.</div>`;

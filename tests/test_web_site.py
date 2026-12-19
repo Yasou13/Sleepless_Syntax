@@ -42,6 +42,9 @@ def test_static_paths_used_by_app_exist_in_committed_export():
         for rel in static:
             if rel.startswith("scenarios/heat") and not meta["scenarios"]["heat"]:
                 continue
+            if (rel.startswith("scenarios/greening") or rel == "layers/heat_priority_grid.geojson") \
+                    and not meta["scenarios"].get("greening"):
+                continue
             if rel.startswith("scenarios/drought") and not any(
                     d.get("readiness") != "MISSING" for d in meta["scenarios"]["drought"]):
                 continue
@@ -68,3 +71,25 @@ def test_every_page_renders_from_exported_data_in_node_dom_stub():
     assert len(rows) == len(ids) * len(TABS)
     assert all(r[2] == "ok" for r in rows), [r for r in rows if r[2] != "ok"]
     assert json.loads(run.stderr.strip().splitlines()[-1]) == [], "undefined/NaN rendered"
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="node yok")
+def test_clicking_a_step_focuses_the_map():
+    out = json.loads(subprocess.run(["node", str(ROOT / "tests" / "web_focus.js"), str(WEB)], capture_output=True,
+                                    text=True, check=True).stdout)
+    lf = out["leaflet"]
+    assert lf["focusG1"] is True and lf["groupSize"] == 2  # both segments of the step are framed
+    assert lf["styled"] >= 2 and lf["popup"] == 1 and lf["focusMissing"] is False
+    svg = out["svg"]
+    assert svg["focusC7"] is True and svg["lit"] == ["C7"] and svg["viewBox"] and svg["focusMissing"] is False
+    js = (WEB / "app.js").read_text(encoding="utf-8")
+    assert ".steps tbody tr" in js and "handle.focus(step.intervention_id" in js
+
+
+def test_local_leaflet_fallback_is_vendored():
+    html = (WEB / "index.html").read_text(encoding="utf-8")
+    assert 'onerror="loadVendorLeaflet()"' in html and "vendor/leaflet/leaflet.js" in html
+    vendor = WEB / "vendor" / "leaflet"
+    assert (vendor / "leaflet.js").read_text(encoding="utf-8").startswith("/* @preserve\n * Leaflet 1.9")
+    assert (vendor / "leaflet.css").exists() and (vendor / "LICENSE").exists()
+    assert sum(p.stat().st_size for p in vendor.rglob("*")) < 1_000_000

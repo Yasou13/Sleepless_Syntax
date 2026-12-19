@@ -43,8 +43,8 @@ def test_action_plan_merges_and_flags_shared_interventions():
     _schema("action_plan").validate({**action, "provenance": action["provenance"]})
     flood_steps = action["response"][0]["steps"]
     assert flood_steps[0]["priority"] is False and flood_steps[1]["priority"] is True
-    assert set(action["missing_modules"]) == {"drought", "heat"}
-    assert action["totals"]["combined_spent_units"] == 4
+    assert set(action["missing_modules"]) == {"drought", "heat", "greening"}
+    assert action["totals"]["spent_by_type"] == {"road_segment": {"cost_units": 3.0, "steps": 3}}
     assert any("paylaştırılmadı" in w for w in action["warnings"])
 
 
@@ -74,7 +74,7 @@ def test_export_files_validate_and_fit(outputs):
 def test_export_numbers_come_from_plans(outputs):
     grid = outputs / "web" / "synthetic_grid"
     city = json.loads((grid / "city.json").read_text())
-    assert set(city["scenarios"]) == {"flood", "earthquake", "heat", "drought"}
+    assert set(city["scenarios"]) == {"flood", "earthquake", "heat", "drought", "greening"}
     plans = json.loads((grid / "scenarios" / "flood" / "synthetic_flood" / "plans.json").read_text())
     raw = json.loads((outputs / "scenarios" / "synthetic_grid" / "flood" / "synthetic_flood" / "plans.json").read_text())
     assert [p["after"]["accessible_pop_est"] for p in plans["plans"]] == [r["after"]["accessible_pop_est"] for r in raw]

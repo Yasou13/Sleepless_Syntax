@@ -24,7 +24,7 @@ globalThis.__run = async (city) => {
     document.querySelector("#fl-s").value = (state.city.scenarios.flood[0]||{}).scenario_id;
     document.querySelector("#eq-s").value = (state.city.scenarios.earthquake[0]||{}).scenario_id;
     for (const [name, fn] of Object.entries(PAGES)) {
-      const main = { innerHTML: "", querySelector: s => document.querySelector(s) };
+      const main = { innerHTML: "", querySelector: s => document.querySelector(s), insertAdjacentHTML(_, h) { this.innerHTML += h; } };
       try { await fn(main); out.push([c, name, "ok", main.innerHTML.length, (main.innerHTML.match(/unknown/g)||[]).length]); }
       catch (e) { out.push([c, name, "ERROR " + e.stack]); }
     }

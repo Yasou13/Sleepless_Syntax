@@ -61,3 +61,42 @@ Her yeni modülün varsayımları. Kod içindeki docstring'lerle aynıdır; değ
 - İki sel bölgesi: nehir kıyısı (yüksek etki) ve paralel servis yollu sanayi köşesi (çok kenar, düşük etki).
 - Yağış serisi mevsimsel + son 20 ayda kuraklık; baraj serisi basit kova modeli. Hepsi sentetiktir;
   gerçek sonuç gibi sunulmaz.
+
+## Düzeltme turu (P0–P3)
+Kod artık `resilience/search.py` (ortak arama), `flood_opt.py` (sel/deprem ağ onarımı), `coverage_opt.py`
+(ısı/su/ağaçlandırma kapsaması) ve `plan.py` (`plan()`) dosyalarındadır; `resilience.optimize` eski
+importlar için yeniden dışa aktarır.
+
+- **Su basan hastane (P0-1):** sel poligonu içinde kalan hastane `disabled_facility_ids` ile senaryo boyunca
+  devre dışıdır. Binanın gerçekten hizmet dışı kaldığının kanıtı değildir. Derinlik rasterinde eşik nokta
+  derinliğidir.
+- **Seri darboğaz (P0-2):** greedy tek adayla kazanç yoksa bütçeye sığan **çiftleri** dener (2 adımlı ileri
+  bakış; MILP yok, scipy kurulu değil). `grouping="corridor"`: yol grubu + yalnız iki komşulu düğümde
+  birleşen ardışık kapalı segmentler tek müdahale. Aday listesi önce **en ucuz yeniden bağlanma ağacına**
+  (kapalı segment cezası = 10 × eşik × segment süresi), sonra orijinal en kısa yol ağacına göre sıralanır.
+- **Deprem kısa listesi (P0-3):** beklenen etki = tekrarlar üzerinden ortalama taşınan kayıp nüfus
+  (kapanma sıklığı × kayıp nüfus); eşitlikte sıklık, sonra ID.
+- **Hücre ağırlıkları (P0-4):** ağırlık_i = w · (1 + v_i); v_i ısıda S, kuraklıkta V skorudur. Veri yoksa
+  üniform ağırlık ve "DEGRADED: uniform" uyarısı.
+- **Isı adası skoru (P1-5):** H = LST'nin şehir içi 5–95. yüzdelik aralığına göre normalize aşımı, G = 1 − NDVI
+  (0–1'e kırpılmış) ile geçirimsiz yüzey ortalaması, V = yaşlı oranı × nüfus yoğunluğu (normalize).
+  S = 0,4·H + 0,3·G + 0,3·V (config `uhi`). **°C tahmini değildir.**
+- **Ağaçlandırma planı (P1-6):** hedef Σ S·nüfus (yürüme mesafesinde); kesin °C düşüşü iddiası yok.
+  Kuraklık seviyesi alarm/acil ise kuraklığa dayanıklı tür / gölgelik uyarısı eklenir.
+- **Tesis yükü (P2-7):** her erişen hücre eşik içindeki en yakın tesise atanır (eşitlikte küçük ID);
+  `utilization_ratio = atanan / kapasite`. Kapasite bilinmeyen tesiste oran yoktur. Plan kapasiteyi kısıt
+  olarak **kullanmaz** (kapasiteli model ikinci adım olarak bırakıldı: fixture'larda kapasite verisi yok).
+- **Deprem fiziği (P2-8):** ShakeMap alanında artık dağılım σ = 0,3 (ln); mekânsal korelasyon `corr_km`
+  bloklarında varyansın yarısı ortak (ayrı seed'li RNG; `corr_km=0` eski diziyi aynen üretir). Moloz kapanması
+  medyan 0,50 g, β 0,6 (varsayımsal), yalnız dar sokak sınıflarında.
+- **Sel derinliği (P2-8):** > 0,3 m otomobil, > 0,6 m ambulans için kapalı; arası yavaş (çarpan 1 + 2·d/eşik).
+  Yüksek şiddette köprü kapatma yalnız `bridge_policy="close_on_high"` ile.
+- **Hız (P2-9):** sel amaç fonksiyonu tek seferlik ters komşuluk listesi + heapq Dijkstra; büyük GraphML
+  okumaları `data/cache/graphs/` altında pickle önbelleğe alınır (dosya boyutu + değişiklik zamanı anahtarlı;
+  `RESILIENCE_GRAPH_CACHE=0` kapatır). Sağlam deprem planı 30 tekrarda ~1,7 sn olduğu için paralel işlem
+  eklenmedi.
+- **TimesFM (P2-10):** 3.0 ağırlıkları yalnız açık lisans bayrağıyla; 2.5 (Apache-2.0) checkpoint'i
+  `forecast.timesfm_checkpoint` ile seçilir (adaptör doğrulanmadı). Holt-Winters: sönümlü (φ 0,9) toplamsal
+  trend + mevsim, α/β/γ küçük ızgarada bir-adım hatasına göre.
+- **Resmî tesisler (P3-11):** `official_facilities.geojson` her şehirde pakete eklenir; aynı ID'de resmî kayıt
+  kazanır. OSM su noktası aday etiketleri opsiyoneldir ve varsayımsaldır.

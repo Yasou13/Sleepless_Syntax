@@ -27,8 +27,10 @@ NETWORKS = ("drive", "walk")
 
 SOURCE_KINDS = frozenset({"OBSERVED", "MODEL_ESTIMATE", "FORECAST", "SCENARIO", "SYNTHETIC"})
 # water_point_*: opsiyonel genişleme (Faz 4, kuraklık/su dağıtım noktası). Mevcut türler değişmedi.
+# greening_*: opsiyonel genişleme (ağaçlandırma/gölgelendirme adayları).
 FACILITY_TYPES = frozenset({"hospital", "cooling_candidate", "cooling_existing",
-                            "water_point_candidate", "water_point_existing"})
+                            "water_point_candidate", "water_point_existing",
+                            "greening_candidate", "greening_existing"})
 AVAILABILITY = frozenset({"observed", "assumed", "unknown"})
 EDGE_STATUS = frozenset({"open", "slow", "closed"})
 # snapped: node_id dolu. too_far: en yakın düğüm snap limitinin dışında.
@@ -212,6 +214,8 @@ class FloodScenario:
     edge_impacts: list[EdgeImpact]
     network: str = "drive"  # etkilerin uygulandığı graf
     severity: str | None = None
+    # Opsiyonel genişleme: senaryo boyunca devre dışı tesisler (ör. sel alanındaki hastaneler).
+    disabled_facility_ids: list[str] = field(default_factory=list)
 
     @classmethod
     def from_dict(cls, d: dict[str, Any]) -> "FloodScenario":
@@ -245,6 +249,7 @@ class FloodScenario:
             edge_impacts=impacts,
             network=str(d.get("network", "drive")),
             severity=d.get("severity"),
+            disabled_facility_ids=[str(x) for x in d.get("disabled_facility_ids") or []],
         )
 
     def to_dict(self) -> dict[str, Any]:
@@ -388,6 +393,11 @@ def validate_flood(sc: FloodScenario, city: CityBundle | None = None) -> None:
         if sc.city_id != city.city_id:
             raise ContractError(f"{obj}: city_id {sc.city_id!r} != {city.city_id!r}")
         G = city.graph(sc.network)
+    if city is not None:
+        known = {f.facility_id for f in city.facilities}
+        unknown = [f for f in sc.disabled_facility_ids if f not in known]
+        if unknown:
+            raise ContractError(f"{obj}: disabled_facility_ids bilinmeyen tesis(ler): {unknown}")
     seen: set[tuple[str, str, str]] = set()
     seg_cost: dict[str, float] = {}
     for e in sc.edge_impacts:

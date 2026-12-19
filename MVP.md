@@ -206,7 +206,7 @@ web/public/data/
  "geometry_ref": "scenarios/flood/<id>/hazard.geojson#<feature_id>"}
 ```
 
-### 6.1 Sözleşme v2 opsiyonel genişlemeleri (Faz 1–7)
+### 6.1 Sözleşme v2 opsiyonel genişlemeleri (Faz 1–7 ve düzeltme turu)
 Zorunlu alanlar değişmedi; aşağıdakiler yalnız **eklenen** opsiyonel alan/değerlerdir.
 
 | Nerede | Eklenen | Not |
@@ -219,6 +219,16 @@ Zorunlu alanlar değişmedi; aşağıdakiler yalnız **eklenen** opsiyonel alan/
 | PlanResult (sıcak/kuraklık) | `steps[]` (+ `weighted_gain`, `cumulative_weighted`) | kuraklıkta `deadline_month`, `drought_deadline_month` |
 | PlanResult (deprem sağlam plan) | `mode: "robust_mean"`, `realizations`, `candidate_closure_frequency` | `disrupted/after` N tekrarın ortalaması |
 | Config | `paths.inputs_dir`, `plan_grid`, `heat`, `drought`, `earthquake`, `web` | hepsi opsiyonel, varsayılanlı |
+| `FloodScenario` (düzeltme turu) | `disabled_facility_ids`, `facility_impacts` | senaryo boyunca devre dışı hastaneler; bilinmeyen ID reddedilir |
+| Senaryo `hazard_type` (heat formatı) | `"greening"` | ağaçlandırma/gölgelik max coverage; ağırlık = ısı adası skoru S |
+| `FACILITY_TYPES` | `greening_candidate`, `greening_existing` | `calculate_access(..., "greening")`, walk ağı |
+| `plan()` argümanları | `grouping="corridor"` | yol grubu + ardışık seri segment zinciri |
+| PlanResult (sel) | `candidate_reconnect_pop_est`, `greedy_lookahead`, `greedy_pair_steps`, `disabled_facility_ids` | aday sıralaması önce yeniden bağlanma ağacı |
+| PlanResult (deprem) | `candidate_expected_impact_pop_est` | kısa liste beklenen etkiye göre |
+| PlanResult (sıcak/kuraklık/ağaçlandırma) | `weighting: "uniform"\|"cell_vulnerability"` | üniformda DEGRADED uyarısı |
+| PlanResult (hepsi) | `capacity_utilization` (`facilities[].assigned_pop_est`, `utilization_ratio`, `overloaded_ids`) | yük raporu; plan kapasiteyi kısıt olarak kullanmaz |
+| Eylem planı `totals` | `spent_by_type` | tek skaler toplam yerine müdahale türüne göre |
+| Config | `uhi`, `greening`, `forecast.timesfm_checkpoint`, `forecast.timesfm_allow_noncommercial`, `facilities.water_candidate_tags`, `facilities.water_cost_units` | hepsi opsiyonel |
 
 ---
 

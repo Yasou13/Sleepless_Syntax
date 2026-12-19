@@ -34,12 +34,48 @@ _FLOAT_EDGE_ATTRS = ("length_m", "travel_time_s")
 # --------------------------------------------------------------------------- #
 # GraphML
 # --------------------------------------------------------------------------- #
+GRAPH_CACHE_ENV = "RESILIENCE_GRAPH_CACHE"   # "0" kapatır
+GRAPH_CACHE_MIN_BYTES = 2_000_000
+GRAPH_CACHE_DIR = Path(__file__).resolve().parents[2] / "data" / "cache" / "graphs"
+
+
+def _graph_cache_path(path: Path) -> Path | None:
+    """data/cache/graphs/<ad>-<boyut>-<mtime>.pkl; yalnız büyük dosyalarda ve env kapalı değilse."""
+    import os
+    if os.environ.get(GRAPH_CACHE_ENV, "1") == "0":
+        return None
+    st = path.stat()
+    if st.st_size < GRAPH_CACHE_MIN_BYTES:
+        return None
+    key = f"{path.parent.name}-{path.stem}-{st.st_size}-{int(st.st_mtime)}"
+    return GRAPH_CACHE_DIR / f"{key}.pkl"
+
+
 def read_graphml(path: str | Path) -> nx.MultiDiGraph:
     """GraphML'i yönlü MultiDiGraph olarak okur; ID/key string, sayısal alanlar float.
 
     OSMnx'in save_graphml çıktısı tüm alanları string yazar; burada sözleşme
-    alanları normalize edilir.
+    alanları normalize edilir. Büyük dosyalar için normalize edilmiş graf
+    data/cache/graphs/ altında pickle olarak önbelleğe alınır (dosya boyutu +
+    değişiklik zamanı anahtarlı; yalnız bu programın yazdığı dosya okunur).
     """
+    import pickle
+    path = Path(path)
+    cache = _graph_cache_path(path)
+    if cache is not None and cache.exists():
+        with cache.open("rb") as stream:
+            return pickle.load(stream)
+    G = _read_graphml_uncached(path)
+    if cache is not None:
+        cache.parent.mkdir(parents=True, exist_ok=True)
+        tmp = cache.with_suffix(".tmp")
+        with tmp.open("wb") as stream:
+            pickle.dump(G, stream, protocol=pickle.HIGHEST_PROTOCOL)
+        tmp.replace(cache)
+    return G
+
+
+def _read_graphml_uncached(path: Path) -> nx.MultiDiGraph:
     G = nx.read_graphml(path, node_type=str, edge_key_type=str, force_multigraph=True)
     if not G.is_directed():
         raise ContractError(f"{path}: yönlü graf bekleniyor")
@@ -192,8 +228,52 @@ def resolve_city_dir(path: str | Path) -> Path:
     return p
 
 
+OFFICIAL_FACILITY_TYPES = ("hospital", "cooling_existing", "cooling_candidate",
+                           "water_point_existing", "water_point_candidate")
+
+
+def load_point_facilities(path: str | Path, city: CityBundle, *, allowed: tuple[str, ...], default_type: str,
+                          metric_crs: str = "EPSG:3857", snap_max_m: float = 300.0,
+                          label: str = "facilities") -> list[Facility]:
+    """Point GeoJSON -> snapped Facility records. Properties: facility_id, type, name,
+    availability, capacity, cost_units, source."""
+    from resilience.geo.preprocess import snap_facilities
+
+    out = []
+    for i, feature in enumerate(read_json(path).get("features", [])):
+        props = feature.get("properties") or {}
+        geometry = feature.get("geometry") or {}
+        if geometry.get("type") != "Point":
+            raise ValueError(f"{label} feature {i}: Point geometry required")
+        ftype = props.get("type", default_type)
+        if ftype not in allowed:
+            raise ValueError(f"{label} feature {i}: invalid type {ftype!r} (allowed: {', '.join(allowed)})")
+        lon, lat = map(float, geometry["coordinates"][:2])
+        out.append(Facility(str(props.get("facility_id") or f"{label}{i + 1}"), ftype, lon, lat, None, None,
+                            props.get("availability", "unknown" if ftype.endswith("candidate") else "assumed"),
+                            props.get("capacity"), props.get("cost_units"), str(props.get("source", "user")),
+                            props.get("name")))
+    if out:
+        snap_facilities(out, {"drive": city.drive, "walk": city.walk},
+                        {"drive": snap_max_m * 2, "walk": snap_max_m}, metric_crs)
+    return out
+
+
+def merge_official_facilities(city: CityBundle, path: str | Path, metric_crs: str = "EPSG:3857") -> CityBundle:
+    """Adds data/inputs/<city>/official_facilities.geojson to the bundle; an official
+    record replaces a bundle facility with the same facility_id."""
+    from dataclasses import replace
+    official = load_point_facilities(path, city, allowed=OFFICIAL_FACILITY_TYPES, default_type="cooling_existing",
+                                     metric_crs=metric_crs, label="official_")
+    ids = {f.facility_id for f in official}
+    return replace(city, facilities=[f for f in city.facilities if f.facility_id not in ids] + official)
+
+
 def load_city(path: str | Path, validate: bool = True) -> CityBundle:
-    """Şehir paketini yükler ve (varsayılan) sözleşmeye göre doğrular."""
+    """Şehir paketini yükler ve (varsayılan) sözleşmeye göre doğrular.
+
+    Config ile çağrılırsa ve inputs dizininde official_facilities.geojson varsa
+    resmî tesisler pakete eklenir (tüm şehirler için)."""
     root = resolve_city_dir(path)
     need = ["manifest.json", "core.geojson", "drive.graphml", "walk.graphml",
             "demand.geojson", "facilities.geojson"]
@@ -209,6 +289,12 @@ def load_city(path: str | Path, validate: bool = True) -> CityBundle:
         core=read_json(root / "core.geojson"),
         root=root,
     )
+    if Path(path).suffix in (".yaml", ".yml"):
+        cfg = load_config(path)
+        inp = Path(cfg["paths"].get("inputs_dir") or Path(cfg["_root"]) / "data" / "inputs" / cfg["city_id"])
+        if (inp / "official_facilities.geojson").exists():
+            city = merge_official_facilities(city, inp / "official_facilities.geojson",
+                                             cfg.get("metric_crs", "EPSG:3857"))
     if validate:
         validate_city(city)
     return city

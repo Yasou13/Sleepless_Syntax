@@ -189,7 +189,8 @@ def drought_status(rainfall: dict[str, Any] | None, levels: dict[str, Any] | Non
 
 
 def build_drought_scenario(city_id: str, status: dict[str, Any], demand_ids: list[str],
-                           candidate_ids: list[str], *, scenario_id: str = "drought_water") -> dict[str, Any]:
+                           candidate_ids: list[str], *, scenario_id: str = "drought_water",
+                           vulnerability: dict[str, float] | None = None) -> dict[str, Any]:
     """Coverage scenario for water distribution points (heat format).
 
     The weight reflects the forecast level reached within the horizon (pessimistic
@@ -212,14 +213,17 @@ def build_drought_scenario(city_id: str, status: dict[str, Any], demand_ids: lis
         "kind": "SCENARIO", "valid_time": None,
         "assumptions": [
             f"Öncelik ağırlığı {weight:g} (ufuk içindeki en kötü seviye: {level}); boyutsuz, kişi sayısı değildir.",
-            "Tüm hücrelere aynı ağırlık uygulanır; mekânsal kırılganlık verisi kullanılmadı.",
+            ("Hücre ağırlığı = seviye ağırlığı x (1 + kırılganlık skoru); skor nüfus yoğunluğu ve yaşlı oranından."
+             if vulnerability else
+             "DEGRADED: hücre bazlı kırılganlık verisi yok; tüm hücrelere aynı (üniform) ağırlık uygulandı."),
             "Su dağıtım noktası adayları varsayımsal (hypothetical); kapasite ve su miktarı modellenmez.",
             "Litre/kişi ihtiyacı, kesinti tarihi veya şebeke arızası hesaplanmaz.",
         ],
         "source_refs": [{"id": "drought_status", "kind": k} for k in status.get("source_kinds", [])],
         "forecast": {"kind": "FORECAST", "model": (status.get("fill_forecast") or status["rainfall_forecast"])["model"]},
-        "planning_level": level,
-        "demand_weights": [{"cell_id": c, "weight": weight} for c in demand_ids],
+        "planning_level": level, "weighting": "cell_vulnerability" if vulnerability else "uniform",
+        "demand_weights": [{"cell_id": c, "weight": round(weight * (1 + float((vulnerability or {}).get(c, 0.0))), 6)}
+                           for c in demand_ids],
         "candidate_facility_ids": list(candidate_ids),
     }
 
@@ -244,23 +248,7 @@ def load_water_points(path, city, *, metric_crs: str = "EPSG:3857", snap_max_m: 
     Properties: facility_id, type (water_point_candidate|water_point_existing),
     availability, cost_units, capacity, name, source.
     """
-    from resilience.geo.preprocess import snap_facilities
-    from resilience.schema import Facility, read_json
-
-    out = []
-    for i, feature in enumerate(read_json(path).get("features", [])):
-        props = feature.get("properties") or {}
-        geometry = feature.get("geometry") or {}
-        if geometry.get("type") != "Point":
-            raise ValueError(f"water_points feature {i}: Point geometry required")
-        ftype = props.get("type", "water_point_candidate")
-        if ftype not in {"water_point_candidate", "water_point_existing"}:
-            raise ValueError(f"water_points feature {i}: invalid type {ftype!r}")
-        lon, lat = map(float, geometry["coordinates"][:2])
-        out.append(Facility(str(props.get("facility_id") or f"wp{i + 1}"), ftype, lon, lat, None, None,
-                            props.get("availability", "unknown" if ftype.endswith("candidate") else "assumed"),
-                            props.get("capacity"), props.get("cost_units"), str(props.get("source", "user")),
-                            props.get("name")))
-    snap_facilities(out, {"drive": city.drive, "walk": city.walk},
-                    {"drive": snap_max_m * 2, "walk": snap_max_m}, metric_crs)
-    return out
+    from resilience.sources.city import load_point_facilities
+    return load_point_facilities(path, city, allowed=("water_point_candidate", "water_point_existing"),
+                                 default_type="water_point_candidate", metric_crs=metric_crs,
+                                 snap_max_m=snap_max_m, label="wp")

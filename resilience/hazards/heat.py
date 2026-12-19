@@ -10,11 +10,17 @@ from typing import Any
 def build_heat_scenario(city: dict[str, Any], forecast: dict[str, Any], threshold_c: float,
                         alpha: float = 0.5, seed: int = 42,
                         demand_ids: list[str] | None = None,
-                        candidate_ids: list[str] | None = None) -> dict[str, Any]:
+                        candidate_ids: list[str] | None = None,
+                        vulnerability: dict[str, float] | None = None) -> dict[str, Any]:
     """Build contract-v2 heat weights from a city-wide forecast threshold.
 
     The same weather input produces uniform weights unless callers supply
     spatially varying temperature data, which this implementation does not.
+
+    ``vulnerability`` (cell_id -> 0..1, e.g. the UHI priority S_i from
+    resilience.sources.thermal) makes weights vary per cell:
+    weight_i = hazard_weight * (1 + v_i). Without it every cell gets the same
+    weight and the scenario is marked ``weighting: "uniform"``.
     """
     if not isfinite(threshold_c) or not 0 <= alpha <= 1:
         raise ValueError("threshold_c must be finite and alpha must be between 0 and 1")
@@ -45,6 +51,10 @@ def build_heat_scenario(city: dict[str, Any], forecast: dict[str, Any], threshol
             "A single city-wide forecast is applied uniformly; no neighborhood temperature variation is inferred.",
             "Priority weight is dimensionless and is not a person count, health outcome, or calibrated risk.",
             "Cooling candidates and their availability/capacity require separate verification.",
+            ("Cell weights = hazard weight x (1 + UHI/vulnerability score); the score is a priority index, not °C."
+             if vulnerability else
+             "DEGRADED: no cell-level vulnerability data; uniform weights make weighted coverage equal to "
+             "population coverage."),
         ],
         "source_refs": [forecast.get("source_url", "unknown")],
         "forecast": {**forecast, "peak_temperature_c": peak},
@@ -54,7 +64,11 @@ def build_heat_scenario(city: dict[str, Any], forecast: dict[str, Any], threshol
             "demand": city.get("demand_kind", city.get("kind", "unknown")),
             "candidate_facilities": city.get("candidate_kind", city.get("kind", "unknown")),
         },
-        "demand_weights": [{"cell_id": str(cell_id), "weight": weight} for cell_id in ids],
+        "weighting": "cell_vulnerability" if vulnerability else "uniform",
+        "demand_weights": [{"cell_id": str(cell_id),
+                            "weight": round(weight * (1 + float((vulnerability or {}).get(str(cell_id), 0.0))), 6)}
+                           for cell_id in ids],
+        "missing_vulnerability_cell_ids": sorted(str(c) for c in ids if vulnerability and str(c) not in vulnerability),
         "candidate_facility_ids": [str(item) for item in candidates],
         "missing_demand_cell_ids": [],
         "generated_at": datetime.now(timezone.utc).isoformat(),
