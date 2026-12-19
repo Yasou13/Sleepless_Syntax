@@ -242,6 +242,7 @@ web/public/data/
 
 ### Faz 5 — Deprem senaryosu + Manisa
 1. **Senaryo:** `earthquake_scenarios.yaml` (büyüklük, merkez, derinlik). Gerçekçi senaryo seçimi için geçmiş deprem kataloğu (USGS ComCat; Türkiye için AFAD) ve tehlike haritası (ESHM20) yalnız **referans**; tahmin değil.
+   İsteğe bağlı yerel `data/raw/<city_id>/earthquake_catalog.csv` girdisinden v2 etiketli `hazards/earthquake/catalog.geojson` episantr katmanı ve katalog özeti üretilebilir. Katalog eksikse özet null ve durum MISSING / NOT MET olur.
 2. **Yer sarsıntısı:** yayımlanmış basit bir GMPE (ör. Boore-Atkinson tipi) ile uzaklığa göre PGA; parametreler ve kaynağı `assumptions`'ta. ShakeMap senaryo ürünü verilirse o kullanılır.
 3. **Hasar:** OSM `bridge=*`/`tunnel=*` edge'leri ve (ops.) diğer yollar için HAZUS tipi kırılganlık eğrisi (PGA → hasar olasılığı). Seed'li Monte Carlo (N tekrar) → segment kapanma olasılığı; her tekrar flood formatında `edge_impacts[]`, `hazard_type: "earthquake"`.
 4. **Karar:** aynı restorasyon motoru; N senaryonun ortalama kazancına göre greedy → **sağlam onarım sırası** (+ tek senaryo modu).

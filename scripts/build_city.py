@@ -29,7 +29,7 @@ from resilience.geo.graph import graph_stats, prepare_graph
 from resilience.geo.preprocess import (
     buffered_polygons, core_polygon, snap_demand, snap_facilities, to_metric,
 )
-from resilience.schema import CityBundle, ContractError, write_json
+from resilience.schema import CityBundle, ContractError, DatasetRecord, write_json
 from resilience.sources.city import load_city, load_config, load_flood_scenario, save_city
 from resilience.sources.manifest import FetchLog, build_manifest, dataset_record, utc_now
 
@@ -123,6 +123,23 @@ def build(cfg: dict[str, Any], *, with_flood: bool = True, qc: dict[str, Any] | 
     core_m = to_metric(core_ll, mcrs)
     buf_m, buf_ll = buffered_polygons(cfg)
 
+    # Katalog şehir paketinden bağımsız bir referans girdisidir; ham nüfus/yol
+    # eksik olsa bile hazırlık durumunu QC raporunda göster.
+    earthquake_layer = None
+    if "earthquake" in cfg["sources"]:
+        from resilience.hazards.earthquake import build_earthquake_catalog
+
+        t0 = time.time()
+        earthquake_layer = build_earthquake_catalog(cfg)
+        provenance = earthquake_layer["provenance"]
+        record = DatasetRecord.from_dict(provenance)
+        if earthquake_layer["reason"] is not None:
+            record.limitations.append(earthquake_layer["reason"])
+            qc["warnings"].append(f"Deprem: {earthquake_layer['status']} — {earthquake_layer['reason']}")
+        records.append(record)
+        step("earthquake", t0, **{key: earthquake_layer[key] for key in
+                                 ("kind", "source_kinds", "status", "real_data_status", "reason", "summary", "provenance")})
+
     # 1) nüfus -------------------------------------------------------------- #
     t0 = time.time()
     found = _population_file(cfg, raw)
@@ -210,6 +227,19 @@ def build(cfg: dict[str, Any], *, with_flood: bool = True, qc: dict[str, Any] | 
     save_city(city, out)
     city = load_city(out)
     step("package", t0, out=str(out))
+
+    if earthquake_layer is not None:
+        rel = "hazards/earthquake/catalog.geojson"
+        output = out / rel
+        output.parent.mkdir(parents=True, exist_ok=True)
+        write_json(earthquake_layer, output)
+        qc["steps"]["earthquake"]["layer_file"] = rel
+        records.append(dataset_record(
+            rel, kind=earthquake_layer["kind"],
+            status="missing" if earthquake_layer["status"] == "MISSING" else "derived",
+            version=utc_now()[:10], units="degrees, km, magnitude", resolution="epicenter points",
+            license=earthquake_layer["provenance"]["license"], path=output,
+            limitations=earthquake_layer["provenance"]["limitations"]))
 
     # 6) sel ---------------------------------------------------------------- #
     if with_flood and cfg["sources"].get("flood"):

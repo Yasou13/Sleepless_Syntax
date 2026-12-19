@@ -40,6 +40,14 @@ sources:
     geofabrik_url: https://download.geofabrik.de/europe/turkey-latest.osm.pbf
     geofabrik_page: https://download.geofabrik.de/europe/turkey.html
   # Doğrulanmış Manisa sel ürünü yok; flood kaynağı tanımlanmıyor.
+  earthquake:
+    id: earthquake_catalog
+    path: earthquake_catalog.csv    # data/raw/manisa_center/ altında kullanıcıdan gelen dosya
+    format: auto                    # AFAD veya USGS CSV başlığı algılanır
+    kind: OBSERVED                  # gerçek katalog bekleniyor; dosya yoksa MISSING
+
+earthquake:
+  magnitude_threshold: 4.0         # betimsel M >= 4.0 olay sayımı; risk eşiği değildir
 
 # Ortak erişim varsayımları (València ile aynı); yerel ölçüm değildir.
 snap_max_m:
