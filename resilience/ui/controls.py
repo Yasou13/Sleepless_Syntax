@@ -6,6 +6,11 @@ from dataclasses import dataclass
 from typing import Any
 
 
+def _tr_int(value: float) -> str:
+    """Türkçe binlik ayırıcı: 704651 -> '704.651'."""
+    return f"{value:,.0f}".replace(",", ".")
+
+
 @dataclass(frozen=True)
 class DashboardControls:
     city_label: str
@@ -51,9 +56,27 @@ def select_scenario_day(st: Any, forecast: dict[str, Any]) -> tuple[str, dict[st
 
 
 def render_access_comparison(st: Any, hazard: str, drive_threshold_min: int,
-                             walk_threshold_min: int, budget_units: int) -> None:
-    """Show the required before/scenario/plan comparison without invented KPIs."""
+                             walk_threshold_min: int, budget_units: int,
+                             values: tuple[float, float, float] | None = None,
+                             spent_units: float | None = None) -> None:
+    """Show the required before/scenario/plan comparison without invented KPIs.
+
+    ``values`` are read from a real PlanResult (before, disrupted, after accessible_pop_est);
+    when absent, the panel shows ``unknown`` instead of a placeholder number.
+    """
     st.subheader("Erişim karşılaştırması")
+    if values is not None and hazard == "Sel · P0":
+        labels = ["Önce · hastaneye araç erişimi", "Sel senaryosu sonrası", "Bütçe planı sonrası"]
+        before, disrupted, after = values
+        columns = st.columns(3)
+        columns[0].metric(labels[0], f"{_tr_int(before)} kişi")
+        columns[1].metric(labels[1], f"{_tr_int(disrupted)} kişi", delta=_tr_int(disrupted - before))
+        columns[2].metric(labels[2], f"{_tr_int(after)} kişi", delta=_tr_int(after - disrupted))
+        st.caption(f"Objective: {drive_threshold_min} dakika araç eşiği içinde hastaneye erişebilen tahmini nüfus "
+                   "(MODEL_ESTIMATE nüfus, SCENARIO sel etkisi). Kurtarılan kişi sayısı değildir.")
+        spent = "—" if spent_units is None else f"{spent_units:g}"
+        st.caption(f"Bütçe: {budget_units} birim · kullanılan: {spent} birim.")
+        return
     if hazard == "Sel · P0":
         labels = ["Önce · hastaneye araç erişimi", "Sel senaryosu sonrası", "Bütçe planı sonrası"]
         threshold = f"{drive_threshold_min} dakika araç eşiği"

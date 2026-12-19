@@ -3,12 +3,16 @@
 from __future__ import annotations
 
 import json
+import os
 from datetime import datetime, timezone
 from pathlib import Path
 
 from resilience.hazards.heat import build_heat_scenario
+from resilience.optimize import plan
+from resilience.sources.city import load_city
 from resilience.sources.weather import WeatherDataError, fetch_forecast, fetch_historical_forecast
 from resilience.ui.city_adapter import load_dashboard_city
+from resilience.ui.results import render_results
 from resilience.ui.controls import render_access_comparison, render_layer_legend, render_scenario_controls, select_scenario_day
 
 ROOT = Path(__file__).resolve().parent
@@ -17,6 +21,32 @@ FORECAST_PATH = ROOT / "reports" / "member2" / "forecast_sample.json"
 ARCHIVE_PATH = ROOT / "reports" / "member2" / "historical_forecast_2025-07-01_07.json"
 CLIMATE_FACILITIES_PATH = ROOT / "data" / "processed" / "valencia_south" / "climate_facilities.geojson"
 CITY_CONFIG_PATH = ROOT / "configs" / "valencia_south.yaml"
+CITY_MANIFEST_PATH = ROOT / "data" / "processed" / "valencia_south" / "manifest.json"
+FIXTURE_CITY_DIR = ROOT / "data" / "fixtures" / "tiny_city"
+FIXTURE_THRESHOLD_MIN = 5  # sözleşme v2 fixture eşiği (300 sn)
+# auto (varsayılan): şehir paketi varsa onu, yoksa fixture'ı kullan; fixture: her zaman tiny_city (offline, hızlı)
+DATA_MODE_ENV = "RESILIENCE_DATA_MODE"
+
+def _tr_int(value: float) -> str:
+    """Türkçe binlik ayırıcı: 704651 -> '704.651'."""
+    return f"{value:,.0f}".replace(",", ".")
+
+
+
+def data_mode() -> str:
+    """Return ``city`` or ``fixture``; never pretends a missing city package exists."""
+    if os.environ.get(DATA_MODE_ENV, "auto").strip().lower() == "fixture":
+        return "fixture"
+    return "city" if CITY_CONFIG_PATH.exists() and CITY_MANIFEST_PATH.exists() else "fixture"
+
+
+def _cache_resource(fn):
+    """Streamlit cache when available; plain function otherwise (tests, CLI)."""
+    try:
+        import streamlit as st
+    except ImportError:
+        return fn
+    return st.cache_resource(show_spinner=False)(fn)
 
 
 def load_heat_fixture() -> dict:
@@ -46,6 +76,31 @@ def load_climate_facilities(path: Path = CLIMATE_FACILITIES_PATH) -> dict | None
         return json.load(stream)
 
 
+@_cache_resource
+def cached_dashboard_city():
+    """València paketini (resmi iklim merkezleriyle) bir kez yükle; her yeniden çizimde tekrar okuma."""
+    return load_dashboard_city(CITY_CONFIG_PATH, load_climate_facilities())
+
+
+@_cache_resource
+def cached_fixture_city():
+    return load_city(FIXTURE_CITY_DIR)
+
+
+def flood_scenario_options(mode: str) -> dict[str, Path]:
+    root = FIXTURE_CITY_DIR if mode == "fixture" else CITY_MANIFEST_PATH.parent
+    return {path.stem: path for path in sorted((root / "hazards" / "flood").glob("*.json"))}
+
+
+@_cache_resource
+def cached_flood_plan(mode: str, scenario_path: str, budget_units: int, threshold_min: int, seed: int) -> dict:
+    """Gerçek Kişi 3 plan() çağrısı; aynı girdiler için sonuç önbellekten gelir."""
+    city = cached_fixture_city() if mode == "fixture" else cached_dashboard_city()[0]
+    with open(scenario_path, encoding="utf-8") as stream:
+        scenario = json.load(stream)
+    return plan(city, scenario, budget_units, threshold_min * 60, method="greedy", seed=seed)
+
+
 def main() -> None:
     try:
         import streamlit as st
@@ -56,15 +111,17 @@ def main() -> None:
     st.title("Resilience Atlas")
     st.caption("Bölgesel hizmet erişimi için senaryo karar desteği · acil durum navigasyonu değildir")
     controls = render_scenario_controls(st)
-    official_data = load_climate_facilities()
     city = None
     facilities = []
     city_status = None
-    if (CITY_CONFIG_PATH.exists() and (ROOT / "data/processed/valencia_south/manifest.json").exists()):
+    mode = data_mode()
+    if mode == "city":
         try:
-            city, facilities, city_status = load_dashboard_city(CITY_CONFIG_PATH, official_data)
+            with st.spinner("València şehir paketi yükleniyor (ilk açılışta ~15 sn)…"):
+                city, facilities, city_status = cached_dashboard_city()
         except Exception as error:
             st.error(f"València şehir paketi yüklenemedi: {error}")
+            mode = "fixture"
     if city is None:
         st.info("Gerçek şehir paketi bulunamadı. Önce `fetch_data.py` ve `build_city.py` komutlarını çalıştırın. Isı adapterı aşağıda açıkça SYNTHETIC fixture kipinde gösterilir.")
         heat_city = {"city_id": "tiny_city", "demand_ids": ["a", "b", "c", "d", "e", "f", "x"],
@@ -80,10 +137,10 @@ def main() -> None:
         summary = city.population_summary("drive")
         snap = city.snap_summary("drive")
         columns = st.columns(4)
-        columns[0].metric("Core nüfus tahmini", f"{summary['total_pop']:,.0f}", help="WorldPop MODEL_ESTIMATE; olay anındaki gerçek nüfus değildir.")
-        columns[1].metric("Drive ağına snap", f"{snap['snapped_pop']:,.0f}")
-        columns[2].metric("Snap limiti dışında", f"{snap['too_far_pop']:,.0f}", help="Erişilemez sayılmadı; ağ düğümüne eşlenemedi.")
-        columns[3].metric("Ağa eşlenemedi", f"{snap['unmapped_pop']:,.0f}")
+        columns[0].metric("Core nüfus tahmini", _tr_int(summary['total_pop']), help="WorldPop MODEL_ESTIMATE; olay anındaki gerçek nüfus değildir.")
+        columns[1].metric("Drive ağına snap", _tr_int(snap['snapped_pop']))
+        columns[2].metric("Snap limiti dışında", _tr_int(snap['too_far_pop']), help="Erişilemez sayılmadı; ağ düğümüne eşlenemedi.")
+        columns[3].metric("Ağa eşlenemedi", _tr_int(snap['unmapped_pop']))
         st.caption(f"Şehir: {city.city_id} · {len(city.drive):,} drive düğümü · {len(city.walk):,} walk düğümü · {len(city.facilities)} OSM tesis/adayı · {city_status['official_count']} resmi iklim merkezi · resmi/OSM dedup yarıçapı {city_status['dedup_radius_m']:g} m")
         st.caption("Paket retrospektif/planlama girdisidir: 2025 MODEL_ESTIMATE nüfus, OSM alım tarihindeki ağ, 2024 tarihli CEMS olay ürünü. Gerçek olay anındaki hizmet kaybı ölçümü değildir.")
 
@@ -143,9 +200,37 @@ def main() -> None:
                                  controls.walk_threshold_min, controls.budget_units)
 
     with flood_tab:
-        st.warning("Optimizer/erişim sonuç adaptörü henüz gelmedi; sel önce/sonra ve müdahale KPI'ları unknown.")
-        render_access_comparison(st, "Sel · P0", controls.drive_threshold_min,
-                                 controls.walk_threshold_min, controls.budget_units)
+        options = flood_scenario_options(mode)
+        if mode == "fixture":
+            st.info("Sel planı SYNTHETIC tiny_city fixture üzerinde çalışıyor; gerçek şehir sonucu değildir. "
+                    f"Fixture sözleşme eşiği {FIXTURE_THRESHOLD_MIN} dakikadır.")
+        threshold_min = FIXTURE_THRESHOLD_MIN if mode == "fixture" else controls.drive_threshold_min
+        if not options:
+            st.warning("Sel senaryosu bulunamadı. `python scripts/build_city.py --city configs/valencia_south.yaml` çalıştırın.")
+            render_access_comparison(st, "Sel · P0", threshold_min,
+                                     controls.walk_threshold_min, controls.budget_units)
+        else:
+            names = list(options)
+            default = next((i for i, name in enumerate(names) if name.endswith("_medium")), 0)
+            scenario_name = st.selectbox("Sel senaryosu (SCENARIO)", names, index=default)
+            try:
+                with st.spinner("Plan hesaplanıyor (gerçek optimizer; şehir paketinde ~15–60 sn)…"):
+                    flood_result = cached_flood_plan(mode, str(options[scenario_name]), controls.budget_units,
+                                                     threshold_min, controls.seed)
+            except Exception as error:
+                st.error(f"Sel planı hesaplanamadı: {error}")
+                flood_result = None
+            if flood_result is None:
+                render_access_comparison(st, "Sel · P0", threshold_min,
+                                         controls.walk_threshold_min, controls.budget_units)
+            else:
+                render_access_comparison(
+                    st, "Sel · P0", threshold_min, controls.walk_threshold_min, controls.budget_units,
+                    values=(flood_result["before"]["accessible_pop_est"],
+                            flood_result["disrupted"]["accessible_pop_est"],
+                            flood_result["after"]["accessible_pop_est"]),
+                    spent_units=flood_result["spent_units"])
+                render_results(flood_result, st)
         render_layer_legend(st, city_status["official_count"] if city_status else None,
                             city_connected=city is not None)
     with sources_tab:
