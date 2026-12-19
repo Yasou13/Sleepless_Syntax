@@ -894,6 +894,11 @@ def main() -> int:
         build_buffalo(gen, probes),
         build_kahramanmaras(gen, probes),
     ]
+    registry = WEB_DATA / "barcelona_ciutat_vella/scenarios/heat/registry/results.json"
+    if registry.exists():
+        from scripts.export_barcelona_b4 import update_evidence
+        data = read_json(registry)
+        builders = [update_evidence(card, data, data["counts"]) if card["city_id"] == "barcelona" else card for card in builders]
     latest_obs_map = {
         "valencia": "2024-10-29",
         "manisa": "2026-11",

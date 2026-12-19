@@ -1,1 +1,158 @@
-{"app_link":{"case_id":"heat","city_id":"barcelona_ciutat_vella","label":"Barcelona haritasını ve ısı erişimini aç","tab":"sicak"},"atlasova_link":{"case_id":null,"relation":"Atlasova A4 sıcak hava ve eşitsizlik varyantının gerçek şehir karşılığı: El Raval istasyon eşiği + Landsat LST/NDVI katmanı + Ciutat Vella yaya erişim optimizasyonu aynı motorla çalışır.","tab":"sicak"},"city_id":"barcelona","evaluated_module":"heat","evidence_level":"run_available","generated_at":"2026-12-19T14:14:18+00:00","hazard":"heat","hazard_label":"Sıcak hava · Landsat LST/NDVI, gözlem ve OSM proxy erişim","kind":"SCENARIO","local_data":{"freshness_label":"15 ay önce","latest_observation":"2025-09-30","period":"1 Mayıs – 30 Eylül 2025 (XEMA X4 & Landsat 9 2025-08-15) · ASPB 2025 · WorldPop 2025 · OSM 2026","records_verified":"2025-08-15: 31,4 °C, 2025-08-14: 35,5 °C, 2025-08-16: 37,3 °C (XEMA X4); Landsat 9 LST/NDVI ızgarası (515 hücre) ve Ciutat Vella OSM proxy koşusu doğrulandı; resmî sığınak CSV 403.","resolution":"Ciutat Vella OSM yaya ağı · 83.998 nüfus · 73 OSM proxy · 97 aday + Landsat 30 m → 100 m LST/NDVI","summary":"Meteocat XEMA El Raval (X4) istasyonu 1 Mayıs–30 Eylül 2025 arası 153 günlük maksimum gözlemi ve ASPB 2025 eşikleri (34,3 / 36,3 °C · 370 atfedilebilir ölüm, MODEL_ESTIMATE) doğrulandı. Belediye iklim sığınağı CSV'si HTTP 403 olduğu için Ciutat Vella OSM idari sınırında WorldPop 2025 (83.998 nüfus), OSM yaya ağı ve 73 OSM park/bahçe proxy'si + 97 gölgeleme adayıyla kapasitesiz erişim senaryosu hesaplandı. Ayrıca Landsat 9 C2 L2 (2025-08-15) 30 m → 100 m ızgarasıyla 515/547 hücrede gerçek yüzey sıcaklığı (LST 28,5–44,8 °C, medyan 42,0 °C) ve NDVI katmanı bağlandı."},"module_status":"DEGRADED","name":"Barcelona · Ciutat Vella sıcak hava, Landsat LST/NDVI ve OSM proxy","provenance":{"city_id":"barcelona_ciutat_vella","generator":"scripts/build_evidence.py","station":"XEMA X4 Barcelona - el Raval"},"question":"Belgelenmiş sıcak gün eşiklerinde (ASPB 34,3 / 36,3 °C) ve Landsat LST/NDVI yüzey ısı adasında Ciutat Vella serinleme erişimi nerede eksik?","result_or_gap":{"claim_limit":"OSM park/bahçe proxy'si resmî iklim sığınağı yerine geçmez; kapasite ve serinletme etkisi doğrulanmamıştır. Tek istasyon gözlemi mahalle sıcaklık haritası değildir. ASPB 2025'teki 370 ölüm şehir geneli epidemiyolojik tahmindir (MODEL_ESTIMATE).","metrics":[{"label":"El Raval örnekleri (XEMA X4)","note":"15 / 14 / 16 Ağu 2025 (ASPB ≤34,3 / ≤36,3 / >36,3 °C)","value":"31,4 °C / 35,5 °C / 37,3 °C"},{"label":"Landsat 9 LST (2025-08-15)","note":"medyan 42,0 °C · 515/547 hücre · OBSERVED","value":"28,5–44,8 °C"},{"label":"OSM proxy ek erişim (5 dk, b=5)","note":"mevcut 66.094 → 79.073 (DEGRADED)","value":"+12.979 kişi"},{"label":"OSM proxy ek erişim (10 dk, b=5)","note":"73 OSM park/bahçe proxy · 97 aday (resmî CSV 403)","value":"+2.383 kişi"}],"missing_for_next_step":["Resmî belediye iklim sığınağı kataloğu ve çalışma saatleri (HTTP 403 nedeniyle açık veri dosyası bekleniyor)","Hücre bazlı sıcaklık (LST/UHI) ve mahalle kırılganlık katmanı (mevcut koşu üniform ağırlıklı DEGRADED)"],"summary":"El Raval üç günlük örnek kartı ve ASPB eşikleri doğrulandı; Ciutat Vella OSM proxy erişim senaryosunda (üniform ağırlık, DEGRADED) 5 dk yürüme eşiğinde mevcut proxy erişimi 66.094, bütçe 5 ile greedy +12.979 (rastgele ort. +5.750); 10 dk eşikte +2.383 ek tahmini erişim sağlıyor. Ayrıca Landsat 9 C2 L2 (2025-08-15) 30 m → 100 m ızgarasıyla 515/547 hücrede gerçek yüzey sıcaklığı (LST 28,5–44,8 °C, medyan 42,0 °C) ve NDVI katmanı bağlandı. Resmî belediye iklim sığınağı CSV'si HTTP 403 döndürdüğü için resmî tesis verisi bekleniyor.","table":{"headers":["Sınıf","ASPB 2025 gündüz kuralı","El Raval (X4) örnek tarih","Gözlenen Tmax","Gözlenen Tmin"],"rows":[["Çok iyi · elverişli","≤ 34,3 °C","2025-08-15","31,4 °C","27,6 °C"],["Orta · referans","34,3 °C < Tmax ≤ 36,3 °C","2025-08-14","35,5 °C","26,4 °C"],["Çok kötü · stres","> 36,3 °C","2025-08-16","37,3 °C","28,2 °C"]]},"unverified_notes":["Meteocat 2026 gece yoğun ısı eşiği (27,0 °C) ve TEMOB 1987–2016 / 73 mahalle ayrıntısı planda yazıyor; bu koşuda Meteocat statik HTML'inde tablo doğrudan doğrulanamadı."]},"schema_version":"1","source_kinds":["MODEL_ESTIMATE","OBSERVED","SCENARIO"],"sources":[{"accessed_at":"2026-12-19T09:33:04.943881+00:00","kind":"OBSERVED","license":"Generalitat de Catalunya Open Data","sha256":"5db1ca1ba284ca25a65ae8e2a681c3effffaae546bd728f5f0de87151066fe07","status_note":"HTTP 200 · 153 gün (May-Eyl 2025)","title":"XEMA Günlük Gözlemler (Barcelona - el Raval X4, 7bvh-jvq2)","url":"https://analisi.transparenciacatalunya.cat/d/7bvh-jvq2","verified":true},{"accessed_at":"2026-12-19T14:14:18+00:00","kind":"MODEL_ESTIMATE","license":"ASPB kamu yayını","sha256":"6c447613dce5874fd193212bb3f5def8a67c387bf82ad75a2eb949c93ddf16ab","status_note":"34,3 °C, 36,3 °C ve 370 tahmini PDF'ten doğrulandı","title":"ASPB 2025 Isıya Atfedilebilir Mortalite Raporu (PDF)","url":"https://www.aspb.cat/wp-content/uploads/2026/02/Mortalitat-atribuible-calor-Barcelona-2025.pdf","verified":true},{"accessed_at":"2026-12-19T13:01:41+00:00","kind":"OBSERVED","license":"ODbL 1.0 / CC BY 4.0","sha256":null,"status_note":"Ciutat Vella OSM proxy koşusu (73 proxy · 97 aday)","title":"OpenStreetMap Ciutat Vella Yaya Ağı ve Park/Bahçe Proxy + WorldPop 2025","url":"https://www.openstreetmap.org/copyright","verified":true},{"accessed_at":"2026-12-19T09:33:06.548791+00:00","kind":"OBSERVED","license":"CC BY 4.0 (Ajuntament de Barcelona)","sha256":null,"status_note":"HTTP 403 Forbidden — erişim engeli aşılmadı","title":"Barcelona Serinleme Merkezleri Kataloğu","url":"https://opendata-ajuntament.barcelona.cat/data/dataset/refugis-climatics/resource/","verified":false}]}
+{
+  "app_link": {
+    "case_id": "registry",
+    "city_id": "barcelona_ciutat_vella",
+    "label": "Barcelona haritasını ve ısı erişimini aç",
+    "tab": "sicak"
+  },
+  "atlasova_link": {
+    "case_id": null,
+    "relation": "Atlasova A4 sıcak hava ve eşitsizlik varyantının gerçek şehir karşılığı: El Raval istasyon eşiği + Landsat LST/NDVI katmanı + Ciutat Vella yaya erişim optimizasyonu aynı motorla çalışır.",
+    "tab": "sicak"
+  },
+  "city_id": "barcelona",
+  "evaluated_module": "heat",
+  "evidence_level": "run_available",
+  "generated_at": "2026-12-19T14:14:18+00:00",
+  "hazard": "heat",
+  "hazard_label": "Sıcak hava · resmî tesis senaryosu ve OSM proxy kıyası",
+  "kind": "SCENARIO",
+  "local_data": {
+    "freshness_label": "15 ay önce",
+    "latest_observation": "2025-09-30",
+    "period": "1 Mayıs – 30 Eylül 2025 (XEMA X4 & Landsat 9 2025-08-15) · ASPB 2025 · WorldPop 2025 · OSM 2026",
+    "records_verified": "B1/B2 resmî ağ kayıtları ve B3 yeniden hesaplanan erişim senaryoları doğrulandı. Doğrudan belediye dağıtımı 403; Generalitat alternatifi kullanıldı.",
+    "resolution": "155 resmî kayıt · 73 OSM proxy · 97 aday",
+    "summary": "Ciutat Vella çekirdeğinde 83.998 tahmini kişi, 155 belediye kaynaklı tesis ve 97 varsayımsal OSM meydan adayı. El Raval istasyon gözlemleri ve Landsat 2025 LST/NDVI ile OSM 2026 yaya ağı kullanıldı."
+  },
+  "module_status": "DEGRADED",
+  "name": "Barcelona · Ciutat Vella resmî serinleme erişimi ve Landsat LST/NDVI",
+  "provenance": {
+    "city_id": "barcelona_ciutat_vella",
+    "generator": "scripts/build_evidence.py",
+    "station": "XEMA X4 Barcelona - el Raval"
+  },
+  "question": "Belgelenmiş sıcak gün eşiklerinde (ASPB 34,3 / 36,3 °C) ve Landsat LST/NDVI yüzey ısı adasında Ciutat Vella serinleme erişimi nerede eksik?",
+  "result_or_gap": {
+    "claim_limit": "Belediye kaynaklı kayıtlar senaryoda kullanılabilir varsayılır; kapasite ve fiziksel serinletme etkisi bilinmez. ASPB ölüm tahmini Barcelona şehir geneline aittir.",
+    "metrics": [
+      {
+        "label": "El Raval örnekleri (XEMA X4)",
+        "note": "15 / 14 / 16 Ağu 2025 (ASPB ≤34,3 / ≤36,3 / >36,3 °C)",
+        "value": "31,4 °C / 35,5 °C / 37,3 °C"
+      },
+      {
+        "label": "Landsat 9 LST (2025-08-15)",
+        "note": "medyan 42,0 °C · 515/547 hücre · OBSERVED",
+        "value": "28,5–44,8 °C"
+      },
+      {
+        "label": "Resmî tesis ek erişim (5 dk, b=5)",
+        "value": "+1.976 kişi",
+        "note": "mevcut 79.641 → 81.617 · tahmin"
+      },
+      {
+        "label": "Resmî tesis ek erişim (10 dk, b=5)",
+        "value": "+240 kişi",
+        "note": "mevcut 83.265 → 83.506 · tahmin"
+      }
+    ],
+    "missing_for_next_step": [
+      "Tesislerin seçilen saat ve mevsimde fiilî açıklığı, kapasite ve aday saha fizibilitesi için doğrulama bekleniyor."
+    ],
+    "summary": "5 dk, 5 senaryo biriminde nüfus planı +1.976 tahmini kişi; 10 dk +240. Tüm kayıtlar kullanılabilir varsayımıyla, kapasitesiz DEGRADED senaryo.",
+    "table": {
+      "headers": [
+        "Sınıf",
+        "ASPB 2025 gündüz kuralı",
+        "El Raval (X4) örnek tarih",
+        "Gözlenen Tmax",
+        "Gözlenen Tmin"
+      ],
+      "rows": [
+        [
+          "Çok iyi · elverişli",
+          "≤ 34,3 °C",
+          "2025-08-15",
+          "31,4 °C",
+          "27,6 °C"
+        ],
+        [
+          "Orta · referans",
+          "34,3 °C < Tmax ≤ 36,3 °C",
+          "2025-08-14",
+          "35,5 °C",
+          "26,4 °C"
+        ],
+        [
+          "Çok kötü · stres",
+          "> 36,3 °C",
+          "2025-08-16",
+          "37,3 °C",
+          "28,2 °C"
+        ]
+      ]
+    },
+    "unverified_notes": [
+      "Meteocat 2026 gece yoğun ısı eşiği (27,0 °C) ve TEMOB 1987–2016 / 73 mahalle ayrıntısı planda yazıyor; bu koşuda Meteocat statik HTML'inde tablo doğrudan doğrulanamadı."
+    ]
+  },
+  "schema_version": "1",
+  "source_kinds": [
+    "MODEL_ESTIMATE",
+    "OBSERVED",
+    "SCENARIO"
+  ],
+  "sources": [
+    {
+      "accessed_at": "2026-12-19T09:33:04.943881+00:00",
+      "kind": "OBSERVED",
+      "license": "Generalitat de Catalunya Open Data",
+      "sha256": "5db1ca1ba284ca25a65ae8e2a681c3effffaae546bd728f5f0de87151066fe07",
+      "status_note": "HTTP 200 · 153 gün (May-Eyl 2025)",
+      "title": "XEMA Günlük Gözlemler (Barcelona - el Raval X4, 7bvh-jvq2)",
+      "url": "https://analisi.transparenciacatalunya.cat/d/7bvh-jvq2",
+      "verified": true
+    },
+    {
+      "accessed_at": "2026-12-19T14:14:18+00:00",
+      "kind": "MODEL_ESTIMATE",
+      "license": "ASPB kamu yayını",
+      "sha256": "6c447613dce5874fd193212bb3f5def8a67c387bf82ad75a2eb949c93ddf16ab",
+      "status_note": "34,3 °C, 36,3 °C ve 370 tahmini PDF'ten doğrulandı",
+      "title": "ASPB 2025 Isıya Atfedilebilir Mortalite Raporu (PDF)",
+      "url": "https://www.aspb.cat/wp-content/uploads/2026/02/Mortalitat-atribuible-calor-Barcelona-2025.pdf",
+      "verified": true
+    },
+    {
+      "accessed_at": "2026-12-19T13:01:41+00:00",
+      "kind": "OBSERVED",
+      "license": "ODbL 1.0 / CC BY 4.0",
+      "sha256": null,
+      "status_note": "Ciutat Vella OSM proxy koşusu (73 proxy · 97 aday)",
+      "title": "OpenStreetMap Ciutat Vella Yaya Ağı ve Park/Bahçe Proxy + WorldPop 2025",
+      "url": "https://www.openstreetmap.org/copyright",
+      "verified": true
+    },
+    {
+      "accessed_at": "2026-12-19T09:33:06.548791+00:00",
+      "kind": "OBSERVED",
+      "license": "CC BY 4.0 (Ajuntament de Barcelona)",
+      "sha256": null,
+      "status_note": "HTTP 403 Forbidden — erişim engeli aşılmadı",
+      "title": "Barcelona Serinleme Merkezleri Kataloğu",
+      "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/refugis-climatics/resource/",
+      "verified": false
+    },
+    {
+      "title": "Generalitat belediye kaynaklı iklim sığınakları",
+      "url": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+      "kind": "OBSERVED",
+      "license": "Generalitat de Catalunya — Departament d'Interior i Seguretat Pública, condicions de reutilització",
+      "accessed_at": "2026-12-10T10:04:24Z",
+      "sha256": "be032ed2b12c615dc830137e10676d9a52b3a89fdb459179c665e3a37d466e4f",
+      "verified": true,
+      "status_note": "HTTP 200; B1/B2 kayıtları"
+    }
+  ]
+}

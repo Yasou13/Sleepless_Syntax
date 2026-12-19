@@ -1,5 +1,9 @@
 # Barcelona · Ciutat Vella / El Raval — Kanıt raporu
 
+## B4 web güncellemesi
+
+B3 hesapları mevcut sıcak hava paneline ve Gerçek Şehirler önizlemesine bağlandı. Resmî kayıt ve OSM proxy seçenekleri, iki erişim haritası, beş katman, iki hedef ve bütçe/eşik seçimi çalışır. Ayrıntı [B4 raporunda](b4_evidence.md).
+
 ## B3 resmî tesis erişimi güncellemesi
 
 155 belediye kaynaklı kayıt ve önceki 73 OSM proxy bazında 5/10/15 dakikada aynı 97 adayla ortak motor çalıştırıldı. Sonuçlar 60 ana plan ve 48 duyarlılık planıdır. [B3 kanıtı](b3_registry_evidence.md), [erişim haritası](b3_access_maps.html), [sonuçlar](b3_registry_results.json), [manifest](b3_analysis_manifest.json). Tarih/saat açıklığı ve kapasite bilinmediğinden senaryo hazırlığı DEGRADED.
