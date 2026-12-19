@@ -26,7 +26,7 @@ DEFAULT_OUT = ROOT / "data" / "fixtures" / "grid_city"
 
 def _write_csv(rows, path):
     with path.open("w", newline="", encoding="utf-8") as stream:
-        writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
+        writer = csv.DictWriter(stream, fieldnames=list(rows[0]), lineterminator="\n")
         writer.writeheader()
         writer.writerows([{k: ("" if v is None else v) for k, v in row.items()} for row in rows])
 
