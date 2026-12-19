@@ -15,9 +15,9 @@ Afet/iklim senaryolarında temel hizmet erişimini analiz eden ve sabit bütçey
 | Son rapor ve kabul tablosu | `reports/FINAL_REPORT.md` | — |
 
 `web/public/data/` includes the SYNTHETIC demos (`synthetic_grid`, `tiny_city`) and the locally generated
-`valencia_south` city export. Valencia combines 2025 WorldPop population estimates, an OSM snapshot,
-and a 2024 CEMS flood input as a retrospective scenario; it does not measure access during the event.
-Raw raster and graph files are not included. Sources and reproduction steps: `reports/FINAL_REPORT.md`
+`valencia_south` export. Valencia combines 2025 WorldPop population estimates, an OSM snapshot and a
+2024 CEMS flood input as a retrospective scenario; it does not measure access during the event. Raw
+raster and graph files are not included. Sources and reproduction steps: `reports/FINAL_REPORT.md`
 and `docs/GERCEK_VERI_KOSUSU.md`.
 
 ## Hızlı başlangıç (tüm proje)

@@ -205,3 +205,22 @@ Bizim temin etmemiz gereken veriler (`docs/VERI_GIRISI.md`):
 - **Yeni fizik katmanları**: derinlik eşikleri (0,3 / 0,6 m), moloz kırılganlığı ve korelasyon bloğu planlama
   varsayımıdır; gerçek ShakeMap veya derinlik rasteriyle henüz koşulmadı.
 - **Isı adası skoru**: gerçek LST/NDVI dosyası yoksa ısı modülü DEGRADED (üniform ağırlık), ağaçlandırma MISSING.
+
+## 9. Local run after PR #10 (2026-12-19)
+
+The updated main branch was merged into `feature/climate-dashboard`; Valencia was rerun using the new readiness, optimizer, capacity reporting and export code. Raw and processed inputs remain ignored. The compact attributed output is in `web/public/data/valencia_south/`.
+
+Commands:
+
+```powershell
+.venv\Scripts\python.exe scripts/city_readiness.py --city configs/valencia_south.yaml
+.venv\Scripts\python.exe scripts/run_scenarios.py --city configs/valencia_south.yaml --no-timesfm
+.venv\Scripts\python.exe scripts/export_web.py --city configs/valencia_south.yaml --out web/public/data
+```
+
+- Readiness: city/flood `READY`; heat `DEGRADED` (no cell-level LST/NDVI priority grid, so uniform weights); greening/earthquake/drought `MISSING`. The ERA5 rainfall request was blocked with Windows `WinError 10013`; TimesFM was disabled.
+- Runtime: flood 33.62 s, heat 30.53 s, drought readiness 0.11 s.
+- Flood: EMSR773 AOI03 GRA v2 medium, budget 5, 30-minute threshold. Estimated accessible population: 704,492 before -> 622,299 disrupted -> 659,847 after planning; estimated gain over disrupted is 37,547 people. The result includes unknown-capacity warnings and is a retrospective scenario, not actual event access measurement.
+- Heat: Open-Meteo Historical Forecast archive 2025-07-01 to 07, budget 5, 10-minute walk threshold. Uniform priority weighting is marked DEGRADED. Existing-center baseline is 0 because the official facility's operating status is unknown and excluded. Five hypothetical OSM candidates yield 140,939 estimated accessible people. Capacity is unknown; weighted values equal population coverage under uniform weighting.
+- Export: 11 Valencia files, 3,105,050 bytes total, largest 1,703,001 bytes; schema validation completed. Exported static data excludes raw raster and graph files.
+- Verification: full suite **295 passed** (`PYTHONUTF8=1`, repository root in `PYTHONPATH`, `.pytest-tmp` basetemp). The earlier 294-test count in the main-branch report predates the added tests.

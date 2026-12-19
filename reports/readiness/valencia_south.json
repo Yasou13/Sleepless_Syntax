@@ -2,7 +2,7 @@
   "schema_version": "2",
   "city_id": "valencia_south",
   "name": "valencia_south",
-  "generated_at": "2026-12-19T07:00:06+00:00",
+  "generated_at": "2026-12-19T07:12:00+00:00",
   "kind": "SCENARIO",
   "modules": {
     "city": {
@@ -42,13 +42,19 @@
       ]
     },
     "heat": {
-      "status": "READY",
-      "reason": null,
-      "needs": [],
+      "status": "DEGRADED",
+      "reason": "Hücre bazlı ısı/kırılganlık verisi yok; üniform ağırlık (ağırlıklı kapsama = nüfus kapsaması).",
+      "needs": [
+        "urban_heat_grid.geojson"
+      ],
       "candidates": 183,
-      "data_kinds": [
-        "FORECAST",
-        "SCENARIO"
+      "weighting": "uniform"
+    },
+    "greening": {
+      "status": "MISSING",
+      "reason": "Isı adası verisi (LST + NDVI) yok.",
+      "needs": [
+        "data/inputs/<city>/urban_heat_grid.geojson"
       ]
     },
     "drought": {

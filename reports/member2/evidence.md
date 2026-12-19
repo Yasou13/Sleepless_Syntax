@@ -34,3 +34,8 @@ QC: core MODEL_ESTIMATE nüfusu 712,273 kişi; drive snap 711,426, walk snap 712
 The current main branch integrates the optimizer and result helpers. The heat plan calls `plan()` with the in-memory combined official-center/OSM-candidate list; flood uses the restoration flow. Official center availability remains `unknown`, and unknown facilities are excluded from existing-center baseline access.
 
 Local Valencia readiness and scenario runs completed on 2026-12-19. A medium CEMS flood scenario and the 2025-07-01 to 07 Historical Forecast archive produced heat and flood plans. Results, limitations and the drought network blocker are recorded in `reports/FINAL_REPORT.md` section 9. Raw/processed data remain ignored; a compact source-tagged web export was generated.
+
+
+## Post-PR #10 local run
+
+The latest main integration was rerun against the local Valencia package. Readiness: heat DEGRADED with uniform weights because no cell-level thermal/vulnerability input is present; greening, earthquake and drought are MISSING. Flood (medium) and heat plans plus a schema-validated web export were regenerated. The complete suite passed 295 tests. Exact figures and command lines are in `reports/FINAL_REPORT.md` section 9. The heat baseline excludes the official center while its availability is unknown; candidate centers are hypothetical and uncapacitated.
