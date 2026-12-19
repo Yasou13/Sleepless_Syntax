@@ -1391,8 +1391,12 @@ async function pageAction(main, token = state.routeSeq) {
 async function pageSources(main, token = state.routeSeq) {
   const c = state.city;
   let mr = null;
+  let climatePacks = null;
   try { mr = await getJSON("method_report.json"); } catch { mr = null; }
+  try { climatePacks = await getJSON("climate_packs/index.json"); } catch (_) { climatePacks = null; }
   if (token !== state.routeSeq) return;
+  const climateRows = climatePacks?.datasets || [];
+  const climateAnalyses = climatePacks?.analysis || [];
   const optHtml = mr?.optimization_rows?.length ? `<h3>Yöntem başarısı · Optimizasyon (tüm şehirler × tehlikeler, bütçe &gt; 0)</h3>
     <p class="warn small"><strong>${esc(mr.disclaimer)}</strong></p>
     ${table(
@@ -1437,7 +1441,15 @@ async function pageSources(main, token = state.routeSeq) {
       <li>Weather data by Open-Meteo.com, CC BY 4.0 (ücretsiz API ticari olmayan kullanım içindir); ERA5: Copernicus Climate Change Service</li>
       <li>CHIRPS: Climate Hazards Center, UC Santa Barbara</li>
       <li>Google TimesFM: kod Apache-2.0; TimesFM 3.0 ağırlıkları ticari olmayan lisanslı, 2.5 ve öncesi Apache-2.0</li></ul>
-    <p class="small muted">Koşu kimliği: ${esc(c.run_id || c.generated_at)} · Dosyalar: ${c.files.map(esc).join(", ")}</p>`;
+    <h3>İklim veri paketleri ve TimesFM 2.5 çıktıları</h3>
+    <p class="small muted">Gözlem ve yeniden analizler şehir nüfusu veya hizmet erişimi sonucu değildir. GloFAS akışı model tahminidir; kıyı/nehir kimliği ve yakalama noktası doğrulanmalıdır.</p>
+    ${table(["Paket", "Tür", "Dönem", "Kayıt", "Durum", "Veri"], climateRows.map(p => [
+      esc(p.id), `<span class="badge ${p.kind === "SYNTHETIC" ? "SYNTHETIC" : ""}">${esc(p.kind || "unknown")}</span>`,
+      esc((p.period || []).join(" – ") || "unknown"), num(p.record_count), esc(p.status),
+      p.status === "available" ? `<a href="${DATA}/climate_packs/${encodeURIComponent(p.id)}.json" rel="noopener">JSON</a>` : esc(p.error || "veri yok")]))}
+    ${climateAnalyses.length ? `<h4>TimesFM 2.5 · yağış/ET0 kovaryatlı akış tahmini</h4>${table(["Analiz", "Geçmiş ay", "Durum", "Çıktı / açıklama"], climateAnalyses.map(a => [
+      esc(a.id), num(a.history_count), esc(a.status), a.path ? `<a href="${DATA}/climate_packs/${encodeURIComponent(a.path)}" rel="noopener">JSON</a>` : esc(a.reason || a.error || "çıktı yok")]))}` : ""}
+    <p class="small muted">Alım zamanı: ${esc(climatePacks?.acquired_at || "paket henüz alınmadı")}. Koşu kimliği: ${esc(c.run_id || c.generated_at)} · Dosyalar: ${c.files.map(esc).join(", ")}</p>`;
 }
 
 const LEVEL_LABEL = { run_available: "Etkileşimli koşu hazır", series_backtest: "Zaman serisi sınaması", source_card: "Kaynak / girdi kartı" };
