@@ -1,5 +1,12 @@
 # Sleepless_Syntax — Resilience Atlas
 
+> **Final teslim (feature/final-plan):** Ana akış tek karar sorusudur: *Ciutat Vella'da beş yeni serinleme noktası
+> için hangi yerleri önce inceleyelim?* Ana sayfa → **Planı karşılaştır** → panelde bütçe, eşik ve amaç → tek sayfa
+> yazdırma. Referans değerler `docs/TESLIM_REFERANSI.md`, demo `docs/DEMO_AKISI.md`, teslim kararı
+> `reports/final/TESLIM_KARARI.md`. Aşağıdaki eski tablolar tarihsel kanıttır; sunumda kullanılmayan iddialar
+> (eşdeğer tasarruf, verimlilik katı, iş emri) bu dalda ekrandan kaldırıldı.
+
+
 **Afet gelmeden öngör, veriyle önceden hazırlan.** Google TimesFM 2.5 kovaryatlı zaman serisi tahminleri, çok yıllık iklim/baraj/istasyon gözlemleri, uydu yüzey ısısı (Landsat 9), yapı stoğu (İBB 959 mahalle) ve yönlü yol ağlarını birleştirerek belediyeler için **afet öncesi öngörü ve önleyici yatırım hazırlığı** yapan; afet gerçekleşirse **opsiyonel kriz anı yol açma ve çoklu ekip vardiya emri** (PDF · QGIS GeoJSON · CSV) üreten karar destek platformu. Bireysel acil durum navigasyonu değildir.
 
 ## Canlı Ürün ve Hızlı Başlangıç

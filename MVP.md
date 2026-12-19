@@ -5,6 +5,8 @@
 > (oradaki sahiplik/paralel branch kuralları geçersiz). Çelişki olursa: `resilience/schema.py` > bu dosya > `AGENTS.md` > `docs/archive/`.
 >
 > **Teslim:** Pazar 20 Aralık 2026, 12:00 (Europe/Istanbul). **Kod dondurma:** Pazar 09:00.
+> **Final teslim (20 Aralık 2026):** Güncel kapsam ve kabul ölçütleri [`docs/FINAL_GOREV_PLANI.md`](docs/FINAL_GOREV_PLANI.md); kontrol değerleri [`docs/TESLIM_REFERANSI.md`](docs/TESLIM_REFERANSI.md); demo [`docs/DEMO_AKISI.md`](docs/DEMO_AKISI.md); teslim kararı [`reports/final/TESLIM_KARARI.md`](reports/final/TESLIM_KARARI.md). Aşağıdaki 12 saatlik plan tarihsel kayıttır.
+>
 > **Hackathon teslim kabulü:** Kalan 12 saat için [teslim planındaki](docs/URUN_PLANI.md#0-hackathon-teslim-kararı--12-saat) doğrulanmış akışlar ve kabul ölçütleri esas alınır. Belediye pilotu bu teslimin kapsamında değildir. Fazlar ve v2 sözleşmesi yürürlüktedir.
 
 ---

@@ -1,3 +1,38 @@
+# Resilience Atlas — İki dakikalık final demo (Barcelona serinleme kararı)
+
+Bu metin `docs/FINAL_GOREV_PLANI.md` §6 provasıdır. Sayılar ekrandan okunur; aşağıdakiler bu veri sürümünün
+kontrol değerleridir (`docs/TESLIM_REFERANSI.md`).
+
+## Hazırlık
+
+```bash
+source .venv/bin/activate
+python -m http.server -d web 8080      # çevrimdışı yedek; ana akış için yeterli
+# isteğe bağlı: python scripts/serve.py --port 8080 --preload  (canlı motor; şehir paketi olmayan şehirde hazır plan açılır)
+# Tarayıcı: http://127.0.0.1:8080/
+```
+
+## Akış (2:00)
+
+| Süre | Ekranda | Söylenecek |
+|---|---|---|
+| 0–20 sn | Ana sayfa: “Beş serinleme noktasını nereye kuralım?” → **Planı karşılaştır** | Ciutat Vella'da bugün beş dakikada resmî serinleme tesisine erişen tahmini nüfus 79.641; sınır ilçe çekirdeği. |
+| 20–55 sn | Panel, bütçe 3 → 5 | 3 birimde +1.423, 5 birimde +1.976 kişi; iki ek yer. Kalan açık 2.381 kişi hâlâ beş dakikanın dışında. |
+| 55–85 sn | Plan: “Isı odaklı” | Bir yer değişir (tabloda “değişir”). Ek erişim 23 kişi azalır, ısı puanı 108 artar. Isı puanı sıcaklık düşüşü değildir. |
+| 85–105 sn | **Yazdır (tek sayfa özet)** | Saha incelemesine gidecek beş aday; saat, kapasite ve yetki kontrol kutuları; kaynak tarihi. |
+| 105–120 sn | Şehirler → València merkez senaryosu | 30 dk, bütçe 10: öneri, rastgele ve en ucuz eşit (+11,64). Kayıp küçükse yöntem fark yaratmaz. |
+
+Sorulursa: Türkiye örneği için stüdyoda **Manisa → hazır deprem planı** (yöntem etiketi görünür). Öngörü için
+Öngörü sayfasında 3 aylık sınamada kazanan yöntem (València'da Holt-Winters) gösterilir.
+
+## Söylenmeyecekler
+
+- “Hayat kurtarır”, “kişi korundu”, “tasarruf”, “verimlilik katı” yok. Doğru ifade: *senaryoda ek erişim kazanan tahmini nüfus*.
+- Hazır plan “canlı optimizasyon” diye sunulmaz. Vardiya ekranı tatbikat taslağıdır, iş emri değildir.
+- Atlasova sentetiktir; yalnız eğitim örneği olarak açılır.
+
+<details><summary>Önceki demo metni (tarihsel)</summary>
+
 # Resilience Atlas — 2 Dakikalık Final Demo Akışı (Öngörü → Hazırlık → Kriz Opsiyonu)
 
 ## Sunum Öncesi Hazırlık (10 saniye)
@@ -38,3 +73,5 @@ python scripts/serve.py --port 8080 --preload
   - València: `3 ekip × 8 saat`, 24 iş, **`18.266 kişi-dk`** tasarruf.
 - Düzenlenebilir **Maliyet & ROI Kartını** ve tek tıkla **`Vardiya Emri Yazdır / PDF` · `QGIS GeoJSON` · `Saha CSV`** düğmelerini göster.
 - Kapanış: *"Açık çekirdekli, 505+ otomatik testli, çevrimdışı çalışabilen, belediye ve AKOM'ların yarın pilot kurabileceği bir Afet Öncesi Öngörü ve Hazırlık Platformu."*
+
+</details>
