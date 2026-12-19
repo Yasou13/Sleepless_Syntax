@@ -1668,8 +1668,9 @@ async function pageSources(main, token = state.routeSeq) {
   const climateAnalyses = climatePacks?.analysis || [];
   const optHtml = mr?.optimization_rows?.length ? `<h3>Yöntem başarısı · Optimizasyon (tüm şehirler × tehlikeler, bütçe &gt; 0)</h3>
     <p class="warn small"><strong>${esc(mr.disclaimer)}</strong></p>
+    ${mr.totals_by_kind ? `<p class="small">Gerçek şehir senaryosu: <strong>${num(mr.totals_by_kind.real.rows)}</strong> satır, greedy iki alternatifi kesin geçiyor <strong>${num(mr.totals_by_kind.real.greedy_strictly_beats_both)}</strong> satırda (${num(mr.totals_by_kind.real.rows_with_a_tie_or_loss)} satırda eşitlik). Sentetik: <strong>${num(mr.totals_by_kind.synthetic.rows)}</strong> satır, kesin üstünlük <strong>${num(mr.totals_by_kind.synthetic.greedy_strictly_beats_both)}</strong>. İki grup toplanmaz.</p>` : ""}
     ${table(
-      ["Şehir", "Tür", "Tehlike", "Satır", "Greedy ≥ Rastgele", "Greedy ≥ En ucuz", "İkisinden iyi", "Rastgeleye kat", "Kayıp geri kazanımı", "Tam arama (maks fark)", "Zaman aşımı"],
+      ["Şehir", "Tür", "Tehlike", "Satır", "Greedy ≥ Rastgele", "Greedy ≥ En ucuz", "İkisini kesin geçen", "Rastgeleye kat", "Kayıp geri kazanımı", "Tam arama (maks fark)", "Zaman aşımı"],
       mr.optimization_rows.map(r => [
         esc(r.city_name), `<span class="badge ${r.city_kind === "SYNTHETIC" ? "SYNTHETIC" : ""}">${esc(r.city_kind)}</span>`,
         esc(r.hazard_label || r.hazard), num(r.rows),

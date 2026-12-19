@@ -1,9 +1,11 @@
 # Yöntem Başarısı Raporu (Model İçi Kıyas)
 
 > **Önemli not:** Model içi kıyas: aynı varsayımlar altında yöntemler arası fark. Gerçek olayla dış doğrulama değildir.
-> Üretim zamanı: `2026-12-19T18:05:25+00:00` · Kaynak: `web/public/data/*/scenarios/*/*/plans.json` ve tahmin sınamaları.
+> Üretim zamanı: `2026-12-19T22:56:57+00:00` · Kaynak: `web/public/data/*/scenarios/*/*/plans.json` ve tahmin sınamaları.
 
 ## 1. Optimizasyon Yöntemleri (Şehir × Tehlike, Bütçe > 0)
+
+Gerçek şehir senaryosu: **138** satır; greedy iki alternatifi kesin geçiyor **114** satırda, kalan 24 satırda en az bir eşitlik var. Sentetik: **140** satır; kesin üstünlük **101**. İki grup toplanmaz.
 
 | Şehir | Tür | Tehlike | Satır | Amaç | Greedy ≥ Rastgele | Greedy ≥ En ucuz | İkisinden de iyi | Rastgeleye medyan kat | Kayıp geri kazanımı (medyan) | Tam arama (satır · maks fark) | Zaman aşımı |
 |---|---|---|---:|---|---:|---:|---:|---:|---:|---|---:|

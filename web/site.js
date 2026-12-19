@@ -395,7 +395,7 @@ async function renderPlatformStats() {
   box.innerHTML = `
     <div class="impact-stat"><b>${esc(popM)}</b><span>Gerçek şehirlerde modellenen nüfus (València · İstanbul · Manisa · Barcelona)</span></div>
     <div class="impact-stat"><b>${num(s.modeled_road_nodes)}</b><span>Gerçek OpenStreetMap yönlü yol düğümü ve ${num(s.ibb_neighborhoods_mapped)} İBB mahalle stoğu</span></div>
-    <div class="impact-stat"><b>${NUM1.format(s.real_city_max_multiplier_vs_random)}×</b><span>Gerçek şehirde rastgele sıraya göre medyan erişim verimliliği (${num(s.greedy_ge_random_rows)}/${num(s.optimization_rows_checked)} sınama)</span></div>
+    <div class="impact-stat"><b>${num(s.real_greedy_strictly_beats_both_rows)}/${num(s.real_optimization_rows)}</b><span>Gerçek şehir senaryo satırında öneri, rastgele ve en ucuz seçimi kesin geçiyor; kalanlarda eşitlik var (model içi kıyas, ${num(s.synthetic_optimization_rows)} sentetik satır ayrı)</span></div>
     <div class="impact-stat"><b>${num(s.real_interactive_cities)} şehir · ${num(s.hazards_supported)} afet</b><span>Sel, deprem, uydu ısı adası ve ${num(s.cape_town_dam_months)} aylık gerçek baraj serisi</span></div>`;
 }
 

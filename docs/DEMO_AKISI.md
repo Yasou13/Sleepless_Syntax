@@ -16,7 +16,7 @@ python scripts/serve.py --port 8080 --preload
 
 ### 0:00 – 0:20 · Ana Sayfa (`http://127.0.0.1:8080/`)
 - **Mesaj:** *"Afeti beklemek pahalıdır. Klasik tahmin araçları sadece 'yağış artıyor' der ama ne yapılacağını söylemez; kriz haritaları ise afet vurduktan sonra devreye girer. Resilience Atlas, öngörü ile afet öncesi hazırlık yatırımını aynı karar motorunda birleştirir."*
-- Üstteki **`Canlı Motor Aktif`** rozetini, 5 şehirli canlı **Open-Meteo & USGS Açık Veri İzleme** şeridini ve doğrulanmış etki göstergelerini (**2,2M+ modellenen gerçek nüfus · 62.214 yol düğümü · 7,05× verimlilik · 266/266 sınama**) işaret et.
+- Üstteki **`Canlı Motor Aktif`** rozetini, 5 şehirli canlı **Open-Meteo & USGS Açık Veri İzleme** şeridini ve doğrulanmış etki göstergelerini (**2,2M+ modellenen gerçek nüfus · 62.214 yol düğümü · 138 gerçek senaryo satırının 114'ünde kesin üstünlük**) işaret et.
 
 ### 0:20 – 0:55 · Öngörü & Afet Öncesi Hazırlık (`ongoru.html`)
 1. **Google TimesFM 2.5+xreg (Manisa Gediz & València Júcar):**

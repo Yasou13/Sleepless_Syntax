@@ -200,26 +200,16 @@ def build_platform_summary() -> dict[str, Any]:
         )
         total_facilities += int(sm.get("hospital_count") or sm.get("facility_count") or 0)
 
-    mr_path = DATA_DIR / "method_report.json"
-    max_mult = 7.27
-    real_mults = []
-    total_eval_rows = 0
-    greedy_beats_or_ties = 0
-    if mr_path.is_file():
-        mr = json.loads(mr_path.read_text(encoding="utf-8"))
-        for row in mr.get("optimization_rows") or mr.get("optimization_summary") or []:
-            n = int(row.get("rows") or row.get("count") or 0)
-            total_eval_rows += n
-            greedy_beats_or_ties += int(row.get("greedy_ge_random") or 0)
-            m = row.get("median_ratio_vs_random") or row.get("median_vs_random_ratio")
-            if m:
-                max_mult = max(max_mult, float(m))
-                if row.get("kind") != "SYNTHETIC":
-                    real_mults.append(float(m))
+    # B05: read the real field names; no fixed fallback values. A max of per-row medians is
+    # not a general median, so no efficiency multiplier is published.
+    mr = json.loads((DATA_DIR / "method_report.json").read_text(encoding="utf-8"))
+    totals = mr.get("totals_by_kind") or {}
+    real = totals.get("real") or {}
+    synthetic = totals.get("synthetic") or {}
 
     ev_idx = json.loads((DATA_DIR / "evidence" / "index.json").read_text(encoding="utf-8"))
     out = {
-        "schema_version": "1",
+        "schema_version": "2",
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "real_interactive_cities": 5,  # València, İstanbul, Manisa, Barcelona, Cape Town
         "evidence_cities_total": len(ev_idx.get("cities") or []),
@@ -228,14 +218,16 @@ def build_platform_summary() -> dict[str, Any]:
         "modeled_road_nodes": total_nodes,
         "ibb_neighborhoods_mapped": 959,
         "cape_town_dam_months": 316,
-        "max_efficiency_multiplier_vs_random": round(max_mult, 2),
-        "real_city_max_multiplier_vs_random": round(max(real_mults) if real_mults else 7.05, 2),
-        "optimization_rows_checked": total_eval_rows,
-        "greedy_ge_random_rows": greedy_beats_or_ties,
+        "real_optimization_rows": real.get("rows"),
+        "real_greedy_ge_random_rows": real.get("greedy_ge_random"),
+        "real_greedy_strictly_beats_both_rows": real.get("greedy_strictly_beats_both"),
+        "synthetic_optimization_rows": synthetic.get("rows"),
+        "synthetic_greedy_strictly_beats_both_rows": synthetic.get("greedy_strictly_beats_both"),
+        "note": "Model içi kıyas; gerçek ve sentetik satırlar toplanmaz. Verimlilik katı yayımlanmaz.",
     }
     out_path = DATA_DIR / "platform_summary.json"
     out_path.write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"[OK] platform_summary.json: pop={out['modeled_real_population_est']:,}, nodes={out['modeled_road_nodes']:,}, max_mult={out['max_efficiency_multiplier_vs_random']}x")
+    print(f"[OK] platform_summary.json: pop={out['modeled_real_population_est']:,}, nodes={out['modeled_road_nodes']:,}, real rows={out['real_optimization_rows']}")
     return out
 
 

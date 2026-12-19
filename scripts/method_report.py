@@ -207,6 +207,25 @@ def build_forecast_rows() -> list[dict[str, Any]]:
     return rows
 
 
+def totals_by_kind(rows: list[dict[str, Any]]) -> dict[str, dict[str, int]]:
+    """B06: real-city scenario rows and synthetic rows are reported separately, and
+    rows where greedy strictly beats both baselines are kept apart from ties."""
+    out: dict[str, dict[str, int]] = {}
+    for key, pick in (("real", lambda r: r["city_kind"] != "SYNTHETIC"), ("synthetic", lambda r: r["city_kind"] == "SYNTHETIC")):
+        sel = [r for r in rows if pick(r)]
+        n = sum(r["rows"] for r in sel)
+        beats = sum(r["greedy_beats_both"] for r in sel)
+        out[key] = {
+            "rows": n,
+            "greedy_ge_random": sum(r["greedy_ge_random"] for r in sel),
+            "greedy_ge_cheapest": sum(r["greedy_ge_cheapest"] for r in sel),
+            "greedy_strictly_beats_both": beats,
+            "rows_with_a_tie_or_loss": n - beats,
+            "timeout_rows": sum(r["timeout_rows"] for r in sel),
+        }
+    return out
+
+
 def render_markdown(doc: dict[str, Any]) -> str:
     lines = [
         "# Yöntem Başarısı Raporu (Model İçi Kıyas)",
@@ -215,6 +234,12 @@ def render_markdown(doc: dict[str, Any]) -> str:
         f"> Üretim zamanı: `{doc['generated_at']}` · Kaynak: `web/public/data/*/scenarios/*/*/plans.json` ve tahmin sınamaları.",
         "",
         "## 1. Optimizasyon Yöntemleri (Şehir × Tehlike, Bütçe > 0)",
+        "",
+        (f"Gerçek şehir senaryosu: **{doc['totals_by_kind']['real']['rows']}** satır; greedy iki alternatifi kesin geçiyor "
+         f"**{doc['totals_by_kind']['real']['greedy_strictly_beats_both']}** satırda, kalan "
+         f"{doc['totals_by_kind']['real']['rows_with_a_tie_or_loss']} satırda en az bir eşitlik var. "
+         f"Sentetik: **{doc['totals_by_kind']['synthetic']['rows']}** satır; kesin üstünlük "
+         f"**{doc['totals_by_kind']['synthetic']['greedy_strictly_beats_both']}**. İki grup toplanmaz."),
         "",
         "| Şehir | Tür | Tehlike | Satır | Amaç | Greedy ≥ Rastgele | Greedy ≥ En ucuz | İkisinden de iyi | Rastgeleye medyan kat | Kayıp geri kazanımı (medyan) | Tam arama (satır · maks fark) | Zaman aşımı |",
         "|---|---|---|---:|---|---:|---:|---:|---:|---:|---|---:|",
@@ -272,6 +297,7 @@ def main() -> int:
         "provenance": {"generator": "scripts/method_report.py"},
         "disclaimer": DISCLAIMER,
         "optimization_rows": opt_rows,
+        "totals_by_kind": totals_by_kind(opt_rows),
         "forecast_rows": fc_rows,
     }
     schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))

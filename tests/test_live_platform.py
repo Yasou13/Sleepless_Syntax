@@ -126,7 +126,12 @@ def test_generated_platform_assets_exist_and_are_valid():
     summary = json.loads((DATA / "platform_summary.json").read_text(encoding="utf-8"))
     assert summary["modeled_real_population_est"] > 1_500_000
     assert summary["modeled_road_nodes"] > 40_000
-    assert summary["greedy_ge_random_rows"] == summary["optimization_rows_checked"] > 200
+    # B05/B06: real and synthetic rows are separate; no fixed multiplier fallback is published.
+    assert summary["real_optimization_rows"] == 138 and summary["synthetic_optimization_rows"] == 140
+    assert summary["real_greedy_strictly_beats_both_rows"] == 114
+    assert summary["synthetic_greedy_strictly_beats_both_rows"] == 101
+    assert "max_efficiency_multiplier_vs_random" not in summary
+    assert "real_city_max_multiplier_vs_random" not in summary
 
     ct = json.loads((DATA / "cape_town" / "drought_series.json").read_text(encoding="utf-8"))
     assert ct["month_count"] >= 300
