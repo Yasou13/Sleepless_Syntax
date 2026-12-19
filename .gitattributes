@@ -1,1 +1,4 @@
 data/fixtures/** text eol=lf
+data/inputs/barcelona_ciutat_vella/b1_official_facilities.geojson text eol=lf
+reports/barcelona_ciutat_vella/b1_*.json text eol=lf
+reports/barcelona_ciutat_vella/b1_*.geojson text eol=lf

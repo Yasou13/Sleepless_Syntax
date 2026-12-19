@@ -1,0 +1,308 @@
+{
+  "schema_version": "2",
+  "city_id": "barcelona_ciutat_vella",
+  "core_bbox": [
+    2.1630917,
+    41.3577346,
+    2.1995754,
+    41.3922164
+  ],
+  "crs": "EPSG:4326",
+  "metric_crs": "EPSG:25831",
+  "buffer_m": 1500,
+  "kind": "OBSERVED",
+  "population_year": null,
+  "source_kinds": [
+    "OBSERVED"
+  ],
+  "datasets": [
+    {
+      "id": "osm_ciutat_vella_boundary",
+      "name": "OSM relation 3765380 Ciutat Vella",
+      "url": "https://nominatim.openstreetmap.org/lookup?osm_ids=R3765380&format=jsonv2&polygon_geojson=1",
+      "catalog_url": null,
+      "version": "2026-12-19T11:20:55Z",
+      "units": "degrees",
+      "resolution": "vector polygon",
+      "crs": "EPSG:4326",
+      "kind": "OBSERVED",
+      "license": "ODbL 1.0, © OpenStreetMap contributors",
+      "sha256": "7c1fd01eb063fd5145183bc16d7063151a62986254f521bd62240a04046917aa",
+      "file": "osm_boundary_lookup.json",
+      "status": "downloaded",
+      "download_status": "downloaded",
+      "http_status": 200,
+      "readiness": "READY",
+      "reason": null,
+      "limitations": [
+        "Topluluk haritası; kapsam ve güncellik sınırlı olabilir."
+      ]
+    },
+    {
+      "id": "bcn_b1_municipal_csv",
+      "name": "opendatabcn_NP-NASIA_xarxa-refugis-climatics-csv.csv",
+      "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/8f9da263-ff41-4765-ab0d-61b97d7a00b2/resource/7ecae024-6cb2-427d-b2d0-e170500e2a38/download",
+      "catalog_url": "https://datos.gob.es/es/catalogo/l01080193-red-de-refugios-climaticos-en-la-ciudad-de-barcelona",
+      "version": "catalog updated 2025-09-23; distribution metadata 2021-07-21",
+      "units": null,
+      "resolution": "municipal facility records",
+      "crs": null,
+      "kind": "OBSERVED",
+      "license": "CC BY 4.0 (datos.gob.es distribution metadata)",
+      "sha256": null,
+      "file": null,
+      "status": "failed",
+      "download_status": "failed",
+      "http_status": 403,
+      "readiness": "MISSING",
+      "limitations": [
+        "HTTP 403; içeriği ve CRS doğrulanamadı."
+      ],
+      "reason": "HTTP 403 Forbidden"
+    },
+    {
+      "id": "bcn_b1_municipal_json",
+      "name": "opendatabcn_NP-NASIA_xarxa-refugis-climatics-js.json",
+      "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/8f9da263-ff41-4765-ab0d-61b97d7a00b2/resource/d88129fe-7aaa-4ae6-b9fd-908ad3f7480d/download",
+      "catalog_url": "https://datos.gob.es/es/catalogo/l01080193-red-de-refugios-climaticos-en-la-ciudad-de-barcelona",
+      "version": "catalog updated 2025-09-23; distribution metadata 2021-07-21",
+      "units": null,
+      "resolution": "municipal facility records",
+      "crs": null,
+      "kind": "OBSERVED",
+      "license": "CC BY 4.0 (datos.gob.es distribution metadata)",
+      "sha256": null,
+      "file": null,
+      "status": "skipped",
+      "download_status": "skipped",
+      "http_status": null,
+      "readiness": "MISSING",
+      "limitations": [
+        "Aynı 403 hostu; katalog dağıtımı görüldü, indirme yapılmadı."
+      ],
+      "reason": "Same host access block"
+    },
+    {
+      "id": "bcn_b1_historical_gpkg",
+      "name": "2017_equip_refugi.gpkg",
+      "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/ad1be123-fe0e-49c0-8c4c-35b8627ac0c4/resource/01e3980c-1484-4f50-90b1-b8263c1c0ea7/download",
+      "catalog_url": "https://datos.gob.es/es/catalogo/l01080193-espacios-y-equipamientos-publicos-refugio-de-la-ciudad-de-barcelona-para-la-poblacion-mas-vulnerable-a-una-ola-de-calor",
+      "version": "2017 reference; distribution updated 2022-10-06",
+      "units": null,
+      "resolution": "vector",
+      "crs": null,
+      "kind": "OBSERVED",
+      "license": "CC BY 4.0 (datos.gob.es distribution metadata)",
+      "sha256": null,
+      "file": null,
+      "status": "skipped",
+      "download_status": "skipped",
+      "http_status": null,
+      "readiness": "MISSING",
+      "limitations": [
+        "Tarihsel olası sığınak ürünü; 2026 ağının güncel listesi olarak kullanılamaz. Aynı 403 hostu nedeniyle indirilmedi."
+      ]
+    },
+    {
+      "id": "bcn_b1_generalitat_csv",
+      "name": "Refugis climàtics dels municipis de Catalunya (9gu7-iwci)",
+      "url": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+      "catalog_url": "https://analisi.transparenciacatalunya.cat/d/9gu7-iwci",
+      "version": "2026-12-10T10:04:24Z",
+      "units": "degrees and facility attributes",
+      "resolution": "Point / per facility",
+      "crs": "EPSG:4326",
+      "kind": "OBSERVED",
+      "license": "Generalitat de Catalunya — Departament d'Interior i Seguretat Pública, condicions de reutilització",
+      "sha256": "be032ed2b12c615dc830137e10676d9a52b3a89fdb459179c665e3a37d466e4f",
+      "file": "data/raw/barcelona_ciutat_vella/b1_catalonia_shelters.csv",
+      "status": "downloaded",
+      "download_status": "downloaded",
+      "http_status": 200,
+      "readiness": "READY",
+      "limitations": [
+        "Katalonya genelidir. B1 yalnız Barcelona 080193 ve Ajuntament de Barcelona kaynaklı kayıtları kullanır. Çalışma saati alanı yok; kapasite yok."
+      ],
+      "license_url": "https://web.gencat.cat/ca/generalitat/dades-indicadors/dades-obertes/llicencies",
+      "license_id": "SEE_TERMS_OF_USE",
+      "record_update_date": "2026-12-01",
+      "rows": 2733
+    },
+    {
+      "id": "bcn_b1_generalitat_metadata",
+      "name": "Socrata dataset metadata",
+      "url": "https://analisi.transparenciacatalunya.cat/api/views/9gu7-iwci",
+      "catalog_url": "https://analisi.transparenciacatalunya.cat/d/9gu7-iwci",
+      "version": "2026-12-10T10:04:24Z",
+      "units": "field definitions",
+      "resolution": "dataset metadata",
+      "crs": "EPSG:4326 (Latitud/Longitud field documentation)",
+      "kind": "OBSERVED",
+      "license": "Generalitat de Catalunya — Departament d'Interior i Seguretat Pública, condicions de reutilització",
+      "sha256": "1515981863ec994a80788b6e88320c0e415d01fc3c11fcc4898aa04f90af9736",
+      "file": "data/raw/barcelona_ciutat_vella/b1_catalonia_metadata.json",
+      "status": "downloaded",
+      "download_status": "downloaded",
+      "http_status": 200,
+      "readiness": "READY",
+      "limitations": [
+        "Socrata lisans kimliği SEE_TERMS_OF_USE; koordinatlar WGS84 olarak tanımlanır."
+      ],
+      "license_url": "https://web.gencat.cat/ca/generalitat/dades-indicadors/dades-obertes/llicencies"
+    },
+    {
+      "id": "bcn_b1_municipal_list",
+      "name": "Municipal public climate shelter list",
+      "url": "https://www.barcelona.cat/barcelona-pel-clima/ca/projectes-i-accions/accions-concretes/xarxa-de-refugis-climatics/llistat-refugis",
+      "catalog_url": "https://www.barcelona.cat/barcelona-pel-clima/ca/projectes-i-accions/accions-concretes/xarxa-de-refugis-climatics/llistat-refugis",
+      "version": "2026-12-19",
+      "units": "facility names and links",
+      "resolution": "per facility",
+      "crs": null,
+      "kind": "OBSERVED",
+      "license": "Ajuntament de Barcelona — Avís legal / condicions de reutilització",
+      "sha256": "9021137eb208b65aa76ad59ab0143c826694330b2879d05ab218e7134e4cdca7",
+      "file": "data/raw/barcelona_ciutat_vella/b1_municipal_list.html",
+      "status": "downloaded",
+      "download_status": "downloaded",
+      "http_status": 200,
+      "readiness": "READY",
+      "limitations": [
+        "Aralık ayı güncel liste; yaz ağı sayımı değildir."
+      ],
+      "license_url": "https://www.barcelona.cat/ca/avis-legal"
+    },
+    {
+      "id": "bcn_b1_municipal_map",
+      "name": "Municipal public climate shelter policy and map",
+      "url": "https://www.barcelona.cat/barcelona-pel-clima/ca/accions-concretes/xarxa-de-refugis-climatics",
+      "catalog_url": "https://www.barcelona.cat/barcelona-pel-clima/ca/accions-concretes/xarxa-de-refugis-climatics",
+      "version": "2026-12-19",
+      "units": "network policy",
+      "resolution": "web page",
+      "crs": null,
+      "kind": "OBSERVED",
+      "license": "Ajuntament de Barcelona — Avís legal / condicions de reutilització",
+      "sha256": "1ec6b939d10cbc02ed3bb1a4f61b5484b1a97e11a1985291c1dc3be8a93f9d42",
+      "file": "data/raw/barcelona_ciutat_vella/b1_municipal_map.html",
+      "status": "downloaded",
+      "download_status": "downloaded",
+      "http_status": 200,
+      "readiness": "READY",
+      "limitations": [
+        "Yıllık/mevsimsel genel ağ koşulları; tekil açıklık garanti edilmez."
+      ],
+      "license_url": "https://www.barcelona.cat/ca/avis-legal"
+    },
+    {
+      "id": "bcn_b1_district_index",
+      "name": "Municipal public district list JSON responses",
+      "url": "https://www.barcelona.cat/barcelona-pel-clima/ca/api/guia/filter/node/146?pg=search&xout=json2&ajax=search&sort=popularity,desc&c=0000148414646&nr=10&varids=100097,100098,16,400,410,412,441,468,479&districtstr=Ciutat%20Vella&entity_type=node",
+      "catalog_url": "https://www.barcelona.cat/barcelona-pel-clima/ca/projectes-i-accions/accions-concretes/xarxa-de-refugis-climatics/llistat-refugis",
+      "version": "2026-12-19",
+      "units": "facility names and addresses",
+      "resolution": "per facility list",
+      "crs": null,
+      "kind": "OBSERVED",
+      "license": "Ajuntament de Barcelona — Avís legal / condicions de reutilització",
+      "sha256": "bd4f279bd742d1da0ec6b9213b3d83a98ec09eaee61a97b8d960123e216f4700",
+      "file": "reports/barcelona_ciutat_vella/b1_district_fetch_log.json",
+      "status": "downloaded",
+      "download_status": "downloaded",
+      "http_status": 200,
+      "readiness": "DEGRADED",
+      "limitations": [
+        "Sayfalama kaynak URL ve tekil ham SHA değerleri b1_district_fetch_log.json içindedir. İlk ayrıştırma sorunu düzeltildi; mükerrer liste satırları yerel veri sayımında kullanılmadı."
+      ],
+      "license_url": "https://www.barcelona.cat/ca/avis-legal",
+      "sha256_scope": "download audit log; per-response hashes in log"
+    },
+    {
+      "id": "bcn_b1_municipal_details",
+      "name": "Municipal facility page details",
+      "url": "https://www.barcelona.cat/barcelona-pel-clima/ca/projectes-i-accions/accions-concretes/xarxa-de-refugis-climatics/llistat-refugis",
+      "catalog_url": "https://www.barcelona.cat/barcelona-pel-clima/ca/accions-concretes/xarxa-de-refugis-climatics",
+      "version": "2026-12-19",
+      "units": "published periods, days, hours, prices, warnings and attributes",
+      "resolution": "per facility",
+      "crs": "EPSG:4326 (linked page points when present)",
+      "kind": "OBSERVED",
+      "license": "Ajuntament de Barcelona — Avís legal / condicions de reutilització",
+      "sha256": "2ecf3debc1bd8e4480a6b7830b9d0d4044f5b9c425578198d08bee80d4114f1a",
+      "file": "reports/barcelona_ciutat_vella/b1_detail_fetch_log.json",
+      "status": "downloaded",
+      "download_status": "downloaded",
+      "http_status": 200,
+      "readiness": "DEGRADED",
+      "limitations": [
+        "Tesis başına URL, HTTP durumu, tarih ve ham SHA b1_detail_fetch_log.json içinde; bazı sayfalar 500, bazıları saat bilgisi içermiyor."
+      ],
+      "license_url": "https://www.barcelona.cat/ca/avis-legal",
+      "sha256_scope": "download audit log; per-response hashes in log",
+      "http_counts": {
+        "200": 151,
+        "500": 2
+      }
+    },
+    {
+      "id": "bcn_b1_verified_local_facilities",
+      "name": "Ciutat Vella and 1500 m official-source facilities",
+      "url": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+      "catalog_url": "https://analisi.transparenciacatalunya.cat/d/9gu7-iwci",
+      "version": "municipal rows 2026-12-01; detail pages 2026-12-19",
+      "units": "facility records / lon lat degrees",
+      "resolution": "Point / per facility",
+      "crs": "EPSG:4326",
+      "kind": "OBSERVED",
+      "license": "Generalitat de Catalunya — Departament d'Interior i Seguretat Pública, condicions de reutilització; municipal detail data: Ajuntament de Barcelona — Avís legal / condicions de reutilització",
+      "sha256": "f04f59fbb63fc6227d2c6ef8e8ff6189bc61f19e4f2776a2b5e056bbabfb7621",
+      "file": "data/inputs/barcelona_ciutat_vella/b1_official_facilities.geojson",
+      "status": "derived",
+      "download_status": null,
+      "http_status": null,
+      "readiness": "DEGRADED",
+      "limitations": [
+        "Resmî kayıt durumu ve saatler geçmiş olay günü açıklığını doğrulamaz. Kapasite null; koordinat çatışmaları hariç. Çekirdek OSM relation 3765380, 1500 m tampon."
+      ],
+      "source_kinds": [
+        "OBSERVED"
+      ],
+      "license_url": "https://web.gencat.cat/ca/generalitat/dades-indicadors/dades-obertes/llicencies",
+      "detail_license_url": "https://www.barcelona.cat/ca/avis-legal",
+      "rows": 155
+    },
+    {
+      "id": "bcn_b1_coordinate_conflicts",
+      "name": "Excluded coordinates under review",
+      "url": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+      "catalog_url": "https://analisi.transparenciacatalunya.cat/d/9gu7-iwci",
+      "version": "2026-12-01 vs 2026-12-19",
+      "units": "facility points",
+      "resolution": "Point / per facility",
+      "crs": "EPSG:4326",
+      "kind": "OBSERVED",
+      "license": "Generalitat de Catalunya — Departament d'Interior i Seguretat Pública, condicions de reutilització; Ajuntament de Barcelona — Avís legal / condicions de reutilització",
+      "sha256": "d7fbeb1527ccb91904b1da7a9e6f1a73c493c0f8e3d75ccdd8333682baf244d5",
+      "file": "reports/barcelona_ciutat_vella/b1_coordinate_conflicts.geojson",
+      "status": "derived",
+      "download_status": null,
+      "http_status": null,
+      "readiness": "MISSING",
+      "limitations": [
+        "İki resmî kaynak konumu 300 m üzerinde farklı; B2 girdisinden dışlandı."
+      ],
+      "source_kinds": [
+        "OBSERVED"
+      ]
+    }
+  ],
+  "status": "DEGRADED",
+  "official_data_status": "PARTIAL",
+  "direct_municipal_distribution_status": "NOT MET",
+  "schedule_complete_status": "NOT MET",
+  "qc_file": "reports/barcelona_ciutat_vella/b1_shelter_qc.json",
+  "notes": [
+    "B1 kaynak edinimi; OSM proxy şehir paketi ayrı, tarihsel paket manifesti korunmuştur.",
+    "Tesis konumları belediye kaynaklı Generalitat kaydından; açık/kapalı etiketleri ve saatler belediye sayfalarından."
+  ]
+}

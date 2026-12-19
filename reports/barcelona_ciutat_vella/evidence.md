@@ -1,5 +1,13 @@
 # Barcelona · Ciutat Vella / El Raval — Kanıt raporu
 
+## B1 güncellemesi — 19 Aralık 2026
+
+Generalitat'ın resmî kayıtlarında belediye kaynaklı sığınaklar ve belediyenin tesis detayları
+doğrulandı. B2 için 53 çekirdek + 102 tampon kayıt [ayrı GeoJSON girdisinde](../../data/inputs/barcelona_ciutat_vella/b1_official_facilities.geojson)
+hazırdır. Doğrudan Open Data BCN dağıtımı HTTP 403, resmî tesis B1 hazırlığı PARTIAL / DEGRADED.
+[B1 kanıtı](b1_evidence.md), [manifest](b1_data_manifest.json) ve [QC](b1_shelter_qc.json).
+Alttaki B-1–U-4 kayıtları önceki OSM proxy paketinin kanıtlarıdır.
+
 ## Durum
 
 | Aşama | Durum | Kanıt |

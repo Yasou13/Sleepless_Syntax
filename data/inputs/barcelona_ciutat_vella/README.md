@@ -1,11 +1,16 @@
 # Barcelona · Ciutat Vella girdileri
 
-Resmî idari sınır ve iklim sığınağı kaynakları insan tarayıcı kontrolünde 403 Forbidden verdi.
-`official_facilities.geojson` boş şablondur. Yalnız belgeli kayıtlar eklenir; zorunlu alanlar
-şablonda ve `docs/VERI_GIRISI.md` içinde açıklanmıştır.
+**B1 (19 Aralık 2026):** `b1_official_facilities.geojson` B2 için belediye kaynaklı,
+doğrulanmış 155 kayıt içerir (53 çekirdek, 102 tampon). Kaynak Generalitat'ın açık
+veri CSV'si ve belediyenin kamuya açık tesis detaylarıdır. Çalışma saatleri/aktif
+dönem eksik olduğunda null kalır. B1 kanıtı ve kullanım yönergesi [raporda](../../../reports/barcelona_ciutat_vella/b1_evidence.md).
 
-B-3 için OSM relation 3765380 poligonu doğrulandı ve config içine işlendi. Belediyenin resmî
-tesis verisi hâlâ eksik. Yalnız açık OSM alan proxy'leri ve varsayımsal adaylar kullanılır.
+`official_facilities.geojson` mevcut şablondur. Ayrı B1 dosyası, OSM proxy senaryosuyla
+karşılaştırmayı mümkün kılar. B2 dosyayı `load_official_facilities` ile açıkça yüklemelidir.
+
+B-3 için OSM relation 3765380 poligonu doğrulandı ve config içine işlendi. Mevcut B-3
+hesapları açık OSM alan proxy'leri ve varsayımsal adaylar kullanır. Belediyenin doğrudan
+Open Data dağıtımı ve resmî idari sınır dosyası erişim engeli nedeniyle eksiktir.
 Ham veri ve cache yerelde tutulur. Yeniden üretim:
 
 ```bash
