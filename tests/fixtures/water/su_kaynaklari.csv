@@ -1,0 +1,6 @@
+reservoir_id,name,type,lon,lat,capacity_hm3,serves_city,share_pct,source
+synthetic_a,SYNTHETIC Reservoir A,baraj,27.4,38.6,10,true,60,SYNTHETIC inventory
+synthetic_b,SYNTHETIC Reservoir B,baraj,27.8,38.6,30,true,40,SYNTHETIC inventory
+synthetic_c,SYNTHETIC Reservoir C,baraj,27.42,38.61,100,unknown,,SYNTHETIC inventory
+synthetic_d,SYNTHETIC Reservoir D,baraj,27.43,38.61,20,false,,SYNTHETIC inventory
+synthetic_e,SYNTHETIC Well E,kuyu_sahasi,27.41,38.61,,true,,SYNTHETIC inventory
