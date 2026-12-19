@@ -407,3 +407,42 @@ def best_available_forecast(series, horizon: int, freq: str = "M", quantiles=DEF
         result["notes"] = notes
         return result
     raise ForecastError("no forecaster produced a result")
+
+
+def lead_backtest(series, forecaster: Forecaster, leads: Sequence[int] = (1, 3, 6, 12), holdout: int = 36,
+                  freq: str = "M") -> dict[str, Any]:
+    """G01: rolling-origin error at each lead separately (not averaged over leads 1..h).
+
+    Every lead uses the same origins window; a lead is scored only where the actual value exists,
+    so the sample count can differ by lead and is reported with it."""
+    _, values = _clean_series(series)
+    n = len(values)
+    leads = sorted(set(int(x) for x in leads))
+    hmax = leads[-1]
+    if holdout < 1 or n - holdout < PERIOD[freq] + 1:
+        raise ForecastError("series too short for this holdout")
+    errs: dict[int, list[float]] = {h: [] for h in leads}
+    for origin in range(n - holdout, n):
+        point, _ = forecaster.predict(values[:origin], hmax, freq, (0.5,))
+        for h in leads:
+            if origin + h - 1 < n:
+                errs[h].append(abs(values[origin + h - 1] - point[h - 1]))
+    return {"model": forecaster.name, "holdout": holdout, "rows": [
+        {"lead": h, "n": len(errs[h]), "mae": round(fmean(errs[h]), 4) if errs[h] else None} for h in leads]}
+
+
+def lead_comparison(series, forecasters: Sequence[Forecaster], **kwargs: Any) -> dict[str, Any]:
+    """G01: per-lead table and the best model at each lead; unavailable models are listed, not faked."""
+    tables, unavailable = [], []
+    for f in forecasters:
+        try:
+            tables.append(lead_backtest(series, f, **kwargs))
+        except TimesFMUnavailable as exc:
+            unavailable.append({"model": f.name, "reason": str(exc)})
+    best = {}
+    for t in tables:
+        for r in t["rows"]:
+            if r["mae"] is not None and (r["lead"] not in best or r["mae"] < best[r["lead"]][1]):
+                best[r["lead"]] = (t["model"], r["mae"])
+    return {"tables": tables, "unavailable": unavailable,
+            "best_by_lead": {str(k): v[0] for k, v in sorted(best.items())}}
