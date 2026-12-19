@@ -1,5 +1,9 @@
 # Barcelona · Ciutat Vella / El Raval — Kanıt raporu
 
+## B5 bilimsel doğrulama ve final kanıtı
+
+B1–B4 çıktıları 6 bağımsız boyutta denetlendi (kaynak/lisans/SHA-256, CRS/nüfus kütle korunumu, bağımsız ters-Dijkstra erişim ve 60 ana plan doğrulaması, 108 planda baseline adilliği, 17 web export dosyasının B3 uyumu). Tüm denetimler 0 hata ile geçti; ayrıntılı rapor ve gerçek veri destekli sunum metni [B5 final kanıt raporunda](b5_final_evidence.md).
+
 ## B4 web güncellemesi
 
 B3 hesapları mevcut sıcak hava paneline ve Gerçek Şehirler önizlemesine bağlandı. Resmî kayıt ve OSM proxy seçenekleri, iki erişim haritası, beş katman, iki hedef ve bütçe/eşik seçimi çalışır. Ayrıntı [B4 raporunda](b4_evidence.md).
