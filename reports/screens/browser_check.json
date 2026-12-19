@@ -1,0 +1,91 @@
+{
+  "atlasova_desktop": {
+    "hasBad": false,
+    "scrollWidth": 1265,
+    "innerWidth": 1280,
+    "overflow": false,
+    "h2": "Sel · ani afet, sonrası",
+    "mapTitle": "Atlasova prototipi · sentetik · A1 Sel · Orta (referans · seri darboğaz) · Hastane (araç) · 10 dk eşik · bütçe 3",
+    "cards": 5,
+    "textLen": 3363,
+    "png": "reports/screens/atlasova_desktop.png",
+    "bytes": 158538
+  },
+  "atlasova_mobile_390": {
+    "hasBad": false,
+    "scrollWidth": 390,
+    "innerWidth": 390,
+    "overflow": false,
+    "h2": "Sel · ani afet, sonrası",
+    "mapTitle": "Atlasova prototipi · sentetik · A1 Sel · Orta (referans · seri darboğaz) · Hastane (araç) · 10 dk eşik · bütçe 3",
+    "cards": 5,
+    "textLen": 3363,
+    "png": "reports/screens/atlasova_mobile_390.png",
+    "bytes": 90982
+  },
+  "valencia_sel_desktop": {
+    "hasBad": false,
+    "scrollWidth": 1265,
+    "innerWidth": 1280,
+    "overflow": false,
+    "h2": "Sel · ani afet, sonrası",
+    "mapTitle": "València güneyi (Paiporta · Benetússer) · cems_emsr773_aoi03_gra_v2_medium · Hastane (araç) · 30 dk eşik · bütçe 5",
+    "cards": 5,
+    "textLen": 3189,
+    "png": "reports/screens/valencia_sel_desktop.png",
+    "bytes": 501580
+  },
+  "manisa_deprem_desktop": {
+    "hasBad": false,
+    "scrollWidth": 1265,
+    "innerWidth": 1280,
+    "overflow": false,
+    "h2": "Deprem · “olursa” senaryosu",
+    "mapTitle": "Manisa Merkez · manisa_m65_manisa_fayi (M6,5) · Hastane (araç) · 30 dk eşik · bütçe 5",
+    "cards": 5,
+    "textLen": 3656,
+    "png": "reports/screens/manisa_deprem_desktop.png",
+    "bytes": 354590
+  },
+  "manisa_kuraklik_desktop": {
+    "hasBad": false,
+    "scrollWidth": 1265,
+    "innerWidth": 1280,
+    "overflow": false,
+    "h2": "Kuraklık ve su · yavaş afet, öncesi",
+    "mapTitle": "Manisa Merkez · Kuraklık ve su · dağıtım noktası planı · Su dağıtım noktası (yaya) · 10 dk eşik · bütçe 5",
+    "cards": 10,
+    "textLen": 4703,
+    "png": "reports/screens/manisa_kuraklik_desktop.png",
+    "bytes": 141094
+  },
+  "kanit_desktop": {
+    "hasBad": false,
+    "scrollWidth": 1265,
+    "innerWidth": 1280,
+    "overflow": false,
+    "h2": "Gerçek şehirlerden kanıt",
+    "mapTitle": "",
+    "cards": 27,
+    "textLen": 18511,
+    "png": "reports/screens/kanit_desktop.png",
+    "bytes": 247506
+  },
+  "kanit_mobile_390": {
+    "hasBad": false,
+    "scrollWidth": 390,
+    "innerWidth": 390,
+    "overflow": false,
+    "h2": "Gerçek şehirlerden kanıt",
+    "mapTitle": "",
+    "cards": 27,
+    "textLen": 18511,
+    "png": "reports/screens/kanit_mobile_390.png",
+    "bytes": 92525
+  },
+  "rapid_switch": {
+    "selected": "atlasova",
+    "h2": "Şehir eylem planı · Atlasova prototipi · sentetik",
+    "url": "http://127.0.0.1:8080/?city=atlasova&method=greedy&stage=after&version=atlasova-2026-12-19T092935&budget=5&threshold=10&case=atlasova_a3_deprem_orta#eylem"
+  }
+}

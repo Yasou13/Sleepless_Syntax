@@ -76,6 +76,13 @@ ul.tight { margin: .3rem 0; padding-left: 1.2rem; }
 .pill:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
 .basis-card { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid var(--accent); border-radius: 6px; padding: .6rem .8rem; margin: .6rem 0; font-size: .86rem; }
 .basis-card summary { cursor: pointer; font-weight: 600; color: #13294b; }
+.how-panel { background: #fff; border: 1px solid #cbd5e1; border-left: 4px solid #0f766e; border-radius: 6px; padding: .6rem .8rem; margin: .7rem 0; font-size: .86rem; }
+.how-panel summary { cursor: pointer; font-weight: 650; color: #0f766e; }
+.how-stops { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: .55rem; margin-top: .55rem; }
+.how-stop { background: #f8fafc; border: 1px solid var(--line); border-radius: 6px; padding: .5rem .6rem; }
+.how-stop strong { display: block; font-size: .82rem; color: #13294b; margin-bottom: .2rem; }
+.how-stop p { margin: .15rem 0; font-size: .8rem; color: var(--text); word-break: break-word; }
+.share-msg { font-size: .82rem; color: var(--ok); font-weight: 600; }
 .basis-dl { display: grid; grid-template-columns: minmax(140px, 210px) 1fr; gap: .25rem .7rem; margin: .5rem 0 0; }
 .basis-dl dt { font-weight: 600; color: var(--muted); }
 .basis-dl dd { margin: 0; word-break: break-word; }

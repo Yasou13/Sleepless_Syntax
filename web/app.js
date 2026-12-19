@@ -228,17 +228,43 @@ function legend(items) {
 }
 
 /* ------------------------------------------------------------------ plan view */
+function howCalculatedHtml(doc, plan) {
+  const c = state.city || {};
+  const srcs = (c.sources || []).map(s => `${s.id} (${s.kind}${s.version ? `, ${s.version}` : ""})`).join(" · ") || "—";
+  const impactNote = doc.hazard === "flood"
+    ? (doc.assumptions || []).slice(0, 3).join(" ") || "Taşkın poligonu kesişim oranına göre kapalı/yavaş yol ve varsa devre dışı hastane."
+    : doc.hazard === "earthquake"
+      ? `M${num1(doc.scenario?.magnitude)} · derinlik ${num1(doc.scenario?.depth_km)} km · ${num(doc.realizations)} Monte Carlo tekrarı · GMPE: ${doc.gmpe?.status || "varsayımsal"}.`
+      : doc.hazard === "drought"
+        ? (doc.weighted_note || "Yağış/baraj göstergesi ve yaya su noktası kapsaması.")
+        : (doc.weighted_note || "Şehir düzeyi ısı girdisi ve yaya serinleme/gölgelendirme kapsaması.");
+  const net = (doc.hazard === "flood" || doc.hazard === "earthquake") ? "yönlü araç ağı (drive)" : "yönlü yaya ağı (walk)";
+  const svc = SERVICE_TEXT[doc.service_type] || doc.service_type || "temel hizmet";
+  const accessNote = `${svc} · ${net} · ${num1(plan.threshold_min)} dk eşik · core toplam ${num(plan.before.total_pop)} (eşlenen ${num(plan.before.mapped_pop)}, eşlenemeyen ${num(plan.before.unmapped_pop)}). Kapasite kısıtı yok (uncapacitated).`;
+  const optNote = `Yöntem: ${METHOD_TEXT[state.sel.method] || "Greedy"} · bütçe ${num1(plan.budget_units)} (harcanan ${num1(plan.spent_units)}) · kısa liste: ${plan.shortlist_policy || "—"} (${num(plan.candidate_count)} / ${num(plan.total_candidate_count)} aday). Aynı bütçede rastgele (10 seed) ve en ucuz önce ile kıyaslandı.`;
+  return `<details class="how-panel"><summary>Nasıl hesaplandı? · yöntem kaydı (4 durak · ${esc(c.run_id || doc.generated_at)})</summary>
+    <div class="how-stops">
+      <div class="how-stop"><strong>1 · Girdi ve veri tarihi</strong><p>${esc(srcs)}</p><p class="muted">Türler: ${(doc.source_kinds || []).map(esc).join(", ")} · koşu: <code>${esc(c.run_id || doc.generated_at)}</code></p></div>
+      <div class="how-stop"><strong>2 · Yol / tesis etkisi</strong><p>${esc(impactNote)}</p>${plan.disabled_facility_ids?.length ? `<p class="muted">Devre dışı tesis: ${plan.disabled_facility_ids.map(esc).join(", ")}</p>` : ""}</div>
+      <div class="how-stop"><strong>3 · Erişim hesabı</strong><p>${esc(accessNote)}</p></div>
+      <div class="how-stop"><strong>4 · Müdahale seçimi</strong><p>${esc(optNote)}</p><p class="muted"><a href="#kaynaklar">Tüm kaynak ve sınırları aç →</a></p></div>
+    </div></details>`;
+}
 function planControls(doc, id) {
   const b = doc.budgets.map(v => `<option value="${v}">${num1(v)} birim</option>`).join("");
   const t = doc.thresholds_min.map(v => `<option value="${v}">${num1(v)} dk</option>`).join("");
   return `<div class="controls"><label>Bütçe <select id="${id}-b">${b}</select></label>
     <label>Erişim eşiği <select id="${id}-t">${t}</select></label>
+    <button type="button" class="btn secondary" id="${id}-share">Bağlantıyı paylaş</button>
+    <span class="share-msg" id="${id}-share-msg" aria-live="polite"></span>
     <span class="small muted">Önceden hesaplanmış seçenekler (scripts/run_scenarios.py)</span></div>`;
 }
 function pickPlan(doc, budget, threshold) {
   return doc.plans.find(p => p.budget_units === budget && p.threshold_min === threshold) || doc.plans[0];
 }
 const VARIANT_LABEL = { cok_iyi: "Çok iyi · elverişli", orta: "Orta · referans", cok_kotu: "Çok kötü · stres", seri_eksik: "Baraj serisi eksik" };
+const VARIANT_ORDER = { cok_iyi: 0, orta: 1, cok_kotu: 2, seri_eksik: 3 };
+const sortVariants = list => [...list].sort((a, b) => (VARIANT_ORDER[a.variant] ?? 9) - (VARIANT_ORDER[b.variant] ?? 9));
 function basisCardHtml(bc, open = false) {
   if (!bc) return "";
   const rows = [
@@ -362,6 +388,7 @@ function planView(doc, plan, opts = {}) {
       f.utilization_ratio === null || f.utilization_ratio === undefined ? "—" : `${num1(f.utilization_ratio * 100)}%`]), [1, 2, 3])}
     <p class="small muted">Plan kapasiteyi kısıt olarak kullanmaz; bu tablo yalnız yük dağılımını gösterir.</p></details>` : "";
   return `${disabled}<div class="grid">${cards.join("")}</div>
+    ${howCalculatedHtml(doc, plan)}
     <h3>Yol haritası (adım adım)</h3><div id="${opts.id || ""}-focus-warn" class="warn" hidden></div>
     <div class="steps">${table(stepHeaders, steps.map(r => doc.hazard === "drought" ? r : r.slice(0, 7)), [3, 4, 5, 6])}</div>
     ${plan.steps.length ? `<p class="small muted">Bir adıma tıklayınca harita o müdahaleye yaklaşır ve vurgular. <a href="#eylem">Şehir eylem planında aç →</a></p>` : ""}
@@ -430,6 +457,18 @@ async function planSection(root, doc, mapLayersFor, opts = {}) {
   };
   bSel.addEventListener("change", render);
   tSel.addEventListener("change", render);
+  const shareBtn = $(`#${id}-share`, root), shareMsg = $(`#${id}-share-msg`, root);
+  if (shareBtn) {
+    shareBtn.addEventListener("click", async () => {
+      const href = String(location.href);
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) await navigator.clipboard.writeText(href);
+        if (shareMsg) shareMsg.textContent = "Bağlantı kopyalandı";
+      } catch {
+        if (shareMsg) shareMsg.textContent = href;
+      }
+    });
+  }
   await render();
 }
 
@@ -495,7 +534,7 @@ function pickScenarioId(hazard, list) {
 async function pageFlood(main, token = state.routeSeq) {
   const readiness = await cityJSON("readiness.json");
   if (token !== state.routeSeq) return;
-  const list = state.city.scenarios.flood || [];
+  const list = sortVariants(state.city.scenarios.flood || []);
   if (!list.length) { main.innerHTML = `<h2>Sel</h2>${missingBox("flood", readiness)}`; return; }
   const initialSid = pickScenarioId("flood", list);
   const hasVariants = list.some(s => s.variant);
@@ -535,7 +574,7 @@ async function pageFlood(main, token = state.routeSeq) {
 async function pageEarthquake(main, token = state.routeSeq) {
   const readiness = await cityJSON("readiness.json");
   if (token !== state.routeSeq) return;
-  const list = state.city.scenarios.earthquake || [];
+  const list = sortVariants(state.city.scenarios.earthquake || []);
   if (!list.length) { main.innerHTML = `<h2>Deprem</h2>${missingBox("earthquake", readiness)}`; return; }
   const initialSid = pickScenarioId("earthquake", list);
   const hasVariants = list.some(s => s.variant);
@@ -716,6 +755,7 @@ async function pageAction(main, token = state.routeSeq) {
   if (eqList.length) ctrlParts.push(`<label>Deprem senaryosu <select id="act-eq">${eqList.map(s => `<option value="${esc(s.scenario_id)}">${esc(s.label || s.scenario_id)}</option>`).join("")}</select></label>`);
   ctrlParts.push(`<label>Bütçe <select id="act-b">${(grid.budgets || [initBudget]).map(v => `<option value="${v}">${num1(v)} birim</option>`).join("")}</select></label>`);
   ctrlParts.push(`<label>Araç eşiği <select id="act-t">${(grid.thresholds_min || [initThr]).map(v => `<option value="${v}">${num1(v)} dk</option>`).join("")}</select></label>`);
+  ctrlParts.push(`<button type="button" class="btn secondary" id="act-share">Bağlantıyı paylaş</button><span class="share-msg" id="act-share-msg" aria-live="polite"></span>`);
   main.innerHTML = `<h2>Şehir eylem planı · ${esc(state.city.name)}</h2>${kindsLine(a.source_kinds)}
     <div class="controls">${ctrlParts.join("")}</div>
     <p class="small muted">Eylem planı seçili senaryo, bütçe ve eşikle aynı <code>plans.json</code> kaydından okunur. ${esc(a.totals.combined_note)}</p>
@@ -795,6 +835,18 @@ async function pageAction(main, token = state.routeSeq) {
   for (const sid of ["#act-fl", "#act-eq", "#act-b", "#act-t"]) {
     const el = $(sid);
     if (el) el.addEventListener("change", renderAction);
+  }
+  const actShare = $("#act-share"), actShareMsg = $("#act-share-msg");
+  if (actShare) {
+    actShare.addEventListener("click", async () => {
+      const href = String(location.href);
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) await navigator.clipboard.writeText(href);
+        if (actShareMsg) actShareMsg.textContent = "Bağlantı kopyalandı";
+      } catch {
+        if (actShareMsg) actShareMsg.textContent = href;
+      }
+    });
   }
   await renderAction();
 }
@@ -926,11 +978,16 @@ async function selectCity(cityId, { preserveSelection = false } = {}) {
   const sel = $("#city-select");
   if (sel && sel.value !== cityId) sel.value = cityId;
   const banner = $("#kind-banner");
+  const curVer = cityDoc.run_id || cityDoc.generated_at || null;
+  const verMismatch = preserveSelection && state.sel.version && curVer && state.sel.version !== curVer;
   if (banner) {
-    banner.hidden = state.city.kind !== "SYNTHETIC";
-    banner.textContent = "SENTETİK GÖSTERİM: bu şehir ve sayıları sentetik test verisidir; gerçek sonuç değildir.";
+    banner.hidden = state.city.kind !== "SYNTHETIC" && !verMismatch;
+    const parts = [];
+    if (state.city.kind === "SYNTHETIC") parts.push("SENTETİK GÖSTERİM: bu şehir ve sayıları sentetik test verisidir; gerçek sonuç değildir.");
+    if (verMismatch) parts.push(`Paylaşılan bağlantı sürümü (${state.sel.version}) güncel paketten (${curVer}) farklı; mevcut paket gösteriliyor.`);
+    banner.textContent = parts.join(" · ");
   }
-  syncUrl({ version: cityDoc.run_id || cityDoc.generated_at || null });
+  syncUrl({ version: curVer });
   await route();
 }
 
