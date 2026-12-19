@@ -94,6 +94,35 @@ layers = map_layers(city, sc)                        # dict[str, GeoJSON Feature
 - Varsayımlar ve kanıt: `reports/member1/assumptions.md`, `reports/member1/evidence.md`.
 - Atıf: yol ağı ve tesisler © OpenStreetMap contributors (ODbL); nüfus WorldPop (CC BY 4.0); sel kapsamı © European Union, Copernicus Emergency Management Service.
 
+### Manisa merkez (ikinci şehir)
+
+`configs/manisa_center.yaml` aynı şehir paketi kodunu kullanır (WGS84 core AOI, 3 km buffer, UTM 35N, 30 dk hizmet eşiği). Gerçek veri koşusu:
+
+```bash
+python scripts/fetch_data.py --city configs/manisa_center.yaml --only population
+python scripts/fetch_data.py --city configs/manisa_center.yaml --only osm
+python scripts/build_city.py --city configs/manisa_center.yaml --no-flood
+```
+
+- Nüfus 2025 WorldPop Türkiye (MODEL_ESTIMATE, [kaynak kataloğu](https://hub.worldpop.org/geodata/summary?id=75775)); yol ağı ve tesisler indirme anındaki OSM (OBSERVED). Veri dosyaları bu görevde indirilmedi; gerçek Manisa paketi **NOT MET**. Sel kaynağı bulunmadığından sel modülü **MISSING**.
+- Ağsız demo, dondurulmuş SYNTHETIC `tiny_city` verisini ve aynı v2 rapor sözleşmesini kullanır.
+
+```bash
+python -m resilience.cli run --city configs/manisa_center.yaml --fixture --budget 1 --output reports/manisa_center/fixture_demo.json
+```
+
+### Manisa deprem kataloğu
+
+Geçmiş deprem kataloğunu [AFAD](https://deprem.afad.gov.tr/event-catalog) veya [USGS ComCat](https://earthquake.usgs.gov/earthquakes/search/) üzerinden CSV olarak dışa aktarın ve `data/raw/manisa_center/earthquake_catalog.csv` konumuna koyun. Dönem, coğrafi kapsam ve varsa kaynak sorgu URL'si/sürümü yerel config'te belgelenebilir. UTF-8 CSV'de AFAD için `Date,Latitude,Longitude,Depth,Magnitude`; USGS için `time,latitude,longitude,depth,mag` alanları gerekli. Varsa olay kimliği ve büyüklük türü de korunur.
+
+```bash
+python -m resilience.sources.earthquake_catalog --city configs/manisa_center.yaml --out reports/manisa_center/earthquake_catalog.geojson
+```
+
+- Komut yerel dosyayı okur. Şehrin diğer ham verileri olmadan da çalışır. `build_city.py` ayrıca şehir paketi üretilirken `hazards/earthquake/catalog.geojson` katmanını, kaynak manifestini ve QC durumunu yazar.
+- Katalogdan core + 3 km buffer içindeki episantr noktaları, olay sayıları, maksimum büyüklük ve config'teki `M >= 4.0` sayımı elde edilir. Eksik, boş veya geçersiz dosya **MISSING / NOT MET** ve bilinmeyen metrikler (`summary: null`) ile işaretlenir.
+- Geçmiş katalog, `OBSERVED` referans katmanıdır. Deprem tahmini veya yol hasarı senaryosu üretilmez. Ayrıntılar [deprem kataloğu varsayımlarında](reports/manisa_center/assumptions.md).
+
 ## Heat scenario and dashboard (member 2)
 
 The project configuration supports Python 3.11–3.13. On Windows, install the project and dashboard extra in a separate environment:

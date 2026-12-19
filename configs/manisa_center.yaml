@@ -8,6 +8,8 @@ buffer_m: 3000
 metric_crs: "EPSG:32635"                  # WGS 84 / UTM 35N
 export_crs: "EPSG:4326"
 timezone: Europe/Istanbul
+service_threshold_min: 30
+data_years_note: "Veri yılları farklı olabilir: nüfus 2025 (model), OSM indirme anındaki harita. Sel kaynağı yok (MISSING)."
 
 paths:
   raw_dir: data/raw/manisa_center
@@ -27,7 +29,8 @@ sources:
     # València URL kalıbından türetildi; bu bulut ortamından doğrulanamadı (403). İlk koşuda kontrol edin:
     # https://hub.worldpop.org/ üzerinde "Turkey 2025 constrained 100m R2025A" kaydı.
     url: https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2025/TUR/v1/100m/constrained/tur_pop_2025_CN_100m_R2025A_v1.tif
-    version: "R2025A v1, year 2025 (doğrulanmalı)"
+    catalog_url: https://hub.worldpop.org/geodata/summary?id=75775
+    version: "R2025A v1 alpha, year 2025"
     units: "persons per pixel"
     resolution: "100 m (3 arc-second)"
     kind: MODEL_ESTIMATE
@@ -44,6 +47,12 @@ sources:
     geofabrik_page: https://download.geofabrik.de/europe/turkey.html
   # flood: yok. Manisa için doğrulanmış bir sel olay ürünü bu repoda tanımlı değil; sel modülü
   # data/inputs/manisa_center/hazard_flood.geojson verilirse DEGRADED, yoksa MISSING olur.
+  # Geçmiş deprem kataloğu (AFAD/USGS CSV, kullanıcıdan): resilience.sources.earthquake_catalog
+  earthquake:
+    id: earthquake_catalog
+    path: earthquake_catalog.csv    # data/raw/manisa_center/ altında kullanıcıdan gelen dosya
+    format: auto                    # AFAD veya USGS CSV başlığı algılanır
+    kind: OBSERVED                  # gerçek katalog bekleniyor; dosya yoksa MISSING
 
 snap_max_m:
   drive: 500
@@ -98,8 +107,23 @@ plan_grid:
   time_budget_s: 30        # sel planı: yöntem başına arama süresi sınırı (sn)
 
 earthquake:
+  magnitude_threshold: 4.0  # katalog: betimsel M >= 4.0 olay sayımı; risk eşiği değildir
   realizations: 10        # ilk gerçek koşu için; süre uygunsa 30+
   seed: 42
   bridge_cost_units: 5.0
   road_cost_units: 1.0
   time_budget_s: 120       # yöntem başına arama süresi sınırı (sn); aşılırsa sonuç "timeout" etiketlenir
+
+# Yerel su kaynakları ve baraj/kuyu serisi (Arda: resilience.sources.water_resources).
+# UTF-8 CSV'ler data/raw/manisa_center/ altında beklenir (Manisa veri toplama planındaki dosya adları).
+water:
+  kind: OBSERVED
+  resources_path: su_kaynaklari.csv
+  levels_path: baraj_doluluk.csv
+  coordinate_bounds: [26.5, 38.0, 29.5, 39.5]  # WGS84 Gediz çevresi, [west, south, east, north]
+  frequency: auto                 # monthly / weekly / daily olarak da belirtilebilir
+  # Kullanıcı varsayımı; null ise eşik altı dönem sayısı hesaplanmaz.
+  critical_thresholds:
+    fill_pct: null
+    volume_hm3: null
+    level_m: null

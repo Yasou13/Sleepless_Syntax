@@ -29,7 +29,7 @@ from resilience.geo.graph import graph_stats, prepare_graph
 from resilience.geo.preprocess import (
     buffered_polygons, core_polygon, snap_demand, snap_facilities, to_metric,
 )
-from resilience.schema import CityBundle, ContractError, write_json
+from resilience.schema import CityBundle, ContractError, DatasetRecord, write_json
 from resilience.sources.city import load_city, load_config, load_flood_scenario, save_city
 from resilience.sources.manifest import FetchLog, build_manifest, dataset_record, utc_now
 
@@ -103,7 +103,7 @@ def build(cfg: dict[str, Any], *, with_flood: bool = True, qc: dict[str, Any] | 
     t_start = time.time()
     paths = cfg["paths"]
     raw, out = Path(paths["raw_dir"]), Path(paths["processed_dir"])
-    mcrs = cfg.get("metric_crs", "EPSG:25830")
+    mcrs = cfg["metric_crs"]
     qc = qc if qc is not None else {}
     qc.update({"city_id": cfg["city_id"], "status": "running", "started_utc": utc_now(),
                "config": cfg.get("_config_path"), "steps": {}, "warnings": []})
@@ -111,7 +111,10 @@ def build(cfg: dict[str, Any], *, with_flood: bool = True, qc: dict[str, Any] | 
     notes = ["Core AOI demo dikdörtgenidir, idari sınır değildir.",
              f"Buffer {cfg.get('buffer_m')} m: yollar/tesisler buffer içinden de alındı; "
              "metrikler yalnız in_core=true hücreler içindir.",
-             "Veri yılları farklı: nüfus 2025 (model), OSM güncel, sel 2024 -> retrospektif senaryo."]
+             cfg.get("data_years_note",
+                     "Veri yılları farklı: nüfus 2025 (model), OSM güncel, sel 2024 -> retrospektif senaryo.")]
+    if not cfg["sources"].get("flood"):
+        qc["warnings"].append("Sel modülü MISSING: config'te sel kaynağı yok.")
 
     def step(name: str, t0: float, **info: Any) -> None:
         qc["steps"][name] = {"seconds": round(time.time() - t0, 2), "max_rss_mb": _rss_mb(), **info}
@@ -119,6 +122,36 @@ def build(cfg: dict[str, Any], *, with_flood: bool = True, qc: dict[str, Any] | 
     core_ll = core_polygon(cfg)
     core_m = to_metric(core_ll, mcrs)
     buf_m, buf_ll = buffered_polygons(cfg)
+
+    # Katalog şehir paketinden bağımsız bir referans girdisidir; ham nüfus/yol
+    # eksik olsa bile hazırlık durumunu QC raporunda göster.
+    earthquake_layer = None
+    if "earthquake" in cfg["sources"]:
+        from resilience.sources.earthquake_catalog import build_earthquake_catalog
+
+        t0 = time.time()
+        earthquake_layer = build_earthquake_catalog(cfg)
+        provenance = earthquake_layer["provenance"]
+        record = DatasetRecord.from_dict(provenance)
+        if earthquake_layer["reason"] is not None:
+            record.limitations.append(earthquake_layer["reason"])
+            qc["warnings"].append(f"Deprem: {earthquake_layer['status']} — {earthquake_layer['reason']}")
+        records.append(record)
+        step("earthquake", t0, **{key: earthquake_layer[key] for key in
+                                 ("kind", "source_kinds", "status", "real_data_status", "reason", "summary", "provenance")})
+
+    water_data = None
+    if "water" in cfg:
+        from resilience.sources.water_resources import load_water_resources
+
+        t0 = time.time()
+        water_data = load_water_resources(cfg)
+        records.extend(DatasetRecord.from_dict(source) for source in water_data["provenance"])
+        if water_data["reason"]:
+            qc["warnings"].append(f"Su: {water_data['status']} — {water_data['reason']}")
+        step("water", t0, **{key: water_data[key] for key in
+                            ("kind", "source_kinds", "status", "real_data_status", "reason",
+                             "expected_paths", "validation", "city_summary", "provenance")})
 
     # 1) nüfus -------------------------------------------------------------- #
     t0 = time.time()
@@ -208,6 +241,29 @@ def build(cfg: dict[str, Any], *, with_flood: bool = True, qc: dict[str, Any] | 
     city = load_city(out)
     step("package", t0, out=str(out))
 
+    if earthquake_layer is not None:
+        rel = "hazards/earthquake/catalog.geojson"
+        output = out / rel
+        output.parent.mkdir(parents=True, exist_ok=True)
+        write_json(earthquake_layer, output)
+        qc["steps"]["earthquake"]["layer_file"] = rel
+        records.append(dataset_record(
+            rel, kind=earthquake_layer["kind"],
+            status="missing" if earthquake_layer["status"] == "MISSING" else "derived",
+            version=utc_now()[:10], units="degrees, km, magnitude", resolution="epicenter points",
+            license=earthquake_layer["provenance"]["license"], path=output,
+            limitations=earthquake_layer["provenance"]["limitations"]))
+
+    if water_data is not None:
+        rel = "water_resources.json"
+        write_json(water_data, out / rel)
+        qc["steps"]["water"]["data_file"] = rel
+        records.append(dataset_record(
+            rel, kind=water_data["kind"], status="missing" if water_data["status"] == "MISSING" else "derived",
+            version=utc_now()[:10], units="%, hm3, m", resolution="source observation periods",
+            license="türetilmiş; kaynak lisansları geçerli", path=out / rel,
+            limitations=water_data["limitations"]))
+
     # 6) sel ---------------------------------------------------------------- #
     if with_flood and (cfg.get("sources") or {}).get("flood"):  # no flood source (e.g. Manisa) -> skip
         t0 = time.time()
@@ -249,7 +305,7 @@ def build_floods(cfg: dict[str, Any], city: CityBundle, raw: Path, out: Path, co
     from resilience.hazards.flood import build_flood_scenario
     from resilience.sources import flood as fl
 
-    mcrs = cfg.get("metric_crs", "EPSG:25830")
+    mcrs = cfg["metric_crs"]
     fcfg = cfg.get("flood", {})
     src = cfg["sources"]["flood"]
     zip_path = raw / "cems" / Path(src["url"]).name
