@@ -178,7 +178,9 @@ def flood_polygon(n: int = 24) -> dict[str, Any]:
     w2, s2 = _xy(n - 6, n - 5)
     e2, n2 = _xy(n - 1, n - 1)
     rect = lambda a, b, c, d: [[[a, b], [c, b], [c, d], [a, d], [a, b]]]  # noqa: E731
-    return {"type": "FeatureCollection", "kind": "SYNTHETIC", "features": [
+    return {"type": "FeatureCollection", "kind": "SYNTHETIC",
+            "metadata": {"kind": "SYNTHETIC", "source_id": "synthetic_grid_generator", "valid_time": None},
+            "features": [
         {"type": "Feature", "properties": {"kind": "SCENARIO", "zone": "river_banks", "source": "SYNTHETIC"},
          "geometry": {"type": "Polygon", "coordinates": rect(w, s, e, nn)}},
         {"type": "Feature", "properties": {"kind": "SCENARIO", "zone": "industrial", "source": "SYNTHETIC"},

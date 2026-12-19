@@ -1,6 +1,11 @@
 {
   "type": "FeatureCollection",
   "kind": "SYNTHETIC",
+  "metadata": {
+    "kind": "SYNTHETIC",
+    "source_id": "synthetic_grid_generator",
+    "valid_time": null
+  },
   "features": [
     {
       "type": "Feature",

@@ -20,6 +20,25 @@ HEAT_FIXTURE = Path(__file__).resolve().parents[1] / "data" / "fixtures" / "memb
 _DROP_METRICS = ("cell_access",)
 
 
+def load_intervention_costs(path: Path) -> dict[str, float]:
+    """intervention_costs.csv -> {intervention_type: cost_units}. Known types: bridge,
+    road_segment (earthquake), water_point (water candidates without cost)."""
+    import csv
+    if not path.exists():
+        return {}
+    out = {}
+    with path.open(encoding="utf-8-sig", newline="") as stream:
+        for i, row in enumerate(csv.DictReader(stream), start=2):
+            try:
+                cost = float(row["cost_units"])
+            except (KeyError, ValueError):
+                raise ValueError(f"{path.name}:{i}: cost_units sayı olmalı") from None
+            if cost <= 0:
+                raise ValueError(f"{path.name}:{i}: cost_units > 0 olmalı")
+            out[row["intervention_type"].strip()] = cost
+    return out
+
+
 def slim_metrics(metrics: dict[str, Any]) -> dict[str, Any]:
     return {k: v for k, v in metrics.items() if k not in _DROP_METRICS}
 
@@ -82,6 +101,8 @@ def run_scenarios(config_path: str | Path, out_root: str | Path | None = None, *
     headline: dict[str, dict[str, Any]] = {}
     mods = readiness["modules"]
     inp = inputs_dir(cfg)
+    costs = load_intervention_costs(inp / "intervention_costs.csv")
+    summary["intervention_costs"] = costs
 
     # ---------------- flood ------------------------------------------------ #
     if mods["flood"]["status"] in {"READY", "DEGRADED"}:
@@ -116,8 +137,8 @@ def run_scenarios(config_path: str | Path, out_root: str | Path | None = None, *
         done = []
         for eq in load_scenarios(inp / "earthquake_scenarios.yaml"):
             sim = simulate(city, eq, realizations=int(ecfg.get("realizations", 30)), seed=int(ecfg.get("seed", 42)),
-                           bridge_cost=float(ecfg.get("bridge_cost_units", 5.0)),
-                           road_cost=float(ecfg.get("road_cost_units", 1.0)))
+                           bridge_cost=costs.get("bridge", float(ecfg.get("bridge_cost_units", 5.0))),
+                           road_cost=costs.get("road_segment", float(ecfg.get("road_cost_units", 1.0))))
             states = {t * 60: prepare_states(city, sim, t * 60) for t in eq_threshold}
             rows = _run_grid(lambda b, t, sim=sim: plan_robust(city, sim, b, t, states=states[t]), budgets,
                              eq_threshold)
@@ -198,6 +219,9 @@ def run_scenarios(config_path: str | Path, out_root: str | Path | None = None, *
         extra = []
         if (inp / "water_points.geojson").exists():
             extra = load_water_points(inp / "water_points.geojson", city, metric_crs=cfg.get("metric_crs", "EPSG:3857"))
+            for f in extra:
+                if f.type == "water_point_candidate" and f.cost_units is None and "water_point" in costs:
+                    f.cost_units = costs["water_point"]
         if status["readiness"] != "MISSING" and (candidates or extra):
             from dataclasses import replace
             plan_city = replace(city, facilities=list(city.facilities) + extra) if extra else city
