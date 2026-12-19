@@ -18,7 +18,7 @@ Komut: `pytest` (tam takım, `pyproject.toml` `-q`). Son koşu bu dalda:
 
 | Sonuç | Sayı |
 |---|---:|
-| Geçen | 576 |
+| Geçen | 596 |
 | Atlanan | 3 |
 | Başarısız | 0 |
 
@@ -63,6 +63,10 @@ sunucuyla tekrarlanmadı; bu ortamda Manisa/İstanbul/València şehir paketleri
 | Verimlilik katı (7,05×/7,27×) | Yayından çekildi. |
 | Paketsiz şehirde canlı işlem | `/api/plan/live` ve `/api/crew/live` 409 döner; arayüz hazır planı açar. |
 | Kayıtlı telemetri | “Kayıtlı açık veri, canlı değil” etiketiyle. |
+
+## Final sonrası (P1/P2) durumu
+
+Madde madde durum ve kanıt `docs/FINAL_GOREV_PLANI.md` içinde. Bu dalda yapılan P1 işleri ana akışı değiştirmez: canlı API kimliği ve hata kodları (E01, H04), aday eleme/sabitleme (E04), bütçe eğrisi (E05–E06), koruma etkinliği (E02–E03), duyarlılık (E09), ufuk sınaması (G01), paket kaydı (H02), envanter (H08). P2 pilot adımları `docs/PILOT_PROTOKOLU.md`.
 
 ## D05 — Belgeler
 
