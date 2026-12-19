@@ -934,6 +934,7 @@ async function pageOverview(main, token = state.routeSeq) {
       <p class="small muted">READY: veriyle çalışır · DEGRADED: sınırlı/yedek yöntemle çalışır · MISSING: veri yok, modül kapalı.</p>
     </div></div>`;
   makeMap($("#ov-map"), [{ data: pop, popMax }, { data: roads }, { data: core }, { data: state.city.registry_analysis?{...fac,features:fac.features.filter(f=>f.properties.facility_role!=="osm_proxy")}:fac }], state.city.bbox);
+  await appendAtlasovaCompound(main, token);
 }
 
 function pickScenarioId(hazard, list) {
@@ -1328,6 +1329,14 @@ async function appendAtlasovaCapacity(main, serviceKey, token) {
   if (html) main.insertAdjacentHTML("beforeend", html);
 }
 
+async function appendAtlasovaCompound(main, token) {
+  if (!state.city?.compound_hazard || !window.AtlasovaCompound) return;
+  const doc = await cityJSON(state.city.compound_hazard).catch(() => null);
+  if (token !== state.routeSeq || !doc) return;
+  const html = window.AtlasovaCompound.renderAtlasovaCompoundCard(doc);
+  if (html) main.insertAdjacentHTML("beforeend", html);
+}
+
 async function renderUrbanHeatGrid(main, core) {
   const uhi = await cityJSON(state.city.urban_heat_grid_layer);
   const prov = uhi.provenance || {};
@@ -1628,6 +1637,7 @@ async function pageAction(main, token = state.routeSeq) {
     });
   }
   await renderAction();
+  await appendAtlasovaCompound(main, token);
 }
 
 async function pageSources(main, token = state.routeSeq) {

@@ -20,6 +20,7 @@
   "files": [
     "action_plan.json",
     "capacity_analysis.json",
+    "compound_hazard.json",
     "layers/core.geojson",
     "layers/facilities.geojson",
     "layers/heat_priority_grid.geojson",
@@ -211,5 +212,6 @@
     "walk_edges": 1428,
     "walk_nodes": 400
   },
-  "capacity_analysis": "capacity_analysis.json"
+  "capacity_analysis": "capacity_analysis.json",
+  "compound_hazard": "compound_hazard.json"
 }

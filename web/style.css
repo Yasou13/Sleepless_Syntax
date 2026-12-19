@@ -178,3 +178,6 @@ ul.tight { margin: .3rem 0; padding-left: 1.2rem; }
 .atl-capacity-card { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--syn); border-radius: 8px; padding: .85rem 1rem; margin: 1rem 0; max-width: 100%; overflow-wrap: anywhere; }
 .atl-cap-facs { margin: .6rem 0 .4rem; }
 @media (max-width: 480px) { .atl-capacity-card { padding: .7rem .75rem; } }
+.atl-compound-card { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--syn); border-radius: 8px; padding: .85rem 1rem; margin: 1rem 0; max-width: 100%; overflow-wrap: anywhere; }
+.atl-cmp-detail { margin: .55rem 0; padding-top: .45rem; border-top: 1px dashed var(--line); }
+@media (max-width: 480px) { .atl-compound-card { padding: .7rem .75rem; } }
