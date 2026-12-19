@@ -1,0 +1,8 @@
+# Deprem "olursa" senaryoları. Deprem TAHMİNİ DEĞİLDİR. Gerekçe (AFAD kataloğu, tehlike haritası) yazın.
+scenarios: []
+#  - id: sehir_m65_merkez        # benzersiz, boşluksuz
+#    magnitude: 6.5              # 3.0–9.5
+#    lon: 0.0                    # merkez üssü, EPSG:4326
+#    lat: 0.0
+#    depth_km: 10
+#    source: "Gerekçe: ... (AFAD/ESHM20 referansı)"

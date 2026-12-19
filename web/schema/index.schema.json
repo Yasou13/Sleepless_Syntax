@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://resilience-atlas.local/schema/index.schema.json",
+  "title": "index",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "generated_at",
+    "kind",
+    "source_kinds",
+    "provenance",
+    "cities"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string"
+    },
+    "generated_at": {
+      "type": "string",
+      "minLength": 10
+    },
+    "kind": {
+      "enum": [
+        "OBSERVED",
+        "MODEL_ESTIMATE",
+        "FORECAST",
+        "SCENARIO",
+        "SYNTHETIC"
+      ]
+    },
+    "source_kinds": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "OBSERVED",
+          "MODEL_ESTIMATE",
+          "FORECAST",
+          "SCENARIO",
+          "SYNTHETIC"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "provenance": {
+      "type": "object"
+    },
+    "cities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "city_id",
+          "name",
+          "kind",
+          "readiness"
+        ]
+      }
+    }
+  }
+}

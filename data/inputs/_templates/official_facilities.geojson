@@ -1,0 +1,3 @@
+{"type": "FeatureCollection",
+ "description": "Resmî tesisler (Point, EPSG:4326): sığınak/iklim alanı, hastane. properties: facility_id, type (hospital | cooling_existing), name, availability (observed|assumed|unknown), source. Ayrıntı: docs/VERI_GIRISI.md",
+ "features": []}

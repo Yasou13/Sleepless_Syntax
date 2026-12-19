@@ -26,7 +26,9 @@ CRS_EXPORT = "EPSG:4326"
 NETWORKS = ("drive", "walk")
 
 SOURCE_KINDS = frozenset({"OBSERVED", "MODEL_ESTIMATE", "FORECAST", "SCENARIO", "SYNTHETIC"})
-FACILITY_TYPES = frozenset({"hospital", "cooling_candidate", "cooling_existing"})
+# water_point_*: opsiyonel genişleme (Faz 4, kuraklık/su dağıtım noktası). Mevcut türler değişmedi.
+FACILITY_TYPES = frozenset({"hospital", "cooling_candidate", "cooling_existing",
+                            "water_point_candidate", "water_point_existing"})
 AVAILABILITY = frozenset({"observed", "assumed", "unknown"})
 EDGE_STATUS = frozenset({"open", "slow", "closed"})
 # snapped: node_id dolu. too_far: en yakın düğüm snap limitinin dışında.
@@ -376,8 +378,9 @@ def validate_flood(sc: FloodScenario, city: CityBundle | None = None) -> None:
     obj = f"flood scenario {sc.scenario_id!r}"
     if sc.schema_version != SCHEMA_VERSION:
         raise ContractError(f"{obj}: schema_version {sc.schema_version!r} != {SCHEMA_VERSION!r}")
-    if sc.hazard_type != "flood":
-        raise ContractError(f"{obj}: hazard_type 'flood' olmalı")
+    # "earthquake": opsiyonel genişleme (Faz 5); aynı ağ bozulması formatını kullanır.
+    if sc.hazard_type not in ("flood", "earthquake"):
+        raise ContractError(f"{obj}: hazard_type 'flood' veya 'earthquake' olmalı")
     if sc.kind != "SCENARIO":
         raise ContractError(f"{obj}: kind 'SCENARIO' olmalı (gözlenen alan kaynağı source_refs'te ayrı)")
     G = None

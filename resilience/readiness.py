@@ -1,0 +1,106 @@
+"""Module readiness per city (MVP §5.2): READY / DEGRADED / MISSING + reason.
+
+A module is never filled with fake results: MISSING means the UI shows which
+data is needed. ``data_kinds`` tells whether a READY module runs on real
+(OBSERVED/MODEL_ESTIMATE) or SYNTHETIC inputs.
+"""
+from __future__ import annotations
+
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+from resilience.schema import ContractError, read_json
+from resilience.sources.city import load_city, load_config
+
+MODULES = ("city", "flood", "earthquake", "heat", "drought")
+
+
+def inputs_dir(cfg: dict[str, Any]) -> Path:
+    return Path(cfg["paths"].get("inputs_dir") or Path(cfg["_root"]) / "data" / "inputs" / cfg["city_id"])
+
+
+def _entry(status: str, reason: str | None = None, needs: list[str] | None = None, **extra: Any):
+    return {"status": status, "reason": reason, "needs": needs or [], **extra}
+
+
+def city_readiness(config_path: str | Path, city=None) -> dict[str, Any]:
+    cfg = load_config(config_path)
+    inp = inputs_dir(cfg)
+    modules: dict[str, Any] = {}
+    if city is None:
+        try:
+            city = load_city(config_path)
+        except (ContractError, FileNotFoundError) as exc:
+            city = None
+            message = str(exc).replace(cfg["_root"] + "/", "")
+            modules["city"] = _entry("MISSING", f"Şehir paketi yüklenemedi: {message}",
+                                     ["python scripts/fetch_data.py --city <config>",
+                                      "python scripts/build_city.py --city <config>"])
+    if city is not None:
+        kinds = sorted({d.kind for d in city.manifest.datasets if d.status != "failed"} | {city.manifest.kind})
+        modules["city"] = _entry("READY", None, data_kinds=kinds,
+                                 counts={"drive_nodes": len(city.drive), "walk_nodes": len(city.walk),
+                                         "demand_cells": len(city.demand), "facilities": len(city.facilities)})
+    if city is None:
+        for name in MODULES[1:]:
+            modules[name] = _entry("MISSING", "Şehir paketi yok; önce şehir verisi üretilmeli.", ["şehir paketi"])
+        return _report(cfg, modules)
+
+    hospitals = city.facilities_of("hospital")
+    flood_files = sorted((city.root / "hazards" / "flood").glob("*.json")) if city.root else []
+    local_flood = inp / "hazard_flood.geojson"
+    if not hospitals:
+        modules["flood"] = _entry("MISSING", "Hastane yok (OSM amenity=hospital).", ["hastane tesisleri"])
+    elif flood_files:
+        ref_kinds = sorted({r.get("kind", "unknown") for p in flood_files
+                            for r in read_json(p).get("source_refs", []) if isinstance(r, dict)})
+        status = "READY" if "OBSERVED" in ref_kinds or "SYNTHETIC" in ref_kinds else "DEGRADED"
+        modules["flood"] = _entry(status, None if status == "READY" else "Gözlenen sel ürünü yok; hipotetik alan.",
+                                  data_kinds=ref_kinds, scenarios=[p.stem for p in flood_files])
+    elif local_flood.exists():
+        modules["flood"] = _entry("DEGRADED", "Yerel/hipotetik sel poligonu kullanılacak (gözlenen olay ürünü yok).",
+                                  data_kinds=["SCENARIO"], scenarios=["local_hazard_flood"])
+    else:
+        modules["flood"] = _entry("MISSING", "Sel olay ürünü veya yerel sel poligonu yok.",
+                                  ["config sources.flood (CEMS) veya data/inputs/<city>/hazard_flood.geojson"])
+
+    eq_file = inp / "earthquake_scenarios.yaml"
+    bridges = sum(1 for *_, d in city.drive.edges(keys=True, data=True)
+                  if str(d.get("bridge", "")).lower() not in ("", "no", "none", "nan", "false"))
+    if not hospitals:
+        modules["earthquake"] = _entry("MISSING", "Hastane yok.", ["hastane tesisleri"])
+    elif not eq_file.exists():
+        modules["earthquake"] = _entry("MISSING", "Deprem senaryosu tanımlı değil.",
+                                       ["data/inputs/<city>/earthquake_scenarios.yaml"])
+    else:
+        modules["earthquake"] = _entry("READY" if bridges else "DEGRADED",
+                                       None if bridges else "OSM bridge etiketli segment yok; yalnız yol kırılganlığı.",
+                                       data_kinds=["SCENARIO"], bridge_edges=bridges)
+
+    cooling = city.facilities_of("cooling_candidate")
+    modules["heat"] = (_entry("READY", None, candidates=len(cooling),
+                              data_kinds=sorted({city.manifest.kind, "FORECAST"}))
+                       if cooling else _entry("MISSING", "Serinleme merkezi adayı yok.",
+                                              ["OSM aday tesisleri veya official_facilities.geojson"]))
+
+    rain = inp / "rainfall_monthly.csv"
+    reservoirs = (inp / "reservoirs.csv").exists() and (inp / "reservoir_levels.csv").exists()
+    water = city.facilities_of("water_point_candidate") or (inp / "water_points.geojson").exists()
+    if not rain.exists():
+        modules["drought"] = _entry("MISSING", "Aylık yağış serisi yok (run_scenarios Open-Meteo ERA5'i dener).",
+                                    ["data/inputs/<city>/rainfall_monthly.csv veya Open-Meteo erişimi"])
+    elif not reservoirs:
+        modules["drought"] = _entry("DEGRADED", "Baraj verisi yok; yalnız SPI tabanlı kuraklık.",
+                                    ["reservoirs.csv", "reservoir_levels.csv"], water_candidates=bool(water))
+    else:
+        modules["drought"] = _entry("READY" if water else "DEGRADED",
+                                    None if water else "Su dağıtım noktası adayı yok; plan hesaplanmaz.",
+                                    [] if water else ["water_points.geojson"], water_candidates=bool(water))
+    return _report(cfg, modules)
+
+
+def _report(cfg: dict[str, Any], modules: dict[str, Any]) -> dict[str, Any]:
+    return {"schema_version": "2", "city_id": cfg["city_id"], "name": cfg.get("name", cfg["city_id"]),
+            "generated_at": datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
+            "kind": cfg.get("kind", "SCENARIO"), "modules": modules}

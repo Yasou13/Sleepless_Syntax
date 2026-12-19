@@ -1,0 +1,14 @@
+# SYNTHETIC 'olursa' senaryoları; deprem tahmini değildir.
+scenarios:
+- id: synthetic_m65_center
+  magnitude: 6.5
+  lon: 0.035
+  lat: 0.03
+  depth_km: 10.0
+  source: 'SYNTHETIC: şehir merkezine yakın sığ ''olursa'' senaryosu; tahmin değildir.'
+- id: synthetic_m60_west
+  magnitude: 6.0
+  lon: -0.01
+  lat: 0.03
+  depth_km: 12.0
+  source: 'SYNTHETIC: batı dışında ''olursa'' senaryosu; tahmin değildir.'

@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://resilience-atlas.local/schema/readiness.schema.json",
+  "title": "readiness",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "generated_at",
+    "kind",
+    "source_kinds",
+    "provenance",
+    "modules"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string"
+    },
+    "generated_at": {
+      "type": "string",
+      "minLength": 10
+    },
+    "kind": {
+      "enum": [
+        "OBSERVED",
+        "MODEL_ESTIMATE",
+        "FORECAST",
+        "SCENARIO",
+        "SYNTHETIC"
+      ]
+    },
+    "source_kinds": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "OBSERVED",
+          "MODEL_ESTIMATE",
+          "FORECAST",
+          "SCENARIO",
+          "SYNTHETIC"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "provenance": {
+      "type": "object"
+    },
+    "modules": {
+      "type": "object",
+      "required": [
+        "city",
+        "flood",
+        "earthquake",
+        "heat",
+        "drought"
+      ],
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "status",
+          "reason",
+          "needs"
+        ],
+        "properties": {
+          "status": {
+            "enum": [
+              "READY",
+              "DEGRADED",
+              "MISSING"
+            ]
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "needs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,177 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://resilience-atlas.local/schema/action_plan.schema.json",
+  "title": "action_plan",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "generated_at",
+    "kind",
+    "source_kinds",
+    "provenance",
+    "city_id",
+    "preparedness",
+    "response",
+    "totals",
+    "warnings",
+    "missing_modules"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string"
+    },
+    "generated_at": {
+      "type": "string",
+      "minLength": 10
+    },
+    "kind": {
+      "enum": [
+        "OBSERVED",
+        "MODEL_ESTIMATE",
+        "FORECAST",
+        "SCENARIO",
+        "SYNTHETIC"
+      ]
+    },
+    "source_kinds": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "OBSERVED",
+          "MODEL_ESTIMATE",
+          "FORECAST",
+          "SCENARIO",
+          "SYNTHETIC"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "provenance": {
+      "type": "object"
+    },
+    "city_id": {
+      "type": "string"
+    },
+    "preparedness": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/section"
+      }
+    },
+    "response": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/section"
+      }
+    },
+    "missing_modules": {
+      "type": "object"
+    },
+    "totals": {
+      "type": "object",
+      "required": [
+        "per_hazard",
+        "combined_spent_units",
+        "combined_note"
+      ]
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "$defs": {
+    "section": {
+      "type": "object",
+      "required": [
+        "hazard",
+        "label",
+        "scenario_id",
+        "steps"
+      ],
+      "properties": {
+        "hazard": {
+          "enum": [
+            "flood",
+            "earthquake",
+            "heat",
+            "drought"
+          ]
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "order",
+              "intervention_id",
+              "label",
+              "type",
+              "cost_units",
+              "gain_pop_est",
+              "cumulative_pop_est",
+              "cumulative_cost",
+              "deadline",
+              "scenarios",
+              "priority"
+            ],
+            "properties": {
+              "order": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "intervention_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "label": {
+                "type": "string"
+              },
+              "type": {
+                "enum": [
+                  "road_segment",
+                  "road_segment_group",
+                  "cooling_center",
+                  "water_point"
+                ]
+              },
+              "cost_units": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "gain_pop_est": {
+                "type": "number"
+              },
+              "cumulative_pop_est": {
+                "type": "number"
+              },
+              "cumulative_cost": {
+                "type": "number"
+              },
+              "geometry_ref": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "deadline": {
+                "type": "string"
+              },
+              "scenarios": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "priority": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

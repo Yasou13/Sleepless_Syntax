@@ -1,0 +1,101 @@
+# Manisa merkez pilot şehir paketi (Faz 5). AOI bir başlangıç önerisidir: Şehzadeler + Yunusemre
+# merkez mahalleleri çevresi; idari sınır değildir. EKİP ONAYLAMALI (MVP §7 Faz 5).
+city_id: manisa_center
+name: "Manisa Merkez"
+country: TUR
+core_bbox: [27.33, 38.57, 27.52, 38.67]   # [west, south, east, north], EPSG:4326 — doğrulanmalı
+buffer_m: 3000
+metric_crs: "EPSG:32635"                  # WGS 84 / UTM 35N
+export_crs: "EPSG:4326"
+timezone: Europe/Istanbul
+
+paths:
+  raw_dir: data/raw/manisa_center
+  cache_dir: data/cache
+  processed_dir: data/processed/manisa_center
+  inputs_dir: data/inputs/manisa_center
+  reports_dir: reports/manisa_center
+
+http:
+  timeout_s: 120
+  retries: 3
+  backoff_s: 2.0
+
+sources:
+  population:
+    id: worldpop_tur_2025_100m_constrained
+    # València URL kalıbından türetildi; bu bulut ortamından doğrulanamadı (403). İlk koşuda kontrol edin:
+    # https://hub.worldpop.org/ üzerinde "Turkey 2025 constrained 100m R2025A" kaydı.
+    url: https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2025/TUR/v1/100m/constrained/tur_pop_2025_CN_100m_R2025A_v1.tif
+    version: "R2025A v1, year 2025 (doğrulanmalı)"
+    units: "persons per pixel"
+    resolution: "100 m (3 arc-second)"
+    kind: MODEL_ESTIMATE
+    license: "CC BY 4.0 (WorldPop)"
+    year: 2025
+    fallbacks: []
+  osm:
+    id: osm_osmnx
+    overpass_url: https://overpass-api.de/api
+    version: "OSM snapshot at fetch time"
+    kind: OBSERVED
+    license: "ODbL 1.0, © OpenStreetMap contributors"
+    geofabrik_url: https://download.geofabrik.de/europe/turkey-latest.osm.pbf
+    geofabrik_page: https://download.geofabrik.de/europe/turkey.html
+  # flood: yok. Manisa için doğrulanmış bir sel olay ürünü bu repoda tanımlı değil; sel modülü
+  # data/inputs/manisa_center/hazard_flood.geojson verilirse DEGRADED, yoksa MISSING olur.
+
+snap_max_m:
+  drive: 500
+  walk: 300
+
+speeds:
+  # OSMnx add_edge_speeds: maxspeed etiketi varsa o; yoksa bu tablo; tabloda yoksa fallback.
+  drive_kph:
+    motorway: 100
+    motorway_link: 60
+    trunk: 80
+    trunk_link: 50
+    primary: 50
+    primary_link: 40
+    secondary: 40
+    secondary_link: 30
+    tertiary: 30
+    tertiary_link: 30
+    unclassified: 30
+    residential: 25
+    living_street: 10
+    service: 15
+    road: 30
+  drive_fallback_kph: 30
+  walk_kph: 4.5
+
+population:
+  aggregate_factor: 1     # 1 = native 100 m; 2 = 200 m (kütle korunarak toplama)
+
+graph:
+  keep_geometry:
+    drive: true           # sel kesişimi ve harita için gerekli
+    walk: false           # boyutu küçültmek için atılır (kullanan yok)
+
+facilities:
+  dedup_m: 50
+  hospital_tags:
+    amenity: [hospital]
+    healthcare: [hospital]
+  cooling_candidate_tags:
+    amenity: [community_centre, library, townhall, social_centre]
+  cooling_cost_units: 1.0
+
+plan_grid:
+  budgets: [0, 1, 3, 5, 10]
+  thresholds_min: [15, 30, 60]
+  flood_grouping: road
+  time_budget_s: 30        # sel planı: yöntem başına arama süresi sınırı (sn)
+
+earthquake:
+  realizations: 10        # ilk gerçek koşu için; süre uygunsa 30+
+  seed: 42
+  bridge_cost_units: 5.0
+  road_cost_units: 1.0
+  time_budget_s: 120       # yöntem başına arama süresi sınırı (sn); aşılırsa sonuç "timeout" etiketlenir

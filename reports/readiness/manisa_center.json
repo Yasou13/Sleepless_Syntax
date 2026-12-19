@@ -1,0 +1,45 @@
+{
+  "schema_version": "2",
+  "city_id": "manisa_center",
+  "name": "Manisa Merkez",
+  "generated_at": "2026-12-19T01:37:42+00:00",
+  "kind": "SCENARIO",
+  "modules": {
+    "city": {
+      "status": "MISSING",
+      "reason": "Şehir paketi yüklenemedi: şehir paketi bulunamadı: data/processed/manisa_center. Önce `python scripts/build_city.py --city <config>` çalıştırın ya da fixture için data/fixtures/tiny_city kullanın.",
+      "needs": [
+        "python scripts/fetch_data.py --city <config>",
+        "python scripts/build_city.py --city <config>"
+      ]
+    },
+    "flood": {
+      "status": "MISSING",
+      "reason": "Şehir paketi yok; önce şehir verisi üretilmeli.",
+      "needs": [
+        "şehir paketi"
+      ]
+    },
+    "earthquake": {
+      "status": "MISSING",
+      "reason": "Şehir paketi yok; önce şehir verisi üretilmeli.",
+      "needs": [
+        "şehir paketi"
+      ]
+    },
+    "heat": {
+      "status": "MISSING",
+      "reason": "Şehir paketi yok; önce şehir verisi üretilmeli.",
+      "needs": [
+        "şehir paketi"
+      ]
+    },
+    "drought": {
+      "status": "MISSING",
+      "reason": "Şehir paketi yok; önce şehir verisi üretilmeli.",
+      "needs": [
+        "şehir paketi"
+      ]
+    }
+  }
+}

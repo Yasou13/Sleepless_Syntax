@@ -1,0 +1,90 @@
+"""City action plan (MVP §7 Faz 6): one road map from every READY/DEGRADED plan.
+
+- Preparedness: water distribution points (deadline: month the pessimistic
+  forecast reaches the alarm level) and cooling centres (before the hot season).
+- Post-disaster response: flood and earthquake restoration orders; interventions
+  that appear in more than one hazard plan are marked ``priority``.
+
+Budgets are NOT shared across hazards: every plan keeps its own budget, and the
+combined total is shown separately. No joint optimisation is performed.
+"""
+from __future__ import annotations
+
+from typing import Any
+
+SCHEMA_VERSION = "2"
+PREPAREDNESS = ("drought", "heat")
+RESPONSE = ("flood", "earthquake")
+HAZARD_LABEL = {"drought": "Kuraklık ve su", "heat": "Sıcak hava", "flood": "Sel", "earthquake": "Deprem"}
+
+
+def _segment_ids(step: dict[str, Any]) -> list[str]:
+    return list(step.get("segment_ids") or [step["intervention_id"]])
+
+
+def build_action_plan(city_id: str, plans: dict[str, dict[str, Any]], *, readiness: dict[str, Any] | None = None,
+                      generated_at: str, drought_status: dict[str, Any] | None = None) -> dict[str, Any]:
+    """``plans`` maps hazard -> PlanResult (with steps[]). Missing hazards are listed, not invented."""
+    response_segments: dict[str, set[str]] = {}
+    for hazard in RESPONSE:
+        if hazard in plans:
+            for step in plans[hazard].get("steps", []):
+                for seg in _segment_ids(step):
+                    response_segments.setdefault(seg, set()).add(hazard)
+
+    sections: dict[str, list[dict[str, Any]]] = {"preparedness": [], "response": []}
+    totals, kinds, warnings = {}, set(), set()
+    for group, hazards in (("preparedness", PREPAREDNESS), ("response", RESPONSE)):
+        for hazard in hazards:
+            result = plans.get(hazard)
+            if result is None:
+                continue
+            kinds.update(result.get("source_kinds", []))
+            steps = []
+            for step in result.get("steps", []):
+                shared = sorted({h for seg in _segment_ids(step) for h in response_segments.get(seg, set())})
+                deadline = step.get("deadline_month")
+                if hazard == "heat":
+                    deadline_text = "sıcak sezon öncesi (tarih kullanıcı tarafından belirlenir)"
+                elif hazard == "drought":
+                    deadline_text = deadline or "alarm seviyesi tahmin ufkunda görülmüyor"
+                else:
+                    deadline_text = "afet sonrası, sıra numarasına göre"
+                steps.append({
+                    "order": step["order"], "intervention_id": step["intervention_id"], "label": step["label"],
+                    "type": step["type"], "cost_units": step["cost_units"],
+                    "gain_pop_est": step["gain_pop_est"], "cumulative_pop_est": step["cumulative_pop_est"],
+                    "cumulative_cost": step["cumulative_cost"], "geometry_ref": step.get("geometry_ref"),
+                    "deadline": deadline_text, "scenarios": shared or [hazard],
+                    "priority": group == "response" and len(shared) > 1,
+                })
+            totals[hazard] = {"budget_units": result["budget_units"], "spent_units": result["spent_units"],
+                              "threshold_s": result["threshold_s"],
+                              "gain_pop_est": steps[-1]["cumulative_pop_est"] if steps else 0.0}
+            sections[group].append({
+                "hazard": hazard, "label": HAZARD_LABEL[hazard], "scenario_id": result["scenario_id"],
+                "service_type": result["service_type"], "method": result["method"],
+                "mode": result.get("mode", "single_scenario"), "source_kinds": result.get("source_kinds", []),
+                "steps": steps, "warnings": result.get("warnings", []),
+            })
+    missing = {h: (readiness or {}).get("modules", {}).get(h, {"status": "MISSING", "reason": "plan yok"})
+               for h in PREPAREDNESS + RESPONSE if h not in plans}
+    warnings.add("Bütçe tehlikeler arasında paylaştırılmadı; her plan kendi bütçesiyle hesaplandı. "
+                 "Birleşik toplam yalnız bilgi amaçlıdır; ortak bütçe optimizasyonu yapılmadı.")
+    warnings.add("Kazançlar 'senaryoda ek erişim kazanan tahmini nüfus'tur; kurtarılan kişi veya hizmet garantisi değildir.")
+    if any(s["priority"] for sec in sections["response"] for s in sec["steps"]):
+        warnings.add("'priority' işaretli müdahaleler birden fazla afet senaryosunun planında ortak çıktı.")
+    deadline = (drought_status or {}).get("time_to_levels", {}).get("alarm", {}).get("pessimistic")
+    return {
+        "schema_version": SCHEMA_VERSION, "city_id": city_id, "generated_at": generated_at, "kind": "SCENARIO",
+        "source_kinds": sorted(kinds | {"SCENARIO"}),
+        "provenance": {"generator": "resilience.action_plan.build_action_plan",
+                       "inputs": sorted(plans), "budget_policy": "per_hazard_no_sharing"},
+        "preparedness": sections["preparedness"], "response": sections["response"],
+        "missing_modules": missing,
+        "totals": {"per_hazard": totals,
+                   "combined_spent_units": sum(t["spent_units"] for t in totals.values()),
+                   "combined_note": "Toplam maliyet bilgi amaçlıdır; tehlikeler arası bütçe paylaşımı yapılmadı."},
+        "water_alarm_deadline": deadline,
+        "warnings": sorted(warnings),
+    }

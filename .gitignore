@@ -12,3 +12,4 @@ data/processed/valencia_south/*
 !data/processed/valencia_south/climate_facilities.geojson
 cache/
 *.egg-info/
+reports/scenarios/
