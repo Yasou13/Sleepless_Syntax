@@ -1,43 +1,53 @@
-# AGENTS — Kişi 2: İklim Tahmini, Sıcaklık ve Demo Arayüzü
-**Branch:** `feature/climate-dashboard` | **Yük:** P1 heat adapter + P0/P1 ortak demo shell
+> **ARŞİV — tarihsel belge (19 Aralık 2026, paralel 3 kişilik çalışma dönemi).**
+> Bu dosyadaki rol sahipliği, "başkasının dosyasına dokunma", paralel branch, stub ve zaman çizelgesi
+> kuralları **artık geçersizdir**. Güncel talimat: kökteki `AGENTS.md` ve `MVP.md`.
+> Hâlâ geçerli olanlar yalnız veri dürüstlüğü/etiket kuralları, kaynak kataloğu ve sözleşme tablolarıdır;
+> çelişki olursa `resilience/schema.py` > `MVP.md` > `AGENTS.md` > bu arşiv.
+> Not: Sel kaynağı olarak AOI30 yerine **AOI03 Horta Sud GRA v2** kullanılıyor (AOI30 core AOI'yi kapsamıyor).
+
+# AGENTS — Kişi 1: Coğrafi Veri ve Sel Dayanıklılığı
+**Branch:** `feature/city-flood` | **Yük:** P0 şehir veri tabanı + sel adapter'ı
 
 ## Görevin
-Açık meteorolojik tahminleri al; sıcak hava dalgası senaryosunda tahmini öncelik ağırlığı ve serinleme merkezi adayları üret. Ardından iki hazard modülünün ve kişi 3'ün sonuçlarının görülebildiği ortak dashboard'u geliştir. Sel fiziksel etkisini veya optimizasyon motorunu yeniden yazma.
+Global çalışabilir şehir paketi oluştur, gerçek veri katmanlarını işlenebilir hale getir ve taşkın senaryosunu yol ağı üzerinde temsil et. Kişi 3'e optimize edilebilir yol müdahale adayları ver. Erişim/optimizasyon algoritmasını yazma; Kişi 2'nin iklim adapter'ına dokunma.
 
 ## Veri sahipliği ve kaynaklar
 | Veri | Kaynak / yapılacak iş |
 |---|---|
-| WX | [Open-Meteo Forecast API](https://open-meteo.com/en/docs), [Historical Forecast API](https://open-meteo.com/en/docs/historical-forecast-api). Günlük max hava sıcaklığı, precipitation_sum, tarih ve forecast timestamp; yaz replay için 2025-07-01–07 geçmiş veri (forecast diye etiketleme); API kullanım koşulu ve atıf. Geçmiş tahmin arşivi ~2022 sonrası. |
-| LST (opsiyon) | [Landsat 9 L2](https://developers.google.com/earth-engine/datasets/catalog/LANDSAT_LC09_C02_T1_L2), [USGS ST boşlukları](https://www.usgs.gov/faqs/why-does-my-landsat-collection-2-surface-temperature-product-have-missing-data). Native thermal ~100 m, 30 m resampled; bulut/nodata mask; scale/offset doğrula. Hava sıcaklığı değil. |
-| Resmî serinleme ağı (P1) | [Generalitat Valenciana katalog](https://dadesobertes.gva.es/dataset/catalogo-de-espacios-climaticos-de-la-comunitat-valenciana). GPKG/CSV/WFS; kendi branch'inde ayrı climate_facilities.geojson olarak export, fixtures ile UI geliştir. |
-| AQ (P2) | [Open-Meteo Air Quality](https://open-meteo.com/en/docs/air-quality-api), [OpenAQ](https://openaq.org/). CAMS global ~45 km, Avrupa ~11 km. Mahalle kirliliği/sağlık talebi türetme. |
-| Ortak | Gerçek nüfus/walk graph ve OSM adayları son entegrasyonda kişi 1'den. Şimdilik inline fixture; kişi 1'i bekleme. |
+| Nüfus | [WorldPop Spain 2025](https://hub.worldpop.org/geodata/summary?id=75487) (~100 m equator, 3 arc-second, kişi/piksel, model tahmini R2025A v1 alpha); [Global2](https://hub.worldpop.org/project/categories?id=3). GeoTIFF clip, kütleyi koruyarak agregasyon. |
+| Yol ağı + sınır | [OSMnx](https://osmnx.readthedocs.io/en/stable/), [Geofabrik](https://download.geofabrik.de/), [OSM lisans](https://www.openstreetmap.org/copyright). València sabit core + buffer; drive ve walk graph, retain_all=True. |
+| Hastane / aday tesis | OSM amenity=hospital, healthcare=hospital; potansiyel cooling candidate için community_centre/library/public building uygun tag. Gerçek serinleme merkezi olduğu doğrulanmadıkça hypothetical. Resmî iklim kayıtları kişi 2'nin ayrı veri setidir. Poligon->temsil noktası, duplicate temizle. |
+| Gerçek sel | [Copernicus EMSR773 València 2024](https://mapping.emergency.copernicus.eu/activations/EMSR773/) — AOI30 Valencia Sud GRA/observedEventA veya AOI01 delineation ZIP; layer/metadata doğrula. Sabit pilot tablosundaki hedefleri kullan. |
+| Modellenmiş sel | [JRC Flood Hazard v2.1](https://developers.google.com/earth-engine/datasets/catalog/JRC_CEMS_GLOFAS_FloodHazard_v2_1) ~90 m derinlik, 10–500 yıllık tekrar senaryoları; erişim yetkisi kontrol. Nehir seli, her ani su baskını değil. |
+| Gelecek | [GloFAS](https://global-flood.emergency.copernicus.eu/general-information/about-glofas/) akarsu tahmini; gerçek gelecek su basma poligonu değil. P2. |
 
 ## Sorumlu olduğun dosyalar
-- `resilience/sources/weather.py`, opsiyonel `resilience/sources/air_quality.py`, `resilience/sources/lst.py`
-- `resilience/hazards/heat.py`, `resilience/ui/controls.py`, `app.py` (tek sahip; ortak dashboard)
-- `tests/test_weather*.py`, `tests/test_heat*.py`, `tests/test_app_smoke.py`
-- `reports/member2/{sources.json,assumptions.md,forecast_sample.json,evidence.md}`, heat scenario JSON/opsiyonel GeoJSON ve climate_facilities.geojson
-- `resilience/ui/map_data.py` kişi 1'den; results UI helper kişi 3'ten import et. Kod henüz gelmediyse fixture adapter ve disabled/unknown panel, hardcoded başarılı sonuç yok.
+- `resilience/schema.py`, `configs/valencia_south.yaml`, `resilience/sources/{city,population,osm,flood,manifest}.py`
+- `resilience/geo/{graph,preprocess}.py`, `resilience/hazards/flood.py`
+- `scripts/{fetch_data,build_city}.py`, `tests/test_city*.py`, `tests/test_flood*.py`, `tests/test_contract.py`
+- `data/fixtures/tiny_city/`, şehir taban paketi; `resilience/ui/map_data.py` (harita katmanı verisi, app shell değil)
+- `reports/member1/{data_manifest.json,assumptions.md,evidence.md}`
 
 ## Geliştirme sırası
-1. Forecast client: AOI centroid ve opsiyonel birkaç sample nokta; GET https://api.open-meteo.com/v1/forecast?latitude=<LAT>&longitude=<LON>&daily=temperature_2m_max,precipitation_sum&timezone=auto&forecast_days=7. Timeout/cache/retry, daily tarihler ve units doğrula; forecast başlangıcını ve model/çözünürlüğü metadata. Eğer cevap model sürümünü vermiyorsa unknown; uydurma.
-2. Offline fixture: açıkça SYNTHETIC ya da kaydedilmiş FORECAST, timestamp, valid time, stale gösterimi; gerçek API erişimi yoksa bunu görünür yap. Forecast geçmiş veri değildir; model tahminini gözlemle eşleştirmeden forecast accuracy iddia etme.
-3. Heat scenario: yerel hava sıcaklığı percentile/threshold. Geçmiş seri varsa tarihsel 90. yüzdelik gibi açıklanabilir eşik; yoksa user-defined senaryo threshold (sağlık eşiği değil). Örnek öncelik multiplier = 1 + alpha * min(max((T-T_threshold)/scale,0),1); alpha/scale örnek varsayım, medikal kalibrasyon değil; sıcaklık tüm AOI'de aynıysa weight de aynı olabilir. Mekânsal farklılık uydurma. LST opsiyonel relative percentile, sıcaklık derecelerine direkt ekleme yok.
-4. Bağımsız fixture walk graph ve demand/candidate ID'leri ile başla; gerçekleri son entegrasyonda kullan. Adaylar doğrulanmadıysa hypothetical. Heat output contract'a uy; fixture için üret. Kişi 3 maximum coverage'ı uygular; sen sadece priority weights ve candidate listesi sağla.
-5. Dashboard shell (P0 önce): şehir, hazard, scenario/forecast zamanı, budget, threshold, severity controls; before/disrupted/after view; kaynak provenance ve belirsizlik; layer legend. Kişi 1 harita layer datası, kişi 3 KPI/comparisons helper. Streamlit+Folium, cache, offline fixtures, map attribution (OSM). Renk yanında etiket/simge. Türkçe arayüz.
-6. P1 heat tab fixture/stub contract ile bağımsız çalışır; son merge sonra kişi 3'ün gerçek plan fonksiyonu çağrılır. Heat ve flood KPI'ları farklı objective/threshold ile etiketlenir; weighted coverage'ı gerçek insan sayısıyla karıştırma. Bütçe değişince gerçek plan hesaplanır.
-7. P2 AQ yalnızca yardımcı bölgesel gösterge ve source badge, default OFF. Gerçek kirlilik etkisi modeli yoksa health demand veya combined risk iddiası yok.
+
+1. İlk 20 dakika: kendi schema/loader implementasyonu + aşağıdaki sabit fixture. Diğer rollere PR zorunluluğu yok; herkes aynı inline contract ile eşzamanlı başlar.
+2. Veri smoke test: València sabit core sınırı ve buffer, nüfus, drive/walk graph ve hastaneler. Her fetch timeout/cache, status; OSM erişim başarısızsa Geofabrik veya izinli yerel extract/manual download. Dünya verisini topluca indirme. Sabit bbox kullan, tek taraflı değişiklik yapma.
+3. Geometri/CRS doğrula. Yerel UTM mesafe, EPSG:4326 export. Raster NoData sıfır değil; kişi toplamını clip/aggregation öncesi-sonrası kaydet. Her hücre ve tesis için drive/walk snap, uzaklık limiti ayarlanabilir; unmapped ayrı.
+4. GraphML travel_time_s, length_m. Eksik hız road class varsayımı; walk speed varsayımını yaz. Fiziksel segment kimliği aynı yolun iki yönünü/ilgili kenarlarını gruplar; paralel yolları yanlış birleştirme, gerçek directed graph koru.
+5. Sel adapter: vektör kesişim uzunluğu oranı veya derinlik rasterından valid sample; köprü/tünel unknown, observed extent != road closure. Severity low/medium/high ayarlanabilir varsayım; open/slow/closed, multiplier ve unit cost. Orijinal graf değişmesin. Kişi 3'e scenario JSON üret.
+6. València CEMS indirilemezse aynı pilotta JRC senaryosu veya açıkça SYNTHETIC polygon; başka şehre sıçrama. Güncel OSM ile 2024 olay retrospektif senaryo, gözlemlenmiş erişim kaybı değil.
+7. Harita katmanı helper'ı: core, nüfus, tesis, risk ve edge impacts. Kişi 2'ye fonksiyon çıktısı ver; app.py değiştirme.
 
 ## Arayüz ve teslim
-- `fetch_forecast(lat, lon, days=7) -> dict`
-- `build_heat_scenario(city, forecast, threshold_c, alpha, seed) -> dict` (ortak contract)
-- `streamlit run app.py`, `pytest -q tests/test_weather*.py tests/test_heat*.py tests/test_app_smoke.py`.
-- Test: API timeout, malformed/empty response, cached/expired days, missing value, below threshold zero excess, uniform weights, candidate missing, UI fixture load, real/synthetic tag, no data warning. No future leakage (opsiyonel backtest).
-- Teslim: dashboard P0 sel planı + P1 ısı planı (P1 hazır değilse disabled); forecast ve hazard çıktısı; gerçek ve fixture mode belirgin.
+- `load_city(path) -> CityBundle`
+- `build_flood_scenario(city, hazard_file, severity, seed) -> dict`
+- `map_layers(city, scenario) -> dict` (GeoJSON/katmanlar; gerçek map UI değil)
+- CLI smoke komutları: `python scripts/fetch_data.py --city configs/valencia_south.yaml`, `python scripts/build_city.py --city configs/valencia_south.yaml`, `pytest -q tests/test_city*.py tests/test_flood*.py tests/test_contract.py`. Kod gerçekten uygulandıktan sonra README'ye yaz.
+- Tests: nodata, pop conservation, yanlış CRS, core buffer, snap fail, duplicate POI, directed/parallel graph, no flood overlap, bridge uncertain, fiziksel segment ortak maliyet, same seed. Test çıktısı + QC raporu.
+- Başarı: şehir paketi ve sel etkisi veri kalitesi raporu ile diğer kişilerin algoritmalarına bağlanır. Gerçek veri elde edilemediğinde raporda eksik kriter açık.
 
 ## Zaman yönetimi
-İlk 1 saat client+fixture+UI skeleton; sonraki 2–3 saat heat adapter + gerçek dashboard; en son data/optimizer bağlantısı. P0 dashboard önce. LST ve AQ kolay doğrulanmıyorsa geç. Ağ/tesis optimizasyonu yazma, food modelini sahiplenme.
+İlk 1 saat fixture+loader+source smoke test; sonraki 2–3 saat gerçek şehir paketi ve flood; kalan sürede test/entegrasyon. Zamanlar tahmini. Önce küçük AOI çalışsın; ikinci şehir P1. Gıda, ML, restoration optimizer, UI shell görevinde değil.
 
 ## Ortak proje sözleşmesi (üç dosyada da aynı: v2)
 
@@ -112,7 +122,7 @@ Kaynak sayfaları ve katalogdaki veri dosyası hedefleri kontrol edildi; binary 
 
 ### Dondurulmuş fixture: sözleşme v2
 
-Bu tablo gerçek València verisi değil; her agent kendi testinde aynı SYNTHETIC fixture'ı baştan oluşturur. node string ID'ler, weights saniye, nüfus kişi. Drive ve walk test grafına aynı düğüm/edge listesini koymak sadece fixture kolaylığıdır. Edge değerleri ters yön hariç yönlü; her fiziksel segmentin iki yönü aynı segment_id'de. Node koordinatını A-F için sırasıyla (-0.41,39.44),(-0.40,39.44),(-0.39,39.44),(-0.38,39.44),(-0.39,39.45),(-0.38,39.45) kullan; graph geometrisi yoksa doğrudan çizgi. length_m=1000 (temsili, gerçek mesafe değil). Her kayıt için key string; bu testin amacı topoloji ve kontrat. Nüfus ve facility noktası ilgili node koordinatı, X için (-0.42,39.43).
+Bu tablo gerçek València verisi değil; her agent kendi testinde aynı SYNTHETIC fixture'ı baştan oluşturur. node string ID'ler, weights saniye, nüfus kişi. Drive ve walk test grafına aynı düğüm/edge listesini koymak sadece fixture kolaylığıdır. Edge değerleri ters yön hariç yönlü; her fiziksel segmentin iki yönü aynı segment_id'de. Node koordinatını A-F için sırasıyla (-0.41,39.44),(-0.40,39.44),(-0.39,39.44),(-0.38,39.44),(-0.39,39.45),(-0.38,39.45) kullan; graph geometrisi yoksa doğrudan çizgi. length_m=1000 (temsili, gerçek mesafe değil). Her kayıt için key string; bu testin amacı topoloji ve kontrat. Nüfus ve facility noktası ilgili node koordinatı, X için (-0.42,39.43). 
 
 ```json
 {
@@ -144,7 +154,7 @@ Bu tablo gerçek València verisi değil; her agent kendi testinde aynı SYNTHET
 }
 ```
 
-Edge tuple [u,v,key,physical_segment_id,travel_time_s]. Demand tuple [cell_id,node_id,pop_est]; node_id iki grafa da yaz, null ise unmapped; tüm demand core. Facility tuple [facility_id,node_id,type], availability=assumed, capacity=null, cooling candidate ve fiziksel segment başına cost=1. Flood closure ilgili tüm direction/key için; reopen_cost=1, kind SCENARIO, source SYNTHETIC. Heat weights adaylar için ayrı, kind SCENARIO, source SYNTHETIC; forecast alanında synthetic timestamp/units. Beklenen P0 toplam 360, mapped 350, unmapped 10; baseline erişebilen 250 (5 dakika), flood sonrası 170, bütçe 1 ile en iyi müdahale BC, erişebilen 250; diğer sonuçları test edip gerçek hesapla (aşağıdaki değerler yönlü graf ve eşik dahil kontrol edilir).
+Edge tuple [u,v,key,physical_segment_id,travel_time_s]. Demand tuple [cell_id,node_id,pop_est]; node_id iki grafa da yaz, null ise unmapped; tüm demand core. Facility tuple [facility_id,node_id,type], availability=assumed, capacity=null, cooling candidate ve fiziksel segment başına cost=1. Flood closure ilgili tüm direction/key için; reopen_cost=1, kind SCENARIO, source SYNTHETIC. Heat weights adaylar için ayrı, kind SCENARIO, source SYNTHETIC; forecast alanında synthetic timestamp/units. Beklenen P0 toplam 360, mapped 350, unmapped 10; baseline erişebilen 250 (5 dakika), flood sonrası 170, bütçe 1 ile en iyi müdahale BC, erişebilen 250; diğer sonuçları test edip gerçek hesapla (aşağıdaki değerler yönlü graf ve eşik dahil kontrol edilir). 
 
 ### Bağımsız yürütme
 | Aynı zaman dilimi | Kişi 1 | Kişi 2 | Kişi 3 |

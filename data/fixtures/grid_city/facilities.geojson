@@ -1,0 +1,677 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          0.005,
+          0.015
+        ]
+      },
+      "properties": {
+        "facility_id": "H1",
+        "type": "hospital",
+        "name": "Sentetik Hastane A",
+        "drive_node_id": "n6_2",
+        "walk_node_id": "n6_2",
+        "availability": "assumed",
+        "capacity": null,
+        "cost_units": null,
+        "source": "SYNTHETIC"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          0.0075,
+          0.045
+        ]
+      },
+      "properties": {
+        "facility_id": "H2",
+        "type": "hospital",
+        "name": "Sentetik Hastane B",
+        "drive_node_id": "n18_3",
+        "walk_node_id": "n18_3",
+        "availability": "assumed",
+        "capacity": null,
+        "cost_units": null,
+        "source": "SYNTHETIC"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          0.025,
+          0.03
+        ]
+      },
+      "properties": {
+        "facility_id": "H3",
+        "type": "hospital",
+        "name": "Sentetik Hastane C",
+        "drive_node_id": "n12_10",
+        "walk_node_id": "n12_10",
+        "availability": "assumed",
+        "capacity": null,
+        "cost_units": null,
+        "source": "SYNTHETIC"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          0.01,
+          0.01
+        ]
+      },
+      "properties": {
+        "facility_id": "C_EX1",
+        "type": "cooling_existing",
+        "name": "Mevcut serinleme 1",
+        "drive_node_id": "n4_4",
+        "walk_node_id": "n4_4",
+        "availability": "assumed",
+        "capacity": null,
+        "cost_units": null,
+        "source": "SYNTHETIC"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          0.0375,
+          0.0475
+        ]
+      },
+      "properties": {
+        "facility_id": "C_EX2",
+        "type": "cooling_existing",
+        "name": "Mevcut serinleme 2",
+        "drive_node_id": "n19_15",
+        "walk_node_id": "n19_15",
+        "availability": "assumed",
+        "capacity": null,
+        "cost_units": null,
+        "source": "SYNTHETIC"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          0.01,
+          0.03
+        ]
+      },
+      "properties": {
+        "facility_id": "W_EX1",
+        "type": "water_point_existing",
+        "name": "Mevcut su noktası 1",
+        "drive_node_id": "n12_4",
+        "walk_node_id": "n12_4",
+        "availability": "assumed",
+        "capacity": null,
+        "cost_units": null,
+        "source": "SYNTHETIC"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          0.0125,
+          0.0075
+        ]
+      },
+      "properties": {
+        "facility_id": "K01",
+        "type": "cooling_candidate",
+        "name": "Aday serinleme 1",
+        "drive_node_id": "n3_5",
+        "walk_node_id": "n3_5",
+        "availability": "unknown",
+        "capacity": null,
+        "cost_units": 2.0,
+        "source": "SYNTHETIC"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          0.005,
+          0.0475
+        ]
+      },
+      "properties": {
+        "facility_id": "K02",
+        "type": "cooling_candidate",
+        "name": "Aday serinleme 2",
+        "drive_node_id": "n19_2",
+        "walk_node_id": "n19_2",
+        "availability": "unknown",
+        "capacity": null,
+        "cost_units": 2.0,
+        "source": "SYNTHETIC"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          0.025,
+          0.0025
+        ]
+      },
+      "properties": {
+        "facility_id": "K03",
+        "type": "cooling_candidate",
+        "name": "Aday serinleme 3",
+        "drive_node_id": "n1_10",
+        "walk_node_id": "n1_10",
+        "availability": "unknown",
+        "capacity": null,
+        "cost_units": 2.0,
+        "source": "SYNTHETIC"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          0.02,
+          0.0525
+        ]
+      },
+      "properties": {
+        "facility_id": "K04",
+        "type": "cooling_candidate",
+        "name": "Aday serinleme 4",
+        "drive_node_id": "n21_8",
+        "walk_node_id": "n21_8",
+        "availability": "unknown",
+        "capacity": null,
+        "cost_units": 1.0,
+        "source": "SYNTHETIC"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          0.0425,
+          0.0475
+        ]
+      },
+      "properties": {
+        "facility_id": "K05",
+        "type": "cooling_candidate",
+        "name": "Aday serinleme 5",
+        "drive_node_id": "n19_17",
+        "walk_node_id": "n19_17",
+        "availability": "unknown",
+        "capacity": null,
+        "cost_units": 1.0,
+        "source": "SYNTHETIC"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          0.05,
+          0.055
+        ]
+      },
+      "properties": {
+        "facility_id": "K06",
+        "type": "cooling_candidate",
+        "name": "Aday serinleme 6",
+        "drive_node_id": "n22_20",
+        "walk_node_id": "n22_20",
+        "availability": "unknown",
+        "capacity": null,
+        "cost_units": 2.0,
+        "source": "SYNTHETIC"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          0.04,
+          0.0275
+        ]
+      },
+      "properties": {
+        "facility_id": "K07",
+        "type": "cooling_candidate",
+        "name": "Aday serinleme 7",
+        "drive_node_id": "n11_16",
+        "walk_node_id": "n11_16",
+        "availability": "unknown",
+        "capacity": null,
+        "cost_units": 1.0,
+        "source": "SYNTHETIC"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          0.05,
+          0.025
+        ]
+      },
+      "properties": {
+        "facility_id": "K08",
+        "type": "cooling_candidate",
+        "name": "Aday serinleme 8",
+        "drive_node_id": "n10_20",
+        "walk_node_id": "n10_20",
+        "availability": "unknown",
+        "capacity": null,
+        "cost_units": 3.0,
+        "source": "SYNTHETIC"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          0.005,
+          0.0125
+        ]
+      },
+      "properties": {
+        "facility_id": "K09",
+        "type": "cooling_candidate",
+        "name": "Aday serinleme 9",
+        "drive_node_id": "n5_2",
+        "walk_node_id": "n5_2",
+        "availability": "unknown",
+        "capacity": null,
+        "cost_units": 3.0,
+        "source": "SYNTHETIC"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          0.0525,
+          0.0425
+        ]
+      },
+      "properties": {
+        "facility_id": "K10",
+        "type": "cooling_candidate",
+        "name": "Aday serinleme 10",
+        "drive_node_id": "n17_21",
+        "walk_node_id": "n17_21",
+        "availability": "unknown",
+        "capacity": null,
+        "cost_units": 2.0,
+        "source": "SYNTHETIC"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          0.0125,
+          0.0425
+        ]
+      },
+      "properties": {
+        "facility_id": "K11",
+        "type": "cooling_candidate",
+        "name": "Aday serinleme 11",
+        "drive_node_id": "n17_5",
+        "walk_node_id": "n17_5",
+        "availability": "unknown",
+        "capacity": null,
+        "cost_units": 3.0,
+        "source": "SYNTHETIC"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          0.0475,
+          0.0425
+        ]
+      },
+      "properties": {
+        "facility_id": "K12",
+        "type": "cooling_candidate",
+        "name": "Aday serinleme 12",
+        "drive_node_id": "n17_19",
+        "walk_node_id": "n17_19",
+        "availability": "unknown",
+        "capacity": null,
+        "cost_units": 1.0,
+        "source": "SYNTHETIC"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          0.0475,
+          0.055
+        ]
+      },
+      "properties": {
+        "facility_id": "W01",
+        "type": "water_point_candidate",
+        "name": "Aday su noktası 1",
+        "drive_node_id": "n22_19",
+        "walk_node_id": "n22_19",
+        "availability": "unknown",
+        "capacity": null,
+        "cost_units": 1.0,
+        "source": "SYNTHETIC"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          0.0025,
+          0.0075
+        ]
+      },
+      "properties": {
+        "facility_id": "W02",
+        "type": "water_point_candidate",
+        "name": "Aday su noktası 2",
+        "drive_node_id": "n3_1",
+        "walk_node_id": "n3_1",
+        "availability": "unknown",
+        "capacity": null,
+        "cost_units": 1.0,
+        "source": "SYNTHETIC"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          0.0525,
+          0.0125
+        ]
+      },
+      "properties": {
+        "facility_id": "W03",
+        "type": "water_point_candidate",
+        "name": "Aday su noktası 3",
+        "drive_node_id": "n5_21",
+        "walk_node_id": "n5_21",
+        "availability": "unknown",
+        "capacity": null,
+        "cost_units": 2.0,
+        "source": "SYNTHETIC"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          0.0325,
+          0.01
+        ]
+      },
+      "properties": {
+        "facility_id": "W04",
+        "type": "water_point_candidate",
+        "name": "Aday su noktası 4",
+        "drive_node_id": "n4_13",
+        "walk_node_id": "n4_13",
+        "availability": "unknown",
+        "capacity": null,
+        "cost_units": 2.0,
+        "source": "SYNTHETIC"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          0.005,
+          0.045
+        ]
+      },
+      "properties": {
+        "facility_id": "W05",
+        "type": "water_point_candidate",
+        "name": "Aday su noktası 5",
+        "drive_node_id": "n18_2",
+        "walk_node_id": "n18_2",
+        "availability": "unknown",
+        "capacity": null,
+        "cost_units": 1.0,
+        "source": "SYNTHETIC"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          0.045,
+          0.0525
+        ]
+      },
+      "properties": {
+        "facility_id": "W06",
+        "type": "water_point_candidate",
+        "name": "Aday su noktası 6",
+        "drive_node_id": "n21_18",
+        "walk_node_id": "n21_18",
+        "availability": "unknown",
+        "capacity": null,
+        "cost_units": 1.0,
+        "source": "SYNTHETIC"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          0.0225,
+          0.04
+        ]
+      },
+      "properties": {
+        "facility_id": "W07",
+        "type": "water_point_candidate",
+        "name": "Aday su noktası 7",
+        "drive_node_id": "n16_9",
+        "walk_node_id": "n16_9",
+        "availability": "unknown",
+        "capacity": null,
+        "cost_units": 1.0,
+        "source": "SYNTHETIC"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          0.0075,
+          0.0375
+        ]
+      },
+      "properties": {
+        "facility_id": "W08",
+        "type": "water_point_candidate",
+        "name": "Aday su noktası 8",
+        "drive_node_id": "n15_3",
+        "walk_node_id": "n15_3",
+        "availability": "unknown",
+        "capacity": null,
+        "cost_units": 1.0,
+        "source": "SYNTHETIC"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          0.0425,
+          0.055
+        ]
+      },
+      "properties": {
+        "facility_id": "W09",
+        "type": "water_point_candidate",
+        "name": "Aday su noktası 9",
+        "drive_node_id": "n22_17",
+        "walk_node_id": "n22_17",
+        "availability": "unknown",
+        "capacity": null,
+        "cost_units": 1.0,
+        "source": "SYNTHETIC"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          0.0225,
+          0.04
+        ]
+      },
+      "properties": {
+        "facility_id": "W10",
+        "type": "water_point_candidate",
+        "name": "Aday su noktası 10",
+        "drive_node_id": "n16_9",
+        "walk_node_id": "n16_9",
+        "availability": "unknown",
+        "capacity": null,
+        "cost_units": 1.0,
+        "source": "SYNTHETIC"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          0.02,
+          0.0225
+        ]
+      },
+      "properties": {
+        "facility_id": "W11",
+        "type": "water_point_candidate",
+        "name": "Aday su noktası 11",
+        "drive_node_id": "n9_8",
+        "walk_node_id": "n9_8",
+        "availability": "unknown",
+        "capacity": null,
+        "cost_units": 1.0,
+        "source": "SYNTHETIC"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          0.0525,
+          0.02
+        ]
+      },
+      "properties": {
+        "facility_id": "W12",
+        "type": "water_point_candidate",
+        "name": "Aday su noktası 12",
+        "drive_node_id": "n8_21",
+        "walk_node_id": "n8_21",
+        "availability": "unknown",
+        "capacity": null,
+        "cost_units": 2.0,
+        "source": "SYNTHETIC"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          0.0325,
+          0.04
+        ]
+      },
+      "properties": {
+        "facility_id": "W13",
+        "type": "water_point_candidate",
+        "name": "Aday su noktası 13",
+        "drive_node_id": "n16_13",
+        "walk_node_id": "n16_13",
+        "availability": "unknown",
+        "capacity": null,
+        "cost_units": 1.0,
+        "source": "SYNTHETIC"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          0.055,
+          0.04
+        ]
+      },
+      "properties": {
+        "facility_id": "W14",
+        "type": "water_point_candidate",
+        "name": "Aday su noktası 14",
+        "drive_node_id": "n16_22",
+        "walk_node_id": "n16_22",
+        "availability": "unknown",
+        "capacity": null,
+        "cost_units": 2.0,
+        "source": "SYNTHETIC"
+      }
+    }
+  ]
+}

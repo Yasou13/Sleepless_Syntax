@@ -1,0 +1,34 @@
+{
+  "schema_version": "2",
+  "city_id": "synthetic_grid",
+  "core_bbox": [
+    0.0025,
+    0.0025,
+    0.055,
+    0.055
+  ],
+  "crs": "EPSG:4326",
+  "population_year": null,
+  "datasets": [
+    {
+      "id": "synthetic_grid_generator",
+      "url": null,
+      "version": "seed=7, n=24",
+      "units": "persons per cell",
+      "resolution": "0.0025 deg grid",
+      "kind": "SYNTHETIC",
+      "license": "CC0 (generated)",
+      "sha256": null,
+      "status": "generated",
+      "limitations": [
+        "SYNTHETIC: gerçek şehir değildir; sonuçlar gerçek sonuç gibi sunulamaz."
+      ]
+    }
+  ],
+  "kind": "SYNTHETIC",
+  "buffer_m": 300.0,
+  "metric_crs": "EPSG:3857",
+  "notes": [
+    "SYNTHETIC grid city (resilience.synthetic.build_grid_city)."
+  ]
+}

@@ -77,6 +77,18 @@ def render_access_comparison(st: Any, hazard: str, drive_threshold_min: int,
         spent = "—" if spent_units is None else f"{spent_units:g}"
         st.caption(f"Bütçe: {budget_units} birim · kullanılan: {spent} birim.")
         return
+    if values is not None:
+        before, weighted_before, weighted_after = values
+        columns = st.columns(3)
+        columns[0].metric("Mevcut merkezlerle erişim", f"{_tr_int(before)} kişi")
+        columns[1].metric("Isı senaryosu ağırlıklı kapsama", f"{weighted_before:,.1f} birim")
+        columns[2].metric("Aday planı sonrası ağırlıklı kapsama", f"{weighted_after:,.1f} birim",
+                          delta=f"{weighted_after - weighted_before:,.1f}")
+        st.caption(f"Objective: boyutsuz öncelik ağırlıklı kapsama; gerçek kişi sayısı değildir · "
+                   f"{walk_threshold_min} dakika yaya eşiği.")
+        spent = "—" if spent_units is None else f"{spent_units:g}"
+        st.caption(f"Bütçe: {budget_units} birim · kullanılan: {spent} birim.")
+        return
     if hazard == "Sel · P0":
         labels = ["Önce · hastaneye araç erişimi", "Sel senaryosu sonrası", "Bütçe planı sonrası"]
         threshold = f"{drive_threshold_min} dakika araç eşiği"

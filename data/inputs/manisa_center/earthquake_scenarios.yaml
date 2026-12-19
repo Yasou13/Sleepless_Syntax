@@ -1,0 +1,17 @@
+# Manisa merkez için ÖRNEK "olursa" deprem senaryoları. Deprem tahmini DEĞİLDİR.
+# Büyüklük, merkez ve derinlik ekip tarafından AFAD deprem kataloğu / Türkiye Deprem Tehlike Haritası
+# veya ESHM20 referans alınarak DOĞRULANMALI ya da değiştirilmelidir. Buradaki değerler yer tutucu
+# değil, varsayımsal planlama parametresidir ve raporda öyle etiketlenir.
+scenarios:
+  - id: manisa_m65_center
+    magnitude: 6.5
+    lon: 27.43
+    lat: 38.61
+    depth_km: 10
+    source: "Varsayımsal planlama senaryosu (şehir merkezine yakın sığ olay); AFAD/ESHM20 ile doğrulanmalı."
+  - id: manisa_m60_east
+    magnitude: 6.0
+    lon: 27.60
+    lat: 38.58
+    depth_km: 12
+    source: "Varsayımsal planlama senaryosu (doğu); AFAD/ESHM20 ile doğrulanmalı."

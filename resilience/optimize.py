@@ -260,11 +260,54 @@ class _BudgetSearch:
             return replace(best, status="timeout", stop_reason="time_budget_exceeded")
 
 
+NETWORK_HAZARDS = frozenset({"flood", "earthquake"})
+COVERAGE_HAZARDS = frozenset({"heat", "drought"})
+
+
+def _apply_edges_temporarily(graph, edges):
+    """Write original edge records into graph and return an undo log."""
+    saved = []
+    for u, v, key, data in edges:
+        previous = dict(graph.edges[u, v, key]) if graph.has_edge(u, v, key) else None
+        saved.append((u, v, key, previous))
+        graph.add_edge(u, v, key=key)
+        attributes = graph.edges[u, v, key]
+        attributes.clear()
+        attributes.update(data)
+    return saved
+
+
+def _undo_edges(graph, saved):
+    for u, v, key, previous in reversed(saved):
+        if previous is None:
+            graph.remove_edge(u, v, key)
+        else:
+            attributes = graph.edges[u, v, key]
+            attributes.clear()
+            attributes.update(previous)
+
+
+def _core_node_population(metrics):
+    """Core mapped population per network node, from a calculate_access result."""
+    grouped = defaultdict(list)
+    for cell in metrics["cell_access"].values():
+        if not cell["unmapped"]:
+            grouped[cell["node_id"]].append(cell["pop_est"])
+    return {node: _population_sum(values) for node, values in grouped.items()}
+
+
 class _FloodSearch(_BudgetSearch):
+    """Restoration search. The objective restores edges in place, runs a
+    threshold-cutoff multi-source Dijkstra and undoes the change, so no graph
+    copy is made per evaluation; the result equals calculate_access's
+    accessible_pop_est for the same restoration set."""
+
     def __init__(self, city, state, threshold_s, budget_units, candidates):
         self.city = city
         self.state = state
         self.threshold_s = threshold_s
+        self.node_pop = _core_node_population(state.before)
+        self.sources = list(state.before["active_facility_nodes"])
         super().__init__(budget_units, {candidate: state.candidate_costs[candidate] for candidate in candidates},
                          state.disrupted["accessible_pop_est"])
 
@@ -278,7 +321,19 @@ class _FloodSearch(_BudgetSearch):
         return calculate_access(self.city, working.graph, "hospital", self.threshold_s)
 
     def objective(self, chosen_ids):
-        return self.full_metrics(chosen_ids)["accessible_pop_est"]
+        if not chosen_ids:
+            return self.state.disrupted["accessible_pop_est"]
+        graph = self.state.graph
+        edges = [edge for candidate in sorted(chosen_ids) for edge in self.state._original_edges[candidate]]
+        saved = _apply_edges_temporarily(graph, edges)
+        try:
+            sources = [node for node in self.sources if node in graph]
+            reached = nx.multi_source_dijkstra_path_length(
+                graph.reverse(copy=False), sources, cutoff=self.threshold_s,
+                weight=_travel_time_weight(graph)) if sources else {}
+        finally:
+            _undo_edges(graph, saved)
+        return _population_sum(self.node_pop[node] for node in sorted(reached) if node in self.node_pop)
 
 
 def _percentage(numerator, denominator):
@@ -528,7 +583,14 @@ def _heat_random_comparison(search, seed, time_budget_s):
     return representative, row
 
 
-def _heat_candidates(city, scenario, graph, threshold, warnings):
+_COVERAGE_TYPES = {
+    # hazard_type: (calculate_access service, candidate facility type, existing facility type)
+    "heat": ("cooling", "cooling_candidate", "cooling_existing"),
+    "drought": ("water", "water_point_candidate", "water_point_existing"),
+}
+
+
+def _heat_candidates(city, scenario, graph, threshold, warnings, candidate_type="cooling_candidate"):
     requested = _field(scenario, "candidate_facility_ids")
     if requested is None or isinstance(requested, (str, bytes)):
         raise ValueError("Heat scenario requires a candidate_facility_ids list")
@@ -548,8 +610,8 @@ def _heat_candidates(city, scenario, graph, threshold, warnings):
     travel_time = _travel_time_weight(graph)
     for key in sorted(requested):
         facility = facilities.get(key)
-        if facility is None or _field(facility, "type") != "cooling_candidate":
-            raise ValueError(f"Unknown cooling_candidate facility_id: {key!r}")
+        if facility is None or _field(facility, "type") != candidate_type:
+            raise ValueError(f"Unknown {candidate_type} facility_id: {key!r}")
         node = _node_id(facility, "walk_node_id")
         cost = _field(facility, "cost_units")
         if node is None or node not in graph:
@@ -583,39 +645,66 @@ def _heat_source_kinds(baseline, scenario, facilities, warnings):
         if kind in _SOURCE_KINDS:
             kinds.add(kind)
     for facility in facilities.values():
-        if _field(facility, "type") in {"cooling_existing", "cooling_candidate"}:
+        if _field(facility, "type") in {"cooling_existing", "cooling_candidate",
+                                         "water_point_existing", "water_point_candidate"}:
             kind = _field(facility, "source")
             if isinstance(kind, str) and kind in _SOURCE_KINDS:
                 kinds.add(kind)
     return sorted(kinds)
 
 
-def _heat_after(city, graph, threshold, facilities, chosen_ids, demand, source_kinds, baseline):
+def _heat_after(city, graph, threshold, facilities, chosen_ids, demand, source_kinds, baseline,
+                types=_COVERAGE_TYPES["heat"]):
     if not chosen_ids:
         return baseline
     active_facilities = [
-        {"facility_id": key, "type": "cooling_existing", "availability": "assumed",
+        {"facility_id": key, "type": types[2], "availability": "assumed",
          "walk_node_id": _field(facility, "walk_node_id")}
         if key in chosen_ids else facility
         for key, facility in facilities.items()
     ]
     city_view = {"manifest": _field(city, "manifest", {}), "kind": _field(city, "kind"),
                  "demand": _field(city, "demand"), "facilities": active_facilities}
-    return demand.annotate(calculate_access(city_view, graph, "cooling", threshold), source_kinds)
+    return demand.annotate(calculate_access(city_view, graph, types[0], threshold), source_kinds)
+
+
+def _coverage_steps(search, selection, facilities, hazard_type, scenario_id):
+    steps, cumulative_cost = [], 0.0
+    previous_pop, previous_weighted = search.coverage(())
+    start_pop, start_weighted = previous_pop, previous_weighted
+    for order, candidate in enumerate(selection.chosen_ids, start=1):
+        pop, weighted = search.coverage(selection.chosen_ids[:order])
+        cost = float(search.costs[candidate])
+        cumulative_cost += cost
+        name = _field(facilities.get(candidate, {}), "name")
+        steps.append({
+            "order": order, "intervention_id": candidate,
+            "label": f"{name or candidate} noktasını aç",
+            "type": "water_point" if hazard_type == "drought" else "cooling_center",
+            "cost_units": cost, "gain_pop_est": pop - previous_pop, "cumulative_pop_est": pop - start_pop,
+            "weighted_gain": weighted - previous_weighted, "cumulative_weighted": weighted - start_weighted,
+            "cumulative_cost": cumulative_cost,
+            "geometry_ref": f"layers/facilities.geojson#{candidate}",
+        })
+        previous_pop, previous_weighted = pop, weighted
+    return steps
 
 
 def _plan_heat(city, scenario, city_id, scenario_id, budget, threshold, method, seed,
                max_candidates, time_budget_s, started):
+    hazard_type = _field(scenario, "hazard_type")
+    types = _COVERAGE_TYPES[hazard_type]
     graph = _field(city, "walk")
     if isinstance(graph, (str, PathLike)):
         graph = nx.read_graphml(graph, node_type=str, edge_key_type=str, force_multigraph=True)
     if not isinstance(graph, nx.MultiDiGraph):
         raise ValueError("City walk must be a directed MultiDiGraph or GraphML path")
     weights = _heat_weights(city, scenario)
-    baseline = calculate_access(city, graph, "cooling", threshold)
+    baseline = calculate_access(city, graph, types[0], threshold)
     demand = _HeatDemand(baseline, weights)
     warnings = set(baseline["warnings"])
-    facilities, costs, coverages, excluded, requested = _heat_candidates(city, scenario, graph, threshold, warnings)
+    facilities, costs, coverages, excluded, requested = _heat_candidates(
+        city, scenario, graph, threshold, warnings, types[1])
     source_kinds = _heat_source_kinds(baseline, scenario, facilities, warnings)
     baseline = demand.annotate(baseline, source_kinds)
     existing_nodes = {cell["node_id"] for cell in baseline["cell_access"].values() if cell["accessible"]}
@@ -628,7 +717,8 @@ def _plan_heat(city, scenario, city_id, scenario_id, budget, threshold, method, 
     search = _HeatSearch(budget, {key: costs[key] for key in candidates}, coverages, existing_nodes, demand, baseline)
     selections, comparisons = _run_searches(search, seed, time_budget_s, _heat_comparison, _heat_random_comparison)
     chosen = selections[method]
-    after = _heat_after(city, graph, threshold, facilities, chosen.chosen_ids, demand, source_kinds, baseline)
+    after = _heat_after(city, graph, threshold, facilities, chosen.chosen_ids, demand, source_kinds, baseline,
+                        types)
     greedy, exact = selections["greedy"], selections.get("exhaustive")
     gap = "N/A"
     if exact and exact.status == greedy.status == "complete":
@@ -664,7 +754,8 @@ def _plan_heat(city, scenario, city_id, scenario_id, budget, threshold, method, 
 
     return {
         "schema_version": "2", "city_id": city_id, "scenario_id": scenario_id, "kind": "SCENARIO",
-        "source_kinds": source_kinds, "service_type": "cooling", "hazard_type": "heat",
+        "source_kinds": source_kinds, "service_type": types[0], "hazard_type": hazard_type,
+        "steps": _coverage_steps(search, chosen, facilities, hazard_type, scenario_id),
         "capacity_model": "uncapacitated", "objective": "priority_weighted_population_coverage",
         "weighted_coverage_basis": "known_weights_core_including_unmapped",
         "method": method, "status": chosen.status, "threshold_s": threshold, "budget_units": budget,
@@ -688,8 +779,133 @@ def _plan_heat(city, scenario, city_id, scenario_id, budget, threshold, method, 
     }
 
 
+def _shortest_path_tree(graph, sources, cutoff):
+    """Reverse Dijkstra to the nearest source; pred[node] is the (u, v, key) edge
+    leaving node on its shortest path toward a source (fastest parallel key)."""
+    import heapq
+
+    dist = {node: 0.0 for node in sources}
+    pred = {}
+    heap = [(0.0, node) for node in sorted(sources)]
+    heapq.heapify(heap)
+    while heap:
+        distance, node = heapq.heappop(heap)
+        if distance > dist.get(node, math.inf):
+            continue
+        for u, _, key, data in graph.in_edges(node, keys=True, data=True):
+            candidate = distance + float(data["travel_time_s"])
+            if candidate <= cutoff and candidate < dist.get(u, math.inf):
+                dist[u] = candidate
+                pred[u] = (u, node, key)
+                heapq.heappush(heap, (candidate, u))
+    return dist, pred
+
+
+def _impact_ranking(graph, state, threshold_s, candidate_of_segment):
+    """Population that lost access, carried by each closed candidate on the
+    original-graph shortest-path tree to the nearest hospital."""
+    sources = [node for node in state.before["active_facility_nodes"] if node in graph]
+    _, pred = _shortest_path_tree(graph, sources, threshold_s)
+    carried = defaultdict(float)
+    lost = defaultdict(float)
+    for cell_id, cell in state.before["cell_access"].items():
+        if cell["accessible"] and not state.disrupted["cell_access"][cell_id]["accessible"]:
+            lost[cell["node_id"]] += cell["pop_est"]
+    for node in sorted(lost):
+        touched = set()
+        current = node
+        while current in pred:
+            u, v, key = pred[current]
+            candidate = candidate_of_segment.get(graph.edges[u, v, key].get("physical_segment_id"))
+            if candidate is not None:
+                touched.add(candidate)
+            current = v
+        for candidate in touched:
+            carried[candidate] += lost[node]
+    return {candidate: carried.get(candidate, 0.0) for candidate in sorted(set(candidate_of_segment.values()))}
+
+
+def _road_key(data):
+    for attribute in ("name", "osmid"):
+        value = data.get(attribute)
+        if value not in (None, "", "nan"):
+            return f"{attribute}:{value}"
+    return None
+
+
+def _group_segments(graph, state):
+    """Merge closed segments that touch and carry the same OSM name/osmid into
+    one road_segment_group intervention; cost is the sum of member costs."""
+    segments = sorted(state.candidate_costs)
+    parent = {segment: segment for segment in segments}
+
+    def find(segment):
+        while parent[segment] != segment:
+            parent[segment] = parent[parent[segment]]
+            segment = parent[segment]
+        return segment
+
+    by_node_key = defaultdict(set)
+    for segment in segments:
+        for u, v, _, data in state._original_edges[segment]:
+            road = _road_key(data)
+            if road is not None:
+                by_node_key[(u, road)].add(segment)
+                by_node_key[(v, road)].add(segment)
+    for members in by_node_key.values():
+        ordered = sorted(members)
+        for other in ordered[1:]:
+            root_a, root_b = find(ordered[0]), find(other)
+            if root_a != root_b:
+                parent[max(root_a, root_b)] = min(root_a, root_b)
+
+    groups = defaultdict(list)
+    for segment in segments:
+        groups[find(segment)].append(segment)
+    costs, edges, members = {}, {}, {}
+    for root, group in groups.items():
+        group_id = root if len(group) == 1 else f"grp:{root}"
+        costs[group_id] = math.fsum(state.candidate_costs[segment] for segment in group)
+        edges[group_id] = [edge for segment in group for edge in state._original_edges[segment]]
+        members[group_id] = group
+    state.candidate_costs = dict(sorted(costs.items()))
+    state._original_edges = edges
+    return members
+
+
+def _intervention_label(edges, candidate):
+    for _, _, _, data in edges:
+        name = data.get("name")
+        if name not in (None, "", "nan"):
+            return f"{name} onarımı"
+    return f"Yol segmenti {candidate} onarımı"
+
+
+def _flood_steps(search, selection, members, hazard_type, scenario_id):
+    """Road map: chosen interventions in selection order with cumulative gain."""
+    steps = []
+    cumulative_cost = 0.0
+    previous = search.initial.accessible_pop
+    for order, candidate in enumerate(selection.chosen_ids, start=1):
+        value = search.evaluate(selection.chosen_ids[:order], math.inf)
+        cost = float(search.costs[candidate])
+        cumulative_cost += cost
+        segment_ids = members.get(candidate, [candidate])
+        steps.append({
+            "order": order, "intervention_id": candidate,
+            "label": _intervention_label(search.state._original_edges[candidate], candidate),
+            "type": "road_segment_group" if len(segment_ids) > 1 else "road_segment",
+            "segment_ids": segment_ids, "cost_units": cost,
+            "gain_pop_est": value - previous, "cumulative_pop_est": value - search.initial.accessible_pop,
+            "cumulative_cost": cumulative_cost,
+            "geometry_ref": f"scenarios/{hazard_type}/{scenario_id}/hazard.geojson#{candidate}",
+        })
+        previous = value
+    return steps
+
+
 def plan(city, scenario, budget_units, threshold_s, method="greedy", seed=42, *,
-         max_candidates=32, time_budget_s=10.0) -> dict:
+         max_candidates=32, time_budget_s=10.0, shortlist="impact", grouping="segment") -> dict:
     """Compute a v2 flood or heat PlanResult and equal-budget method comparisons.
 
     Every method uses a shared deterministic shortlist and objective cache. The
@@ -723,11 +939,16 @@ def plan(city, scenario, budget_units, threshold_s, method="greedy", seed=42, *,
         raise ValueError("Only schema_version '2' is supported")
     if not isinstance(scenario_id, str) or not scenario_id:
         raise ValueError("scenario_id must be a nonempty string")
-    if _field(scenario, "hazard_type") == "heat" and _field(scenario, "kind") == "SCENARIO":
+    if _field(scenario, "hazard_type") in COVERAGE_HAZARDS and _field(scenario, "kind") == "SCENARIO":
         return _plan_heat(city, scenario, city_id, scenario_id, budget_units, threshold_s,
                           method, seed, max_candidates, time_budget_s, started)
-    if _field(scenario, "hazard_type") != "flood" or _field(scenario, "kind") != "SCENARIO":
-        raise ValueError("Only SCENARIO flood planning is supported")
+    if shortlist not in {"impact", "edge_count"}:
+        raise ValueError(f"Unsupported shortlist policy: {shortlist}")
+    if grouping not in {"segment", "road"}:
+        raise ValueError(f"Unsupported grouping: {grouping}")
+    hazard_type = _field(scenario, "hazard_type")
+    if hazard_type not in NETWORK_HAZARDS or _field(scenario, "kind") != "SCENARIO":
+        raise ValueError("Only SCENARIO flood/earthquake/heat/drought planning is supported")
     impacts = _field(scenario, "edge_impacts")
     if impacts is None:
         raise ValueError("Flood scenario is missing edge_impacts")
@@ -746,8 +967,21 @@ def plan(city, scenario, budget_units, threshold_s, method="greedy", seed=42, *,
     state.graph.graph["source_kinds"] = sorted(source_kinds)
     state.disrupted["source_kinds"] = sorted(source_kinds)
 
-    # More represented direction/key edges first; stable IDs resolve equal ranks.
-    ranked = sorted(state.candidate_costs, key=lambda item: (-len(state._original_edges[item]), item))
+    members = {}
+    if grouping == "road":
+        members = _group_segments(graph, state)
+    candidate_of_segment = {segment: group for group, segs in members.items() for segment in segs} or {
+        segment: segment for segment in state.candidate_costs}
+    impact = _impact_ranking(graph, state, threshold_s, candidate_of_segment)
+    if shortlist == "impact":
+        # Population whose lost shortest path crosses the candidate first, then edge count, then ID.
+        ranked = sorted(state.candidate_costs, key=lambda item: (
+            -impact.get(item, 0.0), -len(state._original_edges[item]), item))
+        policy = "descending_lost_population_on_original_shortest_path_tree_then_edge_count_then_id"
+    else:
+        # More represented direction/key edges first; stable IDs resolve equal ranks.
+        ranked = sorted(state.candidate_costs, key=lambda item: (-len(state._original_edges[item]), item))
+        policy = "descending_original_directed_edge_count_then_id"
     candidates = sorted(ranked[:max_candidates])
     search = _FloodSearch(city, state, threshold_s, budget_units, candidates)
     if method == "exhaustive" and len(candidates) > 12:
@@ -794,7 +1028,10 @@ def plan(city, scenario, budget_units, threshold_s, method="greedy", seed=42, *,
         "candidate_ids": candidates, "candidate_count": len(candidates),
         "total_candidate_count": len(ranked), "candidate_limit": max_candidates,
         "candidate_costs": {candidate: state.candidate_costs[candidate] for candidate in candidates},
-        "shortlist_policy": "descending_original_directed_edge_count_then_id",
+        "shortlist_policy": policy, "grouping": grouping, "hazard_type": hazard_type,
+        "candidate_impact_pop_est": {candidate: impact.get(candidate, 0.0) for candidate in candidates},
+        "intervention_groups": {candidate: members.get(candidate, [candidate]) for candidate in candidates},
+        "steps": _flood_steps(search, chosen, members, hazard_type, scenario_id),
         "cache": {"scope": "shared_plan_comparisons", "hits": search.cache_hits, "evaluations": search.evaluations,
                   "cached_subsets": len(search.cache)},
         "time_budget_s_per_method": time_budget_s,

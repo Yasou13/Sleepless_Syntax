@@ -1,0 +1,4 @@
+{"type": "FeatureCollection",
+ "description": "Yerel sel poligonu (Polygon/MultiPolygon, EPSG:4326). metadata.kind zorunlu: OBSERVED (gözlenen olay) veya SCENARIO (hipotetik). Ayrıntı: docs/VERI_GIRISI.md",
+ "metadata": {"kind": "SCENARIO", "source_id": "doldurun", "valid_time": null},
+ "features": []}

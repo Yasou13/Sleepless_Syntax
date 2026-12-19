@@ -1,46 +1,61 @@
-# AGENTS — Kişi 1: Coğrafi Veri ve Sel Dayanıklılığı
-**Branch:** `feature/city-flood` | **Yük:** P0 şehir veri tabanı + sel adapter'ı
+> **ARŞİV — tarihsel belge (19 Aralık 2026, paralel 3 kişilik çalışma dönemi).**
+> Bu dosyadaki rol sahipliği, "başkasının dosyasına dokunma", paralel branch, stub ve zaman çizelgesi
+> kuralları **artık geçersizdir**. Güncel talimat: kökteki `AGENTS.md` ve `MVP.md`.
+> Hâlâ geçerli olanlar yalnız veri dürüstlüğü/etiket kuralları, kaynak kataloğu ve sözleşme tablolarıdır;
+> çelişki olursa `resilience/schema.py` > `MVP.md` > `AGENTS.md` > bu arşiv.
+> Not: Sel kaynağı olarak AOI30 yerine **AOI03 Horta Sud GRA v2** kullanılıyor (AOI30 core AOI'yi kapsamıyor).
+
+# AGENTS — Kişi 3: İhtiyaç, Erişilebilirlik ve Optimizasyon Motoru
+**Branch:** `feature/decision-optimizer` | **Yük:** P0 graf analizi, adil baseline, P1 kaynak yerleşimi ve benchmark
 
 ## Görevin
-Global çalışabilir şehir paketi oluştur, gerçek veri katmanlarını işlenebilir hale getir ve taşkın senaryosunu yol ağı üzerinde temsil et. Kişi 3'e optimize edilebilir yol müdahale adayları ver. Erişim/optimizasyon algoritmasını yazma; Kişi 2'nin iklim adapter'ına dokunma.
+Başlangıçta dondurulmuş fixture üzerinde bağımsız çalış; son entegrasyonda kişi 1'in şehir ve sel senaryosu, kişi 2'nin sıcaklık senaryosu verilerini al. Bunlardan erişim açığını ölçen ve eşit bütçe altında en iyi müdahaleyi arayan gerçek algoritma üret. Ürünün algoritmik/araştırma merkezini ve kıyas sonuçlarını sahiplen. OSM/raster/meteoroloji verisini tekrar indirme; app shell yazma.
 
 ## Veri sahipliği ve kaynaklar
-| Veri | Kaynak / yapılacak iş |
+| Girdi / kaynak | Kullanım |
 |---|---|
-| Nüfus | [WorldPop Spain 2025](https://hub.worldpop.org/geodata/summary?id=75487) (~100 m equator, 3 arc-second, kişi/piksel, model tahmini R2025A v1 alpha); [Global2](https://hub.worldpop.org/project/categories?id=3). GeoTIFF clip, kütleyi koruyarak agregasyon. |
-| Yol ağı + sınır | [OSMnx](https://osmnx.readthedocs.io/en/stable/), [Geofabrik](https://download.geofabrik.de/), [OSM lisans](https://www.openstreetmap.org/copyright). València sabit core + buffer; drive ve walk graph, retain_all=True. |
-| Hastane / aday tesis | OSM amenity=hospital, healthcare=hospital; potansiyel cooling candidate için community_centre/library/public building uygun tag. Gerçek serinleme merkezi olduğu doğrulanmadıkça hypothetical. Resmî iklim kayıtları kişi 2'nin ayrı veri setidir. Poligon->temsil noktası, duplicate temizle. |
-| Gerçek sel | [Copernicus EMSR773 València 2024](https://mapping.emergency.copernicus.eu/activations/EMSR773/) — AOI30 Valencia Sud GRA/observedEventA veya AOI01 delineation ZIP; layer/metadata doğrula. Sabit pilot tablosundaki hedefleri kullan. |
-| Modellenmiş sel | [JRC Flood Hazard v2.1](https://developers.google.com/earth-engine/datasets/catalog/JRC_CEMS_GLOFAS_FloodHazard_v2_1) ~90 m derinlik, 10–500 yıllık tekrar senaryoları; erişim yetkisi kontrol. Nehir seli, her ani su baskını değil. |
-| Gelecek | [GloFAS](https://global-flood.emergency.copernicus.eu/general-information/about-glofas/) akarsu tahmini; gerçek gelecek su basma poligonu değil. P2. |
+| Kişi 1 city bundle | WorldPop pop_est, drive/walk grafı, hastane/aday tesis, physical_segment_id; core/snap ve manifest |
+| Kişi 1 flood scenario | edge status, multiplier, reopen_cost_units; senaryo varsayımları |
+| Kişi 2 heat scenario | cell priority weights, candidate ids, forecast provenance |
+| [NetworkX](https://networkx.org/documentation/stable/), [OSMnx](https://osmnx.readthedocs.io/en/stable/) | multi-source Dijkstra, directed MultiDiGraph, erişilebilirlik |
+| [Global healthcare travel time](https://www.nature.com/articles/s41591-020-1059-1), [cooling center siting](https://www.ornl.gov/publication/where-cool-geospatial-framework-placement-cooling-centers) | Model bağlamı, literatür kıyasları |
+| Gıda (P2 araştırma) | [WFP Food Prices](https://data.humdata.org/visualization/wfp-food-price/), [IPC](https://www.ipcinfo.org/), [HungerMap LIVE](https://hungermap.wfp.org/), [FEWS NET](https://fews.net/), [CHIRPS](https://www.chc.ucsb.edu/data), [Aqueduct](https://www.wri.org/aqueduct). Veri birimi/dönem/etiket örtüşmesini değerlendiren kısa rapor; P0/P1 tamamlanmadan model yok. |
 
 ## Sorumlu olduğun dosyalar
-- `resilience/schema.py`, `configs/valencia_south.yaml`, `resilience/sources/{city,population,osm,flood,manifest}.py`
-- `resilience/geo/{graph,preprocess}.py`, `resilience/hazards/flood.py`
-- `scripts/{fetch_data,build_city}.py`, `tests/test_city*.py`, `tests/test_flood*.py`, `tests/test_contract.py`
-- `data/fixtures/tiny_city/`, şehir taban paketi; `resilience/ui/map_data.py` (harita katmanı verisi, app shell değil)
-- `reports/member1/{data_manifest.json,assumptions.md,evidence.md}`
+- `resilience/{access,optimize,evaluate,cli}.py`, `resilience/ui/results.py`
+- `scripts/run_benchmark.py`, `tests/test_access*.py`, `tests/test_optimize*.py`, `tests/test_evaluate*.py`, `tests/test_plan_integration.py`
+- `reports/member3/{benchmark.csv,demo_results.json,assumptions.md,evidence.md,food_feasibility.md}`
 
-## Geliştirme sırası
+## Algoritmalar ve teslim sırası
 
-1. İlk 20 dakika: kendi schema/loader implementasyonu + aşağıdaki sabit fixture. Diğer rollere PR zorunluluğu yok; herkes aynı inline contract ile eşzamanlı başlar.
-2. Veri smoke test: València sabit core sınırı ve buffer, nüfus, drive/walk graph ve hastaneler. Her fetch timeout/cache, status; OSM erişim başarısızsa Geofabrik veya izinli yerel extract/manual download. Dünya verisini topluca indirme. Sabit bbox kullan, tek taraflı değişiklik yapma.
-3. Geometri/CRS doğrula. Yerel UTM mesafe, EPSG:4326 export. Raster NoData sıfır değil; kişi toplamını clip/aggregation öncesi-sonrası kaydet. Her hücre ve tesis için drive/walk snap, uzaklık limiti ayarlanabilir; unmapped ayrı.
-4. GraphML travel_time_s, length_m. Eksik hız road class varsayımı; walk speed varsayımını yaz. Fiziksel segment kimliği aynı yolun iki yönünü/ilgili kenarlarını gruplar; paralel yolları yanlış birleştirme, gerçek directed graph koru.
-5. Sel adapter: vektör kesişim uzunluğu oranı veya derinlik rasterından valid sample; köprü/tünel unknown, observed extent != road closure. Severity low/medium/high ayarlanabilir varsayım; open/slow/closed, multiplier ve unit cost. Orijinal graf değişmesin. Kişi 3'e scenario JSON üret.
-6. València CEMS indirilemezse aynı pilotta JRC senaryosu veya açıkça SYNTHETIC polygon; başka şehre sıçrama. Güncel OSM ile 2024 olay retrospektif senaryo, gözlemlenmiş erişim kaybı değil.
-7. Harita katmanı helper'ı: core, nüfus, tesis, risk ve edge impacts. Kişi 2'ye fonksiyon çıktısı ver; app.py değiştirme.
+### P0 — Erişim
+1. Aşağıdaki dondurulmuş directed fixture'ı kendi testinde yarat, kişi 1'in kodunu bekleme. G=(V,E), nonnegative travel_time_s. Düğümden tesise ulaşmak için multi-source Dijkstra'yı **reverse graph** üzerinde kaynaklar=aktif hastane node'larıyla çalıştır. Edge paralelliği/one-way korunur. Facility yoksa tüm mapped inaccessible; missing node unmapped.
+2. Core demand'i uygun drive node'lara aggregate et. Eşik T (başlangıç 30 dk, kullanıcı ayarlı). A(G)=sum(pop[v] if distance[v]<=T). Tesislerin açık olup olmadığı varsayım/provenance. Erişim oranı paydasında core total; mapped-only ayrı. Unreachable null+flag, JSON Infinity/NaN yok.
+3. Flood scenario apply: closed edge çıkar/view, slow multiplier; original graph korunur. Aynı physical_segment_id kapsamındaki ilgili direction/key'lerin müdahale geri eklemesi tek maliyet. Disrupted metriği üret.
+4. Plan: her feasible müdahale j için delta_access/cost; marjinal gain'i güncel grafa göre yeniden hesapla. Bütçe B'den fazla seçme. Zorunlu baseline random 10 seed (ortalama, aralık) + cheapest deterministik veya sabit mesafe sıralama. Hepsinde aynı candidate listesi, maliyet, başlangıç grafı, T ve nüfus. Kötü baseline seçme; önerilen yöntem kazanmazsa yaz.
+5. Greedy gerçek optimum olmayabilir; iki bağlantının birlikte fayda sağladığı test. Ufak örnekte exhaustive subset (örn. <= 12 aday) ile optimum kıyası. İyileşme yüzdesi ve percentage point ayrı; sıfır payda N/A.
+6. Duyarlılık: T=15,30,60 dk; budget 1/3/5 vb; etki senaryoları; p +/-20% örnek varsayım (resmi güven aralığı değil). Equity proxy = bölge min coverage ve max-min farkı (yeterli bölgesel aggregation). Gerçek kırılganlık verisi yoksa erişim dezavantajı denir.
 
-## Arayüz ve teslim
-- `load_city(path) -> CityBundle`
-- `build_flood_scenario(city, hazard_file, severity, seed) -> dict`
-- `map_layers(city, scenario) -> dict` (GeoJSON/katmanlar; gerçek map UI değil)
-- CLI smoke komutları: `python scripts/fetch_data.py --city configs/valencia_south.yaml`, `python scripts/build_city.py --city configs/valencia_south.yaml`, `pytest -q tests/test_city*.py tests/test_flood*.py tests/test_contract.py`. Kod gerçekten uygulandıktan sonra README'ye yaz.
-- Tests: nodata, pop conservation, yanlış CRS, core buffer, snap fail, duplicate POI, directed/parallel graph, no flood overlap, bridge uncertain, fiziksel segment ortak maliyet, same seed. Test çıktısı + QC raporu.
-- Başarı: şehir paketi ve sel etkisi veri kalitesi raporu ile diğer kişilerin algoritmalarına bağlanır. Gerçek veri elde edilemediğinde raporda eksik kriter açık.
+### P1 — Tesis yerleşimi
+1. Heat scenario ve walk graph. Mevcut/varsayılan serinleme yerleri + candidate ids ile her adayın T içinde erişebilen node setini reverse Dijkstra üzerinden çıkar.
+2. Maximum Coverage greedy: her candidate'ın yalnız daha önce kapsanmamış ağırlıklı nüfus kazancı/cost. Kapasite bilinmiyorsa uncapacitated senaryo etiketi. Candidate aynı kişi iki kez sayamaz. Weighted measure gerçek kişi sayısı değil; unweighted coverage ayrıca.
+3. Random + cheapest/adil baseline + küçük exhaustive. Gerçek tesis açma veya güvenli serinleme garantisi iddiası yok.
+
+### P2 — Gıda ve ihtiyaç
+Gerçek kapasite ve talep aynı birim/dönemde bilinirse unmet_need=max(0,demand-reachable_capacity). Bunlar yoksa proxy açıklaması; "gerekli X gıda paketi" uydurma. WFP fiyatlarını aynı pazar/ürün/birim/para birimiyle eşleştir; IPC etiketleri ve yağış periyotları örtüşüyor mu raporla. Etiket yoksa ML eğitme. Mevcut modeller HungerMap ve INFORM ile farkımız budget-constrained local access optimization. P2 yalnız P0/P1 bitmişse; gıda fiyatından açlık ihtimali üretme.
+
+## Performans, test, paylaşım
+- Dijkstra yaklaşık O((V+E)log V); candidate sayısı büyüyünce iteratif evaluation pahalı. Ortak pre-aggregation, cache, spatial shortlist ve time budget; shortlist aynı tüm baselinelarda, kayıtlı. Exact global optimum iddiası yok.
+- 50, 500, 5.000, 50.000 node reproducible synthetic benchmark, runtime ve RAM/CPU/hardware, candidate count, iterations, timeout. Kullanıcı kapasitesi ayrı kavram.
+- Tests: directed reverse, parallel edges, disconnected graph, unmapped, empty facilities, negative weight validation, zero budget, affordable/too expensive, gain hesaplama, seeded deterministic, 2-edge synergy, physical segment restoration, duplicate coverage, JSON nonfinite, integration.
+- `calculate_access(city, graph, service_type, threshold_s) -> dict`
+- `plan(city, scenario, budget_units, threshold_s, method="greedy", seed=42) -> dict` PlanResult contract.
+- `resilience/ui/results.py` sonuç tablosu + KPI/render helper; Kişi 2 app.py'dan çağırır. UI metric'leri gerçekten PlanResult'tan okur, hardcode yok.
+- CLI: `python -m resilience.cli run --city configs/valencia_south.yaml --hazard flood --budget 5 --seed 42`; `python scripts/run_benchmark.py --sizes 50 500 5000 50000 --seed 42`; `pytest -q tests/test_access*.py tests/test_optimize*.py tests/test_evaluate*.py tests/test_plan_integration.py`. Kod mevcut hale geldikten sonra komutlar doğrulanır.
+- Teslim: before/disrupted/after, baseline kıyası, bütçe, müdahale listesi, runtime, test summary; kullanıcı "kaç kişi kurtarıldı" diye anlaşılmayacak şekilde "senaryoda ek erişim kazanan tahmini nüfus".
 
 ## Zaman yönetimi
-İlk 1 saat fixture+loader+source smoke test; sonraki 2–3 saat gerçek şehir paketi ve flood; kalan sürede test/entegrasyon. Zamanlar tahmini. Önce küçük AOI çalışsın; ikinci şehir P1. Gıda, ML, restoration optimizer, UI shell görevinde değil.
+İlk 1 saat fixture access+test; sonraki 2–3 saat greedy + baseline + flood integration; ardından benchmark, results helper ve P1 maximum coverage. P2 gıda fizibilitesi en son. Benchmark veya heat yetişmezse raporla; hiçbir sonucu uydurma.
 
 ## Ortak proje sözleşmesi (üç dosyada da aynı: v2)
 

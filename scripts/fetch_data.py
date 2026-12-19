@@ -107,7 +107,11 @@ def fetch_osm(cfg, raw: Path, log: FetchLog, force: bool) -> bool:
 
 
 def fetch_flood(cfg, raw: Path, log: FetchLog, force: bool) -> bool:
-    src = cfg["sources"]["flood"]
+    src = cfg["sources"].get("flood")
+    if not src:
+        log.add(source_id="flood", url=None, status="skipped",
+                note="Config'te sel kaynağı yok; sel modülü hipotetik/yerel poligonla DEGRADED veya MISSING.")
+        return True
     dest = raw / "cems" / Path(src["url"]).name
     if download_file(src["url"], dest, log, src["id"], force=force, **_http(cfg)):
         return True

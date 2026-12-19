@@ -141,3 +141,44 @@ def _sanitize(obj: Any) -> Any:
     if isinstance(obj, (list, tuple)):
         return [_sanitize(v) for v in obj]
     return _clean(obj)
+
+
+def flood_deck(layers: dict[str, Any], chosen_segments: set[str] | None = None):
+    """pydeck Deck: sel alanı, etkilenen segmentler (kapalı/yavaş/seçilen), tesisler."""
+    import pydeck as pdk
+
+    chosen_segments = chosen_segments or set()
+    impacts = layers.get("edge_impacts", {"features": []})
+    paths = []
+    for feature in impacts["features"]:
+        props = feature["properties"]
+        coords = feature["geometry"]["coordinates"]
+        if feature["geometry"]["type"] != "LineString":
+            continue
+        if props["physical_segment_id"] in chosen_segments:
+            color = [30, 170, 60]
+        else:
+            color = [220, 40, 40] if props["status"] == "closed" else [240, 150, 30]
+        paths.append({"path": coords, "color": color, "segment": props["physical_segment_id"],
+                      "status": props["status"]})
+    hospitals = [{"position": f["geometry"]["coordinates"], "name": f["properties"].get("name") or
+                  f["properties"].get("facility_id")}
+                 for f in layers.get("facilities", {"features": []})["features"]
+                 if f["properties"].get("type") == "hospital"]
+    deck_layers = []
+    if "flood_extent" in layers:
+        deck_layers.append(pdk.Layer("GeoJsonLayer", layers["flood_extent"], get_fill_color=[40, 120, 220, 70],
+                                     stroked=False))
+    deck_layers.append(pdk.Layer("PathLayer", paths, get_path="path", get_color="color", width_min_pixels=3,
+                                 pickable=True))
+    deck_layers.append(pdk.Layer("ScatterplotLayer", hospitals, get_position="position", get_radius=120,
+                                 get_fill_color=[255, 255, 255], get_line_color=[0, 0, 0], stroked=True,
+                                 radius_min_pixels=5, pickable=True))
+    points = [p for item in paths for p in item["path"]] + [h["position"] for h in hospitals]
+    if points:
+        lon = sum(p[0] for p in points) / len(points)
+        lat = sum(p[1] for p in points) / len(points)
+    else:
+        lon, lat = 0.0, 0.0
+    return pdk.Deck(layers=deck_layers, initial_view_state=pdk.ViewState(longitude=lon, latitude=lat, zoom=12),
+                    map_style=None, tooltip={"text": "{segment} {status} {name}"})

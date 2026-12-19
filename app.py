@@ -9,7 +9,10 @@ from pathlib import Path
 
 from resilience.hazards.heat import build_heat_scenario
 from resilience.optimize import plan
-from resilience.sources.city import load_city
+from dataclasses import replace
+
+from resilience.sources.city import load_city, load_flood_scenario
+from resilience.ui.map_data import flood_deck, map_layers
 from resilience.sources.weather import WeatherDataError, fetch_forecast, fetch_historical_forecast
 from resilience.ui.city_adapter import load_dashboard_city
 from resilience.ui.results import render_results
@@ -94,19 +97,179 @@ def flood_scenario_options(mode: str) -> dict[str, Path]:
 
 @_cache_resource
 def cached_flood_plan(mode: str, scenario_path: str, budget_units: int, threshold_min: int, seed: int) -> dict:
-    """Gerçek Kişi 3 plan() çağrısı; aynı girdiler için sonuç önbellekten gelir."""
+    """Gerçek plan() çağrısı (etkiye dayalı aday listesi + yol grubu); sonuç önbellekten gelir."""
     city = cached_fixture_city() if mode == "fixture" else cached_dashboard_city()[0]
     with open(scenario_path, encoding="utf-8") as stream:
         scenario = json.load(stream)
-    return plan(city, scenario, budget_units, threshold_min * 60, method="greedy", seed=seed)
+    return plan(city, scenario, budget_units, threshold_min * 60, method="greedy", seed=seed, grouping="road")
+
+
+def heat_plan_city(mode: str):
+    """Isı planı için şehir: fixture'da tiny_city, şehir kipinde resmî+OSM birleşik tesislerle paket."""
+    if mode == "fixture":
+        return cached_fixture_city()
+    city, facilities, _ = cached_dashboard_city()
+    return replace(city, facilities=facilities)
+
+
+def flood_map(mode: str, scenario_path: str, result: dict):
+    """Sel alanı, etkilenen yollar, seçilen müdahaleler ve hastaneler için pydeck haritası."""
+    city = cached_fixture_city() if mode == "fixture" else cached_dashboard_city()[0]
+    scenario = load_flood_scenario(scenario_path, city, validate=False)
+    chosen = {seg for gid in result["chosen_ids"] for seg in result.get("intervention_groups", {}).get(gid, [gid])}
+    return flood_deck(map_layers(city, scenario), chosen)
+
+
+GRID_CONFIG_PATH = ROOT / "configs" / "grid_city.yaml"
+
+
+def slow_hazard_config(mode: str) -> Path:
+    """Kuraklık/deprem sekmeleri: fixture kipinde SYNTHETIC grid şehir, şehir kipinde València config."""
+    return GRID_CONFIG_PATH if mode == "fixture" else CITY_CONFIG_PATH
 
 
 @_cache_resource
-def cached_heat_plan(mode: str, scenario_json: str, budget_units: int, threshold_min: int, seed: int) -> dict:
-    """Run the real cooling-center maximum-coverage plan for the selected forecast day."""
-    city = cached_fixture_city() if mode == "fixture" else cached_dashboard_city()[0]
-    scenario = json.loads(scenario_json)
-    return plan(city, scenario, budget_units, threshold_min * 60, method="greedy", seed=seed)
+def cached_city_from_config(config: str):
+    return load_city(config)
+
+
+@_cache_resource
+def cached_readiness(config: str) -> dict:
+    from resilience.readiness import city_readiness
+    return city_readiness(config, cached_city_from_config(config))
+
+
+@_cache_resource
+def cached_drought(config: str):
+    """Kuraklık durumu (SPI, baraj, tahmin, sınama). TimesFM yoksa baseline ile ve etiketli."""
+    from resilience.hazards.drought import drought_status
+    from resilience.readiness import inputs_dir
+    from resilience.sources.city import load_config
+    from resilience.sources.rainfall import load_rainfall_csv, load_reservoir_levels, load_reservoirs
+    inp = inputs_dir(load_config(config))
+    rain = load_rainfall_csv(inp / "rainfall_monthly.csv") if (inp / "rainfall_monthly.csv").exists() else None
+    levels = None
+    if rain and (inp / "reservoirs.csv").exists() and (inp / "reservoir_levels.csv").exists():
+        levels = load_reservoir_levels(inp / "reservoir_levels.csv", load_reservoirs(inp / "reservoirs.csv"))
+    return drought_status(rain, levels)
+
+
+@_cache_resource
+def cached_drought_plan(config: str, budget_units: int, threshold_min: int) -> dict | None:
+    from resilience.hazards.drought import attach_deadlines, build_drought_scenario
+    city = cached_city_from_config(config)
+    status = cached_drought(config)
+    ids = [f.facility_id for f in city.facilities_of("water_point_candidate")]
+    if status["readiness"] == "MISSING" or not ids:
+        return None
+    scenario = build_drought_scenario(city.city_id, status, [c.cell_id for c in city.core_demand()], ids)
+    return attach_deadlines(plan(city, scenario, budget_units, threshold_min * 60), status)
+
+
+@_cache_resource
+def cached_quake_plan(config: str, scenario_id: str, realizations: int, budget_units: int, threshold_min: int) -> dict:
+    from resilience.hazards.earthquake import load_scenarios, plan_robust, simulate
+    from resilience.readiness import inputs_dir
+    from resilience.sources.city import load_config
+    city = cached_city_from_config(config)
+    eq = next(e for e in load_scenarios(inputs_dir(load_config(config)) / "earthquake_scenarios.yaml")
+              if e["id"] == scenario_id)
+    return plan_robust(city, simulate(city, eq, realizations=realizations, seed=42), budget_units, threshold_min * 60)
+
+
+def _steps_table(st, result: dict, deadline: bool = False) -> None:
+    rows = []
+    for s in result.get("steps", []):
+        row = {"Sıra": s["order"], "Müdahale": s["label"], "Maliyet": s["cost_units"],
+               "Ek erişim (kişi, senaryo)": round(s["gain_pop_est"]), "Kümülatif (kişi)": round(s["cumulative_pop_est"])}
+        if deadline:
+            row["En geç kurulum ayı"] = s.get("deadline_month") or "ufukta yok"
+        rows.append(row)
+    if rows:
+        st.dataframe(rows, hide_index=True, width="stretch")
+    else:
+        st.caption("Bu bütçeyle seçilen müdahale yok.")
+
+
+def render_drought_tab(st, mode: str, controls) -> None:
+    config = str(slow_hazard_config(mode))
+    if mode == "fixture":
+        st.info("Kuraklık ve su sekmesi SYNTHETIC grid şehir üzerinde çalışıyor; gerçek şehir sonucu değildir.")
+    try:
+        readiness = cached_readiness(config)["modules"]["drought"]
+    except Exception as error:
+        st.warning(f"Şehir verisi yok: {error}")
+        return
+    if readiness["status"] == "MISSING":
+        st.warning(f"Modül kapalı (MISSING): {readiness['reason']} · gerekli: {', '.join(readiness['needs'])}")
+        return
+    status = cached_drought(config)
+    columns = st.columns(4)
+    if "current_fill_pct" in status:
+        columns[0].metric("Güncel baraj doluluğu", f"%{status['current_fill_pct']:.1f}")
+        columns[1].metric("Güncel seviye", status["current_level"])
+    columns[2].metric("SPI-3", "unknown" if status["spi"]["spi_3"] is None else f"{status['spi']['spi_3']:.2f}")
+    forecast = status.get("fill_forecast") or status["rainfall_forecast"]
+    columns[3].metric("Tahmin modeli", forecast["model"])
+    st.caption(f"{status.get('alarm_levels_note', '')} Tahmin ≠ su kesintisi; litre/kişi ve kesinti tarihi hesaplanmaz.")
+    if status.get("time_to_levels"):
+        st.subheader("Alarm seviyesine kalan tahmini süre")
+        st.dataframe([{"Seviye": name, "Eşik %": t["threshold_pct"],
+                       **{label: (f"{t[key]['months']} ay ({t[key]['month']})" if t[key] else "ufukta yok")
+                          for key, label in (("pessimistic", "Kötümser q0.1"), ("median", "Medyan"),
+                                             ("optimistic", "İyimser q0.9"))}}
+                      for name, t in status["time_to_levels"].items()], hide_index=True, width="stretch")
+        history = {r["month"]: {"gözlem/girdi": r["fill_pct"]} for r in status["reservoir"]["rows"]}
+        for month, value in zip(forecast["dates"], forecast["point"]):
+            history.setdefault(month, {})["tahmin (medyan)"] = value
+        st.line_chart(history and {k: [history[m].get(k) for m in sorted(history)] for k in ("gözlem/girdi", "tahmin (medyan)")})
+    backtest = status.get("fill_backtest") or status.get("rainfall_backtest")
+    if backtest:
+        st.subheader("Tahmin sınaması")
+        st.caption(backtest.get("verdict", ""))
+        st.dataframe(backtest.get("rows", []), hide_index=True, width="stretch")
+    result = cached_drought_plan(config, controls.budget_units, controls.walk_threshold_min)
+    st.subheader("Su dağıtım noktası planı")
+    if result is None:
+        st.warning("Aday su dağıtım noktası yok; plan hesaplanmadı (water_points.geojson gerekli).")
+        return
+    columns = st.columns(3)
+    columns[0].metric("Mevcut noktalara yürüme eşiğinde erişen", f"{_tr_int(result['before']['accessible_pop_est'])} kişi")
+    columns[1].metric("Plan sonrası erişen", f"{_tr_int(result['after']['accessible_pop_est'])} kişi")
+    columns[2].metric("Kullanılan bütçe", f"{result['spent_units']:g} / {controls.budget_units}")
+    _steps_table(st, result, deadline=True)
+    render_results(result, st)
+
+
+def render_quake_tab(st, mode: str, controls) -> None:
+    from resilience.hazards.earthquake import load_scenarios
+    from resilience.readiness import inputs_dir
+    from resilience.sources.city import load_config
+    config = str(slow_hazard_config(mode))
+    if mode == "fixture":
+        st.info("Deprem sekmesi SYNTHETIC grid şehir üzerinde çalışıyor; gerçek şehir sonucu değildir.")
+    st.caption("Deprem tahmin edilmez: 'olursa' senaryosu. GMPE ve kırılganlık parametreleri gösterim amaçlıdır (kalibre değil).")
+    try:
+        readiness = cached_readiness(config)["modules"]["earthquake"]
+    except Exception as error:
+        st.warning(f"Şehir verisi yok: {error}")
+        return
+    if readiness["status"] == "MISSING":
+        st.warning(f"Modül kapalı (MISSING): {readiness['reason']} · gerekli: {', '.join(readiness['needs'])}")
+        return
+    scenarios = load_scenarios(inputs_dir(load_config(config)) / "earthquake_scenarios.yaml")
+    names = {f"{s['id']} · M{s['magnitude']:g}": s["id"] for s in scenarios}
+    choice = st.selectbox("Deprem senaryosu (SCENARIO)", list(names))
+    realizations = st.slider("Monte Carlo tekrar sayısı", 5, 50, 10, step=5)
+    threshold = FIXTURE_THRESHOLD_MIN if mode == "fixture" else controls.drive_threshold_min
+    with st.spinner("Sağlam onarım sırası hesaplanıyor…"):
+        result = cached_quake_plan(config, names[choice], realizations, controls.budget_units, threshold)
+    columns = st.columns(3)
+    columns[0].metric("Önce · hastaneye erişen", f"{_tr_int(result['before']['accessible_pop_est'])} kişi")
+    columns[1].metric("Deprem sonrası (tekrar ortalaması)", f"{_tr_int(result['disrupted']['accessible_pop_est'])} kişi")
+    columns[2].metric("Sağlam plan sonrası (ortalama)", f"{_tr_int(result['after']['accessible_pop_est'])} kişi")
+    _steps_table(st, result)
+    render_results(result, st)
 
 
 def main() -> None:
@@ -152,7 +315,8 @@ def main() -> None:
         st.caption(f"Şehir: {city.city_id} · {len(city.drive):,} drive düğümü · {len(city.walk):,} walk düğümü · {len(city.facilities)} OSM tesis/adayı · {city_status['official_count']} resmi iklim merkezi · resmi/OSM dedup yarıçapı {city_status['dedup_radius_m']:g} m")
         st.caption("Paket retrospektif/planlama girdisidir: 2025 MODEL_ESTIMATE nüfus, OSM alım tarihindeki ağ, 2024 tarihli CEMS olay ürünü. Gerçek olay anındaki hizmet kaybı ölçümü değildir.")
 
-    heat_tab, flood_tab, sources_tab = st.tabs(["Isı senaryosu", "Sel erişim planı", "Kaynaklar ve sınırlar"])
+    heat_tab, flood_tab, drought_tab, quake_tab, sources_tab = st.tabs(
+        ["Isı senaryosu", "Sel erişim planı", "Kuraklık ve su", "Deprem", "Kaynaklar ve sınırlar"])
     forecast = load_heat_fixture()
     if controls.weather_mode == "Kaydedilmiş tahmin · FORECAST":
         forecast = load_recorded_forecast(FORECAST_PATH)
@@ -202,20 +366,29 @@ def main() -> None:
             st.dataframe([{"Tesis": f.name or f.facility_id, "Tür": f.type, "Durum": f.availability,
                            "Walk snap": "eşlendi" if f.walk_node_id else "unknown", "Kaynak": f.source}
                           for f in facilities if f.type in {"cooling_existing", "cooling_candidate"}],
-                         use_container_width=True, hide_index=True)
+                         width="stretch", hide_index=True)
         st.caption("Ağırlık gerçek kişi sayısı, sağlık riski veya tahmin doğruluğu değildir. Şehir çapında tek hava girdisi tüm hücrelere eşit uygulanır.")
-        if scenario is not None:
+        heat_result = None
+        heat_threshold_min = FIXTURE_THRESHOLD_MIN if mode == "fixture" else controls.walk_threshold_min
+        if scenario is not None and scenario["candidate_facility_ids"]:
             try:
-                with st.spinner("Yaya erişimi ve serinleme merkezi planı hesaplanıyor…"):
-                    heat_result = cached_heat_plan(
-                        mode, json.dumps(scenario, sort_keys=True), controls.budget_units,
-                        controls.walk_threshold_min, controls.seed)
+                heat_result = plan(heat_plan_city(mode), scenario, controls.budget_units,
+                                   heat_threshold_min * 60, method="greedy", seed=controls.seed)
             except Exception as error:
-                st.error(f"Isı erişim planı hesaplanamadı: {error}")
-                render_access_comparison(st, "Sıcaklık · P1", controls.drive_threshold_min,
-                                         controls.walk_threshold_min, controls.budget_units)
-            else:
-                render_results(heat_result, st)
+                st.error(f"Isı planı hesaplanamadı: {error}")
+        if heat_result is None:
+            render_access_comparison(st, "Sıcaklık · P1", controls.drive_threshold_min,
+                                     heat_threshold_min, controls.budget_units)
+        else:
+            render_access_comparison(
+                st, "Sıcaklık · P1", controls.drive_threshold_min, heat_threshold_min, controls.budget_units,
+                values=(heat_result["before"]["accessible_pop_est"],
+                        heat_result["before"]["weighted_accessible_pop_est"],
+                        heat_result["after"]["weighted_accessible_pop_est"]),
+                spent_units=heat_result["spent_units"])
+            st.info("Ağırlıklı kapsama boyutsuz öncelik birimidir, kişi sayısı değildir. "
+                    "Kişi olarak gösterilen yalnız mevcut merkezlere yürüme eşiğinde erişen tahmini nüfustur.")
+            render_results(heat_result, st)
 
     with flood_tab:
         options = flood_scenario_options(mode)
@@ -249,8 +422,30 @@ def main() -> None:
                             flood_result["after"]["accessible_pop_est"]),
                     spent_units=flood_result["spent_units"])
                 render_results(flood_result, st)
+                if flood_result.get("steps"):
+                    st.subheader("Onarım yol haritası (seçim sırası)")
+                    st.dataframe([{"Sıra": s["order"], "Müdahale": s["label"], "Tür": s["type"],
+                                   "Maliyet": s["cost_units"], "Ek erişim (kişi, senaryo)": round(s["gain_pop_est"]),
+                                   "Kümülatif (kişi)": round(s["cumulative_pop_est"])}
+                                  for s in flood_result["steps"]], hide_index=True, width="stretch")
+                try:
+                    st.pydeck_chart(flood_map(mode, str(options[scenario_name]), flood_result))
+                    st.caption("Harita: mavi sel alanı (varsa), turuncu yavaş / kırmızı kapalı yol, yeşil plan "
+                               "müdahalesi, beyaz nokta hastane. © OpenStreetMap contributors (ODbL).")
+                except Exception as error:
+                    st.warning(f"Harita çizilemedi: {error}")
         render_layer_legend(st, city_status["official_count"] if city_status else None,
                             city_connected=city is not None)
+    with drought_tab:
+        try:
+            render_drought_tab(st, mode, controls)
+        except Exception as error:
+            st.error(f"Kuraklık sekmesi hesaplanamadı: {error}")
+    with quake_tab:
+        try:
+            render_quake_tab(st, mode, controls)
+        except Exception as error:
+            st.error(f"Deprem sekmesi hesaplanamadı: {error}")
     with sources_tab:
         st.write("Hava: Open-Meteo Forecast / Historical Forecast · Weather data by Open-Meteo.com, CC BY 4.0; ücretsiz API ticari olmayan kullanım içindir.")
         if city is not None:

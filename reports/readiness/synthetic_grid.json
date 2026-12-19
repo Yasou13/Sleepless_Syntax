@@ -1,0 +1,59 @@
+{
+  "schema_version": "2",
+  "city_id": "synthetic_grid",
+  "name": "Sentetik Grid Şehir (SYNTHETIC)",
+  "generated_at": "2026-12-19T01:37:42+00:00",
+  "kind": "SYNTHETIC",
+  "modules": {
+    "city": {
+      "status": "READY",
+      "reason": null,
+      "needs": [],
+      "data_kinds": [
+        "SYNTHETIC"
+      ],
+      "counts": {
+        "drive_nodes": 576,
+        "walk_nodes": 576,
+        "demand_cells": 577,
+        "facilities": 32
+      }
+    },
+    "flood": {
+      "status": "READY",
+      "reason": null,
+      "needs": [],
+      "data_kinds": [
+        "SYNTHETIC"
+      ],
+      "scenarios": [
+        "synthetic_flood"
+      ]
+    },
+    "earthquake": {
+      "status": "READY",
+      "reason": null,
+      "needs": [],
+      "data_kinds": [
+        "SCENARIO"
+      ],
+      "bridge_edges": 12
+    },
+    "heat": {
+      "status": "READY",
+      "reason": null,
+      "needs": [],
+      "candidates": 12,
+      "data_kinds": [
+        "FORECAST",
+        "SYNTHETIC"
+      ]
+    },
+    "drought": {
+      "status": "READY",
+      "reason": null,
+      "needs": [],
+      "water_candidates": true
+    }
+  }
+}

@@ -1,0 +1,3 @@
+{"type": "FeatureCollection",
+ "description": "Su dağıtım noktaları (Point, EPSG:4326). properties: facility_id, type (water_point_candidate | water_point_existing), availability (observed|assumed|unknown), cost_units (>0, aday için), capacity (bilinmiyorsa null), name, source. Ayrıntı: docs/VERI_GIRISI.md",
+ "features": []}
