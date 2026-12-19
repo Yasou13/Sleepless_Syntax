@@ -435,10 +435,10 @@ async function animateHero(base, atlasBounds) {
       statEl.className = "hero-phase-stat" + (p === "flood" ? " loss" : p === "plan" ? " gain" : "");
       statEl.textContent = p === "before" ? `${num(before)} kişi erişiyor`
         : p === "flood" ? `Önlemsiz: −${num(loss)} kişi erişim kaybı`
-          : `Önlem / plan: +${num(gain)} kişi korundu`;
+          : `Plan: +${num(gain)} kişi senaryoda ek erişim (sentetik)`;
     };
     btns.forEach(b => b.addEventListener("click", () => { clearInterval(timer); setPhase(b.dataset.phase); }));
-    // Start directly on "Optimal plan" so the judge immediately sees the flood + closed roads + green optimal fix!
+    // Start on the plan phase so the flood, closed roads and the proposed fix are visible at once.
     setPhase("plan");
     if (!REDUCED) {
       timer = setInterval(() => setPhase(order[(idx + 1) % order.length]), 3600);
@@ -563,6 +563,8 @@ async function downloadDispatch({ format, cityId, hazard, scenarioId, assignment
 async function renderCapeTownDrought(container) {
   if (!container) return;
   const doc = await getJSON("cape_town/drought_series.json");
+  const mr = await getJSON("method_report.json").catch(() => null);
+  const faRow = (mr?.forecast_rows || []).find(r => r.city_id === "cape_town" && r.false_alarm_ratio != null);
   container.hidden = false;
   const st = { cut: 15, rain: -10, thr: 30 };
   container.innerHTML = `
@@ -588,7 +590,7 @@ async function renderCapeTownDrought(container) {
           <input type="range" id="ct-thr" min="15" max="45" step="5" value="30">
         </div>
         <p class="muted small" id="ct-verdict" style="margin-top:8px"></p>
-        <p class="muted small" style="margin-top:8px">Sınama doğruluğu (${esc(doc.backtest.model)}): 36 ay MAE ${NUM1.format(doc.backtest.window_36m_mae_pp)} puan · 108 ay alarm yakalama %${NUM1.format(doc.backtest.window_108m_alarm_recall_pct)}.</p>
+        <p class="muted small" style="margin-top:8px">Sınama doğruluğu (${esc(doc.backtest.model)}): 36 ay MAE ${NUM1.format(doc.backtest.window_36m_mae_pp)} puan · 108 ay alarm yakalama %${NUM1.format(doc.backtest.window_108m_alarm_recall_pct)}${faRow ? `, yanlış alarm %${NUM1.format(100 * faRow.false_alarm_ratio)}` : ""}. Tasarrufun rezerve etkisi varsayımsal bir katsayıyla hesaplanır; gözlenmiş etki değildir.</p>
       </div>
     </div>`;
 

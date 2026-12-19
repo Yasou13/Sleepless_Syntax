@@ -4,7 +4,7 @@
 
 (function () {
   const STUDIO_CITIES = [
-    { id: "atlasova", name: "Atlasova", tag: "Sel · anlık canlı", hazard: "flood" },
+    { id: "atlasova", name: "Atlasova (sentetik)", tag: "Sel · gerçek şehir değil", hazard: "flood" },
     { id: "valencia_south", name: "València", tag: "Sel · gerçek", hazard: "flood" },
     { id: "istanbul_kadikoy_uskudar", name: "İstanbul", tag: "Deprem · İBB", hazard: "earthquake" },
     { id: "manisa_center", name: "Manisa", tag: "Deprem · gerçek", hazard: "earthquake" },
@@ -51,7 +51,7 @@
         ? "Afet vurmadan önce hangi köprü, koridor veya hastane koruması yapılırsa erişim kaybı en çok düşer? Stres çarpanıyla 2× aşırı afeti sınayın."
         : "Önlemlere rağmen afet gerçekleşirse: sınırlı bütçe ve ekip saatiyle saatlik yol açma / enkaz kaldırma tatbikat taslağını (GeoJSON · CSV) inceleyin. İş emri değildir.";
       const rl = $("#lab-result-label"), stitle = $("#lab-steps-title");
-      if (rl) rl.textContent = isPrep ? "Önleyici hazırlıkla korunan tahmini nüfus" : "Afet sonrası onarımla yeniden erişen tahmini nüfus";
+      if (rl) rl.textContent = isPrep ? "Senaryoda ek erişim kazanan tahmini nüfus" : "Afet sonrası onarımla yeniden erişen tahmini nüfus";
       if (stitle) stitle.textContent = isPrep ? "Afet öncesi öncelikli güçlendirme / koruma yatırımları" : "Afet sonrası acil onarım sırası";
       const crewBox = $("#studio-crew");
       if (crewBox && st.crewResult) crewBox.hidden = isPrep;
@@ -338,7 +338,7 @@
           rl.textContent = `Mevcut koruma varsayımıyla korunan tahmini nüfus · bütçe dışı, yeni yatırım etkisi 0 (korumasız kayıp ${K.num(unmitLossPop)} → kalan ${K.num(lossPop)})`;
         } else {
           rl.textContent = st.mode === "prep"
-            ? "Önleyici hazırlık / planla korunan tahmini nüfus"
+            ? "Senaryoda ek erişim kazanan tahmini nüfus"
             : "Afet sonrası onarımla yeniden erişen tahmini nüfus";
         }
       }

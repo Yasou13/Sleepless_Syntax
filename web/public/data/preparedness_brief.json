@@ -1,6 +1,6 @@
 {
   "schema_version": "1",
-  "generated_at": "2026-12-19T16:34:18+00:00",
+  "generated_at": "2026-12-19T22:59:17+00:00",
   "kind": "FORECAST",
   "source_kinds": [
     "OBSERVED",
@@ -941,13 +941,15 @@
   "atlasova_mitigation_proof": {
     "city_id": "atlasova",
     "kind": "SYNTHETIC",
-    "headline": "Önleyici yatırım kanıtı (1× ve 2× stres testi · Atlasova sentetik)",
+    "headline": "Mevcut koruma varsayımı (1× ve 2× stres testi · Atlasova sentetik)",
     "baseline_loss_1x": 10039,
     "mitigated_bridge_loss_1x": 0,
     "baseline_loss_2x": 18418,
     "mitigated_bridge_only_loss_2x": 8379,
     "mitigated_bridge_plus_hospital_loss_2x": 0,
-    "summary": "1× taşkında yalnız Kuzey Geçidi'ni önceden yükseltmek kaybı 10.039'dan 0'a indirir. 2× aşırı taşkında ise yalnız köprü yetmez (8.379 kayıp kalır); köprü + hastane taşkın bariyeri birlikte yapıldığında 2× afette bile erişim kaybı 0'da kalır.",
+    "existing_protection_spent_units": 0.0,
+    "new_investment_effect_pop_est": 0.0,
+    "summary": "Sentetik gösterim. Kuzey Geçidi ve yaklaşımı mevcut koruma varsayımıyla açık sayılırsa 1× taşkında erişim kaybı 10.039'dan 0'a iner. 2× taşkında yalnız köprü yetmez (8.379 kayıp kalır); köprü ve hastane koruması birlikte varsayıldığında kayıp 0'da kalır. Bu farklar bütçe harcaması veya yeni yatırım etkisi değildir.",
     "source_file": "atlasova/whatif.json"
   },
   "city_cards": [
@@ -959,17 +961,18 @@
         "Deprem Ön Hazırlık"
       ],
       "forecast_signal": {
-        "badge": "TimesFM 2.5+xreg · Tabanı Geçti",
-        "headline": "12 aylık akış öngörüsü: pik 2027-02 (15.6 m³/s), yaz dibi 2027-09 (0.22 m³/s)",
-        "evidence": "34 kayan başlangıçta MAE 5.63 m³/s (tek değişkenli TimesFM 7.24, climatology 5.93)",
+        "badge": "TimesFM 2.5+xreg · 3 aylık sınamada en iyi basit yöntemi geçti",
+        "headline": "12 aylık projeksiyon (sınanmadı): pik 2027-02 (15.6 m³/s), yaz dibi 2027-09 (0.22 m³/s)",
+        "evidence": "3 aylık sınama, 34 kayan başlangıç: TimesFM 2.5+xreg MAE 5.63 m³/s (tek değişkenli TimesFM 7.24, climatology 5.93)",
         "kind": "FORECAST"
       },
       "preparedness_actions": [
         "Kış yüksek akış penceresi (Oca–Mar) öncesi dere/köprü menfez ve geçiş kontrolleri",
         "Yaz düşük akış penceresi (Ağu–Eyl) öncesi MASKİ kuyu/su noktası ve Ulupark erişim hazırlığı",
-        "M6,5 Manisa Fayı öncesi kritik köprü/koridor güçlendirme (bütçe 5→10: +670 → +1.590 kişi koruma)"
+        "Deprem (ayrı hesap, akış öngörüsünden bağımsız): M6,5 hazır deprem planında 30 dk eşikte bütçe 5 → 10 ile senaryoda ek erişim +670 → +1.590 kişi"
       ],
-      "crisis_option": "Afet anı opsiyonu: 3 ekip × 8 saat enkaz/köprü vardiyası (+2.493 kişi, 208.595 kişi-dk tasarruf).",
+      "method_note": "Gediz akış öngörüsü yalnız su ve menfez hazırlığını etkiler; deprem yol sırası hazır deprem planından gelir.",
+      "crisis_option": "Afet anı tatbikat taslağı (iş emri değildir): 3 ekip × 8 saat enkaz/köprü vardiyası; intikal süresi modelde yok.",
       "studio_link": "plan.html?city=manisa_center&mode=prep",
       "city_link": "sehirler.html"
     },
@@ -981,9 +984,9 @@
         "Hidroloji (TimesFM 2.5 + CHJ 30 Baraj)"
       ],
       "forecast_signal": {
-        "badge": "TimesFM 2.5+xreg + 30 Gözlenen Baraj",
+        "badge": "3 aylık sınamada holt_winters_damped daha iyi · TimesFM 2.5+xreg ikinci",
         "headline": "CHJ 30 baraj toplam doluluğu %54.4 (1540.6/2829.6 hm³ · 2026-12-14)",
-        "evidence": "TimesFM 2.5+xreg MAE 0.0174 m³/s (tek değişkenli 0.0342'e göre %49 daha düşük; damped Holt-Winters 0.0147)",
+        "evidence": "3 aylık sınama: holt_winters_damped MAE 0,0147 m³/s, TimesFM 2.5+xreg 0,0174, tek değişkenli TimesFM 0,0342. 12 aylık projeksiyon ayrıca sınanmadı.",
         "kind": "OBSERVED"
       },
       "preparedness_actions": [
@@ -991,7 +994,7 @@
         "Sel alanındaki hastane erişim koridorlarında alternatif geçiş ve yedek güç hazırlığı (15 dk stres testinde 2.951 kişi risk altında)",
         "Júcar havzasında doluluğu <%25 olan kritik barajların (Amadorio, Guadalest) erken izlenmesi"
       ],
-      "crisis_option": "Afet anı opsiyonu: 3 ekip × 8 saat sel sonrası onarım/kontrol vardiyası (24 iş, 18.266 kişi-dk tasarruf).",
+      "crisis_option": "Afet anı tatbikat taslağı (iş emri değildir): 3 ekip × 8 saat sel sonrası onarım/kontrol; intikal süresi modelde yok.",
       "studio_link": "plan.html?city=valencia_south&mode=prep",
       "city_link": "sehirler.html"
     },
@@ -1008,7 +1011,7 @@
         "kind": "OBSERVED"
       },
       "preparedness_actions": [
-        "Yaz sıcak dalgaları gelmeden önce en sıcak ve yeşil alanı en az sokaklara 5 yeni serinleme/gölgelik noktası (+1.976 kişi 5 dk erişim · resmî tesis senaryosu)",
+        "5 yeni serinleme noktası, 5 dk yürüme, resmî tesis senaryosu: nüfus hedefinde +1.976 kişi; ısı hedefinde +1.952 kişi ve +108,4 ısı puanı daha fazla (puan sıcaklık düşüşü değildir)",
         "Kentsel ağaçlandırma ve su buharı/gölgelik yatırımlarını uydu LST+NDVI öncelik ızgarasına göre hedefleme",
         "Open-Meteo 5 günlük tahmin 34,3 °C test eşiğine yaklaştığında kırılgan mahalleler için ön uyarı tetikleme"
       ],
@@ -1023,13 +1026,13 @@
         "Kuraklık Erken Uyarı & Su Politikası (26 Yıl)"
       ],
       "forecast_signal": {
-        "badge": "316 Ay Gerçek Seri · %76,2 Alarm Yakalama",
+        "badge": "316 ay seri · %76,2 alarm yakalama, %15,8 yanlış alarm",
         "headline": "Son gözlenen birleşik doluluk %47.9 (2026-04); 2018 'Sıfır Günü' kriz dibi %19.5",
-        "evidence": "108 aylık kriz sınamasında %76,2 erken alarm yakalama · 36 ay MAE 4,65 puan",
+        "evidence": "108 aylık kriz sınamasında %76,2 alarm yakalama, %15,8 yanlış alarm · 36 ay MAE 4,65 puan",
         "kind": "OBSERVED"
       },
       "preparedness_actions": [
-        "Baraj doluluğu %30 alarm eşiğine inmeden aylar önce kademeli %15 talep tasarrufu (+19,5 puan ek rezerv koruması)",
+        "Baraj doluluğu %30 alarm eşiğine inmeden kademeli talep tasarrufu; rezerv etkisi varsayımsal tasarruf katsayısıyla hesaplanır, gözlenmiş etki değildir",
         "Kuraklık senaryosunda düşük gelirli mahallelere yürüyerek erişilebilir acil su dağıtım noktalarının önceden konumlandırılması",
         "Aylık doluluk ve ERA5 yağış sapmasının otomatik erken uyarı eşiğine bağlanması"
       ],
@@ -1054,7 +1057,7 @@
         "Kadıköy–Üsküdar hastane bağlantı arterlerinde kritik kesişim ve köprülerin yapısal güçlendirmesi",
         "USGS 30 günlük Marmara sismik akışı ile sürekli izleme (tahmin değildir, hazırlık referansıdır)"
       ],
-      "crisis_option": "Afet anı opsiyonu: 4 ekip × 8 saat enkaz kaldırma vardiyası (16 iş, +20.461 kişi, 45.527 kişi-dk tasarruf).",
+      "crisis_option": "Afet anı tatbikat taslağı (iş emri değildir): 4 ekip × 8 saat enkaz kaldırma; intikal süresi modelde yok.",
       "studio_link": "plan.html?city=istanbul_kadikoy_uskudar&mode=prep",
       "city_link": "sehirler.html"
     }
