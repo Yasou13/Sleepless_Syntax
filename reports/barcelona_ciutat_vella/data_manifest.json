@@ -841,5 +841,26 @@
     "core_rows": 53,
     "buffer_rows": 102,
     "scope": "Yerel B1 girdi katmanı; üst manifest bölümü mevcut OSM proxy paketini betimler."
+  },
+  "b2_geographic_integration": {
+    "status": "DEGRADED",
+    "integration_status": "MET",
+    "package": "data/processed/barcelona_ciutat_vella_b2",
+    "comparison_package": "data/processed/barcelona_ciutat_vella",
+    "manifest": "reports/barcelona_ciutat_vella/b2_data_manifest.json",
+    "manifest_sha256": "9e9c836742593b7e0a85c2fa0245853b5f6904f4e63e6f71e999ce5a1422891d",
+    "qc": "reports/barcelona_ciutat_vella/b2_qc.json",
+    "facility_layer": "reports/barcelona_ciutat_vella/b2_facilities.geojson",
+    "facility_layer_sha256": "e373b0f56c9e96ea0d11a290ae79ceed3d9e6872fdc487e3b55e2211180e0ef8",
+    "roles": {
+      "official": 155,
+      "osm_proxy": 73,
+      "candidate": 97
+    },
+    "source_kinds": [
+      "OBSERVED",
+      "MODEL_ESTIMATE",
+      "SCENARIO"
+    ]
   }
 }

@@ -1,5 +1,9 @@
 # Barcelona · Ciutat Vella / El Raval — Kanıt raporu
 
+## B2 güncellemesi
+
+Resmî tesis varyantı mevcut v2 şehir paketi üzerinden üretildi. 155 resmî tesis ve 97 ortak aday aktif B2 paketindedir. 73 OSM proxy mevcut tesis karşılaştırma paketinde yer alır. [B2 kanıtı](b2_evidence.md), [QC](b2_qc.json), [manifest](b2_data_manifest.json), [üç rollü tesis katmanı](b2_facilities.geojson).
+
 ## B1 güncellemesi — 19 Aralık 2026
 
 Generalitat'ın resmî kayıtlarında belediye kaynaklı sığınaklar ve belediyenin tesis detayları

@@ -1,0 +1,5997 @@
+{
+  "kind": "SCENARIO",
+  "source_kinds": [
+    "OBSERVED",
+    "MODEL_ESTIMATE",
+    "SCENARIO"
+  ],
+  "status": "DEGRADED",
+  "population_before": {
+    "total_pop": 83998.43149966002,
+    "mapped_pop": 83998.43149966002,
+    "unmapped_pop": 0.0
+  },
+  "population_after": {
+    "total_pop": 83998.43149966002,
+    "mapped_pop": 83998.43149966002,
+    "unmapped_pop": 0.0
+  },
+  "population_cells": 8419,
+  "core_cells": 648,
+  "population_outside_core": 1070461.532824539,
+  "graph_nodes": 20871,
+  "graph_edges": 63684,
+  "shared_sha256": {
+    "core.geojson": "0ebc31fd7dfbe79d11f617cd1c3bf9ce1855e2204c1c8fd113c3dff2c25a482d",
+    "demand.geojson": "842ce78ed88cfedd99520fbd3389841bdefe8d9af3f01a665f1d3a8e44b54e0e",
+    "drive.graphml": "dad5547f7b27548d762df43b25bc72fafb63b2e680a262989be8a969590c258b",
+    "walk.graphml": "ba10aa5ff95f54895472afb2447c4f5b9075691aa66d3e7ccd34df9ec60b6c77",
+    "facilities.geojson": "51ff49e1f364f7b36c0fa57c8a30cd913df5816d10985d539e4cd68aa85a1deb"
+  },
+  "official_input_sha256": "f04f59fbb63fc6227d2c6ef8e8ff6189bc61f19e4f2776a2b5e056bbabfb7621",
+  "active_facilities_sha256": "1a72f4f051e7b3d936da10dc5c845c7853b178465c265a2097b745910279fd70",
+  "comparison_layer_sha256": "e373b0f56c9e96ea0d11a290ae79ceed3d9e6872fdc487e3b55e2211180e0ef8",
+  "roles": {
+    "official": 155,
+    "osm_proxy": 73,
+    "candidate": 97
+  },
+  "official_scope": {
+    "buffer": 102,
+    "core": 53
+  },
+  "official_space_type": {
+    "indoor": 123,
+    "outdoor": 30,
+    "unknown": 1,
+    "mixed": 1
+  },
+  "official_schedule": {
+    "published": 132,
+    "unknown": 23
+  },
+  "official_unknown_hours_ids": [
+    "bcn_botiga_consum_avinguda_de_roma",
+    "bcn_botiga_consum_avinguda_icaria",
+    "bcn_botiga_consum_comte_d_urgell",
+    "bcn_botiga_consum_d_entenca",
+    "bcn_botiga_consum_rosello_346",
+    "bcn_botiga_consum_villarroel",
+    "bcn_calcats_queisalos",
+    "bcn_cccb_espai_familiar_planta_0_16_juny_6_setembre_tardes",
+    "bcn_cccb_hall",
+    "bcn_cccb_vestibul_planta_1_16_juny_13_setembre",
+    "bcn_digicopy_verdaguer",
+    "bcn_eap_dreta_eixample",
+    "bcn_farmacia_jacas_mateu",
+    "bcn_farmacia_marta_ibanez_gimeno",
+    "bcn_filmoteca_de_catalunya",
+    "bcn_jardi_de_l_umbracle",
+    "bcn_llibreria_jaimes",
+    "bcn_mirador_del_poble_sec",
+    "bcn_oficina_de_bonavista_apartments",
+    "bcn_parc_del_poblenou",
+    "bcn_parc_de_la_barceloneta",
+    "bcn_pati_de_l_escola_drassanes",
+    "bcn_pati_de_l_escola_ramon_llull"
+  ],
+  "co_located_groups": [
+    [
+      "bcn_cccb_espai_familiar_planta_0_16_juny_6_setembre_tardes",
+      "bcn_cccb_hall",
+      "bcn_cccb_vestibul_planta_1_16_juny_13_setembre"
+    ],
+    [
+      "bcn_piscina_coberta_del_cem_de_sant_sebastia",
+      "bcn_piscina_descoberta_del_cem_de_sant_sebastia"
+    ],
+    [
+      "bcn_piscina_coberta_del_cem_parc_de_la_ciutadella",
+      "bcn_piscina_descoberta_del_cem_parc_de_la_ciutadella"
+    ]
+  ],
+  "candidate_shared_official_node": [
+    "osm_relation_18708616",
+    "osm_relation_21213768",
+    "osm_way_20472324",
+    "osm_way_210764973"
+  ],
+  "quarantined_coordinate_conflicts": [
+    {
+      "facility_id": "bcn_associacio_catalana_de_recursos_assistencials_acra",
+      "name": "Associació Catalana de Recursos Assistencials (ACRA)",
+      "delta_m": 1094.91
+    },
+    {
+      "facility_id": "bcn_botiga_consum_compte_borrell",
+      "name": "Botiga Consum Compte Borrell",
+      "delta_m": 1752.96
+    },
+    {
+      "facility_id": "bcn_fnac_rambles",
+      "name": "Fnac Rambles",
+      "delta_m": 1324.13
+    },
+    {
+      "facility_id": "bcn_foodcoop_bcn",
+      "name": "Foodcoop BCN",
+      "delta_m": 306.71
+    }
+  ],
+  "official_validation": {
+    "path": "b1_official_facilities.geojson",
+    "status": "READY",
+    "reason": null,
+    "sha256": "f04f59fbb63fc6227d2c6ef8e8ff6189bc61f19e4f2776a2b5e056bbabfb7621",
+    "rows_read": 155,
+    "valid_rows": 155,
+    "invalid_rows": 0,
+    "kind": "SCENARIO",
+    "source_kinds": [
+      "OBSERVED"
+    ],
+    "walk_mapped": 155,
+    "walk_unmapped": 0,
+    "errors": [],
+    "records": [
+      {
+        "index": 0,
+        "facility_id": "bcn_abacus_urquinaona",
+        "type": "cooling_existing",
+        "name": "Abacus Urquinaona",
+        "lon": 2.175013,
+        "lat": 41.39073,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": null,
+        "days": [
+          "De dilluns a divendres",
+          "Dissabte"
+        ],
+        "hours": [
+          "de 09:30 h a 21:00 h",
+          "de 10:00 h a 21:00 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "7045175580",
+            "distance_m": 17.64391758663153
+          }
+        }
+      },
+      {
+        "index": 1,
+        "facility_id": "bcn_alibri_llibreria",
+        "type": "cooling_existing",
+        "name": "Alibri Llibreria",
+        "lon": 2.16485,
+        "lat": 41.38792,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": null,
+        "days": [
+          "De dilluns a divendres",
+          "Dissabte"
+        ],
+        "hours": [
+          "de 09.30 h a 20.30 h",
+          "de 10.00 h a 20.30 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "4719409242",
+            "distance_m": 42.96074564881744
+          }
+        }
+      },
+      {
+        "index": 2,
+        "facility_id": "bcn_basilica_de_sant_josep_oriol",
+        "type": "cooling_existing",
+        "name": "Basílica de Sant Josep Oriol",
+        "lon": 2.15784,
+        "lat": 41.38361,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": [
+          "De l'1 juny al 30 setembre"
+        ],
+        "days": [
+          "De dilluns a dissabte",
+          "Diumenge"
+        ],
+        "hours": [
+          "de 17.00 h a 20.45 h",
+          "de 17.30 h a 20.45 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "4816458289",
+            "distance_m": 37.74247789541764
+          }
+        }
+      },
+      {
+        "index": 3,
+        "facility_id": "bcn_bebe_te",
+        "type": "cooling_existing",
+        "name": "Bebe-Té",
+        "lon": 2.161338,
+        "lat": 41.37584,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": null,
+        "days": [
+          "De dilluns a dissabte"
+        ],
+        "hours": [
+          "d'11.00 h a 14.00 h i de 17.00 h a 20.00 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "7042201789",
+            "distance_m": 40.586777898657694
+          }
+        }
+      },
+      {
+        "index": 4,
+        "facility_id": "bcn_biblioteca_de_la_facultat_de_nautica_de_barcelona_upc",
+        "type": "cooling_existing",
+        "name": "Biblioteca de la Facultat de Nàutica de Barcelona (UPC)",
+        "lon": 2.184515,
+        "lat": 41.38235,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": [
+          "Horari al llarg del curs",
+          "De l'1 juliol al 31 juliol",
+          "De l'1 agost al 31 agost",
+          "De l'1 setembre al 13 setembre"
+        ],
+        "days": [
+          "De dilluns a dijous",
+          "Divendres",
+          "De dilluns a divendres",
+          "Tots els dies",
+          "De dilluns a divendres"
+        ],
+        "hours": [
+          "de 09:00 h a 19:30 h",
+          "de 09.00 h a 17.00 h",
+          "de 09.00 h a 14.00 h",
+          "Tancada",
+          "de 09.00 h a 14.00 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "8253147451",
+            "distance_m": 9.011313317969984
+          }
+        }
+      },
+      {
+        "index": 5,
+        "facility_id": "bcn_bib_barceloneta_la_fraternitat",
+        "type": "cooling_existing",
+        "name": "Bib. Barceloneta-La Fraternitat",
+        "lon": 2.188872,
+        "lat": 41.37923,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": [
+          "Horari al llarg de l'any",
+          "Tancament Nadal 2026"
+        ],
+        "days": [
+          "Dilluns, Dimecres i Divendres",
+          "Dimarts Excepte 5 de gener",
+          "Dijous Excepte 24 de desembre",
+          "24 desembre i 5 gener",
+          "Dissabte",
+          "Del 28 desembre al 3 gener"
+        ],
+        "hours": [
+          "de 15.00 h a 20.00 h",
+          "de 09.30 h a 13.30 h i de 15.00 h a 20.00 h",
+          "de 09.30 h a 20.00 h",
+          "de 09.30 h a 13.30 h",
+          "de 10:00 h a 14:00 h",
+          "Tancada"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "6984927534",
+            "distance_m": 18.025828238832823
+          }
+        }
+      },
+      {
+        "index": 6,
+        "facility_id": "bcn_bib_el_clot_josep_benet",
+        "type": "cooling_existing",
+        "name": "Bib. El Clot - Josep Benet",
+        "lon": 2.18805,
+        "lat": 41.4026,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": [
+          "Horari al llarg de l'any",
+          "Tancament Nadal 2026"
+        ],
+        "days": [
+          "Dilluns i dijous ﻿excepte 24 desembre",
+          "Dimarts, dimecres i divendres excepte 5 de gener",
+          "24 desembre i 5 gener",
+          "Dissabte",
+          "Del 28 desembre al 3 gener"
+        ],
+        "hours": [
+          "de 15.30 h a 20.00 h",
+          "de 09.30 h a 13.30 h i de 15.30 h a 20.00 h",
+          "de 09.30 h a 13.30 h",
+          "de 10.00 h a 14.00 h",
+          "Tancada"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "12090444936",
+            "distance_m": 9.54808553312063
+          }
+        }
+      },
+      {
+        "index": 7,
+        "facility_id": "bcn_bib_esquerra_de_l_eixample_agusti_centelles",
+        "type": "cooling_existing",
+        "name": "Bib. Esquerra de l'Eixample - Agustí Centelles",
+        "lon": 2.15205,
+        "lat": 41.3869,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": null,
+        "days": [
+          "De dilluns a dijous Excepte 24 de desembre, 31 de desembre i 5 de gener",
+          "24 desembre, 31 desembre i 5 gener",
+          "Divendres",
+          "Dissabte Excepte 2 de gener",
+          "Dissabte 2 de gener"
+        ],
+        "hours": [
+          "de 09.30 h a 13.30 h i de 15.30 h a 20.30 h",
+          "de 09.30 h a 13.30 h",
+          "de 09:30 h a 20:30 h",
+          "de 10.00 h a 14.00 h i de 16.00 h a 20.00 h",
+          "de 10.00 h a 14.00 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "9274870881",
+            "distance_m": 11.965877438624881
+          }
+        }
+      },
+      {
+        "index": 8,
+        "facility_id": "bcn_bib_fort_pienc_ana_maria_moix",
+        "type": "cooling_existing",
+        "name": "Bib. Fort Pienc - Ana María Moix",
+        "lon": 2.182465,
+        "lat": 41.39559,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": [
+          "Horari al llarg de l'any",
+          "Tancament Nadal 2026"
+        ],
+        "days": [
+          "Dilluns i Dimecres",
+          "Dimarts i dijous excepte 24 desembre i 5 gener",
+          "24 desembre i 5 gener",
+          "Divendres",
+          "Dissabte",
+          "Del 28 desembre al 3 gener"
+        ],
+        "hours": [
+          "de 15.30 h a 20.00 h",
+          "de 09.30 h a 13.30 h i de 15.30 h a 20.00 h",
+          "de 09.30 h a 13.30 h",
+          "de 09.30 h a 20.00 h",
+          "de 10.00 h a 14.00 h",
+          "Tancada"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "506236258",
+            "distance_m": 62.810998200770406
+          }
+        }
+      },
+      {
+        "index": 9,
+        "facility_id": "bcn_bib_francesca_bonnemaison",
+        "type": "cooling_existing",
+        "name": "Bib. Francesca Bonnemaison",
+        "lon": 2.176176,
+        "lat": 41.38649,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": null,
+        "days": [
+          "Dilluns i dijous Excepte 24 desembre i 31 desembre",
+          "Dimarts i Divendres Excepte 5 de gener",
+          "24 desembre, 31 desembre i 5 gener",
+          "Dimecres",
+          "Dissabte"
+        ],
+        "hours": [
+          "de 15.00 h a 20.00 h",
+          "de 09.30 h a 13.30 h i de 15.00 h a 20.00 h",
+          "de 09.30 h a 13.30 h",
+          "de 09.30 h a 20.00 h",
+          "de 10.00 h a 14.00 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "30244367",
+            "distance_m": 16.085043382744697
+          }
+        }
+      },
+      {
+        "index": 10,
+        "facility_id": "bcn_bib_gotic_andreu_nin",
+        "type": "cooling_existing",
+        "name": "Bib. Gòtic - Andreu Nin",
+        "lon": 2.176065,
+        "lat": 41.37849,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": [
+          "Horari al llarg de l'any",
+          "Tancament Nadal 2026"
+        ],
+        "days": [
+          "Dilluns i dijous Excepte 24 de desembre",
+          "Dimarts, dimecres i divendres excepte 5 de gener",
+          "24 desembre i 5 gener",
+          "Dissabte",
+          "Del 28 desembre al 3 gener"
+        ],
+        "hours": [
+          "de 15.30 h a 20.00 h",
+          "de 09.30 h a 13.30 h i de 15.30 h a 20.00 h",
+          "de 09.30 h a 13.30 h",
+          "de 10.00 h a 14.00 h",
+          "Tancat"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "7383431911",
+            "distance_m": 16.84663380289742
+          }
+        }
+      },
+      {
+        "index": 11,
+        "facility_id": "bcn_bib_joan_miro",
+        "type": "cooling_existing",
+        "name": "Bib. Joan Miró",
+        "lon": 2.149248,
+        "lat": 41.37885,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": [
+          "Horari al llarg de l'any",
+          "Tancament Nadal 2026"
+        ],
+        "days": [
+          "Dilluns i Divendres",
+          "Dimarts, dimecres i dijous Excepte 24 de desembre i 5 de gener",
+          "24 desembre i 5 gener",
+          "Dissabte",
+          "Del 28 de desembre al 3 de gener"
+        ],
+        "hours": [
+          "de 15.30 h a 20.00 h",
+          "de 09.30 h a 13.30 h i de 15.30 h a 20.00 h",
+          "de 09.30 h a 13.30 h",
+          "de 10.00 h a 14.00 h",
+          "Tancada"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "11363307239",
+            "distance_m": 7.900142166611427
+          }
+        }
+      },
+      {
+        "index": 12,
+        "facility_id": "bcn_bib_poble_sec_francesc_boix",
+        "type": "cooling_existing",
+        "name": "Bib. Poble Sec - Francesc Boix",
+        "lon": 2.164043,
+        "lat": 41.37395,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": [
+          "Horari al llarg de l'any",
+          "Tancament Nadal 2026"
+        ],
+        "days": [
+          "Dilluns i divendres",
+          "Dimarts i dijous Excepte 24 desembre i 5 gener",
+          "24 desembre i 5 gener",
+          "Dimecres",
+          "Dissabte",
+          "Del 28 desembre al 3 gener"
+        ],
+        "hours": [
+          "de 15.00 h a 20.00 h",
+          "de 09.30 h a 13.30 h i de 15.00 h a 20.00 h",
+          "de 09.30 h a 13.30 h",
+          "de 09.30 h a 20.00 h",
+          "de 10.00 h a 14.00 h",
+          "Tancada"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "8309012669",
+            "distance_m": 26.474665106345974
+          }
+        }
+      },
+      {
+        "index": 13,
+        "facility_id": "bcn_bib_sant_antoni_joan_oliver",
+        "type": "cooling_existing",
+        "name": "Bib. Sant Antoni - Joan Oliver",
+        "lon": 2.162796,
+        "lat": 41.37741,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": [
+          "Horari al llarg de l'any",
+          "Tancament Nadal 2026"
+        ],
+        "days": [
+          "Dilluns i divendres",
+          "Dimarts i dijous Excepte 24 de desembre i 5 de gener",
+          "24 desembre i 5 gener",
+          "Dimecres",
+          "Dissabte",
+          "Del 28 desembre al 3 gener"
+        ],
+        "hours": [
+          "de 15.30 h a 20.00 h",
+          "de 09.30 h a 13.30 h i de 15.30 h a 20.00 h",
+          "de 09.30 h a 13.30 h",
+          "de 09.30 h a 20.00 h",
+          "de 10.00 h a 14.00 h",
+          "Tancada"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "8308746106",
+            "distance_m": 9.219543738133945
+          }
+        }
+      },
+      {
+        "index": 14,
+        "facility_id": "bcn_bib_sant_pau_santa_creu",
+        "type": "cooling_existing",
+        "name": "Bib. Sant Pau - Santa Creu",
+        "lon": 2.170353,
+        "lat": 41.38049,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": null,
+        "days": [
+          "Dilluns, dimecres i divendres",
+          "Dimarts i dijous Excepte 24 desembre, 31 desembre i 5 gener",
+          "24 desembre, 31 desembre i 5 gener",
+          "Dissabte Tancada 2 de gener"
+        ],
+        "hours": [
+          "de 15.00 h a 20.00 h",
+          "de 09.30 h a 13.30 h i de 15.00 h a 20.00 h",
+          "de 09.30 h a 13.30 h",
+          "de 10.00 h a 14.00 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "8246196143",
+            "distance_m": 5.54850809745171
+          }
+        }
+      },
+      {
+        "index": 15,
+        "facility_id": "bcn_bib_sofia_barat",
+        "type": "cooling_existing",
+        "name": "Bib. Sofia Barat",
+        "lon": 2.171522,
+        "lat": 41.39471,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": [
+          "Horari al llarg de l'any",
+          "Tancament Nadal 2026"
+        ],
+        "days": [
+          "Dilluns i dijous Excepte 24 de desembre",
+          "Dimarts Excepte 5 de gener",
+          "24 desembre i 5 gener",
+          "Dimecres i Divendres",
+          "Dissabte",
+          "Del 28 desembre al 3 gener"
+        ],
+        "hours": [
+          "de 15.30 h a 20.00 h",
+          "de 09.30 h a 20.00 h",
+          "de 09.30 h a 13.30 h",
+          "de 09.30 h a 13.30 h i de 15.30 h a 20.00 h",
+          "de 10.00 h a 14.00 h",
+          "Tancada"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "9556243972",
+            "distance_m": 14.309767169752135
+          }
+        }
+      },
+      {
+        "index": 16,
+        "facility_id": "bcn_bib_xavier_benguerel",
+        "type": "cooling_existing",
+        "name": "Bib. Xavier Benguerel",
+        "lon": 2.197728,
+        "lat": 41.39244,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": [
+          "Del 4 gener al 27 desembre",
+          "Tancament Nadal 2026"
+        ],
+        "days": [
+          "Dilluns i Dimecres",
+          "Dimarts excepte 5 de gener",
+          "Dijous i divendres excepte 24 de desembre",
+          "24 desembre i 5 gener",
+          "Dissabte",
+          "Del 28 desembre al 3 gener"
+        ],
+        "hours": [
+          "de 15.30 h a 20.00 h",
+          "de 09.30 h a 20.00 h",
+          "de 09.30 h a 13.30 h i de 15.30 h a 20.00 h",
+          "de 09.30 h a 13.30 h",
+          "de 10.00 h a 14.00 h",
+          "Tancada"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "7309045638",
+            "distance_m": 31.267324253770653
+          }
+        }
+      },
+      {
+        "index": 17,
+        "facility_id": "bcn_botiga_consum_avinguda_de_roma",
+        "type": "cooling_existing",
+        "name": "Botiga Consum Avinguda de Roma",
+        "lon": 2.146779,
+        "lat": 41.38146,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": null,
+        "days": null,
+        "hours": null,
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "6883713578",
+            "distance_m": 56.13763594460628
+          }
+        }
+      },
+      {
+        "index": 18,
+        "facility_id": "bcn_botiga_consum_avinguda_icaria",
+        "type": "cooling_existing",
+        "name": "Botiga Consum Avinguda Icària",
+        "lon": 2.196072,
+        "lat": 41.39041,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": null,
+        "days": null,
+        "hours": null,
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "7393509625",
+            "distance_m": 43.95704297796462
+          }
+        }
+      },
+      {
+        "index": 19,
+        "facility_id": "bcn_botiga_consum_comte_d_urgell",
+        "type": "cooling_existing",
+        "name": "Botiga Consum Comte d'Urgell",
+        "lon": 2.156527,
+        "lat": 41.38348,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": null,
+        "days": null,
+        "hours": null,
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "6900555844",
+            "distance_m": 27.938436640961072
+          }
+        }
+      },
+      {
+        "index": 20,
+        "facility_id": "bcn_botiga_consum_d_entenca",
+        "type": "cooling_existing",
+        "name": "Botiga Consum d'Entença",
+        "lon": 2.154562,
+        "lat": 41.37676,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": null,
+        "days": null,
+        "hours": null,
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "7381106896",
+            "distance_m": 9.293381581342478
+          }
+        }
+      },
+      {
+        "index": 21,
+        "facility_id": "bcn_botiga_consum_rosello_346",
+        "type": "cooling_existing",
+        "name": "Botiga Consum Roselló 346",
+        "lon": 2.154038,
+        "lat": 41.39086,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": null,
+        "days": null,
+        "hours": null,
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "6874436581",
+            "distance_m": 10.483536499070901
+          }
+        }
+      },
+      {
+        "index": 22,
+        "facility_id": "bcn_botiga_consum_villarroel",
+        "type": "cooling_existing",
+        "name": "Botiga Consum Villarroel",
+        "lon": 2.162216,
+        "lat": 41.38079,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": null,
+        "days": null,
+        "hours": null,
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "7382754435",
+            "distance_m": 24.362750319673772
+          }
+        }
+      },
+      {
+        "index": 23,
+        "facility_id": "bcn_bracafe",
+        "type": "cooling_existing",
+        "name": "Bracafè",
+        "lon": 2.160095195,
+        "lat": 41.380934575,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": null,
+        "days": [
+          "De dilluns a divendres"
+        ],
+        "hours": [
+          "de 07.00 h a 13.00 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "6778318281",
+            "distance_m": 10.789332436536917
+          }
+        }
+      },
+      {
+        "index": 24,
+        "facility_id": "bcn_c4_optics_l_antiga_esquerra",
+        "type": "cooling_existing",
+        "name": "C4 OPTICS l'Antiga Esquerra",
+        "lon": 2.161348295,
+        "lat": 41.386723963,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": null,
+        "days": [
+          "De dilluns a divendres",
+          "Dissabte"
+        ],
+        "hours": [
+          "de 09.30 h a 15.00 h i de 16.30 h a 20.00 h",
+          "de 10.00 h a 13.30 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "4719409210",
+            "distance_m": 24.47152030160439
+          }
+        }
+      },
+      {
+        "index": 25,
+        "facility_id": "bcn_caixaforum_barcelona",
+        "type": "cooling_existing",
+        "name": "CaixaForum Barcelona",
+        "lon": 2.14964,
+        "lat": 41.37114,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": null,
+        "days": [
+          "Cada dia i festius excepte 24 desembre, 31 desembre, 1 gener, 5 gener Tancat 25 desembre, 1 gener i 6 gener",
+          "24 desembre, 31 desembre i 5 gener",
+          "Nit dels Museus 2026 16 de maig"
+        ],
+        "hours": [
+          "de 10:00 h a 20:00 h",
+          "de 10:00 h a 18:00 h",
+          "de 19.00 h a 01.00 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "7038587769",
+            "distance_m": 30.12720896227675
+          }
+        }
+      },
+      {
+        "index": 26,
+        "facility_id": "bcn_calcats_queisalos",
+        "type": "cooling_existing",
+        "name": "Calçats Queisalós",
+        "lon": 2.1725922681,
+        "lat": 41.38123037568,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": null,
+        "days": null,
+        "hours": null,
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "8246196162",
+            "distance_m": 27.964478007219796
+          }
+        }
+      },
+      {
+        "index": 27,
+        "facility_id": "bcn_candida_perez_jardins_de_compte_borrell_44",
+        "type": "cooling_existing",
+        "name": "Càndida Pérez, Jardins de (Compte Borrell 44)",
+        "lon": 2.163102,
+        "lat": 41.37768,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": [
+          "Horari d’hivern: de l'1 de novembre al 31 de març",
+          "Horari d’estiu: de l'1 d'abril al 31 d'octubre"
+        ],
+        "days": [
+          "Cada dia"
+        ],
+        "hours": [
+          "de 08.30 h a 19.00 h",
+          "de 08.30 h a 21.00 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "7056726345",
+            "distance_m": 10.79263283606064
+          }
+        }
+      },
+      {
+        "index": 28,
+        "facility_id": "bcn_can_lecomte_formatges_i_vins",
+        "type": "cooling_existing",
+        "name": "Can Lecomte Formatges i vins",
+        "lon": 2.161971311,
+        "lat": 41.377603834,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": null,
+        "days": [
+          "De dilluns a divendres",
+          "Dissabte"
+        ],
+        "hours": [
+          "de 10.00 h a 14.00 h i de 17.30 h a 20.30 h",
+          "de 10.00 h a 20.30 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "8307559927",
+            "distance_m": 11.483254418318477
+          }
+        }
+      },
+      {
+        "index": 29,
+        "facility_id": "bcn_carlit_jardins_del_roger_de_flor_160",
+        "type": "cooling_existing",
+        "name": "Carlit, Jardins del (Roger de Flor 160)",
+        "lon": 2.175274,
+        "lat": 41.39731,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": [
+          "Horari d'hivern: de l'1 de novembre al 31 de març",
+          "Horari d'estiu: de l'1 d'abril al 31 d'octubre"
+        ],
+        "days": [
+          "Cada dia"
+        ],
+        "hours": [
+          "de 09.00 h a 19.00 h",
+          "de 09.00 h a 21.00 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "13090700195",
+            "distance_m": 37.31417083294417
+          }
+        }
+      },
+      {
+        "index": 30,
+        "facility_id": "bcn_carme_biada_jardins_de_bruc_153_roger_de_lluria_132",
+        "type": "cooling_existing",
+        "name": "Carme Biada, Jardins de (Bruc 153 - Roger de Llúria 132)",
+        "lon": 2.1628,
+        "lat": 41.39838,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": [
+          "Horari d’hivern: de l'1 de novembre al 31 de març",
+          "Horari d’estiu: de l'1 d'abril al 31 d'octubre"
+        ],
+        "days": [
+          "Cada dia"
+        ],
+        "hours": [
+          "de 08.30 h a 19.00 h",
+          "de 08.30 h a 21.00 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "8205146864",
+            "distance_m": 51.43758012545189
+          }
+        }
+      },
+      {
+        "index": 31,
+        "facility_id": "bcn_casal_barri_ateneu_el_poblet",
+        "type": "cooling_existing",
+        "name": "Casal Barri Ateneu el Poblet",
+        "lon": 2.170377,
+        "lat": 41.40235,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": [
+          "De setembre a juliol",
+          "Agost"
+        ],
+        "days": [
+          "De dilluns a divendres",
+          "Tots els dies tancat"
+        ],
+        "hours": [
+          "de 10.00 h a 14.00 h i de 17.00 h a 21.30 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "5791888853",
+            "distance_m": 32.58995915971087
+          }
+        }
+      },
+      {
+        "index": 32,
+        "facility_id": "bcn_casal_civic_i_comunitari_la_barceloneta",
+        "type": "cooling_existing",
+        "name": "Casal Cívic i Comunitari - La Barceloneta",
+        "lon": 2.188552,
+        "lat": 41.38045,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": [
+          "de l'1 de setembre al 31 de juliol",
+          "de l'1 d'agost al 31 d'agost"
+        ],
+        "days": [
+          "De dilluns a divendres",
+          "diumenges",
+          "Tots els dies"
+        ],
+        "hours": [
+          "de 09:00 h a 21:00 h",
+          "de 10.00 h a 21.00 h",
+          "Tancat"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "8984401663",
+            "distance_m": 27.16092302593164
+          }
+        }
+      },
+      {
+        "index": 33,
+        "facility_id": "bcn_casal_de_barri_la_llacuna",
+        "type": "cooling_existing",
+        "name": "Casal de Barri La Llacuna",
+        "lon": 2.190664,
+        "lat": 41.40285,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": [
+          "De l'1 setembre al 31 juliol",
+          "De l'1 agost al 31 agost"
+        ],
+        "days": [
+          "De dilluns a divendres Excepte 24 desembre, 31 desembre i 5 gener",
+          "24 desembre, 31 desembre i 5 gener",
+          "Tots els dies tancat"
+        ],
+        "hours": [
+          "de 10.00 h a 14.00 h i de 16.00 h a 20.00 h",
+          "de 10.00 h a 14.00 h",
+          "Tancat"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "4931234589",
+            "distance_m": 24.337801798153784
+          }
+        }
+      },
+      {
+        "index": 34,
+        "facility_id": "bcn_casal_de_barri_raval",
+        "type": "cooling_existing",
+        "name": "Casal de barri Raval",
+        "lon": 2.167179,
+        "lat": 41.37694,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": [
+          "De l'1 setembre al 31 juliol",
+          "De l'1 agost al 31 agost"
+        ],
+        "days": [
+          "De dilluns a divendres ﻿excepte 24 desembre i 31 desembre",
+          "24 desembre i 31 desembre",
+          "Dissabte",
+          "Tots els dies tancat"
+        ],
+        "hours": [
+          "de 09.00 h a 21.30 h",
+          "de 09.00 h a 14.00 h",
+          "de 09.30 h a 14.00 h i de 16.00 h a 20.00 h",
+          "Tancat"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "7056677393",
+            "distance_m": 23.85372191080905
+          }
+        }
+      },
+      {
+        "index": 35,
+        "facility_id": "bcn_casal_de_barri_transformadors",
+        "type": "cooling_existing",
+        "name": "Casal de Barri Transformadors",
+        "lon": 2.178587,
+        "lat": 41.39344,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": [
+          "De l'1 setembre al 24 desembre",
+          "Del 25 desembre al 6 gener",
+          "Del 7 gener al 31 juliol",
+          "De l'1 agost al 31 agost"
+        ],
+        "days": [
+          "De dilluns a divendres excepte 7 desembre (tancat)",
+          "Tots els dies tancat",
+          "De dilluns a divendres excepte 7 desembre (tancat)",
+          "Tots els dies tancat"
+        ],
+        "hours": [
+          "de 16.30 h a 21.00 h",
+          "Tancat",
+          "de 16.30 h a 21.00 h",
+          "Tancat"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "7045175539",
+            "distance_m": 42.40741817542595
+          }
+        }
+      },
+      {
+        "index": 36,
+        "facility_id": "bcn_casal_de_gent_gran_josep_tarradellas",
+        "type": "cooling_existing",
+        "name": "Casal de gent gran Josep Tarradellas",
+        "lon": 2.167146,
+        "lat": 41.38194,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": null,
+        "days": [
+          "Cada dia"
+        ],
+        "hours": [
+          "de 10.00 h a 12.30 h i de 15.00 h a 19.00 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "6996881762",
+            "distance_m": 26.04685815978185
+          }
+        }
+      },
+      {
+        "index": 37,
+        "facility_id": "bcn_casal_de_gent_gran_josep_trueta",
+        "type": "cooling_existing",
+        "name": "Casal de gent gran Josep Trueta",
+        "lon": 2.167251,
+        "lat": 41.37692,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": null,
+        "days": [
+          "Cada dia"
+        ],
+        "hours": [
+          "de 10.00 h a 12.30 h i de 15.00 h a 19.00 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "5918183034",
+            "distance_m": 25.565478492176197
+          }
+        }
+      },
+      {
+        "index": 38,
+        "facility_id": "bcn_casal_de_gent_gran_mediterrania",
+        "type": "cooling_existing",
+        "name": "Casal de Gent Gran Mediterrània",
+        "lon": 2.192316,
+        "lat": 41.3803,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": [
+          "De setembre a juliol",
+          "Agost"
+        ],
+        "days": [
+          "De dilluns a divendres",
+          "Dissabte",
+          "De dilluns a dissabte"
+        ],
+        "hours": [
+          "de 09.00 h a 21.30 h",
+          "de 09.30 h a 14.30 h i de 16.00 h a 20.00 h",
+          "de 10.00 h a 13.00 h i de 15.00 h a 19.00 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "7159121677",
+            "distance_m": 29.268959730104214
+          }
+        }
+      },
+      {
+        "index": 39,
+        "facility_id": "bcn_casal_de_gent_gran_pati_llimona",
+        "type": "cooling_existing",
+        "name": "Casal de gent gran Pati Llimona",
+        "lon": 2.179707,
+        "lat": 41.38163,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": null,
+        "days": [
+          "De dilluns a diumenges"
+        ],
+        "hours": [
+          "de 10.00 h a 19.00 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "1400693945",
+            "distance_m": 10.166378117506346
+          }
+        }
+      },
+      {
+        "index": 40,
+        "facility_id": "bcn_casal_de_gent_gran_poble_sec",
+        "type": "cooling_existing",
+        "name": "Casal de Gent Gran Poble-sec",
+        "lon": 2.162533,
+        "lat": 41.37208,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": [
+          "Del 3 setembre al 31 juliol",
+          "De l'1 agost al 2 setembre"
+        ],
+        "days": [
+          "De dilluns a divendres",
+          "Tots els dies"
+        ],
+        "hours": [
+          "de 10:00 h a 13:00 h i de 16:00 h a 19:30 h",
+          "Tancat"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "7040380031",
+            "distance_m": 16.319523366776142
+          }
+        }
+      },
+      {
+        "index": 41,
+        "facility_id": "bcn_casal_de_persones_grans_casc_antic",
+        "type": "cooling_existing",
+        "name": "Casal de Persones Grans Casc Antic",
+        "lon": 2.178657,
+        "lat": 41.38737,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": null,
+        "days": [
+          "Cada dia"
+        ],
+        "hours": [
+          "de 10.00 h a 12.30 h i de 15.00 h a 19.00 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "243748042",
+            "distance_m": 14.669998155842606
+          }
+        }
+      },
+      {
+        "index": 42,
+        "facility_id": "bcn_casal_gent_gran_carlit",
+        "type": "cooling_existing",
+        "name": "Casal Gent Gran Carlit",
+        "lon": 2.174749,
+        "lat": 41.39731,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": [
+          "De setembre a juliol",
+          "Agost"
+        ],
+        "days": [
+          "De dilluns a divendres",
+          "De dilluns a divendres"
+        ],
+        "hours": [
+          "de 09.15 h a 13.30 h i de 16.30 h a 19.30 h",
+          "de 16.30 h a 20.00 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "2264591839",
+            "distance_m": 12.426611857058647
+          }
+        }
+      },
+      {
+        "index": 43,
+        "facility_id": "bcn_casa_cupra_raval",
+        "type": "cooling_existing",
+        "name": "Casa Cupra Raval",
+        "lon": 2.158829,
+        "lat": 41.39686,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": null,
+        "days": [
+          "De dilluns a dissabte"
+        ],
+        "hours": [
+          "de 09.00 h a 20.30 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "11190545841",
+            "distance_m": 8.733586923784097
+          }
+        }
+      },
+      {
+        "index": 44,
+        "facility_id": "bcn_casa_sanzano",
+        "type": "cooling_existing",
+        "name": "Casa Sanzano",
+        "lon": 2.176492,
+        "lat": 41.40471,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "unknown — kaynakta belirtilmedi",
+        "active_season": null,
+        "days": [
+          "Cada dia"
+        ],
+        "hours": [
+          "de 13.00 h a 23.00 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "8211345519",
+            "distance_m": 8.231937843579155
+          }
+        }
+      },
+      {
+        "index": 45,
+        "facility_id": "bcn_cccb_espai_familiar_planta_0_16_juny_6_setembre_tardes",
+        "type": "cooling_existing",
+        "name": "CCCB - Espai familiar planta 0 (16 juny-6 setembre, tardes)",
+        "lon": 2.166633,
+        "lat": 41.3837,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": null,
+        "days": null,
+        "hours": null,
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "12884205916",
+            "distance_m": 8.35680166752103
+          }
+        }
+      },
+      {
+        "index": 46,
+        "facility_id": "bcn_cccb_hall",
+        "type": "cooling_existing",
+        "name": "CCCB - Hall",
+        "lon": 2.166633,
+        "lat": 41.3837,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": null,
+        "days": null,
+        "hours": null,
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "12884205916",
+            "distance_m": 8.35680166752103
+          }
+        }
+      },
+      {
+        "index": 47,
+        "facility_id": "bcn_cccb_vestibul_planta_1_16_juny_13_setembre",
+        "type": "cooling_existing",
+        "name": "CCCB - Vestíbul planta -1 (16 juny-13 setembre)",
+        "lon": 2.166633,
+        "lat": 41.3837,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": null,
+        "days": null,
+        "hours": null,
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "12884205916",
+            "distance_m": 8.35680166752103
+          }
+        }
+      },
+      {
+        "index": 48,
+        "facility_id": "bcn_cc_albareda",
+        "type": "cooling_existing",
+        "name": "CC Albareda",
+        "lon": 2.17325,
+        "lat": 41.37399,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": [
+          "De l'1 setembre al 31 juliol",
+          "Estiu 2026 De l'1 agost al 31 agost"
+        ],
+        "days": [
+          "De dilluns a divendres Excepte 24 desembre, 31 desembre i 5 gener",
+          "24 desembre, 31 desembre i 5 gener",
+          "Dissabte Tancat 2 de gener",
+          "Tots els dies"
+        ],
+        "hours": [
+          "de 09.00 h a 14.00 h i de 16.00 h a 22.00 h",
+          "de 09.00 h a 14.00 h",
+          "de 09.00 h a 15.00 h",
+          "Tancat"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "7041153819",
+            "distance_m": 23.59366361977897
+          }
+        }
+      },
+      {
+        "index": 49,
+        "facility_id": "bcn_cc_convent_sant_agusti",
+        "type": "cooling_existing",
+        "name": "CC Convent Sant Agustí",
+        "lon": 2.181695,
+        "lat": 41.38743,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": [
+          "De l'1 setembre al 31 juliol",
+          "Estiu 2026: De l'1 agost al 31 agost"
+        ],
+        "days": [
+          "De dilluns a divendres Excepte 24 desembre, 31 desembre i 5 gener",
+          "24 desembre, 31 desembre i 5 gener",
+          "Dissabte",
+          "Tots els dies"
+        ],
+        "hours": [
+          "de 09.00 h a 21.00 h",
+          "de 09.00 h a 14.00 h",
+          "de 09.30 h a 14.30 h i de 16.00 h a 20.00 h",
+          "Tancat"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "243336862",
+            "distance_m": 23.958986417431213
+          }
+        }
+      },
+      {
+        "index": 50,
+        "facility_id": "bcn_cc_el_sortidor",
+        "type": "cooling_existing",
+        "name": "CC El Sortidor",
+        "lon": 2.162548,
+        "lat": 41.3721,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": [
+          "De l'1 setembre al 31 juliol",
+          "De l'1 agost al 31 agost"
+        ],
+        "days": [
+          "De dilluns a divendres excepte dijous 2 d'abril",
+          "Dijous 2 d'abril",
+          "Dissabte Tancat 4 d'abril",
+          "Diumenge Tancat 5 d'abril",
+          "Tots els dies tancat"
+        ],
+        "hours": [
+          "de 08.30 h a 22.00 h",
+          "de 08.30 h a 14.00 h",
+          "de 10.00 h a 14.00 h i de 16.00 h a 21.00 h",
+          "de 10.00 h a 14.00 h",
+          "Tancat"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "7040380031",
+            "distance_m": 16.961371569511854
+          }
+        }
+      },
+      {
+        "index": 51,
+        "facility_id": "bcn_cc_parc_sandaru",
+        "type": "cooling_existing",
+        "name": "CC Parc Sandaru",
+        "lon": 2.184738,
+        "lat": 41.39172,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": [
+          "De l'1 setembre al 31 juliol",
+          "Estiu 2026: De l'1 agost al 31 agost"
+        ],
+        "days": [
+          "De dilluns a divendres Excepte 24 desembre i 31 desembre",
+          "24 desembre i 31 desembre",
+          "Tots els dies"
+        ],
+        "hours": [
+          "de 08.00 h a 21.00 h",
+          "de 08.00 h a 14.00 h",
+          "Tancat"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "7932081843",
+            "distance_m": 6.754894492112258
+          }
+        }
+      },
+      {
+        "index": 52,
+        "facility_id": "bcn_cem_can_ricart",
+        "type": "cooling_existing",
+        "name": "CEM Can Ricart",
+        "lon": 2.170761,
+        "lat": 41.37753,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": null,
+        "days": [
+          "De dilluns a divendres",
+          "dissabtes",
+          "diumenges i festius"
+        ],
+        "hours": [
+          "de 07.00 h a 22.00 h",
+          "de 09:00 h a 20:00 h",
+          "de 09.00 h a 14.30 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "4805335788",
+            "distance_m": 25.256913251899007
+          }
+        }
+      },
+      {
+        "index": 53,
+        "facility_id": "bcn_cem_parc_de_la_ciutadella",
+        "type": "cooling_existing",
+        "name": "CEM Parc de la Ciutadella",
+        "lon": 2.18634,
+        "lat": 41.38535,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": null,
+        "days": [
+          "De dilluns a divendres",
+          "Dissabte",
+          "Diumenge i festius"
+        ],
+        "hours": [
+          "de 07:00 h a 23:00 h",
+          "de 08:00 h a 20:00 h",
+          "de 08.00 h a 15.00 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "3592013502",
+            "distance_m": 27.159214816757608
+          }
+        }
+      },
+      {
+        "index": 54,
+        "facility_id": "bcn_centre_civic_casa_golferichs",
+        "type": "cooling_existing",
+        "name": "Centre Cívic Casa Golferichs",
+        "lon": 2.156407,
+        "lat": 41.38085,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": [
+          "Del 21 setembre al 26 juny",
+          "Estiu 2026 Del 27 juny al 30 juliol",
+          "Del 30 juliol al 30 agost",
+          "Del 31 agost al 20 setembre"
+        ],
+        "days": [
+          "De dilluns a divendres ﻿excepte 24 desembre, 31 desembre i 5 gener",
+          "24 desembre, 31 desembre i 5 gener",
+          "Dissabte excepte 2 gener (tancat)",
+          "De dilluns a divendres",
+          "Tots els dies tancat",
+          "De dilluns a divendres"
+        ],
+        "hours": [
+          "de 10.00 h a 20.00 h",
+          "de 10.00 h a 15.00 h",
+          "de 10.00 h a 14.00 h",
+          "de 10.00 h a 20.00 h",
+          "Tancat",
+          "de 10.00 h a 20.00 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "5167565671",
+            "distance_m": 25.235993262054627
+          }
+        }
+      },
+      {
+        "index": 55,
+        "facility_id": "bcn_centre_civic_cotxeres_borrell",
+        "type": "cooling_existing",
+        "name": "Centre Cívic Cotxeres Borrell",
+        "lon": 2.162919,
+        "lat": 41.37557,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": [
+          "De l'1 octubre al 30 juny",
+          "Estiu 2026: De l'1 juliol al 31 juliol",
+          "De l'1 agost al 31 agost",
+          "De l'1 setembre al 30 setembre"
+        ],
+        "days": [
+          "De dilluns a divendres ﻿excepte 24 desembre, 31 desembre i 5 gener",
+          "24 desembre, 31 desembre i 5 gener",
+          "Dissabte",
+          "De dilluns a divendres",
+          "Tots els dies",
+          "De dilluns a divendres"
+        ],
+        "hours": [
+          "de 09.00 h a 21.00 h",
+          "de 09.00 h a 14.00 h",
+          "de 10.00 h a 14.00 h",
+          "de 09.00 h a 22.00 h",
+          "Tancat",
+          "de 09.00 h a 22.00 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "8246056367",
+            "distance_m": 26.50396519032711
+          }
+        }
+      },
+      {
+        "index": 56,
+        "facility_id": "bcn_centre_comercial_arenas_de_barcelona",
+        "type": "cooling_existing",
+        "name": "Centre Comercial Arenas de Barcelona",
+        "lon": 2.149305,
+        "lat": 41.3763,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": [
+          "de l'1 d'octubre al 31 de maig",
+          "de l'1 de juny al 30 de setembre"
+        ],
+        "days": [
+          "Cada dia"
+        ],
+        "hours": [
+          "de 09:00 h a 21:00 h",
+          "de 10:00 h a 22:00 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "10120503625",
+            "distance_m": 46.66823338440134
+          }
+        }
+      },
+      {
+        "index": 57,
+        "facility_id": "bcn_centre_cultural_la_casa_elizalde",
+        "type": "cooling_existing",
+        "name": "Centre Cultural La  Casa Elizalde",
+        "lon": 2.165883,
+        "lat": 41.39452,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": [
+          "De setembre a juliol",
+          "Estiu 2026 De l'1 agost al 31 agost"
+        ],
+        "days": [
+          "De dilluns a divendres ﻿excepte 24 desembre, 31 desembre i 5 gener",
+          "24 desembre, 31 desembre i 5 gener",
+          "Dissabte excepte 2 gener (tancat)",
+          "Tots els dies"
+        ],
+        "hours": [
+          "de 09.00 h a 22.00 h",
+          "de 09.00 h a 15.00 h",
+          "de 09.00 h a 14.00 h",
+          "Tancat"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "8205064297",
+            "distance_m": 40.90327967655948
+          }
+        }
+      },
+      {
+        "index": 58,
+        "facility_id": "bcn_centre_de_terapies_salvia",
+        "type": "cooling_existing",
+        "name": "Centre de Teràpies Sàlvia",
+        "lon": 2.158557,
+        "lat": 41.37446,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": null,
+        "days": [
+          "De dilluns a divendres"
+        ],
+        "hours": [
+          "de 10.30 h a 20.30 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "4584646402",
+            "distance_m": 37.553857903647064
+          }
+        }
+      },
+      {
+        "index": 59,
+        "facility_id": "bcn_centre_d_arts_santa_monica",
+        "type": "cooling_existing",
+        "name": "Centre d'arts Santa Mònica",
+        "lon": 2.175824,
+        "lat": 41.37751,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": null,
+        "days": [
+          "De dimarts a diumenge i festius Excepte 24 i 31 de desembre Tancat: 25 desembre, 26 desembre,1 gener, 6 gener i 1 maig",
+          "24 desembre i 31 desembre",
+          "La Nit dels Museus 2026: 16 de maig"
+        ],
+        "hours": [
+          "d'11.00 h a 20.30 h",
+          "d'11.00 h a 17.00 h",
+          "de 19.00 h a 01.00 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "1400747723",
+            "distance_m": 22.479574351987235
+          }
+        }
+      },
+      {
+        "index": 60,
+        "facility_id": "bcn_clotilde_cerda_jardins_de_marina_197_sardenya_254",
+        "type": "cooling_existing",
+        "name": "Clotilde Cerdà, Jardins de (Marina 197 - Sardenya 254)",
+        "lon": 2.17861,
+        "lat": 41.40016,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": [
+          "Horari d’hivern: de l'1 de novembre al 31 de març",
+          "Horari d’estiu: de l'1 d'abril al 31 d'octubre"
+        ],
+        "days": [
+          "Cada dia"
+        ],
+        "hours": [
+          "de 09.30 h a 19.00 h",
+          "de 09.30 h a 21.00 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "10173758752",
+            "distance_m": 13.715939805570983
+          }
+        }
+      },
+      {
+        "index": 61,
+        "facility_id": "bcn_constanca_d_arago_jardins_roger_de_flor_194",
+        "type": "cooling_existing",
+        "name": "Constança d'Aragó, Jardins (Roger de Flor 194)",
+        "lon": 2.172981,
+        "lat": 41.39906,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": [
+          "Horari d’hivern: de l'1 de novembre al 31 de març",
+          "Horari d’estiu: de l'1 d'abril al 31 d'octubre"
+        ],
+        "days": [
+          "Cada dia"
+        ],
+        "hours": [
+          "de 09.30 h a 19.00 h",
+          "de 09.30 h a 21.00 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "9291520575",
+            "distance_m": 15.368932100683141
+          }
+        }
+      },
+      {
+        "index": 62,
+        "facility_id": "bcn_cpg_parc_sandaru",
+        "type": "cooling_existing",
+        "name": "CPG Parc Sandaru",
+        "lon": 2.184574,
+        "lat": 41.39168,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": [
+          "de l'1 de setembre al 31 de juliol",
+          "de l'1 d'agost al 31 d'agost"
+        ],
+        "days": [
+          "De dilluns a divendres",
+          "Tots els dies tancat"
+        ],
+        "hours": [
+          "de 09.30 h a 13.30 h i de 16.00 h a 19.00 h",
+          "Tancat"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "7932081843",
+            "distance_m": 13.307504494881423
+          }
+        }
+      },
+      {
+        "index": 63,
+        "facility_id": "bcn_cuesb",
+        "type": "cooling_existing",
+        "name": "CUESB",
+        "lon": 2.201438,
+        "lat": 41.39898,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": null,
+        "days": [
+          "Tots els dies"
+        ],
+        "hours": [
+          "de 00:00 h a 24:00 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "7333099293",
+            "distance_m": 10.128758930514701
+          }
+        }
+      },
+      {
+        "index": 64,
+        "facility_id": "bcn_digicopy_verdaguer",
+        "type": "cooling_existing",
+        "name": "Digicopy Verdaguer",
+        "lon": 2.167953,
+        "lat": 41.39708,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": null,
+        "days": null,
+        "hours": null,
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "10182303352",
+            "distance_m": 45.553613405307104
+          }
+        }
+      },
+      {
+        "index": 65,
+        "facility_id": "bcn_eap_dreta_eixample",
+        "type": "cooling_existing",
+        "name": "EAP Dreta Eixample",
+        "lon": 2.172714,
+        "lat": 41.39887,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": null,
+        "days": null,
+        "hours": null,
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "6531964653",
+            "distance_m": 3.565303604699565
+          }
+        }
+      },
+      {
+        "index": 66,
+        "facility_id": "bcn_el_centre_de_la_platja",
+        "type": "cooling_existing",
+        "name": "El Centre de la Platja",
+        "lon": 2.194477,
+        "lat": 41.38309,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": [
+          "Del 7 abril al 31 juliol",
+          "De l'1 agost al 31 agost",
+          "De l'1 setembre al 31 octubre",
+          "De l'1 novembre al 31 març"
+        ],
+        "days": [
+          "Dimarts, dimecres, dijous, divendres, dissabte i diumenge",
+          "Tancat",
+          "Dimarts, dimecres, dijous, divendres, dissabte i diumenge",
+          "Dissabte i diumenge"
+        ],
+        "hours": [
+          "de 10.00 h a 14.00 h",
+          "Amb activitats puntuals",
+          "de 10.00 h a 14.00 h",
+          "de 10.00 h a 14.00 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "689414422",
+            "distance_m": 34.09714861379316
+          }
+        }
+      },
+      {
+        "index": 67,
+        "facility_id": "bcn_emma_de_barcelona_jardins_d_comte_borrell_159",
+        "type": "cooling_existing",
+        "name": "Emma de Barcelona, Jardins d' (Comte Borrell 159)",
+        "lon": 2.155181,
+        "lat": 41.38239,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": [
+          "de l'1 de novembre al 31 de març",
+          "de l'1 d'abril al 31 d'octubre"
+        ],
+        "days": [
+          "Tots els dies",
+          "Tots els dies"
+        ],
+        "hours": [
+          "de 10:00 h a 19:00 h",
+          "de 10:00 h a 21:00 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "12881576905",
+            "distance_m": 47.48936780926441
+          }
+        }
+      },
+      {
+        "index": 68,
+        "facility_id": "bcn_espai_abacus_enric_granados",
+        "type": "cooling_existing",
+        "name": "Espai Abacus Enric Granados",
+        "lon": 2.154607,
+        "lat": 41.39385,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": null,
+        "days": [
+          "De dilluns a divendres",
+          "Dissabte"
+        ],
+        "hours": [
+          "de 09:30 h a 21:00 h",
+          "de 10:00 h a 21:00 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "8235367830",
+            "distance_m": 39.54752799293361
+          }
+        }
+      },
+      {
+        "index": 69,
+        "facility_id": "bcn_espai_de_gent_gran_esquerra_de_l_eixample",
+        "type": "cooling_existing",
+        "name": "Espai de gent gran Esquerra de l'Eixample",
+        "lon": 2.149037,
+        "lat": 41.38691,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": [
+          "De setembre a juliol",
+          "Agost"
+        ],
+        "days": [
+          "De dilluns a divendres Tancat 23 i 24 de juny",
+          "Tots els dies tancat"
+        ],
+        "hours": [
+          "de 09.15 h a 13.30 h i de 16.30 h a 19.30 h",
+          "Tancat"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "8224479098",
+            "distance_m": 29.78717273541913
+          }
+        }
+      },
+      {
+        "index": 70,
+        "facility_id": "bcn_espai_de_gent_gran_germanetes",
+        "type": "cooling_existing",
+        "name": "Espai de Gent Gran Germanetes",
+        "lon": 2.1547109,
+        "lat": 41.3819303,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": [
+          "De setembre a juliol",
+          "Agost"
+        ],
+        "days": [
+          "De dilluns a divendres",
+          "Tots el dies"
+        ],
+        "hours": [
+          "de 09.15 h a 13.15 h i de 16.30 h a 19.30 h",
+          "Tancat"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "6985368714",
+            "distance_m": 41.1364720146434
+          }
+        }
+      },
+      {
+        "index": 71,
+        "facility_id": "bcn_espai_de_gent_gran_m_aurelia_capmany",
+        "type": "cooling_existing",
+        "name": "Espai de Gent Gran M. Aurèlia Capmany",
+        "lon": 2.15891,
+        "lat": 41.39029,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": [
+          "De setembre a juliol",
+          "Agost"
+        ],
+        "days": [
+          "De dilluns a divendres excepte divendres 31 de juliol",
+          "Divendres 31 de juliol",
+          "Tots els dies tancat"
+        ],
+        "hours": [
+          "de 09.15 h a 13.30 h i de 16.30 h a 19.30 h",
+          "de 09.15 h a 13.30 h",
+          "Tancat"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "11134879646",
+            "distance_m": 10.620761522783303
+          }
+        }
+      },
+      {
+        "index": 72,
+        "facility_id": "bcn_espai_jove_palau_alos",
+        "type": "cooling_existing",
+        "name": "Espai Jove Palau Alòs",
+        "lon": 2.178533,
+        "lat": 41.38818,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": [
+          "De l'1 setembre al 31 juliol",
+          "De l'1 agost al 31 agost"
+        ],
+        "days": [
+          "Cada dia",
+          "Tots els dies tancat"
+        ],
+        "hours": [
+          "de 09.00 h a 22.00 h",
+          "Tancat"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "30244385",
+            "distance_m": 3.469325742118947
+          }
+        }
+      },
+      {
+        "index": 73,
+        "facility_id": "bcn_farmacia_24_hores_antoni_torres",
+        "type": "cooling_existing",
+        "name": "Farmàcia 24 Hores Antoni Torres",
+        "lon": 2.159183,
+        "lat": 41.38864,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": null,
+        "days": [
+          "Cada dia"
+        ],
+        "hours": [
+          "de 00:00 h a 24:00 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "5731887350",
+            "distance_m": 28.69200435229585
+          }
+        }
+      },
+      {
+        "index": 74,
+        "facility_id": "bcn_farmacia_jacas_mateu",
+        "type": "cooling_existing",
+        "name": "Farmàcia Jacas Mateu",
+        "lon": 2.177716,
+        "lat": 41.40335,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": null,
+        "days": null,
+        "hours": null,
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "8211345554",
+            "distance_m": 5.910379875413141
+          }
+        }
+      },
+      {
+        "index": 75,
+        "facility_id": "bcn_farmacia_marta_ibanez_gimeno",
+        "type": "cooling_existing",
+        "name": "Farmàcia Marta Ibáñez Gimeno",
+        "lon": 2.17137105011,
+        "lat": 41.39931874145,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": null,
+        "days": null,
+        "hours": null,
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "8343325159",
+            "distance_m": 22.74214978870861
+          }
+        }
+      },
+      {
+        "index": 76,
+        "facility_id": "bcn_farmacia_morera",
+        "type": "cooling_existing",
+        "name": "Farmàcia Morera",
+        "lon": 2.179096,
+        "lat": 41.39186,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": null,
+        "days": [
+          "Cada dia"
+        ],
+        "hours": [
+          "de 09:00 h a 22:00 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "8207093224",
+            "distance_m": 15.883859741907527
+          }
+        }
+      },
+      {
+        "index": 77,
+        "facility_id": "bcn_farmacia_neus_colomer",
+        "type": "cooling_existing",
+        "name": "Farmàcia Neus Colomer",
+        "lon": 2.152892207,
+        "lat": 41.377612704,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": null,
+        "days": [
+          "De dilluns a divendres",
+          "Dissabte"
+        ],
+        "hours": [
+          "de 09.00 h a 21.00 h",
+          "de 09.00 h a 14.00 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "5166497107",
+            "distance_m": 5.702852837524334
+          }
+        }
+      },
+      {
+        "index": 78,
+        "facility_id": "bcn_federacio_d_associacions_de_comerciants_i_veins_sant_antoni_comerc",
+        "type": "cooling_existing",
+        "name": "Federació d'associacions de comerciants i veïns Sant Antoni Comerç",
+        "lon": 2.160745268,
+        "lat": 41.376627431,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": [
+          "De l'1 setembre al 30 juny",
+          "De l'1 juliol al 31 agost"
+        ],
+        "days": [
+          "De dilluns a divendres"
+        ],
+        "hours": [
+          "de 09.00 h a 15.00 h i de 16.00 h a 19.00 h",
+          "de 09.00 h a 16.00 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "7042201727",
+            "distance_m": 12.109999697983195
+          }
+        }
+      },
+      {
+        "index": 79,
+        "facility_id": "bcn_filmoteca_de_catalunya",
+        "type": "cooling_existing",
+        "name": "Filmoteca de Catalunya",
+        "lon": 2.17067349137,
+        "lat": 41.37887825373,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": null,
+        "days": null,
+        "hours": null,
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "30227048",
+            "distance_m": 23.99631271455872
+          }
+        }
+      },
+      {
+        "index": 80,
+        "facility_id": "bcn_fundacio_foto_colectania",
+        "type": "cooling_existing",
+        "name": "Fundació Foto Colectania",
+        "lon": 2.1827,
+        "lat": 41.38761,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": [
+          "De setembre a juliol",
+          "Agost"
+        ],
+        "days": [
+          "De dimecres a dissabte Festius tancats",
+          "Diumenge Festius tancat",
+          "La Nit dels Museus 2026: 16 de maig",
+          "De dimarts a dissabte"
+        ],
+        "hours": [
+          "d'11.00 h a 14.30 h i de 16.00 h a 20.00 h",
+          "d'11:00 h a 15:00 h",
+          "de 19.00 h a 01.00 h",
+          "d'11.00 h a 14.30 h i de 16.00 h a 20.00 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "7393509726",
+            "distance_m": 29.467825719727678
+          }
+        }
+      },
+      {
+        "index": 81,
+        "facility_id": "bcn_fundacio_gentis_raval",
+        "type": "cooling_existing",
+        "name": "Fundació Gentis - Raval",
+        "lon": 2.170168,
+        "lat": 41.37955,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": null,
+        "days": [
+          "De dilluns a divendres"
+        ],
+        "hours": [
+          "de 08.00 h a 15.00 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "8380184344",
+            "distance_m": 23.56303198738661
+          }
+        }
+      },
+      {
+        "index": 82,
+        "facility_id": "bcn_fundacio_privada_enllac",
+        "type": "cooling_existing",
+        "name": "Fundació Privada Enllaç",
+        "lon": 2.169197,
+        "lat": 41.40206,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": null,
+        "days": [
+          "De dilluns a divendres"
+        ],
+        "hours": [
+          "de 17.00 h a 21.00 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "1303457386",
+            "distance_m": 22.41238963756375
+          }
+        }
+      },
+      {
+        "index": 83,
+        "facility_id": "bcn_institut_catala_de_la_salut",
+        "type": "cooling_existing",
+        "name": "Institut Català de La Salut",
+        "lon": 2.165229,
+        "lat": 41.38754,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": [
+          "De l'1 juny al 30 setembre"
+        ],
+        "days": [
+          "De dilluns a divendres excepte festius"
+        ],
+        "hours": [
+          "de 09.00 h a 17.00 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "6985926010",
+            "distance_m": 7.331877393054554
+          }
+        }
+      },
+      {
+        "index": 84,
+        "facility_id": "bcn_jardins_de_joan_brossa",
+        "type": "cooling_existing",
+        "name": "Jardins de Joan Brossa",
+        "lon": 2.165013,
+        "lat": 41.36867,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": [
+          "Horari d'hivern de l'1 de novembre al 31 de març",
+          "Horari d'estiu de l'1 d'abril al 31 d'octubre"
+        ],
+        "days": [
+          "Cada dia"
+        ],
+        "hours": [
+          "de 08.00 h a 19.00 h",
+          "de 08.00 h a 21.00 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "9533512163",
+            "distance_m": 11.793341758076776
+          }
+        }
+      },
+      {
+        "index": 85,
+        "facility_id": "bcn_jardins_de_laribal",
+        "type": "cooling_existing",
+        "name": "Jardins de Laribal",
+        "lon": 2.158483,
+        "lat": 41.36812,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": [
+          "Horari d'hivern de l'1 de novembre al 31 de març",
+          "Horari d'estiu de l'1 d'abril al 31 d'octubre"
+        ],
+        "days": [
+          "Cada dia"
+        ],
+        "hours": [
+          "de 08.00 h a 19.00 h",
+          "de 08.00 h a 21.00 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "4653143829",
+            "distance_m": 3.9122132630727298
+          }
+        }
+      },
+      {
+        "index": 86,
+        "facility_id": "bcn_jardi_de_l_umbracle",
+        "type": "cooling_existing",
+        "name": "Jardí de l'Umbracle",
+        "lon": 2.158019,
+        "lat": 41.36737,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": null,
+        "days": null,
+        "hours": null,
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "8244420739",
+            "distance_m": 9.558707410994312
+          }
+        }
+      },
+      {
+        "index": 87,
+        "facility_id": "bcn_jocs_d_aigua_de_carme_simo",
+        "type": "cooling_existing",
+        "name": "Jocs d'aigua de Carme Simó",
+        "lon": 2.1794427,
+        "lat": 41.3829675,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": [
+          "De juny a setembre"
+        ],
+        "days": [
+          "Tots els dies"
+        ],
+        "hours": [
+          "de 10.00 h a 20.00 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "13158113880",
+            "distance_m": 8.788683469633622
+          }
+        }
+      },
+      {
+        "index": 88,
+        "facility_id": "bcn_jocs_d_aigua_de_la_placa_de_les_caramelles",
+        "type": "cooling_existing",
+        "name": "Jocs d'aigua de la plaça de les Caramelles",
+        "lon": 2.167777,
+        "lat": 41.38231,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": [
+          "Del 29 maig al 30 setembre"
+        ],
+        "days": [
+          "Tots els dies"
+        ],
+        "hours": [
+          "de 10.00 h a 20.00 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "6996881744",
+            "distance_m": 9.723019188787246
+          }
+        }
+      },
+      {
+        "index": 89,
+        "facility_id": "bcn_jocs_d_aigua_de_la_placa_de_les_glories",
+        "type": "cooling_existing",
+        "name": "Jocs d'aigua de la Plaça de les Glòries",
+        "lon": 2.185749,
+        "lat": 41.40407,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": [
+          "Del 29 maig al 30 setembre"
+        ],
+        "days": [
+          "Tots els dies"
+        ],
+        "hours": [
+          "de 10.00 h a 20.00 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "13938426196",
+            "distance_m": 39.442200232480644
+          }
+        }
+      },
+      {
+        "index": 90,
+        "facility_id": "bcn_jocs_d_aigua_d_avinguda_mistral",
+        "type": "cooling_existing",
+        "name": "Jocs d'aigua d'Avinguda Mistral",
+        "lon": 2.1577779,
+        "lat": 41.3769365,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": [
+          "De juny a setembre"
+        ],
+        "days": [
+          "Tots els dies"
+        ],
+        "hours": [
+          "de 10.00 h a 20.00 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "8174567898",
+            "distance_m": 46.63270587118163
+          }
+        }
+      },
+      {
+        "index": 91,
+        "facility_id": "bcn_la_crema_lab_s_l",
+        "type": "cooling_existing",
+        "name": "La Crema Lab S.L.",
+        "lon": 2.163968897,
+        "lat": 41.376187582,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": null,
+        "days": [
+          "Dimecres i dijous",
+          "Divendres",
+          "Dissabte",
+          "Diumenge"
+        ],
+        "hours": [
+          "de 12.00 h a 14.00 h i de 16.00 h a 20.00 h",
+          "de 12.00 h a 20.00 h",
+          "d'11.00 h a 20.00 h",
+          "d'11.00 h a 14.30 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "7383450724",
+            "distance_m": 11.427201261662027
+          }
+        }
+      },
+      {
+        "index": 92,
+        "facility_id": "bcn_la_fabrica_del_sol",
+        "type": "cooling_existing",
+        "name": "La Fàbrica del Sol",
+        "lon": 2.191758,
+        "lat": 41.38219,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": [
+          "De l'1 setembre al 30 juny",
+          "Estiu 2026 De l'1 de juliol al 31 agost"
+        ],
+        "days": [
+          "De dilluns a dijous excepte 5 gener, 2 abril, 23 juny, 24 desembre i 31 desembre",
+          "5 gener, 2 abril, 23 juny, 24 desembre i 31 desembre",
+          "Divendres",
+          "De dilluns a divendres"
+        ],
+        "hours": [
+          "de 09.00 h a 18.30 h",
+          "de 09.00 h a 14.30 h",
+          "de 09.00 h a 15.00 h",
+          "de 09.00 h a 14.30 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "7159121661",
+            "distance_m": 28.127355277474322
+          }
+        }
+      },
+      {
+        "index": 93,
+        "facility_id": "bcn_la_ludo",
+        "type": "cooling_existing",
+        "name": "La Ludo",
+        "lon": 2.188081,
+        "lat": 41.38681,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": [
+          "Del 15 setembre al 30 abril",
+          "De l'1 maig al 31 juliol",
+          "De l'1 agost al 31 agost",
+          "De l'1 setembre al 14 setembre"
+        ],
+        "days": [
+          "De dilluns a dijous",
+          "Dissabte i diumenge excepte festius",
+          "De dilluns a dijous",
+          "Dissabte i diumenge excepte festius",
+          "De dilluns a dijous",
+          "Dissabte i diumenge excepte festius",
+          "De dilluns a dijous",
+          "Dissabte i diumenge excepte festius"
+        ],
+        "hours": [
+          "de 10.00 h a 13.30 h i de 15.30 h a 17.30 h",
+          "de 10.00 h a 13.30 h",
+          "de 10.00 h a 13.30 h i de 16.30 h a 18.30 h",
+          "de 10.00 h a 13.30 h",
+          "de 10.00 h a 13.30 h",
+          "de 10.00 h a 13.30 h",
+          "de 10.00 h a 13.30 h i de 16.30 h a 18.30 h",
+          "de 10.00 h a 13.30 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "1484164576",
+            "distance_m": 3.3003953765390692
+          }
+        }
+      },
+      {
+        "index": 94,
+        "facility_id": "bcn_lina_odena_jardins_ali_bei_121_sardenya_170",
+        "type": "cooling_existing",
+        "name": "Lina Ódena, Jardins  (Ali Bei 121 - Sardenya 170)",
+        "lon": 2.183556,
+        "lat": 41.39636,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": [
+          "Horari d’hivern: de l'1 de novembre al 31 de març",
+          "Horari d’estiu: de l'1 d'abril al 31 d'octubre"
+        ],
+        "days": [
+          "Cada dia"
+        ],
+        "hours": [
+          "de 09.30 h a 19.00 h",
+          "de 09.30 h a 21.00 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "4582920594",
+            "distance_m": 48.82197562078117
+          }
+        }
+      },
+      {
+        "index": 95,
+        "facility_id": "bcn_llibreria_byron",
+        "type": "cooling_existing",
+        "name": "Llibreria Byron",
+        "lon": 2.161679,
+        "lat": 41.38338,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": null,
+        "days": [
+          "De dimarts a dissabte"
+        ],
+        "hours": [
+          "de 10.00 h a 14.00 h i de 16.30 h a 20.30 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "8328283515",
+            "distance_m": 23.000855791813056
+          }
+        }
+      },
+      {
+        "index": 96,
+        "facility_id": "bcn_llibreria_documenta",
+        "type": "cooling_existing",
+        "name": "Llibreria Documenta",
+        "lon": 2.165867,
+        "lat": 41.39399,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": null,
+        "days": [
+          "De dilluns a divendres",
+          "Dissabte",
+          "Diumenge"
+        ],
+        "hours": [
+          "de 09.30 h a 20.30 h",
+          "de 10.00 h a 20.30 h",
+          "d'11.30 h a 14.30 h i de 17.30 h a 20.30 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "8205064239",
+            "distance_m": 30.16601203895156
+          }
+        }
+      },
+      {
+        "index": 97,
+        "facility_id": "bcn_llibreria_jaimes",
+        "type": "cooling_existing",
+        "name": "Llibreria Jaimes",
+        "lon": 2.167031,
+        "lat": 41.39531,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": null,
+        "days": null,
+        "hours": null,
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "8205146898",
+            "distance_m": 38.99372216539634
+          }
+        }
+      },
+      {
+        "index": 98,
+        "facility_id": "bcn_llibreria_kbr_fundacion_mapfre",
+        "type": "cooling_existing",
+        "name": "Llibreria - KBr Fundación Mapfre",
+        "lon": 2.19787222642,
+        "lat": 41.38835165385,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": [
+          "De l'1 octubre al 31 març",
+          "De l'1 abril al 30 setembre"
+        ],
+        "days": [
+          "Dimarts, dimecres, dijous, divendres, dissabte i diumenge Tancament: 25 de desembre 1 i 6 de gener Horaris especials: 24 i 31 de desembre i 5 de gener",
+          "24 desembre, 31 desembre i 5 gener",
+          "Dimarts, dimecres, dijous, divendres, dissabte i diumenge i festius"
+        ],
+        "hours": [
+          "d'11:00 h a 19:00 h",
+          "d'11.00 h a 15.00 h",
+          "d'11.00 h a 20.00 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "7159388335",
+            "distance_m": 16.10472511538105
+          }
+        }
+      },
+      {
+        "index": 99,
+        "facility_id": "bcn_macba",
+        "type": "cooling_existing",
+        "name": "MACBA",
+        "lon": 2.166922,
+        "lat": 41.38305,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": [
+          "Del 25 setembre al 24 juny",
+          "Del 25 juny al 24 setembre"
+        ],
+        "days": [
+          "Dilluns, dimecres, dijous i divendres excepte 24 desembre i 31 desembre",
+          "24 desembre i 31 desembre",
+          "Dissabte",
+          "Diumenge i festius Tancat 25 desembre i 1 gener",
+          "La Nit dels Museus 2026: 16 de maig",
+          "Dilluns, dimecres, dijous, divendres, dissabte i festius (15 d'agost i 11 i 24 de setembre)",
+          "Diumenge"
+        ],
+        "hours": [
+          "d'11:00 h a 19:30 h",
+          "d'11.00 h a 18.00 h",
+          "de 10:00 h a 20:00 h",
+          "de 10:00 h a 15:00 h",
+          "de 19.00 h a 01.00 h",
+          "de 10:00 h a 20:00 h",
+          "de 10:00 h a 15:00 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "3867021138",
+            "distance_m": 37.37037226767774
+          }
+        }
+      },
+      {
+        "index": 100,
+        "facility_id": "bcn_manantial_de_salud",
+        "type": "cooling_existing",
+        "name": "Manantial de salud",
+        "lon": 2.169546,
+        "lat": 41.38366,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": null,
+        "days": [
+          "De dilluns a divendres",
+          "Dissabte"
+        ],
+        "hours": [
+          "de 09.00 h a 20.30 h",
+          "de 09.00 h a 14.00 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "100451083",
+            "distance_m": 23.65895357084752
+          }
+        }
+      },
+      {
+        "index": 101,
+        "facility_id": "bcn_maremagnum",
+        "type": "cooling_existing",
+        "name": "Maremagnum",
+        "lon": 2.183021,
+        "lat": 41.37511,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": null,
+        "days": [
+          "Tots els dies i festius excepte 1 de gener 6 de gener",
+          "1 de gener 6 de gener"
+        ],
+        "hours": [
+          "de 10.00 h a 22.00 h",
+          "de 12:00 h a 22:00 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "14145491007",
+            "distance_m": 49.94855141310431
+          }
+        }
+      },
+      {
+        "index": 102,
+        "facility_id": "bcn_maria_matilde_almendros_jardins_calabria_90_92",
+        "type": "cooling_existing",
+        "name": "Maria Matilde Almendros, Jardins (Calàbria 90-92)",
+        "lon": 2.15627,
+        "lat": 41.3793,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": [
+          "de l'1 de novembre al 31 de març",
+          "de l'1 d'abril al 31 d'octubre"
+        ],
+        "days": [
+          "Tots els dies",
+          "Tots els dies"
+        ],
+        "hours": [
+          "de 10:00 h a 19:00 h",
+          "de 10:00 h a 21:00 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "7381106859",
+            "distance_m": 49.99726600591568
+          }
+        }
+      },
+      {
+        "index": 103,
+        "facility_id": "bcn_mercat_del_fort_pienc",
+        "type": "cooling_existing",
+        "name": "Mercat del Fort Pienc",
+        "lon": 2.18241,
+        "lat": 41.39591,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": [
+          "De l'1 setembre al 30 juny",
+          "De l'1 juliol al 31 agost"
+        ],
+        "days": [
+          "Dimarts, dimecres i dijous",
+          "Divendres",
+          "Dissabte",
+          "Dimarts, dimecres, dijous, divendres i dissabte"
+        ],
+        "hours": [
+          "de 08.00 h a 14.00 h",
+          "de 08.00 h a 20.00 h",
+          "de 08.00 h a 15.00 h",
+          "de 08.00 h a 14.00 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "10145188313",
+            "distance_m": 33.85778094805821
+          }
+        }
+      },
+      {
+        "index": 104,
+        "facility_id": "bcn_mercat_del_ninot",
+        "type": "cooling_existing",
+        "name": "Mercat del Ninot",
+        "lon": 2.1544,
+        "lat": 41.38782,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": null,
+        "days": [
+          "De dilluns a dijous, 20 desembre, 2 gener i 3 gener",
+          "Divendres i dissabte excepte 20 desembre, 2 gener i 3 gener"
+        ],
+        "hours": [
+          "de 08.00 h a 20.00 h",
+          "de 08.00 h a 17.00 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "6985939926",
+            "distance_m": 39.91863928137091
+          }
+        }
+      },
+      {
+        "index": 105,
+        "facility_id": "bcn_mercat_de_la_barceloneta",
+        "type": "cooling_existing",
+        "name": "Mercat de la Barceloneta",
+        "lon": 2.1893886,
+        "lat": 41.3799145,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": null,
+        "days": [
+          "De dilluns a dissabte"
+        ],
+        "hours": [
+          "de 08:00 h a 15:00 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "7159121688",
+            "distance_m": 30.23220064006669
+          }
+        }
+      },
+      {
+        "index": 106,
+        "facility_id": "bcn_mercat_de_la_concepcio",
+        "type": "cooling_existing",
+        "name": "Mercat de la Concepció",
+        "lon": 2.16943,
+        "lat": 41.3958,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": null,
+        "days": [
+          "Dilluns i dissabte",
+          "Dimarts, dimecres, dijous i divendres"
+        ],
+        "hours": [
+          "de 08:00 h a 15:00 h",
+          "de 08:00 h a 20:00 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "5791436942",
+            "distance_m": 5.137307246808497
+          }
+        }
+      },
+      {
+        "index": 107,
+        "facility_id": "bcn_mercat_de_santa_caterina",
+        "type": "cooling_existing",
+        "name": "Mercat de Santa Caterina",
+        "lon": 2.178161,
+        "lat": 41.38636,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": null,
+        "days": [
+          "Dilluns, dimecres i dissabte excepte 21 desembre, 23 desembre, 28 desembre i 30 desembre",
+          "21 desembre i 28 desembre",
+          "Dimarts, dijous i divendres, 23 desembre i 30 desembre excepte 24 desembre i 31 desembre",
+          "24 desembre",
+          "31 desembre"
+        ],
+        "hours": [
+          "de 07.30 h a 14.30 h",
+          "de 07.30 h a 15.30 h",
+          "de 07.30 h a 20.30 h",
+          "de 07.30 h a 15.00 h",
+          "de 07.30 h a 18.00 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "11349543910",
+            "distance_m": 30.547766052046235
+          }
+        }
+      },
+      {
+        "index": 108,
+        "facility_id": "bcn_mercat_de_sant_antoni",
+        "type": "cooling_existing",
+        "name": "Mercat de Sant Antoni",
+        "lon": 2.162061,
+        "lat": 41.37918,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": null,
+        "days": [
+          "De dilluns a dissabtes",
+          "20 desembre"
+        ],
+        "hours": [
+          "de 08:00 h a 20:30 h",
+          "de 09.00 h a 17.00 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "7042287330",
+            "distance_m": 15.593179856661054
+          }
+        }
+      },
+      {
+        "index": 109,
+        "facility_id": "bcn_mirador_del_poble_sec",
+        "type": "cooling_existing",
+        "name": "Mirador del Poble-sec",
+        "lon": 2.170647,
+        "lat": 41.37208,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": null,
+        "days": null,
+        "hours": null,
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "1404323386",
+            "distance_m": 2.366882774486368
+          }
+        }
+      },
+      {
+        "index": 110,
+        "facility_id": "bcn_museu_del_disseny_de_barcelona_dhub",
+        "type": "cooling_existing",
+        "name": "Museu del Disseny de Barcelona - Dhub",
+        "lon": 2.188034,
+        "lat": 41.40257,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": [
+          "De l'1 setembre al 31 juliol",
+          "De l'1 agost al 31 agost"
+        ],
+        "days": [
+          "Dilluns tancat (L'edifici és obert, però les exposicions estan tancades)",
+          "De dimarts a diumenge i festius Horaris especials: 24 desembre i 31 desembre Tancat: 1 de gener, 1 de maig, 24 de juny i 25 de desembre",
+          "24 desembre i 31 desembre",
+          "La Nit dels Museus 2026: 16 de maig",
+          "Dimarts, dimecres, dijous, divendres, dissabte i diumenge i festius"
+        ],
+        "hours": [
+          "de 15.30 h a 21.00 h",
+          "de 09.00 h a 21.00 h",
+          "de 09.00 h a 15.30 h",
+          "de 19.00 h a 01.00 h",
+          "de 09.00 h a 21.00 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "12090444936",
+            "distance_m": 12.94458632818565
+          }
+        }
+      },
+      {
+        "index": 111,
+        "facility_id": "bcn_museu_de_cultures_del_mon",
+        "type": "cooling_existing",
+        "name": "Museu de Cultures del Món",
+        "lon": 2.180911,
+        "lat": 41.38504,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": [
+          "De l'1 octubre al 30 abril",
+          "De l'1 maig al 30 setembre"
+        ],
+        "days": [
+          "De dimarts a dissabte",
+          "Diumenge i festius Tancat 25 desembre, 26 desembre, 1 gener i 6 gener",
+          "De dimarts a diumenge i festius Tancat 1 de maig i 24 de juny",
+          "La Nit dels Museus 2026: 16 de maig"
+        ],
+        "hours": [
+          "de 10:00 h a 19:00 h",
+          "de 10:00 h a 20:00 h",
+          "de 19.00 h a 01.00 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "30238421",
+            "distance_m": 17.6714969236532
+          }
+        }
+      },
+      {
+        "index": 112,
+        "facility_id": "bcn_museu_d_historia_de_barcelona_avantcambra_salo_del_tinell",
+        "type": "cooling_existing",
+        "name": "Museu d'Història de Barcelona - Avantcambra Saló del Tinell",
+        "lon": 2.177341,
+        "lat": 41.38428,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": null,
+        "days": [
+          "Dimarts, dimecres, dijous, divendres i dissabte",
+          "Diumenge excepte 1 gener, 1 maig, 24 juny i 25 desembre"
+        ],
+        "hours": [
+          "de 10.00 h a 19.00 h",
+          "de 10.00 h a 20.00 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "2544790052",
+            "distance_m": 20.338871016628776
+          }
+        }
+      },
+      {
+        "index": 113,
+        "facility_id": "bcn_museu_d_historia_de_barcelona_pati_de_padellas",
+        "type": "cooling_existing",
+        "name": "Museu d'Història de Barcelona - Pati de Padellàs",
+        "lon": 2.177751,
+        "lat": 41.3838,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": null,
+        "days": [
+          "Dimarts, dimecres, dijous, divendres i dissabte",
+          "Diumenge excepte 1 gener, 1 maig, 24 juny i 25 desembre"
+        ],
+        "hours": [
+          "de 10.00 h a 19.00 h",
+          "de 10.00 h a 20.00 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "690292183",
+            "distance_m": 0.17170282776271234
+          }
+        }
+      },
+      {
+        "index": 114,
+        "facility_id": "bcn_museu_etnologic",
+        "type": "cooling_existing",
+        "name": "Museu Etnològic",
+        "lon": 2.156166,
+        "lat": 41.36887,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": [
+          "De l'1 octubre al 30 abril",
+          "De l'1 maig al 30 setembre"
+        ],
+        "days": [
+          "De dimarts a dissabte",
+          "Diumenge i festius Tancat 25 desembre, 26 desembre, 1 gener i 6 gener",
+          "De dimarts a diumenge i festius Tancat 1 de maig i 24 de juny",
+          "La Nit dels Museus 2026: 16 de maig"
+        ],
+        "hours": [
+          "de 10:00 h a 19:00 h",
+          "de 10:00 h a 20:00 h",
+          "de 19.00 h a 01.00 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "6398497259",
+            "distance_m": 13.049166721730474
+          }
+        }
+      },
+      {
+        "index": 115,
+        "facility_id": "bcn_museu_frederic_mares",
+        "type": "cooling_existing",
+        "name": "Museu Frederic Marès",
+        "lon": 2.176805,
+        "lat": 41.38418,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": null,
+        "days": [
+          "De dimarts a dissabtes",
+          "Diumenge i festius Excepte 26 desembre i 6 de gener Tancat 25 de desembre, 1 de gener, 1 de maig i 24 de juny",
+          "26 desembre i 6 gener",
+          "La Nit dels Museus 2026: 16 de maig"
+        ],
+        "hours": [
+          "de 10:00 h a 19:00 h",
+          "d'11:00 h a 20:00 h",
+          "d'11.00 h a 14.00 h",
+          "de 19.00 h a 01.00 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "2437970402",
+            "distance_m": 0.7476537124746324
+          }
+        }
+      },
+      {
+        "index": 116,
+        "facility_id": "bcn_museu_olimpic_i_de_l_esport_joan_antoni_samaranch",
+        "type": "cooling_existing",
+        "name": "Museu Olímpic i de l'Esport Joan Antoni Samaranch",
+        "lon": 2.157516,
+        "lat": 41.36651,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": [
+          "De l'1 octubre al 31 març",
+          "De l'1 abril al 30 setembre"
+        ],
+        "days": [
+          "De dimarts a dissabte",
+          "Diumenge i festius Tancat 25 desembre, 26 desembre i 1 gener i 6 de gener",
+          "De dimarts a dissabte",
+          "Diumenge i festius Tancat 1 de maig",
+          "La Nit dels Museus 2026: 16 de maig"
+        ],
+        "hours": [
+          "de 10:00 h a 18:00 h",
+          "de 10:00 h a 14:30 h",
+          "de 10.00 h a 19.00 h",
+          "de 10.00 h a 14.30 h",
+          "de 19.00 h a 01.00 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "8243914286",
+            "distance_m": 17.36307524325835
+          }
+        }
+      },
+      {
+        "index": 117,
+        "facility_id": "bcn_museu_picasso_barcelona",
+        "type": "cooling_existing",
+        "name": "Museu Picasso Barcelona",
+        "lon": 2.181171,
+        "lat": 41.3849,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": [
+          "Del 29 setembre al 29 març",
+          "Del 31 març al 27 setembre"
+        ],
+        "days": [
+          "De dimarts a diumenge i festius Excepte 24 desembre, 31 de desembre Tancat 25 desembre, 1 gener",
+          "24 desembre i 31 desembre",
+          "Dimarts, dimecres i diumenge Tancat: 1 maig i 24 juny",
+          "Dijous, divendres i dissabte",
+          "La Nit dels Museus 2026: 16 de maig"
+        ],
+        "hours": [
+          "de 10.00 h a 19.00 h",
+          "de 10:00 h a 14:00 h",
+          "de 09.00 h a 20.00 h",
+          "de 09.00 h a 21.00 h",
+          "de 19.00 h a 01.00 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "30238421",
+            "distance_m": 44.14136670917478
+          }
+        }
+      },
+      {
+        "index": 118,
+        "facility_id": "bcn_oficina_de_atencion_al_publico_de_endesa",
+        "type": "cooling_existing",
+        "name": "Oficina de atención al público de Endesa",
+        "lon": 2.1659397,
+        "lat": 41.38729,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": null,
+        "days": [
+          "De dilluns a dijous",
+          "Divendres"
+        ],
+        "hours": [
+          "de 08.30 h a 18.30 h",
+          "de 08.30 h a 15.30 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "5168862911",
+            "distance_m": 14.876021828930591
+          }
+        }
+      },
+      {
+        "index": 119,
+        "facility_id": "bcn_oficina_de_bonavista_apartments",
+        "type": "cooling_existing",
+        "name": "Oficina de Bonavista Apartments",
+        "lon": 2.1590463,
+        "lat": 41.3977983,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "unknown — kaynakta belirtilmedi",
+        "active_season": null,
+        "days": null,
+        "hours": null,
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "30333344",
+            "distance_m": 6.687146997391244
+          }
+        }
+      },
+      {
+        "index": 120,
+        "facility_id": "bcn_oficina_de_turisme_de_catalunya_a_barcelona",
+        "type": "cooling_existing",
+        "name": "Oficina de Turisme de Catalunya a Barcelona",
+        "lon": 2.185968,
+        "lat": 41.38062,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": null,
+        "days": [
+          "De dilluns a dissabtes Excepte 24 de desembre 31 de desembre 5 de gener",
+          "24 desembre i 31 desembre",
+          "5 gener",
+          "Diumenges i festius Tancat 25 de desembre 26 de desembre 1 de gener 6 de gener"
+        ],
+        "hours": [
+          "de 09.00 h a 19.30 h",
+          "de 09:00 h a 14:30 h",
+          "de 09.00 h a 16.00 h",
+          "de 09:00 h a 14:30 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "14132979763",
+            "distance_m": 33.57396626360906
+          }
+        }
+      },
+      {
+        "index": 121,
+        "facility_id": "bcn_parc_del_poblenou",
+        "type": "cooling_existing",
+        "name": "Parc del Poblenou",
+        "lon": 2.207471,
+        "lat": 41.39728,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": null,
+        "days": null,
+        "hours": null,
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "7701848031",
+            "distance_m": 54.276103296734796
+          }
+        }
+      },
+      {
+        "index": 122,
+        "facility_id": "bcn_parc_de_la_barceloneta",
+        "type": "cooling_existing",
+        "name": "Parc de la Barceloneta",
+        "lon": 2.193838,
+        "lat": 41.38206,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": null,
+        "days": null,
+        "hours": null,
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "876348213",
+            "distance_m": 25.057677289070956
+          }
+        }
+      },
+      {
+        "index": 123,
+        "facility_id": "bcn_parc_de_la_ciutadella",
+        "type": "cooling_existing",
+        "name": "Parc de la Ciutadella",
+        "lon": 2.185382,
+        "lat": 41.38634,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": null,
+        "days": [
+          "Tots els dies"
+        ],
+        "hours": [
+          "De 07:00 h del matí fins al capvespre"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "9047983301",
+            "distance_m": 18.926283046224736
+          }
+        }
+      },
+      {
+        "index": 124,
+        "facility_id": "bcn_parroquia_de_la_purissima_concepcio",
+        "type": "cooling_existing",
+        "name": "Parròquia de la Puríssima Concepció",
+        "lon": 2.167161,
+        "lat": 41.39451,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": [
+          "De l'1 juny al 30 setembre"
+        ],
+        "days": [
+          "Cada dia"
+        ],
+        "hours": [
+          "de 07.30 h a 13.00 h i de 17.30 h a 20.30 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "8205146900",
+            "distance_m": 1.379101598945725
+          }
+        }
+      },
+      {
+        "index": 125,
+        "facility_id": "bcn_parroquia_de_sant_miquel_del_port",
+        "type": "cooling_existing",
+        "name": "Parròquia de Sant Miquel del Port",
+        "lon": 2.188571,
+        "lat": 41.38001,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": null,
+        "days": [
+          "Cada dia"
+        ],
+        "hours": [
+          "de 09.45 h a 13.00 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "3772658158",
+            "distance_m": 23.57358944048645
+          }
+        }
+      },
+      {
+        "index": 126,
+        "facility_id": "bcn_pati_de_l_escola_antoni_brusi",
+        "type": "cooling_existing",
+        "name": "Pati de l'escola Antoni Brusi",
+        "lon": 2.18969489693,
+        "lat": 41.39123061776,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": [
+          "Juny",
+          "Juliol"
+        ],
+        "days": [
+          "Dissabte 6, 13 i 20 de juny",
+          "Del 25 juny al 30 de juny",
+          "Cada dia"
+        ],
+        "hours": [
+          "d'11.00 h a 14.00 h",
+          "de 18.00 h a 21.00 h",
+          "de 18.00 h a 21.00 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "7309041614",
+            "distance_m": 26.455817244891836
+          }
+        }
+      },
+      {
+        "index": 127,
+        "facility_id": "bcn_pati_de_l_escola_bressol_municipal_canigo",
+        "type": "cooling_existing",
+        "name": "Pati de l'Escola Bressol Municipal Canigó",
+        "lon": 2.16775,
+        "lat": 41.38252,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": [
+          "De l'1 juny al 12 setembre"
+        ],
+        "days": [
+          "Dissabte"
+        ],
+        "hours": [
+          "de 10.30 h a 13.00 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "6996881749",
+            "distance_m": 12.629551947928746
+          }
+        }
+      },
+      {
+        "index": 128,
+        "facility_id": "bcn_pati_de_l_escola_drassanes",
+        "type": "cooling_existing",
+        "name": "Pati de l'escola Drassanes",
+        "lon": 2.177236,
+        "lat": 41.37908,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": null,
+        "days": null,
+        "hours": null,
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "30254257",
+            "distance_m": 14.54311803368232
+          }
+        }
+      },
+      {
+        "index": 129,
+        "facility_id": "bcn_pati_de_l_escola_ramon_llull",
+        "type": "cooling_existing",
+        "name": "Pati de l'escola Ramon Llull",
+        "lon": 2.17767,
+        "lat": 41.40099,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": null,
+        "days": null,
+        "hours": null,
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "6316560117",
+            "distance_m": 59.345215600934395
+          }
+        }
+      },
+      {
+        "index": 130,
+        "facility_id": "bcn_paula_montal_jardins_de_viladomat_149_151",
+        "type": "cooling_existing",
+        "name": "Paula Montal, Jardins de (Viladomat 149 - 151)",
+        "lon": 2.154069,
+        "lat": 41.38142,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": [
+          "Horari d'hivern de l'1 de novembre al 31 de març",
+          "Horari d'estiu de l'1 d'abril al 31 d'octubre"
+        ],
+        "days": [
+          "Cada dia"
+        ],
+        "hours": [
+          "de 10:00 h a 19:00 h",
+          "de 10:00 h a 21:00 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "6985368713",
+            "distance_m": 60.00304535276062
+          }
+        }
+      },
+      {
+        "index": 131,
+        "facility_id": "bcn_petit_gegant_roba",
+        "type": "cooling_existing",
+        "name": "Petit Gegant roba",
+        "lon": 2.161514882,
+        "lat": 41.375557109,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": null,
+        "days": [
+          "De dilluns a divendres",
+          "Dissabte"
+        ],
+        "hours": [
+          "de 10.00 h a 14.00 h i de 16.30 h a 20.00 h",
+          "de 10.00 h a 14.00 h i de 17.00 h a 20.00 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "8174651017",
+            "distance_m": 41.02317233147836
+          }
+        }
+      },
+      {
+        "index": 132,
+        "facility_id": "bcn_piscina_coberta_del_cem_aiguajoc_borrell",
+        "type": "cooling_existing",
+        "name": "Piscina Coberta del CEM Aiguajoc Borrell",
+        "lon": 2.163747,
+        "lat": 41.37638,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": null,
+        "days": [
+          "De dilluns a divendres",
+          "Dissabte",
+          "Diumenge",
+          "festius"
+        ],
+        "hours": [
+          "de 07.00 h a 22.00 h",
+          "de 08.00 h a 21.00 h",
+          "de 08.00 h a 15.00 h",
+          "de 09:00 h a 14:00 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "7383450724",
+            "distance_m": 38.9793216987648
+          }
+        }
+      },
+      {
+        "index": 133,
+        "facility_id": "bcn_piscina_coberta_del_cem_can_ricart",
+        "type": "cooling_existing",
+        "name": "Piscina Coberta del CEM Can Ricart",
+        "lon": 2.170923,
+        "lat": 41.37728,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": null,
+        "days": [
+          "De dilluns a divendres",
+          "Dissabte",
+          "Diumenge i festius"
+        ],
+        "hours": [
+          "de 07.00 h a 22.00 h",
+          "de 09:00 h a 20:00 h",
+          "de 09.00 h a 14.30 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "8246216471",
+            "distance_m": 17.337146186060767
+          }
+        }
+      },
+      {
+        "index": 134,
+        "facility_id": "bcn_piscina_coberta_del_cem_colom",
+        "type": "cooling_existing",
+        "name": "Piscina Coberta del CEM Colom",
+        "lon": 2.176246,
+        "lat": 41.37796,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": null,
+        "days": [
+          "De dilluns a divendres",
+          "Dissabte",
+          "Diumenge i festius"
+        ],
+        "hours": [
+          "de 06.45 h a 22.00 h",
+          "de 09:00 h a 20:00 h",
+          "de 09:00 h a 14:30 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "4159251102",
+            "distance_m": 14.67414518363603
+          }
+        }
+      },
+      {
+        "index": 135,
+        "facility_id": "bcn_piscina_coberta_del_cem_de_sant_sebastia",
+        "type": "cooling_existing",
+        "name": "Piscina Coberta del CEM de Sant Sebastià",
+        "lon": 2.188742,
+        "lat": 41.37358,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": [
+          "De l'1 octubre al 30 abril",
+          "De l'1 maig al 30 setembre"
+        ],
+        "days": [
+          "De dilluns a divendres",
+          "Dissabte",
+          "Diumenge i festius",
+          "De dilluns a divendres",
+          "Dissabte",
+          "Diumenge i festius"
+        ],
+        "hours": [
+          "de 06.30 h a 23.00 h",
+          "de 07.00 h a 23.00 h",
+          "de 08.00 h a 17.00 h",
+          "de 06.30 h a 23.00 h",
+          "de 07.00 h a 23.00 h",
+          "de 08.00 h a 20.00 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "8448937666",
+            "distance_m": 26.684840294104674
+          }
+        }
+      },
+      {
+        "index": 136,
+        "facility_id": "bcn_piscina_coberta_del_cem_estacio_del_nord",
+        "type": "cooling_existing",
+        "name": "Piscina Coberta del CEM Estació del Nord",
+        "lon": 2.183183,
+        "lat": 41.39393,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": null,
+        "days": [
+          "De dilluns a divendres",
+          "Dissabte",
+          "Diumenge i festius"
+        ],
+        "hours": [
+          "de 07:00 h a 22:45 h",
+          "de 08:00 h a 19:45 h",
+          "de 09:00 h a 14:45 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "3097009505",
+            "distance_m": 51.70910386223229
+          }
+        }
+      },
+      {
+        "index": 137,
+        "facility_id": "bcn_piscina_coberta_del_cem_joan_miro",
+        "type": "cooling_existing",
+        "name": "Piscina Coberta del CEM Joan Miró",
+        "lon": 2.150983,
+        "lat": 41.37846,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": null,
+        "days": [
+          "De dilluns a dijous",
+          "Divendres",
+          "Dissabte",
+          "Diumenge i festius"
+        ],
+        "hours": [
+          "de 06.20 h a 22.30 h",
+          "de 07.00 h a 22.30 h",
+          "de 08.00 h a 14.30 h i de 17.30 h a 21.00 h",
+          "de 09.00 h a 15.30 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "6985368685",
+            "distance_m": 39.49570989818275
+          }
+        }
+      },
+      {
+        "index": 138,
+        "facility_id": "bcn_piscina_coberta_del_cem_maritim",
+        "type": "cooling_existing",
+        "name": "Piscina Coberta del CEM Marítim",
+        "lon": 2.194867,
+        "lat": 41.38447,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": null,
+        "days": [
+          "De dilluns a divendres",
+          "Dissabte",
+          "Diumenge i festius"
+        ],
+        "hours": [
+          "de 07.00 h a 23.00 h",
+          "de 08.30 h a 21.00 h",
+          "de 09.00 h a 16.00 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "2845200040",
+            "distance_m": 67.30846740002556
+          }
+        }
+      },
+      {
+        "index": 139,
+        "facility_id": "bcn_piscina_coberta_del_cem_nova_icaria",
+        "type": "cooling_existing",
+        "name": "Piscina Coberta del CEM Nova Icària",
+        "lon": 2.197997,
+        "lat": 41.39236,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": null,
+        "days": [
+          "De dilluns a divendres",
+          "Dissabte",
+          "Diumenge"
+        ],
+        "hours": [
+          "de 07.00 h a 23.00 h",
+          "de 08.00 h a 22.00 h",
+          "de 08.00 h a 15.00 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "7309045638",
+            "distance_m": 22.696467245161717
+          }
+        }
+      },
+      {
+        "index": 140,
+        "facility_id": "bcn_piscina_coberta_del_cem_parc_de_la_ciutadella",
+        "type": "cooling_existing",
+        "name": "Piscina Coberta del CEM Parc de la Ciutadella",
+        "lon": 2.186413,
+        "lat": 41.38553,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": null,
+        "days": [
+          "De dilluns a divendres",
+          "Dissabte",
+          "Diumenge i festius"
+        ],
+        "hours": [
+          "de 07:00 h a 23:00 h",
+          "de 08:00 h a 20:00 h",
+          "de 08.00 h a 14.00 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "3592013502",
+            "distance_m": 21.7682281753561
+          }
+        }
+      },
+      {
+        "index": 141,
+        "facility_id": "bcn_piscina_coberta_del_cem_piscina_sant_jordi",
+        "type": "cooling_existing",
+        "name": "Piscina Coberta del CEM Piscina Sant Jordi",
+        "lon": 2.147353,
+        "lat": 41.38906,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": null,
+        "days": [
+          "De dilluns a divendres",
+          "Dissabte",
+          "Diumenges i festius excepte 1 i 6 de gener, 1 maig i 25 i 26 de desembre"
+        ],
+        "hours": [
+          "de 07:00 h a 22:00 h",
+          "de 08:00 h a 20:00 h",
+          "de 09:00 h a 14:00 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "8235367837",
+            "distance_m": 15.744951067748048
+          }
+        }
+      },
+      {
+        "index": 142,
+        "facility_id": "bcn_piscina_descoberta_del_cem_de_sant_sebastia",
+        "type": "cooling_existing",
+        "name": "Piscina Descoberta del CEM de Sant Sebastià",
+        "lon": 2.188742,
+        "lat": 41.37358,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": null,
+        "days": [
+          "De dilluns a divendres",
+          "Dissabte",
+          "Diumenge i festius del 3 de maig al 30 de setembre"
+        ],
+        "hours": [
+          "de 06.30 h a 22.30 h",
+          "de 07.00 h a 22.30 h",
+          "de 08.00 h a 20.00 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "8448937666",
+            "distance_m": 26.684840294104674
+          }
+        }
+      },
+      {
+        "index": 143,
+        "facility_id": "bcn_piscina_descoberta_del_cem_parc_de_la_ciutadella",
+        "type": "cooling_existing",
+        "name": "Piscina Descoberta del CEM Parc de la Ciutadella",
+        "lon": 2.186413,
+        "lat": 41.38553,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": [
+          "Estiu 2026: De l'1 abril a l'1 novembre"
+        ],
+        "days": [
+          "De dilluns a divendres",
+          "Dissabte",
+          "Diumenge i festius"
+        ],
+        "hours": [
+          "de 09.00 h a 20.00 h",
+          "de 10.00 h a 19.30 h",
+          "de 10.00 h a 14.30 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "3592013502",
+            "distance_m": 21.7682281753561
+          }
+        }
+      },
+      {
+        "index": 144,
+        "facility_id": "bcn_piscines_municipals_montjuic",
+        "type": "cooling_existing",
+        "name": "Piscines Municipals Montjuïc",
+        "lon": 2.164596,
+        "lat": 41.36906,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": [
+          "Estiu 2026: Del 8 de juny al 6 de setembre"
+        ],
+        "days": [
+          "De dilluns a dijous",
+          "Divendres, dissabte, diumenge i festius"
+        ],
+        "hours": [
+          "d'11.00 h a 19.00 h",
+          "d'11.00 h a 20.30 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "7036777447",
+            "distance_m": 5.729021792716193
+          }
+        }
+      },
+      {
+        "index": 145,
+        "facility_id": "bcn_safo_jardins_de_llanca_c_48_roma_av_20",
+        "type": "cooling_existing",
+        "name": "Safo, Jardins de  (Llança, C. 48 - Roma, Av. 20)",
+        "lon": 2.145994,
+        "lat": 41.38065,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": [
+          "Horari d’hivern: de l'1 de novembre al 31 de març",
+          "Horari d’estiu: de l'1 d'abril al 31 d'octubre"
+        ],
+        "days": [
+          "Cada dia"
+        ],
+        "hours": [
+          "de 08.00 h a 19.00 h",
+          "de 08.00 h a 21.00 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "11135258384",
+            "distance_m": 26.919095042738007
+          }
+        }
+      },
+      {
+        "index": 146,
+        "facility_id": "bcn_sala_barcelona_del_museu_terra",
+        "type": "cooling_existing",
+        "name": "Sala Barcelona del Museu Terra",
+        "lon": 2.196899,
+        "lat": 41.40203,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": null,
+        "days": [
+          "De dimarts a divendres",
+          "Dissabte",
+          "La Nit dels Museus 2026: 16 de maig"
+        ],
+        "hours": [
+          "d'11.00 h a 14.00 h i de 16.00 h a 19.00 h",
+          "de 10.00 h a 14.00 h",
+          "de 19.00 h a 01.00 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "9050438819",
+            "distance_m": 38.8925787538281
+          }
+        }
+      },
+      {
+        "index": 147,
+        "facility_id": "bcn_santa_antonia_vestits",
+        "type": "cooling_existing",
+        "name": "Santa Antonia vestits",
+        "lon": 2.161033626,
+        "lat": 41.377336183,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": null,
+        "days": [
+          "De dilluns a dissabte"
+        ],
+        "hours": [
+          "de 10.00 h a 20.30 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "7042201726",
+            "distance_m": 20.846606891993726
+          }
+        }
+      },
+      {
+        "index": 148,
+        "facility_id": "bcn_serralleria_soyma_segurity_service",
+        "type": "cooling_existing",
+        "name": "Serralleria Soyma Segurity Service",
+        "lon": 2.162593895,
+        "lat": 41.376889632,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": null,
+        "days": [
+          "De dilluns a divendres",
+          "Dissabte"
+        ],
+        "hours": [
+          "de 09.00 h a 13.30 h i de 16.00 h a 19.30 h",
+          "de 10.00 h a 13.30 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "8307549196",
+            "distance_m": 30.80900133973667
+          }
+        }
+      },
+      {
+        "index": 149,
+        "facility_id": "bcn_seu_del_districte_de_ciutat_vella",
+        "type": "cooling_existing",
+        "name": "Seu del Districte de Ciutat Vella",
+        "lon": 2.16931,
+        "lat": 41.38396,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": [
+          "De l'1 setembre al 31 juliol"
+        ],
+        "days": [
+          "De dilluns a divendres"
+        ],
+        "hours": [
+          "de 08.00 h a 19.30 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "10485760090",
+            "distance_m": 14.930446992545223
+          }
+        }
+      },
+      {
+        "index": 150,
+        "facility_id": "bcn_seu_districte_de_l_eixample",
+        "type": "cooling_existing",
+        "name": "Seu Districte de l'Eixample",
+        "lon": 2.169425,
+        "lat": 41.39578,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": null,
+        "days": [
+          "De dilluns a divendres"
+        ],
+        "hours": [
+          "de 07.30 h a 20.00 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "5791436942",
+            "distance_m": 3.5386400483936815
+          }
+        }
+      },
+      {
+        "index": 151,
+        "facility_id": "bcn_tete_montoliu_jardins_sepulveda_88",
+        "type": "cooling_existing",
+        "name": "Tete Montoliu, Jardins (Sepúlveda 88)",
+        "lon": 2.157611,
+        "lat": 41.37871,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": [
+          "Horari d'hivern De l'1 novembre al 31 març",
+          "Horari d'estiu de l'1 d'abril al 31 d'octubre"
+        ],
+        "days": [
+          "Cada dia"
+        ],
+        "hours": [
+          "de 09.00 h a 19.00 h",
+          "de 09.00 h a 21.00 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "12749961462",
+            "distance_m": 56.26687725554917
+          }
+        }
+      },
+      {
+        "index": 152,
+        "facility_id": "bcn_torre_de_les_aigues_jardi_roger_de_lluria_56",
+        "type": "cooling_existing",
+        "name": "Torre de les Aigües, Jardí (Roger de Llúria 56)",
+        "lon": 2.169639,
+        "lat": 41.39331,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": [
+          "de l'1 de novembre al 31 de març",
+          "de l'1 d'abril al 31 d'octubre"
+        ],
+        "days": [
+          "Cada dia"
+        ],
+        "hours": [
+          "de 08.30 h a 19.00 h",
+          "de 08.30 h a 21.00 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "2764476462",
+            "distance_m": 21.683276152364343
+          }
+        }
+      },
+      {
+        "index": 153,
+        "facility_id": "bcn_tres_tombs_jardins_manso_28_calabria_8",
+        "type": "cooling_existing",
+        "name": "Tres Tombs, Jardins (Manso 28 - Calàbria 8)",
+        "lon": 2.160819,
+        "lat": 41.37606,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": [
+          "Horari d’hivern: de l'1 de novembre al 31 de març",
+          "Horari d’estiu: de l'1 d'abril al 31 d'octubre"
+        ],
+        "days": [
+          "Cada dia"
+        ],
+        "hours": [
+          "de 08.30 h a 19.00 h",
+          "de 08.30 h a 21.00 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "9981698542",
+            "distance_m": 8.583888946590328
+          }
+        }
+      },
+      {
+        "index": 154,
+        "facility_id": "bcn_xarcuteria_subirats",
+        "type": "cooling_existing",
+        "name": "Xarcuteria Subirats",
+        "lon": 2.162195984,
+        "lat": 41.383499968,
+        "source": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+        "availability": "observed",
+        "capacity": null,
+        "cost_units": null,
+        "kind": "OBSERVED",
+        "source_date": "2026-12-01",
+        "accessibility": "Sí — hareket kabiliyeti kısıtlı kişiler için erişilebilir",
+        "active_season": null,
+        "days": [
+          "De dilluns a divendres",
+          "Dissabte"
+        ],
+        "hours": [
+          "de 09.00 h a 14.30 h i de 17.30 h a 20.30 h",
+          "de 09.00 h a 14.30 h"
+        ],
+        "snap": {
+          "drive": {
+            "status": "unmapped",
+            "node_id": null,
+            "distance_m": null
+          },
+          "walk": {
+            "status": "snapped",
+            "node_id": "7381106781",
+            "distance_m": 44.71865046549365
+          }
+        }
+      }
+    ]
+  },
+  "access_model": "uncapacitated"
+}
