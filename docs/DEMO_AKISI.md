@@ -8,6 +8,7 @@
 cd ~/Desktop/Sleepless_Syntax
 python -m http.server -d web 8080
 # Tarayıcıda aç: http://localhost:8080/
+# Jüriye açılış için sunum: http://localhost:8080/sunum.html (sonunda “Ayrıntılı paneli aç”)
 ```
 (8000 portu bu makinede başka uygulamada; `8080` kullanın.)
 
