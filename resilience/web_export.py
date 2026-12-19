@@ -242,8 +242,11 @@ class Exporter:
                    self.fc(extent + feats, "SCENARIO", ref_kinds + ["SCENARIO"], scenario_id=sid,
                            assumptions=sc.get("assumptions", [])), "geojson")
         self.write(f"scenarios/flood/{sid}/plans.json",
-                   self.plans_doc("flood", sid, rows, assumptions=sc.get("assumptions", [])), "plans")
-        return {"scenario_id": sid, "severity": sc.get("severity"), "source_kinds": ref_kinds}
+                   self.plans_doc("flood", sid, rows, assumptions=sc.get("assumptions", []),
+                                  label=sc.get("label"), variant=sc.get("variant"),
+                                  basis_card=sc.get("basis_card")), "plans")
+        return {"scenario_id": sid, "severity": sc.get("severity"), "label": sc.get("label"),
+                "variant": sc.get("variant"), "source_kinds": ref_kinds}
 
     def earthquake(self, sid: str) -> dict[str, Any]:
         base = self.src / "earthquake" / sid
@@ -270,8 +273,11 @@ class Exporter:
             gmpe_status=sim["gmpe"]["status"]), "geojson")
         self.write(f"scenarios/earthquake/{sid}/plans.json", self.plans_doc(
             "earthquake", sid, rows, scenario=sim["scenario"], realizations=sim["realizations"],
-            gmpe=sim["gmpe"], fragility=sim["fragility"]), "plans")
-        return {"scenario_id": sid, "magnitude": sim["scenario"]["magnitude"]}
+            gmpe=sim["gmpe"], fragility=sim["fragility"],
+            label=sim["scenario"].get("label"), variant=sim["scenario"].get("variant"),
+            basis_card=sim["scenario"].get("basis_card")), "plans")
+        return {"scenario_id": sid, "magnitude": sim["scenario"]["magnitude"],
+                "label": sim["scenario"].get("label"), "variant": sim["scenario"].get("variant")}
 
     def greening(self) -> dict[str, Any]:
         base = self.src / "greening" / "greening"
@@ -316,6 +322,8 @@ class Exporter:
                                                 "reservoir", "current_fill_pct", "current_month", "current_level",
                                                 "fill_forecast", "time_to_levels", "alarm_levels",
                                                 "alarm_levels_note", "alarm_status")}}
+        if (base / "variants.json").exists():
+            fc_doc["variants"] = read_json(base / "variants.json").get("variants", [])
         self.write("scenarios/drought/drought_water/forecast.json", fc_doc, "forecast")
         bt = {**self.meta("FORECAST", kinds),
               "rainfall": status.get("rainfall_backtest"), "reservoir": status.get("fill_backtest"),

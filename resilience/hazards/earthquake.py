@@ -52,6 +52,11 @@ def load_scenarios(path: str | Path) -> list[dict[str, Any]]:
             sc = {"id": str(s["id"]), "magnitude": float(s["magnitude"]), "lon": float(s["lon"]),
                   "lat": float(s["lat"]), "depth_km": float(s.get("depth_km", 10.0)),
                   "source": str(s.get("source") or s.get("gerekce") or "unknown")}
+            for opt in ("label", "variant", "basis_card"):
+                if s.get(opt) is not None:
+                    sc[opt] = s[opt]
+            if s.get("disabled_facility_ids"):
+                sc["disabled_facility_ids"] = [str(x) for x in s["disabled_facility_ids"]]
         except (KeyError, TypeError, ValueError) as exc:
             raise ValueError(f"earthquake_scenarios[{i}]: invalid ({exc})") from None
         if not 3.0 <= sc["magnitude"] <= 9.5 or sc["depth_km"] < 0:
@@ -197,6 +202,7 @@ def simulate(city, eq: dict[str, Any], *, realizations: int = 30, seed: int = 42
                             f"Monte Carlo tekrar {r + 1}/{realizations}, seed={seed}."],
             "source_refs": [{"id": eq["id"], "kind": "SCENARIO", "source": eq["source"]}],
             "edge_impacts": impacts,
+            "disabled_facility_ids": list(eq.get("disabled_facility_ids") or []),
         })
     prob = [{"physical_segment_id": s, "class": segs[s]["cls"], "median_pga_g": round(base_pga[s], 4),
              "closure_probability": round(closed_count[s] / realizations, 4),
@@ -260,7 +266,9 @@ def _mean_metrics(metrics_list):
 
 def prepare_states(city, simulation: dict[str, Any], threshold_s: float) -> list:
     """Disrupted graphs + before/disrupted access per realization (reusable across budgets)."""
-    return [prepare_flood(city, _field(city, "drive"), sc["edge_impacts"], threshold_s) for sc in simulation["scenarios"]]
+    return [prepare_flood(city, _field(city, "drive"), sc["edge_impacts"], threshold_s,
+                          disabled_facility_ids=sc.get("disabled_facility_ids") or ())
+            for sc in simulation["scenarios"]]
 
 
 def plan_robust(city, simulation: dict[str, Any], budget_units: float, threshold_s: float, *,
@@ -318,6 +326,7 @@ def plan_robust(city, simulation: dict[str, Any], budget_units: float, threshold
         "candidate_expected_impact_pop_est": {c: expected[c] for c in candidates},
         "shortlist_policy": "descending_expected_impact_(closure_frequency_x_lost_population_on_shortest_path_tree)"
                             "_then_closure_frequency_then_id", "steps": steps,
+        "disabled_facility_ids": list(simulation["scenario"].get("disabled_facility_ids") or []),
         "units": {"population": "people", "travel_time": "seconds", "cost": "scenario_units",
                   "coverage": "fraction"},
         "runtime_s": perf_counter() - started, "warnings": sorted(warnings),

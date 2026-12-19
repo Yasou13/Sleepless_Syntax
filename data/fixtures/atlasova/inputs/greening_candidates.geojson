@@ -1,0 +1,150 @@
+{
+  "type": "FeatureCollection",
+  "kind": "SYNTHETIC",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "candidate_id": "ATL_YESIL_01",
+        "name": "Eski Merkez Ana Cadde Ağaç Koridoru",
+        "intervention_type": "tree_corridor",
+        "area_m2": 2400,
+        "cost_units": 1.0,
+        "source": "SYNTHETIC"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          0.0175,
+          0.015
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "candidate_id": "ATL_YESIL_02",
+        "name": "Eski Merkez Meydan Gölgeliği",
+        "intervention_type": "shade_structure",
+        "area_m2": 900,
+        "cost_units": 1.0,
+        "source": "SYNTHETIC"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          0.02,
+          0.0225
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "candidate_id": "ATL_YESIL_03",
+        "name": "Eski Merkez Batı Sokak Gölgelendirme",
+        "intervention_type": "tree_corridor",
+        "area_m2": 1800,
+        "cost_units": 2.0,
+        "source": "SYNTHETIC"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          0.015,
+          0.0275
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "candidate_id": "ATL_YESIL_04",
+        "name": "Nehir Ovası Kuzey Gölgelik",
+        "intervention_type": "shade_structure",
+        "area_m2": 1200,
+        "cost_units": 1.0,
+        "source": "SYNTHETIC"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          0.0325,
+          0.0125
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "candidate_id": "ATL_YESIL_05",
+        "name": "Nehir Ovası Güney Ağaç Koridoru",
+        "intervention_type": "tree_corridor",
+        "area_m2": 2600,
+        "cost_units": 2.0,
+        "source": "SYNTHETIC"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          0.0325,
+          0.03
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "candidate_id": "ATL_YESIL_06",
+        "name": "Doğu Ova Durak Gölgeliği",
+        "intervention_type": "shade_structure",
+        "area_m2": 1000,
+        "cost_units": 1.0,
+        "source": "SYNTHETIC"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          0.0375,
+          0.02
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "candidate_id": "ATL_YESIL_07",
+        "name": "Kuzey Sırtı Yürüyüş Koridoru",
+        "intervention_type": "tree_corridor",
+        "area_m2": 2000,
+        "cost_units": 2.0,
+        "source": "SYNTHETIC"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          0.0175,
+          0.0375
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "candidate_id": "ATL_YESIL_08",
+        "name": "Yeni Yaka Park Eki",
+        "intervention_type": "shade_structure",
+        "area_m2": 800,
+        "cost_units": 1.0,
+        "source": "SYNTHETIC"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          0.0075,
+          0.01
+        ]
+      }
+    }
+  ]
+}

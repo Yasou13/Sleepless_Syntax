@@ -238,6 +238,76 @@ function planControls(doc, id) {
 function pickPlan(doc, budget, threshold) {
   return doc.plans.find(p => p.budget_units === budget && p.threshold_min === threshold) || doc.plans[0];
 }
+const VARIANT_LABEL = { cok_iyi: "Çok iyi · elverişli", orta: "Orta · referans", cok_kotu: "Çok kötü · stres", seri_eksik: "Baraj serisi eksik" };
+function basisCardHtml(bc, open = false) {
+  if (!bc) return "";
+  const rows = [
+    ["Değişen değişken", bc.decision_variable],
+    ["Dayanak türü", bc.basis_type],
+    ["Eşik ve yöntem", bc.threshold_method],
+    ["Gerçek referans", bc.real_reference],
+    ["Atlasova'ya aktarım", bc.transfer_to_atlasova],
+    ["Model kuralı", bc.model_rule],
+    ["Sentetik notu", bc.synthetic_notice],
+  ].filter(([, v]) => v);
+  return `<details class="basis-card"${open ? " open" : ""}><summary>Neden bu düzey? · senaryo dayanak kartı (${esc(VARIANT_LABEL[bc.variant_level] || bc.variant_level || "senaryo")})</summary>
+    <dl class="basis-dl">${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl></details>`;
+}
+function renderHeroGuide() {
+  const host = $("#hero-guide");
+  if (!host) return;
+  if (state.guideHidden) {
+    host.innerHTML = `<div class="hero-inner"><div class="hero-top"><p class="hero-lead small"><strong>Resilience Atlas:</strong> Afet senaryolarında temel hizmet erişiminin nerede bozulduğunu ve sabit bütçeyle ilk hangi müdahalenin en çok ek erişim sağladığını karşılaştırır.</p>
+      <button type="button" class="btn secondary" id="guide-open">5 adımlı rehberi aç</button></div></div>`;
+    const btn = $("#guide-open", host);
+    if (btn) btn.addEventListener("click", () => { state.guideHidden = false; renderHeroGuide(); });
+    return;
+  }
+  const hasAtlasova = state.index?.cities?.some(c => c.city_id === "atlasova");
+  const hasValencia = state.index?.cities?.some(c => c.city_id === "valencia_south");
+  const steps = [
+    { id: 1, title: "1 · Erişim kaybını gör", desc: "Atlasova orta sel: afet öncesi → sonrası fark", run: async () => {
+      if (hasAtlasova) { state.sel.case = "atlasova_a1_sel_orta"; state.sel.budget = 3; state.sel.threshold = 10; location.hash = "#sel"; await selectCity("atlasova", { preserveSelection: true }); }
+    }},
+    { id: 2, title: "2 · Bütçeyi değiştir", desc: "Hazır bütçeyi 1 ↔ 3 değiştir; seri darboğaz ve KPI farkını gör", run: async () => {
+      if (hasAtlasova) { state.sel.case = "atlasova_a1_sel_orta"; state.sel.budget = state.sel.budget === 1 ? 3 : 1; state.sel.threshold = 10; location.hash = "#sel"; await selectCity("atlasova", { preserveSelection: true }); }
+    }},
+    { id: 3, title: "3 · İlk müdahaleyi aç", desc: "Kuzey Köprüsü + yaklaşım yolunu haritada vurgula", run: async () => {
+      if (hasAtlasova) { state.sel.case = "atlasova_a1_sel_orta"; state.sel.budget = 3; state.sel.threshold = 10; state.sel.focus = "atl_bridge_kuzey"; location.hash = "#sel"; await selectCity("atlasova", { preserveSelection: true }); }
+    }},
+    { id: 4, title: "4 · Neden bu düzey?", desc: "Dayanak kartı ve 4 duraklı hesap zincirini aç", run: () => {
+      const d = $(".basis-card") || $(".how-panel");
+      if (d) { d.open = true; if (d.scrollIntoView) d.scrollIntoView({ behavior: "smooth", block: "nearest" }); }
+    }},
+    { id: 5, title: "5 · Gerçek pilota geç", desc: "València 2024 seli (retrospektif gerçek veri)", run: async () => {
+      if (hasValencia) { state.sel.case = "cems_emsr773_aoi03_gra_v2_medium"; state.sel.budget = 5; state.sel.threshold = 30; location.hash = "#sel"; await selectCity("valencia_south", { preserveSelection: true }); }
+    }},
+  ];
+  host.innerHTML = `<div class="hero-inner">
+    <div class="hero-top">
+      <p class="hero-lead"><strong>Ne hesaplıyoruz?</strong> Afet senaryolarında hastane, su ve serinleme erişiminin nerede değiştiğini görün; aynı bütçeyle müdahaleleri karşılaştırın.</p>
+      <div style="display:flex;gap:.4rem;flex-wrap:wrap">
+        ${hasAtlasova ? `<button type="button" class="btn" id="guide-try">Atlasova'da dene</button>` : ""}
+        <button type="button" class="btn secondary" id="guide-close" aria-label="Rehberi kapat">Rehberi kapat</button>
+      </div>
+    </div>
+    <div class="guide-steps" role="list">${steps.map(s => `<button type="button" class="guide-step${state.guideDone?.has(s.id) ? " done" : ""}" data-gstep="${s.id}"><strong>${esc(s.title)}</strong><span>${esc(s.desc)}</span></button>`).join("")}</div>
+  </div>`;
+  const closeBtn = $("#guide-close", host);
+  if (closeBtn) closeBtn.addEventListener("click", () => { state.guideHidden = true; renderHeroGuide(); });
+  const tryBtn = $("#guide-try", host);
+  if (tryBtn) tryBtn.addEventListener("click", () => steps[0].run());
+  for (const btn of $$("[data-gstep]", host)) {
+    btn.addEventListener("click", async () => {
+      const id = Number(btn.getAttribute("data-gstep"));
+      state.guideDone = state.guideDone || new Set();
+      state.guideDone.add(id);
+      const st = steps.find(x => x.id === id);
+      if (st) await st.run();
+      renderHeroGuide();
+    });
+  }
+}
 function droughtDeadlineLabel(step, plan) {
   const st = step.deadline_status || plan?.drought_alarm_status?.status;
   if (st === "missing_evidence") return ALARM_MISSING_TEXT;
@@ -426,22 +496,27 @@ async function pageFlood(main, token = state.routeSeq) {
   const list = state.city.scenarios.flood || [];
   if (!list.length) { main.innerHTML = `<h2>Sel</h2>${missingBox("flood", readiness)}`; return; }
   const initialSid = pickScenarioId("flood", list);
+  const hasVariants = list.some(s => s.variant);
   main.innerHTML = `<h2>Sel · ani afet, sonrası</h2>
+    ${hasVariants ? `<div class="variant-bar" role="group" aria-label="Şiddet varyantı"><span class="small muted">Varyant:</span>${list.map(s =>
+      `<button type="button" class="pill" data-fl-sid="${esc(s.scenario_id)}">${esc(VARIANT_LABEL[s.variant] || s.label || s.scenario_id)}</button>`).join("")}</div>` : ""}
     <div class="controls"><label>Senaryo <select id="fl-s">${list.map(s => `<option value="${esc(s.scenario_id)}">${esc(s.label || s.scenario_id)}</option>`).join("")}</select></label></div>
     <p class="small muted">Sel alanı yol kapanması demek değildir; kesişim kuralı senaryo varsayımıdır. Köprüler kapatılmaz, yavaşlatılır.</p>
-    <div id="fl-body"></div>`;
+    <div id="fl-basis"></div><div id="fl-body"></div>`;
   const selEl = $("#fl-s");
   if (selEl) selEl.value = initialSid;
   let showSeq = 0;
   const show = async () => {
     const mySeq = ++showSeq;
     const sid = (selEl && selEl.value) || initialSid;
-    syncUrl({ case: sid });
+    const meta = list.find(s => s.scenario_id === sid) || {};
+    for (const b of $$("[data-fl-sid]", main)) b.classList.toggle("active", b.getAttribute("data-fl-sid") === sid);
+    syncUrl({ case: sid, variant: meta.variant || null });
     const [doc, hazard, fac] = await Promise.all([cityJSON(`scenarios/flood/${sid}/plans.json`),
       cityJSON(`scenarios/flood/${sid}/hazard.geojson`), cityJSON("layers/facilities.geojson")]);
     if (mySeq !== showSeq || token !== state.routeSeq) return;
+    if ($("#fl-basis")) $("#fl-basis").innerHTML = basisCardHtml(doc.basis_card);
     const hospitals = { ...fac, features: fac.features.filter(f => f.properties.type === "hospital") };
-    const meta = list.find(s => s.scenario_id === sid) || {};
     await planSection($("#fl-body"), doc, async plan => [{ data: hazard, chosen: new Set(plan.chosen_ids) }, { data: hospitals }], {
       disruptedLabel: "Sel senaryosu sonrası",
       caseLabel: meta.label || sid,
@@ -449,6 +524,9 @@ async function pageFlood(main, token = state.routeSeq) {
     });
   };
   if (selEl) selEl.addEventListener("change", show);
+  for (const b of $$("[data-fl-sid]", main)) {
+    b.addEventListener("click", () => { if (selEl) selEl.value = b.getAttribute("data-fl-sid"); show(); });
+  }
   await show();
 }
 
@@ -458,31 +536,40 @@ async function pageEarthquake(main, token = state.routeSeq) {
   const list = state.city.scenarios.earthquake || [];
   if (!list.length) { main.innerHTML = `<h2>Deprem</h2>${missingBox("earthquake", readiness)}`; return; }
   const initialSid = pickScenarioId("earthquake", list);
+  const hasVariants = list.some(s => s.variant);
   main.innerHTML = `<h2>Deprem · “olursa” senaryosu</h2>
     <div class="warn">Deprem tahmin edilmez. Büyüklük ve merkez kullanıcı tanımlı senaryodur; yer sarsıntısı ve hasar
       modeli gösterim amaçlı, kalibre edilmemiş parametrelerle hesaplanır.</div>
+    ${hasVariants ? `<div class="variant-bar" role="group" aria-label="Şiddet varyantı"><span class="small muted">Varyant:</span>${list.map(s =>
+      `<button type="button" class="pill" data-eq-sid="${esc(s.scenario_id)}">${esc(VARIANT_LABEL[s.variant] || s.label || s.scenario_id)}</button>`).join("")}</div>` : ""}
     <div class="controls"><label>Senaryo <select id="eq-s">${list.map(s => `<option value="${esc(s.scenario_id)}">${esc(s.label || (s.magnitude ? `${s.scenario_id} (M${num1(s.magnitude)})` : s.scenario_id))}</option>`).join("")}</select></label></div>
-    <div id="eq-info" class="small"></div><div id="eq-body"></div>`;
+    <div id="eq-info" class="small"></div><div id="eq-basis"></div><div id="eq-body"></div>`;
   const selEl = $("#eq-s");
   if (selEl) selEl.value = initialSid;
   let showSeq = 0;
   const show = async () => {
     const mySeq = ++showSeq;
     const sid = (selEl && selEl.value) || initialSid;
-    syncUrl({ case: sid });
+    const meta = list.find(s => s.scenario_id === sid) || {};
+    for (const b of $$("[data-eq-sid]", main)) b.classList.toggle("active", b.getAttribute("data-eq-sid") === sid);
+    syncUrl({ case: sid, variant: meta.variant || null });
     const [doc, hazard, fac] = await Promise.all([cityJSON(`scenarios/earthquake/${sid}/plans.json`),
       cityJSON(`scenarios/earthquake/${sid}/hazard.geojson`), cityJSON("layers/facilities.geojson")]);
     if (mySeq !== showSeq || token !== state.routeSeq) return;
+    if ($("#eq-basis")) $("#eq-basis").innerHTML = basisCardHtml(doc.basis_card);
     const hospitals = { ...fac, features: fac.features.filter(f => f.properties.type === "hospital") };
     $("#eq-info").innerHTML = `M${num1(doc.scenario.magnitude)} · derinlik ${num1(doc.scenario.depth_km)} km · ${num(doc.realizations)} Monte Carlo tekrarı ·
       GMPE: ${esc(doc.gmpe.status)} · kaynak: ${esc(doc.scenario.source)}`;
     await planSection($("#eq-body"), doc, async plan => [{ data: hazard, chosen: new Set(plan.chosen_ids) }, { data: hospitals }], {
       disruptedLabel: "Deprem sonrası (tekrarların ortalaması)",
-      caseLabel: `${sid} (M${num1(doc.scenario.magnitude)})`,
+      caseLabel: meta.label || `${sid} (M${num1(doc.scenario.magnitude)})`,
       legend: legend([["#b71c1c", "Kapanma olasılığı ≥ %30"], ["#ef6c00", "%10–30"], ["#fbc02d", "< %10"], ["#1b9e3e", "Sağlam onarım sırasında"], ["#7c3aed", "Seçili adım"], ["#000", "Merkez üssü", 1], ["#fff", "Hastane", 1]]),
     });
   };
   if (selEl) selEl.addEventListener("change", show);
+  for (const b of $$("[data-eq-sid]", main)) {
+    b.addEventListener("click", () => { if (selEl) selEl.value = b.getAttribute("data-eq-sid"); show(); });
+  }
   await show();
 }
 
@@ -530,34 +617,57 @@ async function pageDrought(main, token = state.routeSeq) {
   if (!info || info.readiness === "MISSING" || drMod.status === "MISSING") { main.innerHTML = `<h2>Kuraklık ve su</h2>${missingBox("drought", readiness)}`; return; }
   const [fc, bt] = await Promise.all([cityJSON("scenarios/drought/drought_water/forecast.json"), cityJSON("scenarios/drought/drought_water/backtest.json")]);
   if (token !== state.routeSeq) return;
-  const res = fc.reservoir, ff = fc.fill_forecast, rf = fc.rainfall_forecast;
-  const alarm = fc.alarm_status || (res ? null : { status: "missing_evidence", label: "Alarm zamanı hesaplanamadı", text: ALARM_MISSING_TEXT });
-  const ttl = Object.entries(fc.time_to_levels || {}).map(([lvl, t]) => [
-    esc(lvl), `%${num1(t.threshold_pct)}`,
-    t.status === "already_exceeded" ? "<strong>Eşik zaten aşıldı</strong>"
-      : t.pessimistic ? `${num(t.pessimistic.months)} ay (${esc(t.pessimistic.month)})` : "Hesaplandı: ufukta eşik geçilmedi",
-    t.status === "already_exceeded" ? "Eşik zaten aşıldı"
-      : t.median ? `${num(t.median.months)} ay (${esc(t.median.month)})` : "Hesaplandı: ufukta eşik geçilmedi",
-    t.status === "already_exceeded" ? "Eşik zaten aşıldı"
-      : t.optimistic ? `${num(t.optimistic.months)} ay (${esc(t.optimistic.month)})` : "Hesaplandı: ufukta eşik geçilmedi",
-  ]);
+  const variants = fc.variants || [];
+  let activeVariant = variants.find(v => v.variant === state.sel.variant) || variants.find(v => v.variant === "orta") || variants[0] || null;
+
+  const renderTop = () => {
+    const src = activeVariant || fc;
+    const res = src.reservoir, ff = src.fill_forecast, rf = fc.rainfall_forecast;
+    const effStatus = activeVariant ? (activeVariant.readiness || drMod.status) : drMod.status;
+    const displayReason = activeVariant ? activeVariant.reason : (drMod.reason || fc.reason);
+    const alarm = src.alarm_status || (res ? null : { status: "missing_evidence", label: "Alarm zamanı hesaplanamadı", text: ALARM_MISSING_TEXT });
+    const ttl = Object.entries(src.time_to_levels || {}).map(([lvl, t]) => [
+      esc(lvl), `%${num1(t.threshold_pct)}`,
+      t.status === "already_exceeded" ? "<strong>Eşik zaten aşıldı</strong>"
+        : t.pessimistic ? `${num(t.pessimistic.months)} ay (${esc(t.pessimistic.month)})` : "Hesaplandı: ufukta eşik geçilmedi",
+      t.status === "already_exceeded" ? "Eşik zaten aşıldı"
+        : t.median ? `${num(t.median.months)} ay (${esc(t.median.month)})` : "Hesaplandı: ufukta eşik geçilmedi",
+      t.status === "already_exceeded" ? "Eşik zaten aşıldı"
+        : t.optimistic ? `${num(t.optimistic.months)} ay (${esc(t.optimistic.month)})` : "Hesaplandı: ufukta eşik geçilmedi",
+    ]);
+    const topEl = $("#dr-top", main);
+    if (!topEl) return;
+    topEl.innerHTML = `${badge(effStatus)} ${displayReason ? `<p class="warn">${esc(displayReason)}</p>` : ""}
+      ${activeVariant ? basisCardHtml(activeVariant.basis_card) : ""}
+      <div class="grid">
+        ${res ? card("Güncel baraj doluluğu", `%${num1(src.current_fill_pct)}`, `${esc(src.current_month)} · kapasite ağırlıklı`) : card("Baraj doluluğu", "veri yok", "baraj doluluk serisi yüklenmedi")}
+        ${alarm ? card("Su alarm durumu", alarm.label, alarm.text) : ""}
+        ${res ? card("Güncel seviye", src.current_level, fc.alarm_levels_note) : ""}
+        ${card("SPI-3", num1(fc.spi.spi_3), fc.spi.category_3)}
+        ${card("SPI-6", num1(fc.spi.spi_6), `son ay ${fc.spi.latest_month}`)}
+        ${card("Tahmin modeli", (ff || rf).model, (ff || rf).timesfm_ran ? "TimesFM çalıştı" : "TimesFM bu çıktıda çalıştırılmadı")}
+      </div>
+      ${res ? `<h3>Baraj doluluğu ve tahmin (q0.1–q0.9 bandı)</h3><div id="fill-chart"></div>
+        <h3>Alarm seviyesine kalan tahmini süre</h3>
+        ${table(["Seviye", "Eşik", "Kötümser (q0.1)", "Medyan", "İyimser (q0.9)"], ttl)}`
+        : `<div class="warn"><strong>${esc(ALARM_MISSING_TEXT)}</strong>. Bu görünümde yalnız aylık yağış (SPI) analiz edildi; baraj eşik tarihi üretilmedi.</div>`}`;
+    const levelColors = { dikkat: "#b8860b", alarm: "#c0392b", acil: "#7b1010" };
+    if (res && $("#fill-chart", main)) {
+      lineChart($("#fill-chart", main), [
+        { dates: res.rows.map(r => r.month), values: res.rows.map(r => r.fill_pct), color: "#1f5fa8" },
+        { dates: ff.dates, values: ff.point, color: "#6b3fa0", dash: true, band: { lo: ff.quantiles["0.1"], hi: ff.quantiles["0.9"] } },
+      ], { min: 0, max: 100, label: "baraj doluluğu", hlines: (fc.alarm_levels || []).map(l => ({ y: l.below_pct, label: l.level, color: levelColors[l.level] || "#999" })) });
+    }
+    for (const b of $$("[data-dr-var]", main)) b.classList.toggle("active", activeVariant && b.getAttribute("data-dr-var") === activeVariant.variant);
+  };
+
   const btRows = r => (r?.rows || []).map(x => [esc(x.model), num1(x.mae), num1(x.smape_pct),
     x.hit_rate === null ? "—" : frac(x.hit_rate), x.false_alarm_ratio === null ? "—" : frac(x.false_alarm_ratio), num(x.origins)]);
-  const displayReason = drMod.reason || fc.reason;
-  main.innerHTML = `<h2>Kuraklık ve su · yavaş afet, öncesi</h2>${kindsLine(fc.source_kinds)} ${badge(drMod.status)}
-    ${displayReason ? `<p class="warn">${esc(displayReason)}</p>` : ""}
-    <div class="grid">
-      ${res ? card("Güncel baraj doluluğu", `%${num1(fc.current_fill_pct)}`, `${esc(fc.current_month)} · kapasite ağırlıklı`) : card("Baraj doluluğu", "veri yok", "baraj doluluk serisi yüklenmedi")}
-      ${alarm ? card("Su alarm durumu", alarm.label, alarm.text) : ""}
-      ${res ? card("Güncel seviye", fc.current_level, fc.alarm_levels_note) : ""}
-      ${card("SPI-3", num1(fc.spi.spi_3), fc.spi.category_3)}
-      ${card("SPI-6", num1(fc.spi.spi_6), `son ay ${fc.spi.latest_month}`)}
-      ${card("Tahmin modeli", (ff || rf).model, (ff || rf).timesfm_ran ? "TimesFM çalıştı" : "TimesFM bu çıktıda çalıştırılmadı")}
-    </div>
-    ${res ? `<h3>Baraj doluluğu ve tahmin (q0.1–q0.9 bandı)</h3><div id="fill-chart"></div>
-      <h3>Alarm seviyesine kalan tahmini süre</h3>
-      ${table(["Seviye", "Eşik", "Kötümser (q0.1)", "Medyan", "İyimser (q0.9)"], ttl)}`
-      : `<div class="warn"><strong>${esc(ALARM_MISSING_TEXT)}</strong>. Bu şehirde yalnız aylık yağış (SPI) analiz edildi; baraj eşik tarihi üretilmedi.</div>`}
+  const rf = fc.rainfall_forecast;
+  main.innerHTML = `<h2>Kuraklık ve su · yavaş afet, öncesi</h2>${kindsLine(fc.source_kinds)}
+    ${variants.length ? `<div class="variant-bar" role="group" aria-label="Kuraklık varyantı"><span class="small muted">Varyant (A5):</span>${variants.map(v =>
+      `<button type="button" class="pill" data-dr-var="${esc(v.variant)}">${esc(VARIANT_LABEL[v.variant] || v.label)}</button>`).join("")}</div>` : ""}
+    <div id="dr-top"></div>
     <h3>Aylık yağış ve tahmin</h3><div id="rain-chart"></div>
     <h3>Tahmin sınaması (kayan başlangıç, geçmişte tahmin)</h3>
     <p class="small"><strong>Baraj:</strong> ${esc(bt.reservoir?.verdict || "Baraj serisi yok — sınama yapılamadı.")}</p>
@@ -566,12 +676,13 @@ async function pageDrought(main, token = state.routeSeq) {
     ${table(["Model", "MAE", "sMAPE %", "Alarm yakalama", "Yanlış alarm", "Başlangıç sayısı"], btRows(bt.rainfall), [1, 2, 5])}
     <p class="small muted">Yağış/baraj tahmini su kesintisi demek değildir. Litre/kişi ihtiyacı ve kesinti tarihi hesaplanmaz. ${esc(fc.alarm_levels_note || "")}</p>
     <h3>Su dağıtım noktası planı</h3><div id="dr-body"></div>`;
-  const levelColors = { dikkat: "#b8860b", alarm: "#c0392b", acil: "#7b1010" };
-  if (res) {
-    lineChart($("#fill-chart"), [
-      { dates: res.rows.map(r => r.month), values: res.rows.map(r => r.fill_pct), color: "#1f5fa8" },
-      { dates: ff.dates, values: ff.point, color: "#6b3fa0", dash: true, band: { lo: ff.quantiles["0.1"], hi: ff.quantiles["0.9"] } },
-    ], { min: 0, max: 100, label: "baraj doluluğu", hlines: (fc.alarm_levels || []).map(l => ({ y: l.below_pct, label: l.level, color: levelColors[l.level] || "#999" })) });
+  renderTop();
+  for (const b of $$("[data-dr-var]", main)) {
+    b.addEventListener("click", () => {
+      activeVariant = variants.find(v => v.variant === b.getAttribute("data-dr-var")) || activeVariant;
+      if (activeVariant) syncUrl({ variant: activeVariant.variant });
+      renderTop();
+    });
   }
   lineChart($("#rain-chart"), [
     { dates: fc.rainfall.rows.map(r => r.month), values: fc.rainfall.rows.map(r => r.precip_mm), color: "#2b6cb0" },
@@ -758,10 +869,14 @@ async function init() {
     return;
   }
   const sel = $("#city-select");
-  const cities = [...state.index.cities].sort((a, b) => (a.kind === "SYNTHETIC") - (b.kind === "SYNTHETIC") || a.name.localeCompare(b.name, "tr"));
-  sel.innerHTML = cities.map(c => `<option value="${esc(c.city_id)}">${esc(c.name)}${c.kind === "SYNTHETIC" ? " · sentetik" : ""}</option>`).join("");
+  const rank = c => c.city_id === "atlasova" ? 0 : (c.kind === "SYNTHETIC" ? 2 : 1);
+  const cities = [...state.index.cities].sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name, "tr"));
+  sel.innerHTML = cities.map(c => `<option value="${esc(c.city_id)}">${esc(c.name)}${c.kind === "SYNTHETIC" && !c.name.includes("sentetik") ? " · sentetik" : ""}</option>`).join("");
   const wanted = new URL(location.href).searchParams.get("city");
-  sel.value = cities.some(c => c.city_id === wanted) ? wanted : cities[0].city_id;
+  const defaultCity = cities.some(c => c.city_id === "atlasova") ? "atlasova" : cities[0].city_id;
+  sel.value = cities.some(c => c.city_id === wanted) ? wanted : defaultCity;
+  if (!location.hash && sel.value === "atlasova") location.hash = "#sel";
+  renderHeroGuide();
   sel.addEventListener("change", () => selectCity(sel.value));
   window.addEventListener("hashchange", route);
   await selectCity(sel.value, { preserveSelection: true });

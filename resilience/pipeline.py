@@ -316,6 +316,27 @@ def run_scenarios(config_path: str | Path, out_root: str | Path | None = None, *
         if rain_note:
             status["reason"] = rain_note
         _write(root / "drought" / "drought_water" / "status.json", status)
+        if (inp / "drought_variants.json").exists() and rain is not None:
+            vspec = read_json(inp / "drought_variants.json")
+            variants_out = []
+            for v in vspec.get("variants") or []:
+                v_levels = None
+                if v.get("levels_file") and (inp / v["levels_file"]).exists() and (inp / "reservoirs.csv").exists():
+                    v_levels = load_reservoir_levels(inp / v["levels_file"], load_reservoirs(inp / "reservoirs.csv"))
+                vst = drought_status(rain, v_levels, use_timesfm=use_timesfm,
+                                     horizon=int((cfg.get("drought") or {}).get("horizon_months", 12)))
+                variants_out.append({
+                    "variant_id": v["variant_id"], "variant": v.get("variant"),
+                    "label": v.get("label", v["variant_id"]),
+                    "readiness": vst.get("readiness"), "reason": vst.get("reason"),
+                    "current_fill_pct": vst.get("current_fill_pct"), "current_month": vst.get("current_month"),
+                    "current_level": vst.get("current_level"),
+                    "alarm_status": vst.get("alarm_status"),
+                    "time_to_levels": vst.get("time_to_levels"),
+                    "reservoir": vst.get("reservoir"), "fill_forecast": vst.get("fill_forecast"),
+                    "basis_card": v.get("basis_card"),
+                })
+            _write(root / "drought" / "drought_water" / "variants.json", {"variants": variants_out})
         existing_ids = {f.facility_id for f in city.facilities}
         extra = []
         if (inp / "water_points.geojson").exists():

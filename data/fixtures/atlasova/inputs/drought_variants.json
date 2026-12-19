@@ -1,0 +1,68 @@
+{
+  "variants": [
+    {
+      "variant_id": "atlasova_a5_kuraklik_cok_iyi",
+      "variant": "cok_iyi",
+      "label": "A5 Kuraklık · Çok iyi (elverişli · eşik altı yok)",
+      "levels_file": "reservoir_levels_cok_iyi.csv",
+      "basis_card": {
+        "variant_level": "cok_iyi",
+        "decision_variable": "Aylık kapasite ağırlıklı baraj doluluk oranı (%)",
+        "basis_type": "Sentetik elverişli referans",
+        "threshold_method": "Kullanıcı alarm eşiği %30; doluluk ~%65–85 bandında kalır → ufukta eşik geçilmedi",
+        "real_reference": "Cape Town tarihsel baraj doluluğu yüksek sezon aralığı — https://capewater.co.za/storage-history.json",
+        "transfer_to_atlasova": "Islak mevsim dönüşü örüntüsü; gerçek baraj hacmi taşınmadı.",
+        "model_rule": "12 aylık tahmin ufkunda q0.1–q0.9 bandı %30 üstünde → 'not_crossed_in_horizon'.",
+        "synthetic_notice": "SYNTHETIC: baraj tahmini su kesintisi veya litre/kişi ihtiyacı değildir."
+      }
+    },
+    {
+      "variant_id": "atlasova_a5_kuraklik_orta",
+      "variant": "orta",
+      "label": "A5 Kuraklık · Orta (referans · alarm tarihi hesaplandı)",
+      "levels_file": "reservoir_levels.csv",
+      "basis_card": {
+        "variant_level": "orta",
+        "decision_variable": "Azalan baraj doluluğu (~%35) ve 12 aylık tahminle %30 alarm geçiş ayı",
+        "basis_type": "Kaynakla ilişkili sentetik referans",
+        "threshold_method": "Alarm eşiği %30 (kullanıcı parametresi); kötümser q0.1 tahmini ufuk içinde eşiğe iner",
+        "real_reference": "Cape Town 2016–2017 düşüş dönemi (Water Outlook) — https://www.capetown.gov.za/media/w04oqo0q/water-outlook-september-2018.pdf",
+        "transfer_to_atlasova": "Çok mevsimli düşüşte ön hazırlık (su noktası kurulum son tarihi) planlama örüntüsü.",
+        "model_rule": "Sınamada en düşük MAE'li modelle 12 ay tahmin; q0.1'in %30 altına indiği ay son tarih olur.",
+        "synthetic_notice": "SYNTHETIC: baraj tahmini su kesintisi tarihi değildir."
+      }
+    },
+    {
+      "variant_id": "atlasova_a5_kuraklik_cok_kotu",
+      "variant": "cok_kotu",
+      "label": "A5 Kuraklık · Çok kötü (stres · eşik zaten aşıldı)",
+      "levels_file": "reservoir_levels_cok_kotu.csv",
+      "basis_card": {
+        "variant_level": "cok_kotu",
+        "decision_variable": "Güncel baraj doluluğunun (%21) %30 alarm eşiğinin altında olması",
+        "basis_type": "Sentetik stres testi",
+        "threshold_method": "Güncel doluluk < %30 → 'already_exceeded' durumu",
+        "real_reference": "Cape Town 2018 krizi (~%20 doluluk aralığı) — https://capewater.co.za/storage-history.json",
+        "transfer_to_atlasova": "Eşiğin şimdiden aşıldığı durumun arayüzde ayrı etiketlenmesi testi.",
+        "model_rule": "Güncel doluluk < %30 ise tahmin beklenmeden 'Eşik zaten aşıldı' döndürülür.",
+        "synthetic_notice": "SYNTHETIC: su şebekesi arızası veya kesinti tarihi hesaplanmaz."
+      }
+    },
+    {
+      "variant_id": "atlasova_a5_kuraklik_seri_eksik",
+      "variant": "seri_eksik",
+      "label": "A5/A7 Kuraklık · Baraj serisi eksik (yalnız yağış)",
+      "levels_file": null,
+      "basis_card": {
+        "variant_level": "seri_eksik",
+        "decision_variable": "Baraj doluluk serisinin olmaması (DEGRADED · yalnız SPI)",
+        "basis_type": "Eksik veri kabul testi (A5 / A7)",
+        "threshold_method": "Baraj serisi yok → 'missing_evidence' ('Alarm zamanı hesaplanamadı')",
+        "real_reference": "València ve Manisa mevcut koşuları (ERA5 yağış var, baraj serisi yok)",
+        "transfer_to_atlasova": "Boş doluluk serisinin asla güven verici 'ufukta yok' metnine dönüşmediğini kanıtlar.",
+        "model_rule": "Yalnız SPI-3/6 hesaplanır; alarm zamanı 'hesaplanamadı' olarak işaretlenir.",
+        "synthetic_notice": "SYNTHETIC: eksik veri sahte sayıyla doldurulmaz."
+      }
+    }
+  ]
+}

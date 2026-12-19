@@ -1,0 +1,181 @@
+{
+  "type": "FeatureCollection",
+  "kind": "SYNTHETIC",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "district": "Yeni Yaka",
+        "building_period": "2000_sonrasi",
+        "usage": "Hesaba giriyor (yol sınıfı ve ısı/yeşil örtü)"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              0.0025,
+              0.0025
+            ],
+            [
+              0.01,
+              0.0025
+            ],
+            [
+              0.01,
+              0.035
+            ],
+            [
+              0.0025,
+              0.035
+            ],
+            [
+              0.0025,
+              0.0025
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "district": "Eski Merkez",
+        "building_period": "1980_oncesi",
+        "usage": "Hesaba giriyor (dar sokak, kırılganlık ve ısı adası)"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              0.0125,
+              0.0025
+            ],
+            [
+              0.0225,
+              0.0025
+            ],
+            [
+              0.0225,
+              0.035
+            ],
+            [
+              0.0125,
+              0.035
+            ],
+            [
+              0.0125,
+              0.0025
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "district": "Kuzey Sırtı",
+        "building_period": "1980_2000",
+        "usage": "Harita bağlamı (yamaç bölgesi)"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              0.0025,
+              0.0375
+            ],
+            [
+              0.0225,
+              0.0375
+            ],
+            [
+              0.0225,
+              0.045
+            ],
+            [
+              0.0025,
+              0.045
+            ],
+            [
+              0.0025,
+              0.0375
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "district": "Nehir Ovası",
+        "building_period": "1980_2000",
+        "usage": "Hesaba giriyor (taşkın ovası ve iki nehir geçidi)"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              0.025,
+              0.0025
+            ],
+            [
+              0.045,
+              0.0025
+            ],
+            [
+              0.045,
+              0.035
+            ],
+            [
+              0.025,
+              0.035
+            ],
+            [
+              0.025,
+              0.0025
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "district": "Sulama Havzası",
+        "building_period": "tarim_altyapi",
+        "usage": "Harita bağlamı (baraj havzası ve su iletimi)"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              0.025,
+              0.0375
+            ],
+            [
+              0.045,
+              0.0375
+            ],
+            [
+              0.045,
+              0.045
+            ],
+            [
+              0.025,
+              0.045
+            ],
+            [
+              0.025,
+              0.0375
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

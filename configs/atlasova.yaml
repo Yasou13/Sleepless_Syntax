@@ -1,0 +1,40 @@
+# Atlasova prototipi · sentetik (URUN_PLANI §0.1, §3.1-3.4).
+# Gerçek şehir değildir. Üret: python scripts/make_atlasova.py
+city_id: atlasova
+name: "Atlasova prototipi · sentetik"
+kind: SYNTHETIC
+core_bbox: [0.0025, 0.0025, 0.045, 0.045]
+metric_crs: "EPSG:3857"
+export_crs: "EPSG:4326"
+country: "N/A"
+paths:
+  processed_dir: data/fixtures/atlasova
+  inputs_dir: data/fixtures/atlasova/inputs
+  reports_dir: reports/scenarios/atlasova
+default_cases:
+  flood: atlasova_a1_sel_orta
+  earthquake: atlasova_a3_deprem_orta
+flood:
+  all_severities: true
+  default_case: atlasova_a1_sel_orta
+earthquake:
+  default_case: atlasova_a3_deprem_orta
+  realizations: 20
+  seed: 101
+  bridge_cost_units: 3.0
+  road_cost_units: 1.0
+  time_budget_s: 30
+plan_grid:
+  budgets: [0, 1, 2, 3, 5, 10]
+  thresholds_min: [5, 10, 15]
+  default_budget: 3
+  default_threshold_min: 10
+  flood_grouping: segment
+  time_budget_s: 15
+heat:
+  threshold_c: 32
+  alpha: 0.5
+  thresholds_min: [10, 15]
+drought:
+  horizon_months: 12
+  thresholds_min: [10, 15]

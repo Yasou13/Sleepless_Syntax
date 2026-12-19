@@ -1,0 +1,96 @@
+{
+  "schema_version": "2",
+  "city_id": "atlasova",
+  "scenario_id": "atlasova_a1_sel_cok_iyi",
+  "label": "A1 Sel · Çok iyi (elverişli)",
+  "variant": "cok_iyi",
+  "hazard_type": "flood",
+  "kind": "SCENARIO",
+  "network": "drive",
+  "severity": "low",
+  "valid_time": null,
+  "assumptions": [
+    "SYNTHETIC: ovada sınırlı taşkın; geçitler yavaşlıyor, kapanan yol yok, tüm hastaneler açık."
+  ],
+  "source_refs": [
+    {
+      "id": "atlasova_synthetic_generator",
+      "kind": "SYNTHETIC",
+      "url": null
+    }
+  ],
+  "edge_impacts": [
+    {
+      "u": "n13_10",
+      "v": "n13_9",
+      "key": "0",
+      "physical_segment_id": "atl_bridge_guney",
+      "status": "slow",
+      "multiplier": 1.5,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC sel (çok iyi): güney geçidi yavaş"
+    },
+    {
+      "u": "n13_9",
+      "v": "n13_10",
+      "key": "0",
+      "physical_segment_id": "atl_bridge_guney",
+      "status": "slow",
+      "multiplier": 1.5,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC sel (çok iyi): güney geçidi yavaş"
+    },
+    {
+      "u": "n5_10",
+      "v": "n5_11",
+      "key": "0",
+      "physical_segment_id": "atl_ova_yaklasim",
+      "status": "slow",
+      "multiplier": 2.0,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC sel (çok iyi): ova yaklaşım yolu yavaş"
+    },
+    {
+      "u": "n5_10",
+      "v": "n5_9",
+      "key": "0",
+      "physical_segment_id": "atl_bridge_kuzey",
+      "status": "slow",
+      "multiplier": 1.8,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC sel (çok iyi): köprü geçişi yavaş"
+    },
+    {
+      "u": "n5_11",
+      "v": "n5_10",
+      "key": "0",
+      "physical_segment_id": "atl_ova_yaklasim",
+      "status": "slow",
+      "multiplier": 2.0,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC sel (çok iyi): ova yaklaşım yolu yavaş"
+    },
+    {
+      "u": "n5_9",
+      "v": "n5_10",
+      "key": "0",
+      "physical_segment_id": "atl_bridge_kuzey",
+      "status": "slow",
+      "multiplier": 1.8,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC sel (çok iyi): köprü geçişi yavaş"
+    }
+  ],
+  "disabled_facility_ids": [],
+  "facility_impacts": [],
+  "basis_card": {
+    "variant_level": "cok_iyi",
+    "decision_variable": "Taşkın yayılımı ve geçit kapanma durumu (düşük şiddet: yalnız yavaşlama)",
+    "basis_type": "Sentetik elverişli referans",
+    "threshold_method": "Yavaşlama çarpanı 1,5–2,0×; kapalı segment 0; erişim eşiği sabit (5 dk araç)",
+    "real_reference": "València EMSR773 AOI03 düşük yol etki duyarlılığı (closed_f_min=null) — https://mapping.emergency.copernicus.eu/activations/EMSR773/",
+    "transfer_to_atlasova": "Kapanma oluşmayan düşük taşkın duyarlılığı Atlasova Nehir Ovası geçitlerine aktarıldı; gerçek kişi sayısı taşınmadı.",
+    "model_rule": "Etkilenen geçitlerin seyahat süresi çarpılır; tüm hastaneler (ATL_HOSP_MERKEZ, ATL_HOSP_YENI, ATL_HOSP_OVA) açık kalır.",
+    "synthetic_notice": "SYNTHETIC: gerçek olayın ölüm, hasar veya kişi sayısı Atlasova'ya taşınmaz."
+  }
+}

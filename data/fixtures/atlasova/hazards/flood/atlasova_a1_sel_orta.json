@@ -1,0 +1,178 @@
+{
+  "schema_version": "2",
+  "city_id": "atlasova",
+  "scenario_id": "atlasova_a1_sel_orta",
+  "label": "A1 Sel · Orta (referans · seri darboğaz)",
+  "variant": "orta",
+  "hazard_type": "flood",
+  "kind": "SCENARIO",
+  "network": "drive",
+  "severity": "medium",
+  "valid_time": null,
+  "assumptions": [
+    "SYNTHETIC: Nehir Ovası Kuzey bağlantısında seri 2 segmentli darboğaz (Kuzey Köprüsü + Nehir Ovası Yaklaşım Yolu).",
+    "Tek başına bir segmenti açmak erişimi geri getirmez; iki segment birlikte açılınca ova kuzeyi hastaneye bağlanır.",
+    "Güney Köprüsü yavaşlayarak açık kalır; Nehir Ovası Sağlık Tesisi güney yakada açık."
+  ],
+  "source_refs": [
+    {
+      "id": "atlasova_synthetic_generator",
+      "kind": "SYNTHETIC",
+      "url": null
+    }
+  ],
+  "edge_impacts": [
+    {
+      "u": "n13_10",
+      "v": "n13_9",
+      "key": "0",
+      "physical_segment_id": "atl_bridge_guney",
+      "status": "slow",
+      "multiplier": 2.5,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC sel (orta): Güney Köprüsü yavaş"
+    },
+    {
+      "u": "n13_9",
+      "v": "n13_10",
+      "key": "0",
+      "physical_segment_id": "atl_bridge_guney",
+      "status": "slow",
+      "multiplier": 2.5,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC sel (orta): Güney Köprüsü yavaş"
+    },
+    {
+      "u": "n2_13",
+      "v": "n2_14",
+      "key": "0",
+      "physical_segment_id": "atl_h_2_13",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC sel (orta): Nehir Ovası iç sokak kapanması"
+    },
+    {
+      "u": "n2_14",
+      "v": "n2_13",
+      "key": "0",
+      "physical_segment_id": "atl_h_2_13",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC sel (orta): Nehir Ovası iç sokak kapanması"
+    },
+    {
+      "u": "n3_13",
+      "v": "n3_14",
+      "key": "0",
+      "physical_segment_id": "atl_h_3_13",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC sel (orta): Nehir Ovası iç sokak kapanması"
+    },
+    {
+      "u": "n3_14",
+      "v": "n3_13",
+      "key": "0",
+      "physical_segment_id": "atl_h_3_13",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC sel (orta): Nehir Ovası iç sokak kapanması"
+    },
+    {
+      "u": "n5_10",
+      "v": "n5_11",
+      "key": "0",
+      "physical_segment_id": "atl_ova_yaklasim",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC sel (orta): seri darboğaz 2/2 — Nehir Ovası Yaklaşım Yolu"
+    },
+    {
+      "u": "n5_10",
+      "v": "n5_9",
+      "key": "0",
+      "physical_segment_id": "atl_bridge_kuzey",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC sel (orta): seri darboğaz 1/2 — Kuzey Köprüsü"
+    },
+    {
+      "u": "n5_11",
+      "v": "n5_10",
+      "key": "0",
+      "physical_segment_id": "atl_ova_yaklasim",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC sel (orta): seri darboğaz 2/2 — Nehir Ovası Yaklaşım Yolu"
+    },
+    {
+      "u": "n5_9",
+      "v": "n5_10",
+      "key": "0",
+      "physical_segment_id": "atl_bridge_kuzey",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC sel (orta): seri darboğaz 1/2 — Kuzey Köprüsü"
+    },
+    {
+      "u": "n7_13",
+      "v": "n7_14",
+      "key": "0",
+      "physical_segment_id": "atl_h_7_13",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC sel (orta): Nehir Ovası iç sokak kapanması"
+    },
+    {
+      "u": "n7_14",
+      "v": "n7_13",
+      "key": "0",
+      "physical_segment_id": "atl_h_7_13",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC sel (orta): Nehir Ovası iç sokak kapanması"
+    },
+    {
+      "u": "n8_13",
+      "v": "n8_14",
+      "key": "0",
+      "physical_segment_id": "atl_h_8_13",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC sel (orta): Nehir Ovası iç sokak kapanması"
+    },
+    {
+      "u": "n8_14",
+      "v": "n8_13",
+      "key": "0",
+      "physical_segment_id": "atl_h_8_13",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC sel (orta): Nehir Ovası iç sokak kapanması"
+    }
+  ],
+  "disabled_facility_ids": [],
+  "facility_impacts": [],
+  "basis_card": {
+    "variant_level": "orta",
+    "decision_variable": "Kuzey geçidi seri kapanması (2 ardışık segment) ve ova içi yol kesintisi",
+    "basis_type": "Kaynakla ilişkili sentetik referans (seri darboğaz testi A1)",
+    "threshold_method": "2 ardışık kapalı segment (maliyet 1+1=2 birim); tek onarım etkisi = 0, ikili onarım > 0",
+    "real_reference": "València 2024 DANA (AEMET raporu & CEMS EMSR773 AOI03 orta kural: closed f≥0,6) — https://www.aemet.es/es/conocermas/recursos_en_linea/publicaciones_y_estudios/estudios/detalles/episodio_dana_oct_nov24",
+    "transfer_to_atlasova": "Köprü ve yaklaşım yolunun birlikte kesildiği koridor örüntüsü Atlasova'ya deterministik olarak kurgulandı.",
+    "model_rule": "Kapalı kenarlar graftan çıkarılır; greedy 2 adımlı çift ileri bakışla seri darboğazı birlikte açar.",
+    "synthetic_notice": "SYNTHETIC: gerçek olayın ölüm, hasar veya kişi sayısı Atlasova'ya taşınmaz."
+  }
+}

@@ -1,0 +1,69 @@
+# Atlasova SYNTHETIC 'olursa' deprem senaryoları (A3); deprem tahmini değildir.
+scenarios:
+- id: atlasova_a3_deprem_cok_iyi
+  label: A3 Deprem · Çok iyi (elverişli · M5,2 uzak)
+  variant: cok_iyi
+  magnitude: 5.2
+  lon: -0.03
+  lat: 0.025
+  depth_km: 15.0
+  source: 'SYNTHETIC: uzak M5,2 ''olursa'' senaryosu; hastane ve ana geçitler açık.'
+  basis_card:
+    variant_level: cok_iyi
+    decision_variable: Senaryo büyüklüğü (M5,2) ve merkez üssü uzaklığı
+    basis_type: Sentetik elverişli referans
+    threshold_method: M5,2 · derinlik 15 km · uzak merkez; gösterim amaçlı GMPE
+    real_reference: Manisa M5,4 Akhisar 2020 tekrar senaryosu (~45 km uzak, KOERİ)
+      — reports/MANISA_GERCEK_KOSU.md
+    transfer_to_atlasova: Uzak orta büyüklükte olayın şehir merkezinde düşük kapanma
+      olasılığı üretmesi örüntüsü.
+    model_rule: Gösterim amaçlı GMPE + köprü/yol kırılganlığı (Monte Carlo); tüm hastaneler
+      açık.
+    synthetic_notice: 'SYNTHETIC: deprem tahmini değildir; gerçek hasar sayısı taşınmaz.'
+- id: atlasova_a3_deprem_orta
+  label: A3 Deprem · Orta (referans · M6,3 Eski Merkez)
+  variant: orta
+  magnitude: 6.3
+  lon: 0.02
+  lat: 0.02
+  depth_km: 10.0
+  source: 'SYNTHETIC: Eski Merkez yakınında M6,3 ''olursa'' senaryosu; köprü ve dar
+    sokak etkisi.'
+  basis_card:
+    variant_level: orta
+    decision_variable: Eski Merkez yakınında M6,3 sarsıntı ve köprü/dar sokak kapanma
+      olasılıkları
+    basis_type: Kaynakla ilişkili sentetik referans
+    threshold_method: M6,3 · derinlik 10 km · 20 Monte Carlo tekrarı · beklenen etki
+      kısa listesi
+    real_reference: AFAD TDTH Manisa DD-2 PGA 0,475 g & Manisa M6,5 senaryosu — reports/MANISA_GERCEK_KOSU.md
+    transfer_to_atlasova: Şehir merkezine yakın orta-şiddetli senaryonun köprü ve
+      dar sokakları etkilemesi.
+    model_rule: Monte Carlo gerçekleşmelerinde ortalama ek erişimi maksimize eden
+      sağlam onarım sırası.
+    synthetic_notice: 'SYNTHETIC: deprem tahmini değildir; kalibre yıkım modeli içermez.'
+- id: atlasova_a3_deprem_cok_kotu
+  label: A3 Deprem · Çok kötü (stres · M6,9 + hastane devre dışı)
+  variant: cok_kotu
+  magnitude: 6.9
+  lon: 0.0325
+  lat: 0.03
+  depth_km: 8.0
+  disabled_facility_ids:
+  - ATL_HOSP_OVA
+  source: 'SYNTHETIC stres: Nehir Ovası yakınında sığ M6,9 + ATL_HOSP_OVA tesis hizmet
+    kaybı.'
+  basis_card:
+    variant_level: cok_kotu
+    decision_variable: Sığ M6,9 sarsıntı + ATL_HOSP_OVA hastanesinin hizmet dışı kalması
+      (A3 tesis testi)
+    basis_type: Sentetik stres testi
+    threshold_method: M6,9 · derinlik 8 km · ATL_HOSP_OVA devre dışı (disabled_facility_ids)
+    real_reference: AFAD/İBB-Kandilli büyük senaryo ve hastane işlevselliği sınırı
+      (URUN_PLANI §4.2)
+    transfer_to_atlasova: Devre dışı hastaneye giden yolun erişim sayılmadığını, alternatif
+      açık hastanenin esas alındığını gösterir.
+    model_rule: ATL_HOSP_OVA tüm tekrarlarda kaynak dışıdır; onarım yalnız açık hastanelere
+      (ATL_HOSP_MERKEZ, ATL_HOSP_YENI) erişim kazandırır.
+    synthetic_notice: 'SYNTHETIC: deprem tahmini değildir; gerçek bina yıkımı veya
+      can kaybı hesaplanmaz.'

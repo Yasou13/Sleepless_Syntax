@@ -60,6 +60,30 @@ ul.tight { margin: .3rem 0; padding-left: 1.2rem; }
 .map > svg .lit { stroke: #7c3aed !important; stroke-width: 9 !important; }
 .map > svg circle.lit { r: 10; stroke-width: 3 !important; }
 
+.hero-guide { background: #fff; border-bottom: 1px solid var(--line); padding: .75rem 1.2rem; }
+.hero-inner { max-width: 1280px; margin: 0 auto; }
+.hero-top { display: flex; justify-content: space-between; align-items: flex-start; gap: .8rem; flex-wrap: wrap; }
+.hero-lead { margin: 0; font-size: .96rem; max-width: 780px; }
+.guide-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: .5rem; margin-top: .6rem; }
+.guide-step { display: block; text-align: left; width: 100%; background: #f8fafc; border: 1px solid var(--line); border-radius: 6px; padding: .45rem .6rem; cursor: pointer; font: inherit; color: var(--text); }
+.guide-step:hover, .guide-step:focus { border-color: var(--accent); background: #eef4fc; outline: 2px solid var(--accent); outline-offset: 1px; }
+.guide-step.done { border-color: var(--ok); background: #effaf2; }
+.guide-step strong { display: block; font-size: .84rem; color: #13294b; }
+.guide-step span { display: block; font-size: .78rem; color: var(--muted); }
+.variant-bar { display: flex; flex-wrap: wrap; gap: .4rem; margin: .5rem 0; align-items: center; }
+.pill { padding: .3rem .65rem; border-radius: 999px; border: 1px solid var(--line); background: #fff; color: var(--text); font: inherit; font-size: .84rem; cursor: pointer; }
+.pill.active { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+.pill:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.basis-card { background: #f8fafc; border: 1px solid #cbd5e1; border-left: 4px solid var(--accent); border-radius: 6px; padding: .6rem .8rem; margin: .6rem 0; font-size: .86rem; }
+.basis-card summary { cursor: pointer; font-weight: 600; color: #13294b; }
+.basis-dl { display: grid; grid-template-columns: minmax(140px, 210px) 1fr; gap: .25rem .7rem; margin: .5rem 0 0; }
+.basis-dl dt { font-weight: 600; color: var(--muted); }
+.basis-dl dd { margin: 0; word-break: break-word; }
+@media (max-width: 600px) {
+  .basis-dl { grid-template-columns: 1fr; }
+  .hero-guide { padding: .6rem .75rem; }
+}
+
 @media (max-width: 600px) {
   header { padding: .65rem .8rem; gap: .5rem; }
   header h1 { font-size: 1.2rem; }
