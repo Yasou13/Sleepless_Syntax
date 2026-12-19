@@ -346,8 +346,16 @@ async function detectLiveEngine() {
   return engineState.live;
 }
 
+function telemetryStamp(data, fromSnapshot) {
+  // B10/Y5: a stored snapshot is never presented as live, whatever its recorded mode.
+  const modeTxt = !fromSnapshot && data.mode === "live" ? "Canlı açık veri" : "Kayıtlı açık veri (canlı değil)";
+  const ts = data.fetched_at ? new Date(data.fetched_at).toLocaleString("tr-TR", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
+  return { modeTxt, ts };
+}
+
 function paintTelemetry(data, { fromSnapshot = false } = {}) {
   engineState.telemetry = data;
+  engineState.telemetryFromSnapshot = fromSnapshot;
   const bar = $("#telemetry-strip");
   if (!bar || !data || !data.cities?.length) return;
   bar.hidden = false;
@@ -361,9 +369,7 @@ function paintTelemetry(data, { fromSnapshot = false } = {}) {
     if (s && s.count_30d_m25 > 0) parts.push(`30g: ${num(s.count_30d_m25)} deprem (M${NUM1.format(s.max_mag_30d)})`);
     return `<span class="tel-chip" title="${esc(al.reason || "")}"><i class="tel-dot ${esc(al.level)}"></i><b>${esc(c.name)}</b><span>${esc(parts.join(" · ") || al.label)}</span></span>`;
   }).join("");
-  // B10: a stored snapshot is never presented as live, whatever its recorded mode.
-  const modeTxt = !fromSnapshot && data.mode === "live" ? "Canlı açık veri" : "Kayıtlı açık veri (canlı değil)";
-  const ts = data.fetched_at ? new Date(data.fetched_at).toLocaleString("tr-TR", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) : "";
+  const { modeTxt, ts } = telemetryStamp(data, fromSnapshot);
   bar.innerHTML = `<span class="tel-label">Açık Veri İzleme</span><div class="tel-chips">${chips}</div><span class="tel-meta">${esc(modeTxt)}${ts ? " · " + esc(ts) : ""} · Open-Meteo &amp; USGS</span>`;
 }
 
@@ -808,7 +814,7 @@ async function homeHighlight() {
     ].filter(Boolean);
     $("#home-highlight").innerHTML = `
       <p class="eyebrow">Gerçek Öngörü ve Hazırlık Çıktısı · TimesFM 2.5 + Çok Yıllı Açık Veri</p>
-      <h3>Afet gerçekleşmeden risk penceresini yakalayıp hangi önleyici yatırımın en çok insanı koruduğunu gösteriyoruz.</h3>
+      <h3>Afet gerçekleşmeden risk penceresini yakalayıp hangi hazırlık adımının senaryoda en çok kişiye erişim kazandırdığını gösteriyoruz.</h3>
       <div class="hl-metrics">${metrics.map(m => `<div><b>${esc(m.value)}</b><span>${esc(m.label)}</span></div>`).join("")}</div>
       <p class="muted small">${esc(brief.timesfm_summary.scientific_note)}</p>
       <p><a href="ongoru.html">TimesFM 2.5 öngörülerini ve 5 şehir hazırlık karnesini inceleyin →</a></p>`;
@@ -1387,7 +1393,8 @@ async function realCities(base, mode = "real") {
       if (typeof w.temp_c === "number") bits.push(`${NUM1.format(w.temp_c)} °C`);
       if (typeof w.forecast_5d_total_rain_mm === "number") bits.push(`5 gün yağış ${NUM1.format(w.forecast_5d_total_rain_mm)} mm`);
       if (s && s.count_30d_m25 > 0) bits.push(`30g sismik: ${num(s.count_30d_m25)} olay (M${NUM1.format(s.max_mag_30d)})`);
-      return `<div class="city-tel-inline"><i class="tel-dot ${esc(al.level)}"></i><b>${esc(al.label)}</b><span>${esc(bits.join(" · "))}</span></div>`;
+      const { modeTxt, ts } = telemetryStamp(engineState.telemetry, engineState.telemetryFromSnapshot);
+      return `<div class="city-tel-inline"><i class="tel-dot ${esc(al.level)}"></i><b>${esc(al.label)}</b><span>${esc(bits.join(" · "))}</span><small class="muted">${esc(modeTxt)}${ts ? " · " + esc(ts) : ""}</small></div>`;
     })() : "";
     $("#real-text").innerHTML = `
       <p class="eyebrow">${esc(entry.tag)}${plans.label ? ` · ${esc(plans.label)}` : ""}</p>
@@ -1402,7 +1409,7 @@ async function realCities(base, mode = "real") {
       ${period ? `<p class="muted small">Veri: ${esc(period)}</p>` : ""}
       <p class="small muted">${hz === "heat" ? "Bütçe: aday başına varsayımsal senaryo birimi; gerçek maliyet ve saha uygunluğu bilinmiyor." : "Bütçe birimi para değildir; yol uzunluğundan türetilen planlama birimidir."}</p>
       <div class="studio-actions" style="margin-top:10px">
-        ${hz !== "heat" ? `<a class="btn-sm primary" href="plan.html?city=${encodeURIComponent(entry.city_id)}">Canlı Stüdyoda Test Et →</a>` : ""}
+        ${hz !== "heat" ? `<a class="btn-sm primary" href="plan.html?city=${encodeURIComponent(entry.city_id)}">Stüdyoda dene →</a>` : ""}
         ${e && e.app_link ? `<a class="btn-sm" href="${esc(panelUrl({ city: e.app_link.city_id, case: state.caseId, budget: plan.budget_units, threshold: plan.threshold_min }) + "#" + e.app_link.tab)}">Analist Paneli</a>` : ""}
       </div>`;
     $("#real-text").querySelectorAll(".real-steps li[data-id]").forEach(li => {

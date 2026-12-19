@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Hazırlık Stüdyosu — Resilience Atlas</title>
-  <meta name="description" content="Afet öncesi önleyici yatırım ve stres testi; opsiyonel olarak afet sonrası acil yol ve çoklu ekip vardiya planı.">
+  <meta name="description" content="Afet öncesi hazır onarım sırası ve stres testi; opsiyonel olarak olay sonrası yol ve ekip vardiyası tatbikat taslağı.">
   <link rel="stylesheet" href="site.css">
 </head>
 <body data-page="plan">
@@ -25,7 +25,7 @@
 
   <main>
     <section class="page-head">
-      <p class="eyebrow">Canlı Karar ve Hazırlık Stüdyosu</p>
+      <p class="eyebrow">Karar ve Hazırlık Stüdyosu</p>
       <h1>Afet öncesi hazırlığı ve kriz opsiyonunu test edin.</h1>
       <p class="lead">Varsayılan modda afet gelmeden önce hazır planın hangi yolları önce açtığını ve senaryoda kaç kişinin ek erişim kazandığını inceleyin. Manisa ve İstanbul için varsayılan hazır deprem planıdır. 2. mod afet sonrası ekip çizelgesini tatbikat taslağı olarak gösterir.</p>
       <p class="small muted">Bu stüdyo ani afet (sel ve deprem) ağ onarımı ile su politikasını sınar; Barcelona · Ciutat Vella sıcak hava ve resmî serinleme merkezleri planı için <a href="panel.html?city=barcelona_ciutat_vella&amp;case=registry&amp;budget=5&amp;threshold=5#sicak">Barcelona Analist Panelini açın →</a>.</p>
@@ -34,8 +34,8 @@
     <section id="plan" class="lab">
       <div class="mode-banner">
         <div>
-          <strong id="studio-mode-title">Mod 1 · Afet Öncesi Hazırlık &amp; Önleyici Yatırım</strong>
-          <p id="studio-mode-desc">Afet vurmadan önce hangi köprü, koridor veya hastane koruması yapılırsa erişim kaybı en çok düşer? Stres çarpanıyla 2× aşırı afeti sınayın.</p>
+          <strong id="studio-mode-title">Mod 1 · Olay sonrası onarım sırası (hazır plan)</strong>
+          <p id="studio-mode-desc">Hazır plandaki onarım adımları hangi sırayla yapılırsa senaryoda erişim kaybı en çok azalır? Stres çarpanıyla 2× şiddeti sınayın.</p>
         </div>
         <div class="segmented" id="studio-mode" role="radiogroup" aria-label="Planlama modu">
           <button type="button" role="radio" aria-checked="true" data-mode="prep">1 · Afet Öncesi Hazırlık</button>
@@ -56,7 +56,7 @@
               <div class="segmented" id="variant-control" role="radiogroup" aria-label="Senaryo şiddeti"></div>
             </div>
             <div class="control">
-              <span class="control-label" id="budget-control-label">Hazırlık / Yatırım Bütçesi <small id="budget-unit-hint">(planlama birimi)</small></span>
+              <span class="control-label" id="budget-control-label">Planlama bütçesi <small id="budget-unit-hint">(planlama birimi)</small></span>
               <div class="segmented" id="budget-control" role="radiogroup" aria-label="Bütçe"></div>
             </div>
             <div class="studio-controls-row" id="live-sliders-row">

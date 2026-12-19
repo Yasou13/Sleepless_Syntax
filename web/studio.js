@@ -1,5 +1,5 @@
 "use strict";
-// Resilience Atlas — Canlı Karar ve Stres Testi Stüdyosu (plan.html)
+// Resilience Atlas — decision and stress-test studio (plan.html)
 // Works live against resilience/server.py AND seamlessly offline against public/data/.
 
 (function () {
@@ -46,13 +46,13 @@
       const isPrep = st.mode === "prep";
       if (modeBar) [...modeBar.children].forEach(b => b.setAttribute("aria-checked", String(b.dataset.mode === st.mode)));
       const t = $("#studio-mode-title"), d = $("#studio-mode-desc");
-      if (t) t.textContent = isPrep ? "Mod 1 · Afet Öncesi Hazırlık & Önleyici Yatırım" : "Mod 2 · Afet Sonrası Acil Yol & Ekip Vardiyası (Opsiyon)";
+      if (t) t.textContent = isPrep ? "Mod 1 · Olay sonrası onarım sırası (hazır plan)" : "Mod 2 · Afet Sonrası Acil Yol & Ekip Vardiyası (Opsiyon)";
       if (d) d.textContent = isPrep
-        ? "Afet vurmadan önce hangi köprü, koridor veya hastane koruması yapılırsa erişim kaybı en çok düşer? Stres çarpanıyla 2× aşırı afeti sınayın."
+        ? "Hazır plandaki onarım adımları hangi sırayla yapılırsa senaryoda erişim kaybı en çok azalır? Stres çarpanıyla 2× şiddeti sınayın."
         : "Önlemlere rağmen afet gerçekleşirse: sınırlı bütçe ve ekip saatiyle saatlik yol açma / enkaz kaldırma tatbikat taslağını (GeoJSON · CSV) inceleyin. İş emri değildir.";
       const rl = $("#lab-result-label"), stitle = $("#lab-steps-title");
       if (rl) rl.textContent = isPrep ? "Senaryoda ek erişim kazanan tahmini nüfus" : "Afet sonrası onarımla yeniden erişen tahmini nüfus";
-      if (stitle) stitle.textContent = isPrep ? "Afet öncesi öncelikli güçlendirme / koruma yatırımları" : "Afet sonrası acil onarım sırası";
+      if (stitle) stitle.textContent = isPrep ? "Önerilen onarım sırası (hazır plan)" : "Afet sonrası acil onarım sırası";
       const crewBox = $("#studio-crew");
       if (crewBox && st.crewResult) crewBox.hidden = isPrep;
     }
@@ -453,7 +453,7 @@
       $("#lab-caption").textContent = `${b.meta.name} · ${K.num(st.threshold)} dk · bütçe ${K.num(st.budget)} · ${methodName}`;
       K.legend($("#lab-legend"), [
         ["#c9302c", st.hazard === "earthquake" ? "Yüksek kapanma riski" : "Kapalı yol"],
-        ["#1f7a3a", "Önerilen onarım / güçlendirme"],
+        ["#1f7a3a", "Önerilen onarım adımı"],
         ["#d93a4a", "Hastane", true],
       ].concat(disabled.size ? [["#9a9a9f", "Devre dışı hastane", true]] : []));
 
@@ -524,7 +524,7 @@
           <div><b>${K.NUM1.format(crew.spent_crew_hours)}</b><span>ekip-saat (${K.num(crew.budget_crew_hours)} saatten)</span></div>
           <div><b>${K.NUM1.format(crew.makespan_h)} sa</b><span>vardiya bitişi</span></div>
           <div><b>+${K.num(crew.reconnected_population_est)}</b><span>yeniden erişen tahmini nüfus</span></div>
-          <div><b>${K.num(crew.reduced_travel_time_person_minutes_est)}</b><span>kişi-dakika tasarruf</span></div>
+          <div><b>${K.num(crew.reduced_travel_time_person_minutes_est)}</b><span>kişi-dakika rota süresi azalması (model)</span></div>
         </div>
         <svg class="gantt" viewBox="0 -8 ${W + 10} ${top + roles.length * rowH + 4}" role="img" aria-label="Ekip vardiya çizelgesi">${ticks}
           ${roles.map((c, r) => `<text class="gantt-row" x="0" y="${top + r * rowH + rowH / 2 + 4}">Ekip ${c} · ${K.esc(roleOf(c) || "onarım")}</text>`).join("")}
