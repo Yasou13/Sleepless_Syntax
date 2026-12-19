@@ -373,7 +373,7 @@ function renderHeroGuide() {
   const hasAtlasova = state.index?.cities?.some(c => c.city_id === "atlasova");
   if (state.guideHidden) {
     host.innerHTML = `<div class="hero-inner"><div class="hero-top hero-compact"><p class="hero-lead small"><strong>Ne hesaplıyoruz?</strong> Afet senaryolarında temel hizmet erişiminin nerede bozulduğunu ve sabit bütçeyle ilk müdahaleleri karşılaştırır.</p>
-      <div class="hero-actions">${hasAtlasova ? `<button type="button" class="btn btn-sm" id="guide-try">Atlasova'da dene</button>` : ""}
+      <div class="hero-actions">${hasAtlasova ? `<button type="button" class="btn secondary btn-sm" id="guide-try">Eğitim örneği (Atlasova, sentetik)</button>` : ""}
         <a href="#kanit" class="btn secondary btn-sm">Gerçek şehirlerden kanıt</a>
         <button type="button" class="btn secondary btn-sm" id="guide-open" aria-expanded="false">Rehberi aç</button></div></div></div>`;
     const btn = $("#guide-open", host);
@@ -818,7 +818,9 @@ function renderForecastBriefHtml(cityId, brief, tel, regPlans = null) {
     if (typeof w.forecast_5d_total_rain_mm === "number") bits.push(`5g yağış: ${num1(w.forecast_5d_total_rain_mm)} mm`);
     if (typeof w.forecast_5d_max_temp_c === "number") bits.push(`5g maks: ${num1(w.forecast_5d_max_temp_c)} °C`);
     if (s && s.count_30d_m25 > 0) bits.push(`30g USGS: ${num(s.count_30d_m25)} deprem (M${num1(s.max_mag_30d)})`);
-    return `<div class="forecast-tel"><strong>Açık Veri İzleme (${esc(al.label)}):</strong> <span>${esc(bits.join(" · "))}</span></div>`;
+    // B10: this is the stored snapshot, never live data.
+    const when = tel.fetched_at ? String(tel.fetched_at).slice(0, 16).replace("T", " ") : "tarih yok";
+    return `<div class="forecast-tel"><strong>Kayıtlı açık veri, canlı değil (${esc(when)} UTC · ${esc(al.label)}):</strong> <span>${esc(bits.join(" · "))}</span></div>`;
   })() : "";
 
   if (tfm) {
@@ -1280,7 +1282,11 @@ async function registryCoolingPage(root, token) {
       ${table(["Sıra","Aday","Konum","Ek katkı (kişi)","Saha kontrolü"],p.steps.map(s=>[String(s.order),esc(s.label),loc(s.intervention_id),num(s.gain_pop_est),"☐ saat ☐ kapasite ☐ yetki"]))}
       <p class="small">Kaynak tarihi ${esc((d.generated_at||"").slice(0,10))}. Kapasite, açılış saati ve gerçek maliyet modellenmez; birim para değildir. Hazır plan, canlı optimizasyon değildir.</p>`;
   };for(const control of [basis,threshold,budget,weight,layer])control.addEventListener("change",render);
-  const pr=el("print");if(pr)pr.addEventListener("click",()=>{document.body.classList.add("printing-plan");window.addEventListener("afterprint",()=>document.body.classList.remove("printing-plan"),{once:true});window.print();});
+  const pr=el("print");if(pr)pr.addEventListener("click",()=>{
+    // C08: print only the summary, as a top-level block so the page fits one A4 sheet.
+    let rootEl=document.getElementById("print-root");if(!rootEl){rootEl=document.createElement("div");rootEl.id="print-root";document.body.appendChild(rootEl);}
+    rootEl.innerHTML=el("print-summary").innerHTML;document.body.classList.add("printing-plan");
+    window.addEventListener("afterprint",()=>document.body.classList.remove("printing-plan"),{once:true});window.print();});
   render();
 }
 
@@ -1296,7 +1302,16 @@ async function pageHeat(main, token = state.routeSeq) {
     pageHeatContext(main, context);
     const bcnTrendHtml = state.cityId === "barcelona_ciutat_vella" ? renderForecastBriefHtml(state.cityId, brief, tel, regPlans) : "";
     if (bcnTrendHtml) main.insertAdjacentHTML("afterbegin", bcnTrendHtml);
-    if (state.city.registry_analysis) { await registryCoolingPage($("#proxy-access-body"), token); return; }
+    if (state.city.registry_analysis) {
+      await registryCoolingPage($("#proxy-access-body"), token);
+      // C02: the home page button deep-links here; open on the decision, not on the trend card.
+      if (state.sel.case === "registry" && !state.decisionScrolled && token === state.routeSeq) {
+        state.decisionScrolled = true;
+        const sel = $("#reg-selection");
+        if (sel && sel.scrollIntoView) sel.scrollIntoView({ block: "start" });
+      }
+      return;
+    }
     const info = (state.city.scenarios?.heat || [])[0];
     if (context.cooling_access.status === "MISSING" || !info) return;
     const [doc, access, fac, core] = await Promise.all([cityJSON("scenarios/heat/heat/plans.json"),
