@@ -185,3 +185,5 @@ ul.tight { margin: .3rem 0; padding-left: 1.2rem; }
 .n1-focus-btn { background: none; border: 0; padding: 0; color: var(--brand); font-weight: 600; text-align: left; cursor: pointer; text-decoration: underline; font: inherit; }
 .n1-focus-btn:hover { color: #c62828; }
 @media (max-width: 480px) { .n1-bottleneck-card { padding: .7rem .75rem; } }
+.ct-trigger-card { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid #0284c7; border-radius: 8px; padding: .85rem 1rem; margin: 1rem 0; max-width: 100%; overflow-wrap: anywhere; }
+@media (max-width: 480px) { .ct-trigger-card { padding: .7rem .75rem; } }

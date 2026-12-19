@@ -1828,6 +1828,14 @@ function updateKindBanner(page) {
 }
 
 async function renderPage(page, main, token = state.routeSeq) {
+  if (state.city?.drought_only && page !== "kanit") {
+    const triggerDoc = state.city.drought_triggers ? await cityJSON(state.city.drought_triggers).catch(() => null) : null;
+    if (token !== state.routeSeq) return;
+    main.innerHTML = window.CapeTownTriggers
+      ? window.CapeTownTriggers.renderCapeTownDroughtPanel(state.city.drought_series, triggerDoc)
+      : `<div class="missing">Kuraklık modülü yüklenemedi.</div>`;
+    return;
+  }
   if (!state.city?.context_only || page === "kanit") return PAGES[page](main, token);
   if (page === "genel" || page === "sicak") return pageHeatContext(main);
   if (page === "kaynaklar") return pageSources(main, token);
@@ -1857,6 +1865,15 @@ async function route() {
 }
 
 async function loadCityView(cityId) {
+  if (cityId === "cape_town") {
+    const ds = await getJSON("cape_town/drought_series.json");
+    return {
+      city_id: "cape_town", name: ds.name || "Cape Town · Big-6 Baraj Sistemi",
+      kind: "SCENARIO", source_kinds: ["OBSERVED", "MODEL_ESTIMATE", "SCENARIO"],
+      generated_at: ds.generated_at || null, drought_only: true,
+      drought_triggers: "drought_triggers.json", drought_series: ds,
+    };
+  }
   const entry = state.index.cities.find(c => c.city_id === cityId);
   return getJSON(`${cityId}/${entry?.context_only ? "heat_context.json" : "city.json"}`);
 }
@@ -1901,7 +1918,12 @@ async function init() {
   const defaultCity = cities.some(c => c.city_id === "atlasova")
     ? "atlasova"
     : (cities.find(c => !c.context_only) || cities[0]).city_id;
-  sel.value = cities.some(c => c.city_id === wanted) ? wanted : defaultCity;
+  if (wanted === "cape_town" && !cities.some(c => c.city_id === "cape_town")) {
+    sel.insertAdjacentHTML("beforeend", '<option value="cape_town">Cape Town · Big-6 Baraj Sistemi</option>');
+    sel.value = "cape_town";
+  } else {
+    sel.value = cities.some(c => c.city_id === wanted) ? wanted : defaultCity;
+  }
   if (!location.hash && sel.value === "atlasova") location.hash = "#sel";
   renderHeroGuide();
   sel.addEventListener("change", () => selectCity(sel.value));
