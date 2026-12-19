@@ -1,0 +1,748 @@
+{
+  "kind": "MODEL_ESTIMATE",
+  "source_kinds": [
+    "MODEL_ESTIMATE",
+    "OBSERVED",
+    "SCENARIO"
+  ],
+  "status": "complete",
+  "scenario_id": "istanbul_mw75_ibb_bina_kati",
+  "objective": "maximize population-weighted hospital-access margin within the configured time threshold",
+  "service_utility_gain_population_seconds": 38297606150429.5,
+  "budget_crew_hours": 32.0,
+  "spent_crew_hours": 9.39741,
+  "crew_count": 4,
+  "shift_hours": 8.0,
+  "crew_allocation": {
+    "Damaged": 3,
+    "Possibly damaged": 1
+  },
+  "destroyed_held_closed_count": 0,
+  "destroyed_policy": "Scenario assumption: Destroyed segments stay closed and are not repair candidates in this shift.",
+  "possibly_damaged_policy": "One assigned crew verifies passability; the class indicates lower interpretation confidence, not confirmed road damage.",
+  "threshold_min": 15.0,
+  "effort_assumptions": {
+    "kind": "SCENARIO",
+    "hours_per_km_by_cems_grade": {
+      "Possibly damaged": 1.2,
+      "Damaged": 4.5,
+      "Destroyed": 12.0,
+      "documented_closure": 4.5
+    },
+    "minimum_hours_per_physical_segment": 0.5,
+    "note": "These are planning assumptions, not observed Valencia repair durations.",
+    "crew_allocation": {
+      "Damaged": 3,
+      "Possibly damaged": 1
+    },
+    "destroyed_remains_closed": true,
+    "possibly_damaged_crew_task": "inspection and passability verification"
+  },
+  "candidate_count_total": 3981,
+  "candidate_count_shortlisted": 28,
+  "shortlist_policy": "population_weighted_delay_and_lost_access_with_class_stratified_shortlist",
+  "work_package_count": 16,
+  "before_accessible_pop_est": 1030209.1157861501,
+  "disrupted_accessible_pop_est": 644851.6804657206,
+  "after_accessible_pop_est": 665312.6828060374,
+  "reconnected_population_est": 20461.002340316772,
+  "reduced_travel_time_person_minutes_est": 45527.017619947335,
+  "schedule_search": "damage_class_pools_in_selected_priority_order",
+  "schedule_evaluated_orders": 1,
+  "shift_feasible": true,
+  "jobs_pruned_to_fit_shift": [],
+  "makespan_h": 2.738156,
+  "person_hours_without_30min_access_est": 1019062.4913782595,
+  "priority_baseline_person_hours_est": 1019062.4913782595,
+  "person_hours_reduced_vs_priority_est": 0.0,
+  "assignments": [
+    {
+      "task_id": "659774203:254013474-254013489:bad018e0",
+      "crew": 1,
+      "crew_role": "enkaz kaldırma / yol açma",
+      "start_h": 0.0,
+      "finish_h": 0.5764635000000001,
+      "label": "Bağdat Caddesi onarımı"
+    },
+    {
+      "task_id": "712255017:2371737102-455860719:c5bd14dd",
+      "crew": 2,
+      "crew_role": "enkaz kaldırma / yol açma",
+      "start_h": 0.0,
+      "finish_h": 0.5,
+      "label": "Bağdat Caddesi onarımı"
+    },
+    {
+      "task_id": "712255018:2244549702-455860498:5874ccf8",
+      "crew": 3,
+      "crew_role": "enkaz kaldırma / yol açma",
+      "start_h": 0.0,
+      "finish_h": 0.5,
+      "label": "Bağdat Caddesi onarımı"
+    },
+    {
+      "task_id": "32485756:1837040119-365245655:1ef99993",
+      "crew": 2,
+      "crew_role": "enkaz kaldırma / yol açma",
+      "start_h": 0.5,
+      "finish_h": 1.0,
+      "label": "Rıza Bey Sokağı onarımı"
+    },
+    {
+      "task_id": "360301023+732403173+931706164:3648718140-3648718310:fb32da6b",
+      "crew": 3,
+      "crew_role": "enkaz kaldırma / yol açma",
+      "start_h": 0.5,
+      "finish_h": 1.6340045,
+      "label": "Çeçen Sokağı onarımı"
+    },
+    {
+      "task_id": "719481705:455860502-6023345577:ff2eafd1",
+      "crew": 1,
+      "crew_role": "enkaz kaldırma / yol açma",
+      "start_h": 0.5764635000000001,
+      "finish_h": 1.0764635,
+      "label": "Ömerpaşa Sokağı onarımı"
+    },
+    {
+      "task_id": "238261021+238261022+238261023:2373133755-455860599:688f69f9",
+      "crew": 2,
+      "crew_role": "enkaz kaldırma / yol açma",
+      "start_h": 1.0,
+      "finish_h": 1.5827905,
+      "label": "Ethem Efendi Caddesi onarımı"
+    },
+    {
+      "task_id": "712200602:455860519-455860560:a29a70f1",
+      "crew": 1,
+      "crew_role": "enkaz kaldırma / yol açma",
+      "start_h": 1.0764635,
+      "finish_h": 1.5764635,
+      "label": "Ethem Efendi Caddesi onarımı"
+    },
+    {
+      "task_id": "143575155:1568080331-3793818542:64b2bf99",
+      "crew": 1,
+      "crew_role": "enkaz kaldırma / yol açma",
+      "start_h": 1.5764635,
+      "finish_h": 2.0764635,
+      "label": "Korkut Sokağı onarımı"
+    },
+    {
+      "task_id": "51774251:660694540-660694715:9ef79b6e",
+      "crew": 2,
+      "crew_role": "enkaz kaldırma / yol açma",
+      "start_h": 1.5827905,
+      "finish_h": 2.0827904999999998,
+      "label": "Fener Kalamış Caddesi onarımı"
+    },
+    {
+      "task_id": "712200603:455860508-455860527:9e182a2c",
+      "crew": 3,
+      "crew_role": "enkaz kaldırma / yol açma",
+      "start_h": 1.6340045,
+      "finish_h": 2.738156,
+      "label": "Ethem Efendi Caddesi onarımı"
+    },
+    {
+      "task_id": "215223488:245940968-4147790392:9301208c",
+      "crew": 1,
+      "crew_role": "enkaz kaldırma / yol açma",
+      "start_h": 2.0764635,
+      "finish_h": 2.5764635,
+      "label": "Zahit Bey Sokağı onarımı"
+    },
+    {
+      "task_id": "1138274560:1750948015-245938829:220aae47",
+      "crew": 4,
+      "crew_role": "köprü / geçiş kontrolü",
+      "start_h": 0.0,
+      "finish_h": 0.5,
+      "label": "Yol segmenti 1138274560:1750948015-245938829:220aae47 onarımı"
+    },
+    {
+      "task_id": "1051581341+154213469+809304180:12022636824-7891178370:838e510f",
+      "crew": 4,
+      "crew_role": "köprü / geçiş kontrolü",
+      "start_h": 0.5,
+      "finish_h": 1.0,
+      "label": "Yol segmenti 1051581341+154213469+809304180:12022636824-7891178370:838e510f onarımı"
+    },
+    {
+      "task_id": "486149931+486149932+558902456:1703637842-4147790389:5c93d98f",
+      "crew": 4,
+      "crew_role": "köprü / geçiş kontrolü",
+      "start_h": 1.0,
+      "finish_h": 1.5,
+      "label": "Recep Peker Caddesi onarımı"
+    },
+    {
+      "task_id": "1558907720+1558907721+237187755:14003475821-2371690391:6bb08214",
+      "crew": 4,
+      "crew_role": "köprü / geçiş kontrolü",
+      "start_h": 1.5,
+      "finish_h": 2.0,
+      "label": "Tütüncü Mehmet Efendi Caddesi onarımı"
+    }
+  ],
+  "timeline": [
+    {
+      "time_h": 0.5,
+      "completed_task_ids": [
+        "1138274560:1750948015-245938829:220aae47"
+      ],
+      "accessible_pop_est": 644851.6804657206,
+      "unserved_pop_est": 385357.4353204295
+    },
+    {
+      "time_h": 0.5,
+      "completed_task_ids": [
+        "1138274560:1750948015-245938829:220aae47",
+        "712255017:2371737102-455860719:c5bd14dd"
+      ],
+      "accessible_pop_est": 644851.6804657206,
+      "unserved_pop_est": 385357.4353204295
+    },
+    {
+      "time_h": 0.5,
+      "completed_task_ids": [
+        "1138274560:1750948015-245938829:220aae47",
+        "712255017:2371737102-455860719:c5bd14dd",
+        "712255018:2244549702-455860498:5874ccf8"
+      ],
+      "accessible_pop_est": 651551.089256309,
+      "unserved_pop_est": 378658.0265298411
+    },
+    {
+      "time_h": 0.5764635000000001,
+      "completed_task_ids": [
+        "1138274560:1750948015-245938829:220aae47",
+        "659774203:254013474-254013489:bad018e0",
+        "712255017:2371737102-455860719:c5bd14dd",
+        "712255018:2244549702-455860498:5874ccf8"
+      ],
+      "accessible_pop_est": 655802.6521072611,
+      "unserved_pop_est": 374406.463678889
+    },
+    {
+      "time_h": 1.0,
+      "completed_task_ids": [
+        "1051581341+154213469+809304180:12022636824-7891178370:838e510f",
+        "1138274560:1750948015-245938829:220aae47",
+        "659774203:254013474-254013489:bad018e0",
+        "712255017:2371737102-455860719:c5bd14dd",
+        "712255018:2244549702-455860498:5874ccf8"
+      ],
+      "accessible_pop_est": 655802.6521072611,
+      "unserved_pop_est": 374406.463678889
+    },
+    {
+      "time_h": 1.0,
+      "completed_task_ids": [
+        "1051581341+154213469+809304180:12022636824-7891178370:838e510f",
+        "1138274560:1750948015-245938829:220aae47",
+        "32485756:1837040119-365245655:1ef99993",
+        "659774203:254013474-254013489:bad018e0",
+        "712255017:2371737102-455860719:c5bd14dd",
+        "712255018:2244549702-455860498:5874ccf8"
+      ],
+      "accessible_pop_est": 657658.8317947611,
+      "unserved_pop_est": 372550.283991389
+    },
+    {
+      "time_h": 1.0764635,
+      "completed_task_ids": [
+        "1051581341+154213469+809304180:12022636824-7891178370:838e510f",
+        "1138274560:1750948015-245938829:220aae47",
+        "32485756:1837040119-365245655:1ef99993",
+        "659774203:254013474-254013489:bad018e0",
+        "712255017:2371737102-455860719:c5bd14dd",
+        "712255018:2244549702-455860498:5874ccf8",
+        "719481705:455860502-6023345577:ff2eafd1"
+      ],
+      "accessible_pop_est": 658820.7179336771,
+      "unserved_pop_est": 371388.39785247296
+    },
+    {
+      "time_h": 1.5,
+      "completed_task_ids": [
+        "1051581341+154213469+809304180:12022636824-7891178370:838e510f",
+        "1138274560:1750948015-245938829:220aae47",
+        "32485756:1837040119-365245655:1ef99993",
+        "486149931+486149932+558902456:1703637842-4147790389:5c93d98f",
+        "659774203:254013474-254013489:bad018e0",
+        "712255017:2371737102-455860719:c5bd14dd",
+        "712255018:2244549702-455860498:5874ccf8",
+        "719481705:455860502-6023345577:ff2eafd1"
+      ],
+      "accessible_pop_est": 658820.7179336771,
+      "unserved_pop_est": 371388.39785247296
+    },
+    {
+      "time_h": 1.5764635,
+      "completed_task_ids": [
+        "1051581341+154213469+809304180:12022636824-7891178370:838e510f",
+        "1138274560:1750948015-245938829:220aae47",
+        "32485756:1837040119-365245655:1ef99993",
+        "486149931+486149932+558902456:1703637842-4147790389:5c93d98f",
+        "659774203:254013474-254013489:bad018e0",
+        "712200602:455860519-455860560:a29a70f1",
+        "712255017:2371737102-455860719:c5bd14dd",
+        "712255018:2244549702-455860498:5874ccf8",
+        "719481705:455860502-6023345577:ff2eafd1"
+      ],
+      "accessible_pop_est": 658820.7179336771,
+      "unserved_pop_est": 371388.39785247296
+    },
+    {
+      "time_h": 1.5827905,
+      "completed_task_ids": [
+        "1051581341+154213469+809304180:12022636824-7891178370:838e510f",
+        "1138274560:1750948015-245938829:220aae47",
+        "238261021+238261022+238261023:2373133755-455860599:688f69f9",
+        "32485756:1837040119-365245655:1ef99993",
+        "486149931+486149932+558902456:1703637842-4147790389:5c93d98f",
+        "659774203:254013474-254013489:bad018e0",
+        "712200602:455860519-455860560:a29a70f1",
+        "712255017:2371737102-455860719:c5bd14dd",
+        "712255018:2244549702-455860498:5874ccf8",
+        "719481705:455860502-6023345577:ff2eafd1"
+      ],
+      "accessible_pop_est": 661211.4466171488,
+      "unserved_pop_est": 368997.6691690013
+    },
+    {
+      "time_h": 1.6340045,
+      "completed_task_ids": [
+        "1051581341+154213469+809304180:12022636824-7891178370:838e510f",
+        "1138274560:1750948015-245938829:220aae47",
+        "238261021+238261022+238261023:2373133755-455860599:688f69f9",
+        "32485756:1837040119-365245655:1ef99993",
+        "360301023+732403173+931706164:3648718140-3648718310:fb32da6b",
+        "486149931+486149932+558902456:1703637842-4147790389:5c93d98f",
+        "659774203:254013474-254013489:bad018e0",
+        "712200602:455860519-455860560:a29a70f1",
+        "712255017:2371737102-455860719:c5bd14dd",
+        "712255018:2244549702-455860498:5874ccf8",
+        "719481705:455860502-6023345577:ff2eafd1"
+      ],
+      "accessible_pop_est": 664131.0920009837,
+      "unserved_pop_est": 366078.02378516644
+    },
+    {
+      "time_h": 2.0,
+      "completed_task_ids": [
+        "1051581341+154213469+809304180:12022636824-7891178370:838e510f",
+        "1138274560:1750948015-245938829:220aae47",
+        "1558907720+1558907721+237187755:14003475821-2371690391:6bb08214",
+        "238261021+238261022+238261023:2373133755-455860599:688f69f9",
+        "32485756:1837040119-365245655:1ef99993",
+        "360301023+732403173+931706164:3648718140-3648718310:fb32da6b",
+        "486149931+486149932+558902456:1703637842-4147790389:5c93d98f",
+        "659774203:254013474-254013489:bad018e0",
+        "712200602:455860519-455860560:a29a70f1",
+        "712255017:2371737102-455860719:c5bd14dd",
+        "712255018:2244549702-455860498:5874ccf8",
+        "719481705:455860502-6023345577:ff2eafd1"
+      ],
+      "accessible_pop_est": 664131.0920009837,
+      "unserved_pop_est": 366078.02378516644
+    },
+    {
+      "time_h": 2.0764635,
+      "completed_task_ids": [
+        "1051581341+154213469+809304180:12022636824-7891178370:838e510f",
+        "1138274560:1750948015-245938829:220aae47",
+        "143575155:1568080331-3793818542:64b2bf99",
+        "1558907720+1558907721+237187755:14003475821-2371690391:6bb08214",
+        "238261021+238261022+238261023:2373133755-455860599:688f69f9",
+        "32485756:1837040119-365245655:1ef99993",
+        "360301023+732403173+931706164:3648718140-3648718310:fb32da6b",
+        "486149931+486149932+558902456:1703637842-4147790389:5c93d98f",
+        "659774203:254013474-254013489:bad018e0",
+        "712200602:455860519-455860560:a29a70f1",
+        "712255017:2371737102-455860719:c5bd14dd",
+        "712255018:2244549702-455860498:5874ccf8",
+        "719481705:455860502-6023345577:ff2eafd1"
+      ],
+      "accessible_pop_est": 664777.7359676585,
+      "unserved_pop_est": 365431.37981849164
+    },
+    {
+      "time_h": 2.0827904999999998,
+      "completed_task_ids": [
+        "1051581341+154213469+809304180:12022636824-7891178370:838e510f",
+        "1138274560:1750948015-245938829:220aae47",
+        "143575155:1568080331-3793818542:64b2bf99",
+        "1558907720+1558907721+237187755:14003475821-2371690391:6bb08214",
+        "238261021+238261022+238261023:2373133755-455860599:688f69f9",
+        "32485756:1837040119-365245655:1ef99993",
+        "360301023+732403173+931706164:3648718140-3648718310:fb32da6b",
+        "486149931+486149932+558902456:1703637842-4147790389:5c93d98f",
+        "51774251:660694540-660694715:9ef79b6e",
+        "659774203:254013474-254013489:bad018e0",
+        "712200602:455860519-455860560:a29a70f1",
+        "712255017:2371737102-455860719:c5bd14dd",
+        "712255018:2244549702-455860498:5874ccf8",
+        "719481705:455860502-6023345577:ff2eafd1"
+      ],
+      "accessible_pop_est": 665312.6828060374,
+      "unserved_pop_est": 364896.43298011273
+    },
+    {
+      "time_h": 2.5764635,
+      "completed_task_ids": [
+        "1051581341+154213469+809304180:12022636824-7891178370:838e510f",
+        "1138274560:1750948015-245938829:220aae47",
+        "143575155:1568080331-3793818542:64b2bf99",
+        "1558907720+1558907721+237187755:14003475821-2371690391:6bb08214",
+        "215223488:245940968-4147790392:9301208c",
+        "238261021+238261022+238261023:2373133755-455860599:688f69f9",
+        "32485756:1837040119-365245655:1ef99993",
+        "360301023+732403173+931706164:3648718140-3648718310:fb32da6b",
+        "486149931+486149932+558902456:1703637842-4147790389:5c93d98f",
+        "51774251:660694540-660694715:9ef79b6e",
+        "659774203:254013474-254013489:bad018e0",
+        "712200602:455860519-455860560:a29a70f1",
+        "712255017:2371737102-455860719:c5bd14dd",
+        "712255018:2244549702-455860498:5874ccf8",
+        "719481705:455860502-6023345577:ff2eafd1"
+      ],
+      "accessible_pop_est": 665312.6828060374,
+      "unserved_pop_est": 364896.43298011273
+    },
+    {
+      "time_h": 2.738156,
+      "completed_task_ids": [
+        "1051581341+154213469+809304180:12022636824-7891178370:838e510f",
+        "1138274560:1750948015-245938829:220aae47",
+        "143575155:1568080331-3793818542:64b2bf99",
+        "1558907720+1558907721+237187755:14003475821-2371690391:6bb08214",
+        "215223488:245940968-4147790392:9301208c",
+        "238261021+238261022+238261023:2373133755-455860599:688f69f9",
+        "32485756:1837040119-365245655:1ef99993",
+        "360301023+732403173+931706164:3648718140-3648718310:fb32da6b",
+        "486149931+486149932+558902456:1703637842-4147790389:5c93d98f",
+        "51774251:660694540-660694715:9ef79b6e",
+        "659774203:254013474-254013489:bad018e0",
+        "712200602:455860519-455860560:a29a70f1",
+        "712200603:455860508-455860527:9e182a2c",
+        "712255017:2371737102-455860719:c5bd14dd",
+        "712255018:2244549702-455860498:5874ccf8",
+        "719481705:455860502-6023345577:ff2eafd1"
+      ],
+      "accessible_pop_est": 665312.6828060374,
+      "unserved_pop_est": 364896.43298011273
+    }
+  ],
+  "selected_steps": [
+    {
+      "intervention_id": "659774203:254013474-254013489:bad018e0",
+      "label": "Bağdat Caddesi onarımı",
+      "crew_role": "enkaz kaldırma / yol açma",
+      "segment_ids": [
+        "659774203:254013474-254013489:bad018e0"
+      ],
+      "status_before_repair": [
+        "closed"
+      ],
+      "damage_classes": [
+        "Damaged"
+      ],
+      "effort_crew_hours": 0.5764635000000001,
+      "length_proxy_units": 0.5,
+      "delay_priority_person_seconds": 0.0
+    },
+    {
+      "intervention_id": "712255017:2371737102-455860719:c5bd14dd",
+      "label": "Bağdat Caddesi onarımı",
+      "crew_role": "enkaz kaldırma / yol açma",
+      "segment_ids": [
+        "712255017:2371737102-455860719:c5bd14dd"
+      ],
+      "status_before_repair": [
+        "closed"
+      ],
+      "damage_classes": [
+        "Damaged"
+      ],
+      "effort_crew_hours": 0.5,
+      "length_proxy_units": 0.5,
+      "delay_priority_person_seconds": 0.0
+    },
+    {
+      "intervention_id": "712255018:2244549702-455860498:5874ccf8",
+      "label": "Bağdat Caddesi onarımı",
+      "crew_role": "enkaz kaldırma / yol açma",
+      "segment_ids": [
+        "712255018:2244549702-455860498:5874ccf8"
+      ],
+      "status_before_repair": [
+        "closed"
+      ],
+      "damage_classes": [
+        "Damaged"
+      ],
+      "effort_crew_hours": 0.5,
+      "length_proxy_units": 0.5,
+      "delay_priority_person_seconds": 0.0
+    },
+    {
+      "intervention_id": "32485756:1837040119-365245655:1ef99993",
+      "label": "Rıza Bey Sokağı onarımı",
+      "crew_role": "enkaz kaldırma / yol açma",
+      "segment_ids": [
+        "32485756:1837040119-365245655:1ef99993"
+      ],
+      "status_before_repair": [
+        "closed"
+      ],
+      "damage_classes": [
+        "Damaged"
+      ],
+      "effort_crew_hours": 0.5,
+      "length_proxy_units": 0.5,
+      "delay_priority_person_seconds": 0.0
+    },
+    {
+      "intervention_id": "360301023+732403173+931706164:3648718140-3648718310:fb32da6b",
+      "label": "Çeçen Sokağı onarımı",
+      "crew_role": "enkaz kaldırma / yol açma",
+      "segment_ids": [
+        "360301023+732403173+931706164:3648718140-3648718310:fb32da6b"
+      ],
+      "status_before_repair": [
+        "closed"
+      ],
+      "damage_classes": [
+        "Damaged"
+      ],
+      "effort_crew_hours": 1.1340045,
+      "length_proxy_units": 0.5,
+      "delay_priority_person_seconds": 0.0
+    },
+    {
+      "intervention_id": "719481705:455860502-6023345577:ff2eafd1",
+      "label": "Ömerpaşa Sokağı onarımı",
+      "crew_role": "enkaz kaldırma / yol açma",
+      "segment_ids": [
+        "719481705:455860502-6023345577:ff2eafd1"
+      ],
+      "status_before_repair": [
+        "closed"
+      ],
+      "damage_classes": [
+        "Damaged"
+      ],
+      "effort_crew_hours": 0.5,
+      "length_proxy_units": 0.5,
+      "delay_priority_person_seconds": 0.0
+    },
+    {
+      "intervention_id": "238261021+238261022+238261023:2373133755-455860599:688f69f9",
+      "label": "Ethem Efendi Caddesi onarımı",
+      "crew_role": "enkaz kaldırma / yol açma",
+      "segment_ids": [
+        "238261021+238261022+238261023:2373133755-455860599:688f69f9"
+      ],
+      "status_before_repair": [
+        "closed"
+      ],
+      "damage_classes": [
+        "Damaged"
+      ],
+      "effort_crew_hours": 0.5827905,
+      "length_proxy_units": 0.5,
+      "delay_priority_person_seconds": 0.0
+    },
+    {
+      "intervention_id": "712200602:455860519-455860560:a29a70f1",
+      "label": "Ethem Efendi Caddesi onarımı",
+      "crew_role": "enkaz kaldırma / yol açma",
+      "segment_ids": [
+        "712200602:455860519-455860560:a29a70f1"
+      ],
+      "status_before_repair": [
+        "closed"
+      ],
+      "damage_classes": [
+        "Damaged"
+      ],
+      "effort_crew_hours": 0.5,
+      "length_proxy_units": 0.5,
+      "delay_priority_person_seconds": 0.0
+    },
+    {
+      "intervention_id": "143575155:1568080331-3793818542:64b2bf99",
+      "label": "Korkut Sokağı onarımı",
+      "crew_role": "enkaz kaldırma / yol açma",
+      "segment_ids": [
+        "143575155:1568080331-3793818542:64b2bf99"
+      ],
+      "status_before_repair": [
+        "closed"
+      ],
+      "damage_classes": [
+        "Damaged"
+      ],
+      "effort_crew_hours": 0.5,
+      "length_proxy_units": 0.5,
+      "delay_priority_person_seconds": 0.0
+    },
+    {
+      "intervention_id": "51774251:660694540-660694715:9ef79b6e",
+      "label": "Fener Kalamış Caddesi onarımı",
+      "crew_role": "enkaz kaldırma / yol açma",
+      "segment_ids": [
+        "51774251:660694540-660694715:9ef79b6e"
+      ],
+      "status_before_repair": [
+        "closed"
+      ],
+      "damage_classes": [
+        "Damaged"
+      ],
+      "effort_crew_hours": 0.5,
+      "length_proxy_units": 0.5,
+      "delay_priority_person_seconds": 0.0
+    },
+    {
+      "intervention_id": "712200603:455860508-455860527:9e182a2c",
+      "label": "Ethem Efendi Caddesi onarımı",
+      "crew_role": "enkaz kaldırma / yol açma",
+      "segment_ids": [
+        "712200603:455860508-455860527:9e182a2c"
+      ],
+      "status_before_repair": [
+        "closed"
+      ],
+      "damage_classes": [
+        "Damaged"
+      ],
+      "effort_crew_hours": 1.1041515,
+      "length_proxy_units": 0.5,
+      "delay_priority_person_seconds": 0.0
+    },
+    {
+      "intervention_id": "215223488:245940968-4147790392:9301208c",
+      "label": "Zahit Bey Sokağı onarımı",
+      "crew_role": "enkaz kaldırma / yol açma",
+      "segment_ids": [
+        "215223488:245940968-4147790392:9301208c"
+      ],
+      "status_before_repair": [
+        "closed"
+      ],
+      "damage_classes": [
+        "Damaged"
+      ],
+      "effort_crew_hours": 0.5,
+      "length_proxy_units": 0.5,
+      "delay_priority_person_seconds": 0.0
+    },
+    {
+      "intervention_id": "1138274560:1750948015-245938829:220aae47",
+      "label": "Yol segmenti 1138274560:1750948015-245938829:220aae47 onarımı",
+      "crew_role": "köprü / geçiş kontrolü",
+      "segment_ids": [
+        "1138274560:1750948015-245938829:220aae47"
+      ],
+      "status_before_repair": [
+        "slow"
+      ],
+      "damage_classes": [
+        "Possibly damaged"
+      ],
+      "effort_crew_hours": 0.5,
+      "length_proxy_units": 0.5,
+      "delay_priority_person_seconds": 3319911.318825374
+    },
+    {
+      "intervention_id": "1051581341+154213469+809304180:12022636824-7891178370:838e510f",
+      "label": "Yol segmenti 1051581341+154213469+809304180:12022636824-7891178370:838e510f onarımı",
+      "crew_role": "köprü / geçiş kontrolü",
+      "segment_ids": [
+        "1051581341+154213469+809304180:12022636824-7891178370:838e510f"
+      ],
+      "status_before_repair": [
+        "slow"
+      ],
+      "damage_classes": [
+        "Possibly damaged"
+      ],
+      "effort_crew_hours": 0.5,
+      "length_proxy_units": 0.5,
+      "delay_priority_person_seconds": 547631.4497959905
+    },
+    {
+      "intervention_id": "486149931+486149932+558902456:1703637842-4147790389:5c93d98f",
+      "label": "Recep Peker Caddesi onarımı",
+      "crew_role": "köprü / geçiş kontrolü",
+      "segment_ids": [
+        "486149931+486149932+558902456:1703637842-4147790389:5c93d98f"
+      ],
+      "status_before_repair": [
+        "slow"
+      ],
+      "damage_classes": [
+        "Possibly damaged"
+      ],
+      "effort_crew_hours": 0.5,
+      "length_proxy_units": 0.5,
+      "delay_priority_person_seconds": 349530.477152409
+    },
+    {
+      "intervention_id": "1558907720+1558907721+237187755:14003475821-2371690391:6bb08214",
+      "label": "Tütüncü Mehmet Efendi Caddesi onarımı",
+      "crew_role": "köprü / geçiş kontrolü",
+      "segment_ids": [
+        "1558907720+1558907721+237187755:14003475821-2371690391:6bb08214"
+      ],
+      "status_before_repair": [
+        "slow"
+      ],
+      "damage_classes": [
+        "Possibly damaged"
+      ],
+      "effort_crew_hours": 0.5,
+      "length_proxy_units": 0.5,
+      "delay_priority_person_seconds": 8825.008679306025
+    }
+  ],
+  "team_travel_included": false,
+  "warnings": [
+    "Crew hours and work rates are scenario assumptions.",
+    "Travel time from a depot to work sites is not included.",
+    "Destroyed segments remain closed by scenario policy; imagery damage grade alone does not confirm road passability.",
+    "Possibly damaged is a lower-confidence interpretation class; assigned work represents inspection and verification.",
+    "Road work selection uses a damage-class-stratified heuristic shortlist; no global optimality claim."
+  ],
+  "hazard_type": "earthquake",
+  "role_note": "Deprem senaryosunda yüksek kapanma olasılıklı (≥%35) kesimler enkaz kaldırma/yol açma ekiplerine, orta riskli kesimler köprü/geçiş kontrol ekiplerine atanır.",
+  "economics": {
+    "kind": "PLANNING_ASSUMPTION",
+    "currency": "TRY",
+    "symbol": "₺",
+    "cost_basis": "crew_shift_hours",
+    "rates": {
+      "repair_crew_hour": 6800.0,
+      "inspection_crew_hour": 3500.0,
+      "mobilization_per_job": 8500.0,
+      "budget_unit_cost": 42000.0
+    },
+    "repair_crew_hours": 7.4,
+    "inspection_crew_hours": 2.0,
+    "estimated_dispatch_cost": 193302.0,
+    "reconnected_pop_est": 20461.0,
+    "recovery_pct": 5.3,
+    "cost_per_1000_reconnected": 9447.4,
+    "person_minutes_saved_est": 45527.0,
+    "hours_to_80pct_recovery": 1.63,
+    "efficiency_vs_random_x": null,
+    "efficiency_vs_cheapest_x": null,
+    "estimated_budget_saving_pct": null,
+    "note": "Birim ekip-saat ve mobilizasyon tarifeleri belediye planlama varsayımıdır; kurum tarifesine göre düzenlenebilir. Fiziksel erişim ve süre tasarrufu doğrudan ağ modelinden gelir."
+  },
+  "city_id": "istanbul_kadikoy_uskudar",
+  "generated_at": "2026-12-19T16:00:21+00:00"
+}

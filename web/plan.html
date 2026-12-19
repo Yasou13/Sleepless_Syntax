@@ -3,77 +3,133 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Planı dene — Resilience Atlas</title>
-  <meta name="description" content="Bütçe ve senaryo şiddetine göre onarım sırasını deneyin.">
+  <title>Hazırlık Stüdyosu — Resilience Atlas</title>
+  <meta name="description" content="Afet öncesi önleyici yatırım ve stres testi; opsiyonel olarak afet sonrası acil yol ve çoklu ekip vardiya planı.">
   <link rel="stylesheet" href="site.css">
 </head>
 <body data-page="plan">
   <header class="bar">
     <a class="bar-brand" href="index.html">Resilience Atlas</a>
+    <span class="engine-pill" id="engine-pill" title="Sunucu bağlantısı kontrol ediliyor"><i></i><span>Hazırlanıyor</span></span>
     <button class="bar-menu" type="button" aria-expanded="false" aria-controls="site-nav">Menü</button>
     <nav id="site-nav" aria-label="Site">
-      <a href="atlasova.html">Atlasova</a>
+      <a href="ongoru.html">Öngörü &amp; Hazırlık</a>
+      <a href="plan.html" aria-current="page">Hazırlık Stüdyosu</a>
       <a href="sehirler.html">Gerçek şehirler</a>
-      <a href="plan.html" aria-current="page">Planı dene</a>
+      <a href="atlasova.html">Atlasova</a>
       <a href="yontem.html">Yöntem</a>
-      <a href="hakkinda.html">Hakkında</a>
+      <a href="hakkinda.html">Ürün</a>
       <a class="bar-cta" id="panel-link" href="panel.html">Panel</a>
     </nav>
   </header>
 
   <main>
     <section class="page-head">
-      <p class="eyebrow">Etkileşimli</p>
-      <h1>Planı dene</h1>
-      <p class="lead">Atlasova'da sel senaryosu. Her seçenek önceden hesaplandı; bütçeyi ya da senaryonun şiddetini değiştirin, sonucun nasıl değiştiğine bakın.</p>
-    </section>
-    <!-- 3 · Etkileşimli plan -->
-    <section id="plan" class="lab">
-      <div class="lab-grid">
-        <div class="lab-controls">
-          <div class="control">
-            <span class="control-label">Senaryo</span>
-            <div class="segmented" id="variant-control" role="radiogroup" aria-label="Senaryo şiddeti"></div>
-          </div>
-          <div class="control">
-            <span class="control-label">Bütçe <small>(sentetik birim)</small></span>
-            <div class="segmented" id="budget-control" role="radiogroup" aria-label="Bütçe"></div>
-          </div>
-          <div class="result">
-            <p class="result-label">Senaryoda ek erişim kazanan tahmini nüfus</p>
-            <p class="result-big">+<span id="lab-gain">0</span></p>
-            <div class="bars" id="lab-bars"></div>
-          </div>
-          <div class="lab-steps">
-            <h3>Onarım sırası</h3>
-            <ol id="lab-steps"></ol>
-          </div>
-          <div class="lab-methods">
-            <h3>Aynı bütçe, farklı yöntemler</h3>
-            <div id="lab-methods"></div>
-            <p class="muted small">Hepsi aynı aday listesi, maliyet ve eşikle çalıştı. Rastgele seçim birden fazla
-              denemenin ortalamasıdır.</p>
-          </div>
-        </div>
-        <figure class="map-frame lab-map">
-          <svg id="lab-svg" role="img" aria-label="Seçili planın haritası"></svg>
-          <figcaption class="map-caption"><span id="lab-caption"></span><span class="legend" id="lab-legend"></span></figcaption>
-        </figure>
-      </div>
-      <p class="note" id="lab-note"></p>
+      <p class="eyebrow">Canlı Karar ve Hazırlık Stüdyosu</p>
+      <h1>Afet öncesi hazırlığı ve kriz opsiyonunu test edin.</h1>
+      <p class="lead">Varsayılan modda afet gelmeden önce hangi önleyici güçlendirme veya su politikasının en çok insanı koruduğunu test edin. Dilerseniz 2. moda geçerek afet sonrası acil yol açma ve çoklu ekip vardiya planı opsiyonunu çalıştırın.</p>
     </section>
 
+    <section id="plan" class="lab">
+      <div class="mode-banner">
+        <div>
+          <strong id="studio-mode-title">Mod 1 · Afet Öncesi Hazırlık &amp; Önleyici Yatırım</strong>
+          <p id="studio-mode-desc">Afet vurmadan önce hangi köprü, koridor veya hastane koruması yapılırsa erişim kaybı en çok düşer? Stres çarpanıyla 2× aşırı afeti sınayın.</p>
+        </div>
+        <div class="segmented" id="studio-mode" role="radiogroup" aria-label="Planlama modu">
+          <button type="button" role="radio" aria-checked="true" data-mode="prep">1 · Afet Öncesi Hazırlık</button>
+          <button type="button" role="radio" aria-checked="false" data-mode="crisis">2 · Afet Anı Yol &amp; Ekip (Opsiyon)</button>
+        </div>
+      </div>
+
+      <div class="studio-bar">
+        <div class="segmented" id="studio-cities" role="radiogroup" aria-label="Şehir seçimi"></div>
+        <span class="muted small" id="studio-mode-note">Veri yükleniyor…</span>
+      </div>
+
+      <div id="studio-network-wrap">
+        <div class="lab-grid">
+          <div class="lab-controls">
+            <div class="control">
+              <span class="control-label">Senaryo / Risk Düzeyi</span>
+              <div class="segmented" id="variant-control" role="radiogroup" aria-label="Senaryo şiddeti"></div>
+            </div>
+            <div class="control">
+              <span class="control-label" id="budget-control-label">Hazırlık / Yatırım Bütçesi <small id="budget-unit-hint">(planlama birimi)</small></span>
+              <div class="segmented" id="budget-control" role="radiogroup" aria-label="Bütçe"></div>
+            </div>
+            <div class="studio-controls-row" id="live-sliders-row">
+              <div class="slider-control" style="flex:1;min-width:140px">
+                <header><span>Erişim eşiği</span><b id="studio-thr-val"></b></header>
+                <input type="range" id="studio-thr" min="5" max="45" step="5" value="10" aria-label="Erişim eşiği">
+              </div>
+              <div class="slider-control" style="flex:1;min-width:140px">
+                <header><span>Afet stres çarpanı</span><b id="studio-stress-val">1,0×</b></header>
+                <input type="range" id="studio-stress" min="1" max="2.5" step="0.5" value="1" aria-label="Stres çarpanı">
+              </div>
+            </div>
+
+            <div class="whatif-box" id="studio-whatif" hidden>
+              <h4>Afet Öncesi Önleyici Yatırım &amp; Stres Testi <span class="muted small">· tıklayarak seçin</span></h4>
+              <div id="whatif-corridors-wrap">
+                <span class="muted small">Afet gelmeden önceden güçlendirilen (açık kalan) köprü / koridorlar:</span>
+                <div class="whatif-chips" id="whatif-corridors"></div>
+              </div>
+              <div id="whatif-hospitals-wrap" style="margin-top:10px">
+                <span class="muted small">Hastane koruması / kesinti testi (haritadan da tıklanabilir):</span>
+                <div class="whatif-chips" id="whatif-hospitals"></div>
+              </div>
+              <div class="studio-actions">
+                <button type="button" class="btn-sm primary" id="studio-run-live">Canlı Hesapla</button>
+                <button type="button" class="btn-sm" id="studio-preset-harden">İlk Koridoru Güçlendir</button>
+                <button type="button" class="btn-sm" id="studio-reset">Sıfırla</button>
+                <span class="muted small" id="studio-runtime"></span>
+              </div>
+            </div>
+
+            <div class="result">
+              <p class="result-label" id="lab-result-label">Önleyici hazırlık / planla korunan tahmini nüfus</p>
+              <p class="result-big">+<span id="lab-gain">0</span></p>
+              <div class="bars" id="lab-bars"></div>
+            </div>
+
+            <div class="lab-steps">
+              <h3 id="lab-steps-title">Öncelikli koruma / müdahale sırası</h3>
+              <ol id="lab-steps"></ol>
+            </div>
+
+            <div class="lab-methods">
+              <h3>Aynı bütçe, farklı yöntemler</h3>
+              <div id="lab-methods"></div>
+              <p class="muted small">Hepsi aynı aday listesi, maliyet ve eşikle çalıştı. Model içi kıyastır.</p>
+            </div>
+          </div>
+
+          <figure class="map-frame lab-map">
+            <svg id="lab-svg" role="img" aria-label="Seçili planın haritası"></svg>
+            <figcaption class="map-caption"><span id="lab-caption"></span><span class="legend" id="lab-legend"></span></figcaption>
+          </figure>
+        </div>
+
+        <div class="roi-card" id="studio-roi" hidden></div>
+        <div class="crew" id="studio-crew" hidden></div>
+        <p class="note" id="lab-note"></p>
+      </div>
+
+      <div class="drought-panel" id="studio-drought" hidden></div>
+    </section>
   </main>
 
   <footer class="foot">
     <div class="foot-grid">
-      <div><strong>Resilience Atlas</strong><p>Afet ve iklim senaryolarında temel hizmet erişimi için karar destek prototipi. Acil durum navigasyonu değildir.</p></div>
-      <div><strong>Site</strong><p><a href="index.html">Ana sayfa</a> · <a href="atlasova.html">Atlasova</a> · <a href="sehirler.html">Gerçek şehirler</a> · <a href="plan.html">Planı dene</a> · <a href="yontem.html">Yöntem</a> · <a href="hakkinda.html">Hakkında</a> · <a href="panel.html">Panel</a></p></div>
-      <div><strong>Veri</strong><p>Sayılar yalnızca <code>public/data/</code> altındaki hesap çıktılarından okunur. Atlasova ve sayıları sentetiktir.
-        Gerçek şehirler: © OpenStreetMap contributors (ODbL), WorldPop (CC BY 4.0), Copernicus EMS ve kartlarda belirtilen diğer kaynaklar.</p></div>
+      <div><strong>Resilience Atlas</strong><p>Afet öncesi öngörü, hazırlık planlama ve kriz anı erişim karar destek platformu. Acil durum navigasyonu değildir.</p></div>
+      <div><strong>Site</strong><p><a href="index.html">Ana sayfa</a> · <a href="ongoru.html">Öngörü &amp; Hazırlık</a> · <a href="plan.html">Hazırlık Stüdyosu</a> · <a href="sehirler.html">Gerçek şehirler</a> · <a href="atlasova.html">Atlasova</a> · <a href="yontem.html">Yöntem</a> · <a href="hakkinda.html">Ürün</a> · <a href="panel.html">Panel</a></p></div>
+      <div><strong>Veri</strong><p>Sayılar yalnızca <code>public/data/</code> altındaki hesap çıktılarından ve bağlıysa canlı motordan okunur. Atlasova sentetiktir.
+        Gerçek şehirler: © OpenStreetMap contributors (ODbL), WorldPop (CC BY 4.0), Copernicus EMS, İBB Açık Veri, Landsat 9 ve Google TimesFM 2.5 (Apache-2.0).</p></div>
     </div>
   </footer>
 
   <script src="site.js"></script>
+  <script src="studio.js"></script>
 </body>
 </html>

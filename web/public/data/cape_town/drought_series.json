@@ -1,0 +1,1358 @@
+{
+  "schema_version": "1",
+  "city_id": "cape_town",
+  "name": "Cape Town · Big-6 Baraj Sistemi",
+  "kind": "OBSERVED",
+  "source_kinds": [
+    "OBSERVED",
+    "FORECAST"
+  ],
+  "generated_at": "2026-12-19T16:00:12+00:00",
+  "active_capacity_hm3": 898.2,
+  "month_count": 316,
+  "period": "2000-01 – 2026-04",
+  "latest_month": "2026-04",
+  "latest_fill_pct": 47.9,
+  "day_zero_crisis": {
+    "min_month": "2017-05",
+    "min_fill_pct": 19.5,
+    "alarm_threshold_pct": 30.0,
+    "day_zero_threshold_pct": 13.5
+  },
+  "backtest": {
+    "model": "persistence_seasonal",
+    "window_36m_mae_pp": 4.65,
+    "window_36m_smape_pct": 5.5,
+    "window_108m_alarm_recall_pct": 76.2
+  },
+  "series": [
+    {
+      "month": "2000-01",
+      "fill_pct": 73.2
+    },
+    {
+      "month": "2000-02",
+      "fill_pct": 64.1
+    },
+    {
+      "month": "2000-03",
+      "fill_pct": 57.9
+    },
+    {
+      "month": "2000-04",
+      "fill_pct": 50.6
+    },
+    {
+      "month": "2000-05",
+      "fill_pct": 46.9
+    },
+    {
+      "month": "2000-06",
+      "fill_pct": 54.4
+    },
+    {
+      "month": "2000-07",
+      "fill_pct": 63.5
+    },
+    {
+      "month": "2000-08",
+      "fill_pct": 71.1
+    },
+    {
+      "month": "2000-09",
+      "fill_pct": 85.7
+    },
+    {
+      "month": "2000-10",
+      "fill_pct": 83.9
+    },
+    {
+      "month": "2000-11",
+      "fill_pct": 78.1
+    },
+    {
+      "month": "2000-12",
+      "fill_pct": 70.7
+    },
+    {
+      "month": "2001-01",
+      "fill_pct": 59.5
+    },
+    {
+      "month": "2001-02",
+      "fill_pct": 51.2
+    },
+    {
+      "month": "2001-03",
+      "fill_pct": 43.5
+    },
+    {
+      "month": "2001-04",
+      "fill_pct": 38.8
+    },
+    {
+      "month": "2001-05",
+      "fill_pct": 43.5
+    },
+    {
+      "month": "2001-06",
+      "fill_pct": 49.7
+    },
+    {
+      "month": "2001-07",
+      "fill_pct": 81.2
+    },
+    {
+      "month": "2001-08",
+      "fill_pct": 98.5
+    },
+    {
+      "month": "2001-09",
+      "fill_pct": 100.0
+    },
+    {
+      "month": "2001-10",
+      "fill_pct": 100.0
+    },
+    {
+      "month": "2001-11",
+      "fill_pct": 97.6
+    },
+    {
+      "month": "2001-12",
+      "fill_pct": 89.9
+    },
+    {
+      "month": "2002-01",
+      "fill_pct": 86.3
+    },
+    {
+      "month": "2002-02",
+      "fill_pct": 79.6
+    },
+    {
+      "month": "2002-03",
+      "fill_pct": 72.1
+    },
+    {
+      "month": "2002-04",
+      "fill_pct": 67.7
+    },
+    {
+      "month": "2002-05",
+      "fill_pct": 71.4
+    },
+    {
+      "month": "2002-06",
+      "fill_pct": 79.8
+    },
+    {
+      "month": "2002-07",
+      "fill_pct": 98.4
+    },
+    {
+      "month": "2002-08",
+      "fill_pct": 99.8
+    },
+    {
+      "month": "2002-09",
+      "fill_pct": 99.6
+    },
+    {
+      "month": "2002-10",
+      "fill_pct": 98.8
+    },
+    {
+      "month": "2002-11",
+      "fill_pct": 94.0
+    },
+    {
+      "month": "2002-12",
+      "fill_pct": 85.3
+    },
+    {
+      "month": "2003-01",
+      "fill_pct": 75.1
+    },
+    {
+      "month": "2003-02",
+      "fill_pct": 67.8
+    },
+    {
+      "month": "2003-03",
+      "fill_pct": 61.3
+    },
+    {
+      "month": "2003-04",
+      "fill_pct": 58.4
+    },
+    {
+      "month": "2003-05",
+      "fill_pct": 56.5
+    },
+    {
+      "month": "2003-06",
+      "fill_pct": 54.5
+    },
+    {
+      "month": "2003-07",
+      "fill_pct": 53.6
+    },
+    {
+      "month": "2003-08",
+      "fill_pct": 68.6
+    },
+    {
+      "month": "2003-09",
+      "fill_pct": 78.1
+    },
+    {
+      "month": "2003-10",
+      "fill_pct": 79.5
+    },
+    {
+      "month": "2003-11",
+      "fill_pct": 74.7
+    },
+    {
+      "month": "2003-12",
+      "fill_pct": 65.9
+    },
+    {
+      "month": "2004-01",
+      "fill_pct": 57.5
+    },
+    {
+      "month": "2004-02",
+      "fill_pct": 48.5
+    },
+    {
+      "month": "2004-03",
+      "fill_pct": 40.1
+    },
+    {
+      "month": "2004-04",
+      "fill_pct": 37.3
+    },
+    {
+      "month": "2004-05",
+      "fill_pct": 33.4
+    },
+    {
+      "month": "2004-06",
+      "fill_pct": 36.0
+    },
+    {
+      "month": "2004-07",
+      "fill_pct": 39.6
+    },
+    {
+      "month": "2004-08",
+      "fill_pct": 57.3
+    },
+    {
+      "month": "2004-09",
+      "fill_pct": 57.0
+    },
+    {
+      "month": "2004-10",
+      "fill_pct": 60.2
+    },
+    {
+      "month": "2004-11",
+      "fill_pct": 54.9
+    },
+    {
+      "month": "2004-12",
+      "fill_pct": 47.0
+    },
+    {
+      "month": "2005-01",
+      "fill_pct": 39.6
+    },
+    {
+      "month": "2005-02",
+      "fill_pct": 34.2
+    },
+    {
+      "month": "2005-03",
+      "fill_pct": 27.5
+    },
+    {
+      "month": "2005-04",
+      "fill_pct": 29.1
+    },
+    {
+      "month": "2005-05",
+      "fill_pct": 33.4
+    },
+    {
+      "month": "2005-06",
+      "fill_pct": 52.7
+    },
+    {
+      "month": "2005-07",
+      "fill_pct": 62.5
+    },
+    {
+      "month": "2005-08",
+      "fill_pct": 80.4
+    },
+    {
+      "month": "2005-09",
+      "fill_pct": 85.2
+    },
+    {
+      "month": "2005-10",
+      "fill_pct": 84.9
+    },
+    {
+      "month": "2005-11",
+      "fill_pct": 80.9
+    },
+    {
+      "month": "2005-12",
+      "fill_pct": 71.5
+    },
+    {
+      "month": "2006-01",
+      "fill_pct": 61.9
+    },
+    {
+      "month": "2006-02",
+      "fill_pct": 53.4
+    },
+    {
+      "month": "2006-03",
+      "fill_pct": 45.5
+    },
+    {
+      "month": "2006-04",
+      "fill_pct": 41.2
+    },
+    {
+      "month": "2006-05",
+      "fill_pct": 51.9
+    },
+    {
+      "month": "2006-06",
+      "fill_pct": 60.0
+    },
+    {
+      "month": "2006-07",
+      "fill_pct": 68.9
+    },
+    {
+      "month": "2006-08",
+      "fill_pct": 85.8
+    },
+    {
+      "month": "2006-09",
+      "fill_pct": 88.2
+    },
+    {
+      "month": "2006-10",
+      "fill_pct": 87.0
+    },
+    {
+      "month": "2006-11",
+      "fill_pct": 86.8
+    },
+    {
+      "month": "2006-12",
+      "fill_pct": 78.7
+    },
+    {
+      "month": "2007-01",
+      "fill_pct": 69.1
+    },
+    {
+      "month": "2007-02",
+      "fill_pct": 61.2
+    },
+    {
+      "month": "2007-03",
+      "fill_pct": 53.6
+    },
+    {
+      "month": "2007-04",
+      "fill_pct": 49.8
+    },
+    {
+      "month": "2007-05",
+      "fill_pct": 58.1
+    },
+    {
+      "month": "2007-06",
+      "fill_pct": 76.9
+    },
+    {
+      "month": "2007-07",
+      "fill_pct": 93.1
+    },
+    {
+      "month": "2007-08",
+      "fill_pct": 100.0
+    },
+    {
+      "month": "2007-09",
+      "fill_pct": 100.0
+    },
+    {
+      "month": "2007-10",
+      "fill_pct": 99.3
+    },
+    {
+      "month": "2007-11",
+      "fill_pct": 100.0
+    },
+    {
+      "month": "2007-12",
+      "fill_pct": 94.7
+    },
+    {
+      "month": "2008-01",
+      "fill_pct": 87.0
+    },
+    {
+      "month": "2008-02",
+      "fill_pct": 79.0
+    },
+    {
+      "month": "2008-03",
+      "fill_pct": 71.2
+    },
+    {
+      "month": "2008-04",
+      "fill_pct": 65.0
+    },
+    {
+      "month": "2008-05",
+      "fill_pct": 65.2
+    },
+    {
+      "month": "2008-06",
+      "fill_pct": 73.5
+    },
+    {
+      "month": "2008-07",
+      "fill_pct": 94.2
+    },
+    {
+      "month": "2008-08",
+      "fill_pct": 100.0
+    },
+    {
+      "month": "2008-09",
+      "fill_pct": 100.0
+    },
+    {
+      "month": "2008-10",
+      "fill_pct": 99.7
+    },
+    {
+      "month": "2008-11",
+      "fill_pct": 99.1
+    },
+    {
+      "month": "2008-12",
+      "fill_pct": 92.2
+    },
+    {
+      "month": "2009-01",
+      "fill_pct": 85.2
+    },
+    {
+      "month": "2009-02",
+      "fill_pct": 77.3
+    },
+    {
+      "month": "2009-03",
+      "fill_pct": 69.3
+    },
+    {
+      "month": "2009-04",
+      "fill_pct": 62.5
+    },
+    {
+      "month": "2009-05",
+      "fill_pct": 67.2
+    },
+    {
+      "month": "2009-06",
+      "fill_pct": 87.7
+    },
+    {
+      "month": "2009-07",
+      "fill_pct": 98.5
+    },
+    {
+      "month": "2009-08",
+      "fill_pct": 100.0
+    },
+    {
+      "month": "2009-09",
+      "fill_pct": 100.0
+    },
+    {
+      "month": "2009-10",
+      "fill_pct": 99.2
+    },
+    {
+      "month": "2009-11",
+      "fill_pct": 99.3
+    },
+    {
+      "month": "2009-12",
+      "fill_pct": 92.7
+    },
+    {
+      "month": "2010-01",
+      "fill_pct": 84.2
+    },
+    {
+      "month": "2010-02",
+      "fill_pct": 76.6
+    },
+    {
+      "month": "2010-03",
+      "fill_pct": 69.0
+    },
+    {
+      "month": "2010-04",
+      "fill_pct": 66.1
+    },
+    {
+      "month": "2010-05",
+      "fill_pct": 77.5
+    },
+    {
+      "month": "2010-06",
+      "fill_pct": 85.2
+    },
+    {
+      "month": "2010-07",
+      "fill_pct": 89.8
+    },
+    {
+      "month": "2010-08",
+      "fill_pct": 94.2
+    },
+    {
+      "month": "2010-09",
+      "fill_pct": 93.7
+    },
+    {
+      "month": "2010-10",
+      "fill_pct": 94.0
+    },
+    {
+      "month": "2010-11",
+      "fill_pct": 90.9
+    },
+    {
+      "month": "2010-12",
+      "fill_pct": 83.8
+    },
+    {
+      "month": "2011-01",
+      "fill_pct": 74.6
+    },
+    {
+      "month": "2011-02",
+      "fill_pct": 66.3
+    },
+    {
+      "month": "2011-03",
+      "fill_pct": 57.6
+    },
+    {
+      "month": "2011-04",
+      "fill_pct": 52.1
+    },
+    {
+      "month": "2011-05",
+      "fill_pct": 55.0
+    },
+    {
+      "month": "2011-06",
+      "fill_pct": 73.7
+    },
+    {
+      "month": "2011-07",
+      "fill_pct": 77.7
+    },
+    {
+      "month": "2011-08",
+      "fill_pct": 84.0
+    },
+    {
+      "month": "2011-09",
+      "fill_pct": 90.7
+    },
+    {
+      "month": "2011-10",
+      "fill_pct": 87.5
+    },
+    {
+      "month": "2011-11",
+      "fill_pct": 84.0
+    },
+    {
+      "month": "2011-12",
+      "fill_pct": 77.6
+    },
+    {
+      "month": "2012-01",
+      "fill_pct": 68.7
+    },
+    {
+      "month": "2012-02",
+      "fill_pct": 60.6
+    },
+    {
+      "month": "2012-03",
+      "fill_pct": 52.5
+    },
+    {
+      "month": "2012-04",
+      "fill_pct": 49.1
+    },
+    {
+      "month": "2012-05",
+      "fill_pct": 51.0
+    },
+    {
+      "month": "2012-06",
+      "fill_pct": 61.3
+    },
+    {
+      "month": "2012-07",
+      "fill_pct": 75.8
+    },
+    {
+      "month": "2012-08",
+      "fill_pct": 95.0
+    },
+    {
+      "month": "2012-09",
+      "fill_pct": 100.0
+    },
+    {
+      "month": "2012-10",
+      "fill_pct": 100.0
+    },
+    {
+      "month": "2012-11",
+      "fill_pct": 95.7
+    },
+    {
+      "month": "2012-12",
+      "fill_pct": 87.6
+    },
+    {
+      "month": "2013-01",
+      "fill_pct": 78.7
+    },
+    {
+      "month": "2013-02",
+      "fill_pct": 71.6
+    },
+    {
+      "month": "2013-03",
+      "fill_pct": 63.9
+    },
+    {
+      "month": "2013-04",
+      "fill_pct": 64.8
+    },
+    {
+      "month": "2013-05",
+      "fill_pct": 65.0
+    },
+    {
+      "month": "2013-06",
+      "fill_pct": 85.1
+    },
+    {
+      "month": "2013-07",
+      "fill_pct": 93.4
+    },
+    {
+      "month": "2013-08",
+      "fill_pct": 100.0
+    },
+    {
+      "month": "2013-09",
+      "fill_pct": 100.0
+    },
+    {
+      "month": "2013-10",
+      "fill_pct": 99.8
+    },
+    {
+      "month": "2013-11",
+      "fill_pct": 100.0
+    },
+    {
+      "month": "2013-12",
+      "fill_pct": 93.3
+    },
+    {
+      "month": "2014-01",
+      "fill_pct": 88.7
+    },
+    {
+      "month": "2014-02",
+      "fill_pct": 81.5
+    },
+    {
+      "month": "2014-03",
+      "fill_pct": 74.9
+    },
+    {
+      "month": "2014-04",
+      "fill_pct": 71.9
+    },
+    {
+      "month": "2014-05",
+      "fill_pct": 74.0
+    },
+    {
+      "month": "2014-06",
+      "fill_pct": 96.1
+    },
+    {
+      "month": "2014-07",
+      "fill_pct": 100.0
+    },
+    {
+      "month": "2014-08",
+      "fill_pct": 100.0
+    },
+    {
+      "month": "2014-09",
+      "fill_pct": 100.0
+    },
+    {
+      "month": "2014-10",
+      "fill_pct": 97.0
+    },
+    {
+      "month": "2014-11",
+      "fill_pct": 92.5
+    },
+    {
+      "month": "2014-12",
+      "fill_pct": 84.2
+    },
+    {
+      "month": "2015-01",
+      "fill_pct": 75.3
+    },
+    {
+      "month": "2015-02",
+      "fill_pct": 67.4
+    },
+    {
+      "month": "2015-03",
+      "fill_pct": 59.3
+    },
+    {
+      "month": "2015-04",
+      "fill_pct": 52.7
+    },
+    {
+      "month": "2015-05",
+      "fill_pct": 48.3
+    },
+    {
+      "month": "2015-06",
+      "fill_pct": 53.8
+    },
+    {
+      "month": "2015-07",
+      "fill_pct": 65.3
+    },
+    {
+      "month": "2015-08",
+      "fill_pct": 72.7
+    },
+    {
+      "month": "2015-09",
+      "fill_pct": 73.9
+    },
+    {
+      "month": "2015-10",
+      "fill_pct": 71.1
+    },
+    {
+      "month": "2015-11",
+      "fill_pct": 64.7
+    },
+    {
+      "month": "2015-12",
+      "fill_pct": 56.1
+    },
+    {
+      "month": "2016-01",
+      "fill_pct": 46.8
+    },
+    {
+      "month": "2016-02",
+      "fill_pct": 38.7
+    },
+    {
+      "month": "2016-03",
+      "fill_pct": 32.5
+    },
+    {
+      "month": "2016-04",
+      "fill_pct": 31.7
+    },
+    {
+      "month": "2016-05",
+      "fill_pct": 30.1
+    },
+    {
+      "month": "2016-06",
+      "fill_pct": 37.9
+    },
+    {
+      "month": "2016-07",
+      "fill_pct": 53.1
+    },
+    {
+      "month": "2016-08",
+      "fill_pct": 60.4
+    },
+    {
+      "month": "2016-09",
+      "fill_pct": 62.3
+    },
+    {
+      "month": "2016-10",
+      "fill_pct": 60.3
+    },
+    {
+      "month": "2016-11",
+      "fill_pct": 54.0
+    },
+    {
+      "month": "2016-12",
+      "fill_pct": 46.8
+    },
+    {
+      "month": "2017-01",
+      "fill_pct": 39.0
+    },
+    {
+      "month": "2017-02",
+      "fill_pct": 32.8
+    },
+    {
+      "month": "2017-03",
+      "fill_pct": 26.6
+    },
+    {
+      "month": "2017-04",
+      "fill_pct": 22.8
+    },
+    {
+      "month": "2017-05",
+      "fill_pct": 19.5
+    },
+    {
+      "month": "2017-06",
+      "fill_pct": 24.8
+    },
+    {
+      "month": "2017-07",
+      "fill_pct": 27.9
+    },
+    {
+      "month": "2017-08",
+      "fill_pct": 34.7
+    },
+    {
+      "month": "2017-09",
+      "fill_pct": 37.6
+    },
+    {
+      "month": "2017-10",
+      "fill_pct": 38.4
+    },
+    {
+      "month": "2017-11",
+      "fill_pct": 35.7
+    },
+    {
+      "month": "2017-12",
+      "fill_pct": 31.2
+    },
+    {
+      "month": "2018-01",
+      "fill_pct": 26.0
+    },
+    {
+      "month": "2018-02",
+      "fill_pct": 23.9
+    },
+    {
+      "month": "2018-03",
+      "fill_pct": 22.0
+    },
+    {
+      "month": "2018-04",
+      "fill_pct": 20.9
+    },
+    {
+      "month": "2018-05",
+      "fill_pct": 25.1
+    },
+    {
+      "month": "2018-06",
+      "fill_pct": 44.6
+    },
+    {
+      "month": "2018-07",
+      "fill_pct": 56.8
+    },
+    {
+      "month": "2018-08",
+      "fill_pct": 65.3
+    },
+    {
+      "month": "2018-09",
+      "fill_pct": 75.6
+    },
+    {
+      "month": "2018-10",
+      "fill_pct": 74.7
+    },
+    {
+      "month": "2018-11",
+      "fill_pct": 70.7
+    },
+    {
+      "month": "2018-12",
+      "fill_pct": 65.7
+    },
+    {
+      "month": "2019-01",
+      "fill_pct": 59.5
+    },
+    {
+      "month": "2019-02",
+      "fill_pct": 54.1
+    },
+    {
+      "month": "2019-03",
+      "fill_pct": 50.4
+    },
+    {
+      "month": "2019-04",
+      "fill_pct": 46.9
+    },
+    {
+      "month": "2019-05",
+      "fill_pct": 46.5
+    },
+    {
+      "month": "2019-06",
+      "fill_pct": 52.4
+    },
+    {
+      "month": "2019-07",
+      "fill_pct": 74.6
+    },
+    {
+      "month": "2019-08",
+      "fill_pct": 81.9
+    },
+    {
+      "month": "2019-09",
+      "fill_pct": 81.8
+    },
+    {
+      "month": "2019-10",
+      "fill_pct": 84.0
+    },
+    {
+      "month": "2019-11",
+      "fill_pct": 82.0
+    },
+    {
+      "month": "2019-12",
+      "fill_pct": 75.7
+    },
+    {
+      "month": "2020-01",
+      "fill_pct": 70.9
+    },
+    {
+      "month": "2020-02",
+      "fill_pct": 64.8
+    },
+    {
+      "month": "2020-03",
+      "fill_pct": 58.1
+    },
+    {
+      "month": "2020-04",
+      "fill_pct": 55.4
+    },
+    {
+      "month": "2020-05",
+      "fill_pct": 55.0
+    },
+    {
+      "month": "2020-06",
+      "fill_pct": 63.1
+    },
+    {
+      "month": "2020-07",
+      "fill_pct": 77.9
+    },
+    {
+      "month": "2020-08",
+      "fill_pct": 90.7
+    },
+    {
+      "month": "2020-09",
+      "fill_pct": 99.7
+    },
+    {
+      "month": "2020-10",
+      "fill_pct": 98.5
+    },
+    {
+      "month": "2020-11",
+      "fill_pct": 98.1
+    },
+    {
+      "month": "2020-12",
+      "fill_pct": 92.4
+    },
+    {
+      "month": "2021-01",
+      "fill_pct": 83.6
+    },
+    {
+      "month": "2021-02",
+      "fill_pct": 76.5
+    },
+    {
+      "month": "2021-03",
+      "fill_pct": 72.5
+    },
+    {
+      "month": "2021-04",
+      "fill_pct": 68.3
+    },
+    {
+      "month": "2021-05",
+      "fill_pct": 75.5
+    },
+    {
+      "month": "2021-06",
+      "fill_pct": 82.4
+    },
+    {
+      "month": "2021-07",
+      "fill_pct": 97.4
+    },
+    {
+      "month": "2021-08",
+      "fill_pct": 100.0
+    },
+    {
+      "month": "2021-09",
+      "fill_pct": 99.6
+    },
+    {
+      "month": "2021-10",
+      "fill_pct": 100.0
+    },
+    {
+      "month": "2021-11",
+      "fill_pct": 98.0
+    },
+    {
+      "month": "2021-12",
+      "fill_pct": 94.6
+    },
+    {
+      "month": "2022-01",
+      "fill_pct": 86.8
+    },
+    {
+      "month": "2022-02",
+      "fill_pct": 79.0
+    },
+    {
+      "month": "2022-03",
+      "fill_pct": 71.8
+    },
+    {
+      "month": "2022-04",
+      "fill_pct": 66.8
+    },
+    {
+      "month": "2022-05",
+      "fill_pct": 65.1
+    },
+    {
+      "month": "2022-06",
+      "fill_pct": 72.6
+    },
+    {
+      "month": "2022-07",
+      "fill_pct": 75.5
+    },
+    {
+      "month": "2022-08",
+      "fill_pct": 84.0
+    },
+    {
+      "month": "2022-09",
+      "fill_pct": 85.2
+    },
+    {
+      "month": "2022-10",
+      "fill_pct": 81.2
+    },
+    {
+      "month": "2022-11",
+      "fill_pct": 74.8
+    },
+    {
+      "month": "2022-12",
+      "fill_pct": 70.0
+    },
+    {
+      "month": "2023-01",
+      "fill_pct": 61.8
+    },
+    {
+      "month": "2023-02",
+      "fill_pct": 56.0
+    },
+    {
+      "month": "2023-03",
+      "fill_pct": 59.3
+    },
+    {
+      "month": "2023-04",
+      "fill_pct": 61.2
+    },
+    {
+      "month": "2023-05",
+      "fill_pct": 65.6
+    },
+    {
+      "month": "2023-06",
+      "fill_pct": 96.5
+    },
+    {
+      "month": "2023-07",
+      "fill_pct": 100.0
+    },
+    {
+      "month": "2023-08",
+      "fill_pct": 100.0
+    },
+    {
+      "month": "2023-09",
+      "fill_pct": 100.0
+    },
+    {
+      "month": "2023-10",
+      "fill_pct": 99.9
+    },
+    {
+      "month": "2023-11",
+      "fill_pct": 95.6
+    },
+    {
+      "month": "2023-12",
+      "fill_pct": 89.6
+    },
+    {
+      "month": "2024-01",
+      "fill_pct": 79.9
+    },
+    {
+      "month": "2024-02",
+      "fill_pct": 72.6
+    },
+    {
+      "month": "2024-03",
+      "fill_pct": 66.1
+    },
+    {
+      "month": "2024-04",
+      "fill_pct": 62.8
+    },
+    {
+      "month": "2024-05",
+      "fill_pct": 59.0
+    },
+    {
+      "month": "2024-06",
+      "fill_pct": 68.4
+    },
+    {
+      "month": "2024-07",
+      "fill_pct": 100.0
+    },
+    {
+      "month": "2024-08",
+      "fill_pct": 100.0
+    },
+    {
+      "month": "2024-09",
+      "fill_pct": 100.0
+    },
+    {
+      "month": "2024-10",
+      "fill_pct": 99.7
+    },
+    {
+      "month": "2024-11",
+      "fill_pct": 96.4
+    },
+    {
+      "month": "2024-12",
+      "fill_pct": 89.7
+    },
+    {
+      "month": "2025-01",
+      "fill_pct": 80.8
+    },
+    {
+      "month": "2025-02",
+      "fill_pct": 72.7
+    },
+    {
+      "month": "2025-03",
+      "fill_pct": 65.1
+    },
+    {
+      "month": "2025-04",
+      "fill_pct": 60.3
+    },
+    {
+      "month": "2025-05",
+      "fill_pct": 60.0
+    },
+    {
+      "month": "2025-06",
+      "fill_pct": 73.1
+    },
+    {
+      "month": "2025-07",
+      "fill_pct": 84.3
+    },
+    {
+      "month": "2025-08",
+      "fill_pct": 92.5
+    },
+    {
+      "month": "2025-09",
+      "fill_pct": 91.7
+    },
+    {
+      "month": "2025-10",
+      "fill_pct": 87.6
+    },
+    {
+      "month": "2025-11",
+      "fill_pct": 80.2
+    },
+    {
+      "month": "2025-12",
+      "fill_pct": 70.5
+    },
+    {
+      "month": "2026-01",
+      "fill_pct": 60.7
+    },
+    {
+      "month": "2026-02",
+      "fill_pct": 53.9
+    },
+    {
+      "month": "2026-03",
+      "fill_pct": 47.8
+    },
+    {
+      "month": "2026-04",
+      "fill_pct": 47.9
+    }
+  ],
+  "forecast_12m": {
+    "model": "persistence_seasonal",
+    "dates": [
+      "2026-05",
+      "2026-06",
+      "2026-07",
+      "2026-08",
+      "2026-09",
+      "2026-10",
+      "2026-11",
+      "2026-12",
+      "2027-01",
+      "2027-02",
+      "2027-03",
+      "2027-04"
+    ],
+    "point": [
+      60.0,
+      73.1,
+      84.3,
+      92.5,
+      91.7,
+      87.6,
+      80.2,
+      70.5,
+      60.7,
+      53.9,
+      47.8,
+      47.9
+    ],
+    "lo_10": [
+      56.1,
+      68.3,
+      78.6,
+      85.9,
+      84.2,
+      79.2,
+      70.9,
+      60.3,
+      49.6,
+      41.9,
+      34.9,
+      34.1
+    ],
+    "hi_90": [
+      63.9,
+      77.9,
+      90.0,
+      99.1,
+      99.2,
+      96.0,
+      89.5,
+      80.7,
+      71.8,
+      65.9,
+      60.7,
+      61.7
+    ]
+  },
+  "evidence_summary": "Baseline sınaması (TimesFM bu makinede çalıştırılmadı): son 36 ayda en düşük MAE persistence_seasonal (4,7 puan, sMAPE %5,5). 2017–2018 krizini kapsayan 108 aylık sınamada persistence_seasonal %30 alarm yakalamada %76,2 başarı sağladı. Son gözlem 2026-04 (%47,9, 'dikkat'); 12 aylık tahminde alarm eşiği geçilmiyor.",
+  "sources": [
+    "City of Cape Town Open Data · Big-6 Combined Dam Storage (capewater.co.za, 2000–2026)",
+    "Open-Meteo ERA5 Monthly Precipitation Archive (1991–2026)"
+  ]
+}

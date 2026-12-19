@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Öngörü ve Hazırlık (TimesFM 2.5) — Resilience Atlas</title>
+  <meta name="description" content="Google TimesFM 2.5 kovaryatlı hidroloji tahmini, 18 yıllık aşırı sıcak eğilimi, 26 yıllık baraj serisi ve afet öncesi belediye hazırlık planı.">
+  <link rel="stylesheet" href="site.css">
+</head>
+<body data-page="ongoru">
+  <header class="bar">
+    <a class="bar-brand" href="index.html">Resilience Atlas</a>
+    <span class="engine-pill" id="engine-pill" title="Sunucu bağlantısı kontrol ediliyor"><i></i><span>Hazırlanıyor</span></span>
+    <button class="bar-menu" type="button" aria-expanded="false" aria-controls="site-nav">Menü</button>
+    <nav id="site-nav" aria-label="Site">
+      <a href="ongoru.html" aria-current="page">Öngörü &amp; Hazırlık</a>
+      <a href="plan.html">Hazırlık Stüdyosu</a>
+      <a href="sehirler.html">Gerçek şehirler</a>
+      <a href="atlasova.html">Atlasova</a>
+      <a href="yontem.html">Yöntem</a>
+      <a href="hakkinda.html">Ürün</a>
+      <a class="bar-cta" id="panel-link" href="panel.html">Panel</a>
+    </nav>
+  </header>
+
+  <aside class="telemetry-bar" id="telemetry-strip" aria-label="Canlı açık veri izleme" hidden></aside>
+
+  <main>
+    <section class="page-head">
+      <p class="eyebrow">Faz 1 &amp; Faz 2 · Afet Öncesi Öngörü ve Hazırlık</p>
+      <h1>Afet gelmeden öngör,<br>önleyici yatırımı planla.</h1>
+      <p class="lead">Çok yıllık iklim, akış, sıcaklık ve baraj serilerini Google TimesFM 2.5 ve açık verilerle işliyor; risk penceresini önceden yakalayıp belediyeye somut ön hazırlık paketi sunuyoruz. Afet vurursa acil yol ve ekip vardiyası opsiyonu da aynı platformda hazır.</p>
+    </section>
+
+    <section id="timesfm-section" style="padding-top:24px;padding-bottom:64px">
+      <div class="section-head" style="margin-bottom:24px">
+        <p class="eyebrow">Google TimesFM 2.5 · Kovaryatlı Hidroloji Öngörüsü</p>
+        <h2>Yağış ve buharlaşma (ET0) kovaryatlı akış tahmini.</h2>
+        <p class="lead">ERA5 aylık yağış ve ET0 serileriyle beslenen gerçek <code>timesfm-2.5-200m-pytorch</code> koşusu, tek değişkenli TimesFM ve basit taban modellerle kayan başlangıç sınamasında kıyaslanır.</p>
+      </div>
+      <div class="real-controls" style="margin-bottom:16px">
+        <div class="segmented" id="tfm-tabs" role="radiogroup" aria-label="Havza tarama noktası"></div>
+      </div>
+      <div class="tfm-panel" id="tfm-panel"></div>
+    </section>
+
+    <section id="bcn-trend-section" class="alt" style="padding-top:64px;padding-bottom:64px">
+      <div class="section-head" style="margin-bottom:24px">
+        <p class="eyebrow">Barcelona · El Raval X4 · Gözlenen Uzun Dönem Eğilimi</p>
+        <h2>Yaz gelmeden serinleme hazırlığı: aşırı sıcak gün artışı.</h2>
+        <p class="lead">Meteocat XEMA X4 istasyonunun temsilî günlük maksimum sıcaklık gözlemleri, yaz öncesi serinleme ve ağaçlandırma yatırımının neden acil olduğunu gösteriyor.</p>
+      </div>
+      <div class="tfm-panel" style="background:#fff" id="bcn-trend-panel"></div>
+    </section>
+
+    <section id="ct-drought-section" style="padding-top:64px;padding-bottom:64px">
+      <div class="section-head" style="margin-bottom:24px">
+        <p class="eyebrow">Cape Town · Big-6 Baraj Sistemi · Kuraklık Erken Uyarısı</p>
+        <h2>Su krizi gelmeden tasarruf politikasını test edin.</h2>
+      </div>
+      <div class="drought-panel" id="ongoru-drought"></div>
+    </section>
+
+    <section id="city-prep-section" class="alt" style="padding-top:64px;padding-bottom:64px">
+      <div class="section-head" style="margin-bottom:28px">
+        <p class="eyebrow">Beş Şehirde Hazırlık Karnesi</p>
+        <h2>Öngörüden somut ön hazırlık eylemine.</h2>
+        <p class="lead">Her şehir için veri kaynaklı ön risk sinyali, afet öncesi öncelikli hazırlık adımları ve afet gerçekleşirse devreye alınabilecek kriz müdahale opsiyonu.</p>
+      </div>
+      <div class="prep-cards" id="prep-cards"></div>
+    </section>
+
+    <section id="proof-section" style="padding-top:64px;padding-bottom:84px">
+      <div class="section-head" style="margin-bottom:24px">
+        <p class="eyebrow">Önleyici Yatırım Kanıtı · Atlasova Sentetik Stres Testi</p>
+        <h2>Afet öncesi güçlendirme neden afet sonrası onarımdan üstündür?</h2>
+        <p class="lead">Aynı şehirde, afet vurmadan önce yapılan köprü yükseltme ve hastane bariyeri yatırımının normal ve iki kat şiddetli taşkında erişim kaybını nasıl sıfırladığını kıyaslıyoruz.</p>
+      </div>
+      <div class="tfm-panel" id="proof-panel"></div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-grid">
+      <div><strong>Resilience Atlas</strong><p>Afet öncesi öngörü, hazırlık planlama ve kriz anı erişim karar destek platformu. Bireysel acil durum navigasyonu değildir.</p></div>
+      <div><strong>Site</strong><p><a href="index.html">Ana sayfa</a> · <a href="ongoru.html">Öngörü &amp; Hazırlık</a> · <a href="plan.html">Hazırlık Stüdyosu</a> · <a href="sehirler.html">Gerçek şehirler</a> · <a href="atlasova.html">Atlasova</a> · <a href="yontem.html">Yöntem</a> · <a href="hakkinda.html">Ürün</a> · <a href="panel.html">Panel</a></p></div>
+      <div><strong>Veri</strong><p>Sayılar yalnızca <code>public/data/</code> çıktılarından (TimesFM 2.5, CHJ, Meteocat XEMA, Cape Town Open Data, ERA5/GloFAS, İBB, Landsat 9) ve bağlıysa canlı motordan okunur.
+        Gerçek şehirler: © OpenStreetMap contributors (ODbL), WorldPop (CC BY 4.0), Copernicus EMS, Google TimesFM 2.5 (Apache-2.0).</p></div>
+    </div>
+  </footer>
+
+  <script src="site.js"></script>
+  <script src="ongoru.js"></script>
+</body>
+</html>
