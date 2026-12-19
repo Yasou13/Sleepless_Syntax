@@ -901,7 +901,7 @@ function renderForecastBriefHtml(cityId, brief, tel, regPlans = null) {
 }
 
 async function pageOverview(main, token = state.routeSeq) {
-  const [regPlans, readiness, pop, fac, roads, core, brief, tel] = await Promise.all([
+  const [regPlans, readiness, pop, fac, roads, core, brief, tel, n1Doc] = await Promise.all([
     state.city.registry_analysis ? cityJSON(state.city.registry_analysis.replace("results.json", "plans.json")).catch(() => null) : Promise.resolve(null),
     cityJSON("readiness.json"),
     cityJSON("layers/population_grid.geojson"),
@@ -909,6 +909,7 @@ async function pageOverview(main, token = state.routeSeq) {
     cityJSON("layers/roads_major.geojson"), cityJSON("layers/core.geojson"),
     getJSON("preparedness_brief.json").catch(() => null),
     getJSON("live_telemetry_snapshot.json").catch(() => null),
+    state.city.bottleneck_n1 ? cityJSON(state.city.bottleneck_n1).catch(() => null) : Promise.resolve(null),
   ]);
   if (token !== state.routeSeq) return;
   const s = state.city.summary, fc = s.facility_counts || {};
@@ -933,7 +934,23 @@ async function pageOverview(main, token = state.routeSeq) {
         [esc(MODULE_TEXT[k] || k), badge(m.status), esc([m.reason, ...(m.needs || [])].filter(Boolean).join(" · ") || "—")]))}
       <p class="small muted">READY: veriyle çalışır · DEGRADED: sınırlı/yedek yöntemle çalışır · MISSING: veri yok, modül kapalı.</p>
     </div></div>`;
-  makeMap($("#ov-map"), [{ data: pop, popMax }, { data: roads }, { data: core }, { data: state.city.registry_analysis?{...fac,features:fac.features.filter(f=>f.properties.facility_role!=="osm_proxy")}:fac }], state.city.bbox);
+  const n1Valid = Boolean(n1Doc && window.BottleneckN1 && window.BottleneckN1.isValidBottleneckDoc(n1Doc));
+  const ovLayers = [{ data: pop, popMax }, { data: roads }, { data: core }, { data: state.city.registry_analysis?{...fac,features:fac.features.filter(f=>f.properties.facility_role!=="osm_proxy")}:fac }];
+  if (n1Valid) ovLayers.push({ data: window.BottleneckN1.buildBottleneckGeoJSON(n1Doc) });
+  const ovMap = makeMap($("#ov-map"), ovLayers, state.city.bbox);
+  if (n1Valid) {
+    const n1Html = window.BottleneckN1.renderBottleneckCard(n1Doc);
+    if (n1Html) {
+      main.insertAdjacentHTML("beforeend", n1Html);
+      for (const btn of $$("[data-n1-key]", main)) {
+        btn.addEventListener("click", () => {
+          ovMap.focus(btn.dataset.n1Key, btn.dataset.n1Label);
+          const mapEl = $("#ov-map", main);
+          if (mapEl && mapEl.scrollIntoView) mapEl.scrollIntoView({ behavior: "smooth", block: "center" });
+        });
+      }
+    }
+  }
   await appendAtlasovaCompound(main, token);
 }
 

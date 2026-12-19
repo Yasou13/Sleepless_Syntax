@@ -1,0 +1,284 @@
+{
+  "schema_version": "2",
+  "generated_at": "2026-12-19T20:54:12Z",
+  "city_id": "manisa_center",
+  "city_name": "Manisa Merkez",
+  "kind": "SCENARIO",
+  "source_kinds": [
+    "MODEL_ESTIMATE",
+    "OBSERVED",
+    "SCENARIO"
+  ],
+  "provenance": {
+    "generator": "scripts/run_n1_bottlenecks.py",
+    "engine": "resilience.hazards.bottleneck_n1 (shared v2 calculate_access + exact N-1 tree scan)",
+    "inputs": [
+      "web/public/data/manisa_center/layers/roads_major.geojson",
+      "web/public/data/manisa_center/layers/facilities.geojson",
+      "web/public/data/manisa_center/layers/population_grid.geojson"
+    ]
+  },
+  "disclaimer": "SCENARIO: Gerçek zamanlı trafik veya kesin yıkım tahmini değildir; mevcut doğrulanmış yol/köprü ağı topolojisi üzerinde tek tek bağlantı kesintisi (N-1) kırılganlık stres testidir. Sayılar senaryo altında tahmini erişim kaybı ve alternatif rota gecikmesidir.",
+  "service_type": "hospital",
+  "network": "drive",
+  "threshold_s": 1800.0,
+  "threshold_min": 30.0,
+  "evaluated_segment_count": 801,
+  "total_network_nodes": 1410,
+  "total_network_edges": 3444,
+  "active_hospital_node_count": 7,
+  "baseline": {
+    "core_total_pop_est": 353823.14,
+    "mapped_pop_est": 350731.39,
+    "unmapped_pop_est": 3091.75,
+    "accessible_pop_est": 349866.74,
+    "coverage_all_core": 0.988818,
+    "mean_travel_time_s": 157.87
+  },
+  "top_bottlenecks": [
+    {
+      "segment_id": "manisa_center_maj_96_0",
+      "name": "Manisa - Muradiye yolu",
+      "has_osm_name": true,
+      "highway": "secondary",
+      "is_bridge": false,
+      "district": null,
+      "neighborhood": null,
+      "length_m": 74.3,
+      "lon": 27.39668,
+      "lat": 38.63142,
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            27.39713,
+            38.63119
+          ],
+          [
+            27.39695,
+            38.63126
+          ],
+          [
+            27.39668,
+            38.63142
+          ],
+          [
+            27.39643,
+            38.63157
+          ]
+        ]
+      },
+      "lost_access_pop_est": 13132.49,
+      "lost_access_pct": 3.7536,
+      "unreachable_pop_est": 13132.49,
+      "affected_node_count": 12,
+      "affected_cell_count": 25,
+      "affected_pop_est": 13132.49,
+      "detour_pop_est": 0.0,
+      "mean_detour_delay_s": null,
+      "max_detour_delay_s": null,
+      "total_delay_person_min": 0.0,
+      "citywide_mean_travel_time_after_s": 153.15,
+      "citywide_mean_delay_s": -4.73,
+      "rank": 1
+    },
+    {
+      "segment_id": "1153689662+1396699387+176751220:1872475849-2352243327:184f6d12",
+      "name": "Mimar Sinan Bulvarı",
+      "has_osm_name": true,
+      "highway": "trunk",
+      "is_bridge": true,
+      "district": null,
+      "neighborhood": null,
+      "length_m": 290.4,
+      "lon": 27.42752,
+      "lat": 38.62172,
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            27.42543,
+            38.62076
+          ],
+          [
+            27.42611,
+            38.62108
+          ],
+          [
+            27.42752,
+            38.62172
+          ],
+          [
+            27.42831,
+            38.62208
+          ]
+        ]
+      },
+      "lost_access_pop_est": 5070.13,
+      "lost_access_pct": 1.4492,
+      "unreachable_pop_est": 5070.13,
+      "affected_node_count": 2,
+      "affected_cell_count": 3,
+      "affected_pop_est": 5070.13,
+      "detour_pop_est": 0.0,
+      "mean_detour_delay_s": null,
+      "max_detour_delay_s": null,
+      "total_delay_person_min": 0.0,
+      "citywide_mean_travel_time_after_s": 158.19,
+      "citywide_mean_delay_s": 0.31,
+      "rank": 2
+    },
+    {
+      "segment_id": "manisa_center_maj_976_0",
+      "name": "Özsaruhan Bulvarı",
+      "has_osm_name": true,
+      "highway": "secondary",
+      "is_bridge": false,
+      "district": null,
+      "neighborhood": null,
+      "length_m": 94.5,
+      "lon": 27.40251,
+      "lat": 38.61776,
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            27.4024,
+            38.61826
+          ],
+          [
+            27.40245,
+            38.61806
+          ],
+          [
+            27.40251,
+            38.61776
+          ],
+          [
+            27.40256,
+            38.61752
+          ],
+          [
+            27.40258,
+            38.61742
+          ]
+        ]
+      },
+      "lost_access_pop_est": 4759.86,
+      "lost_access_pct": 1.3605,
+      "unreachable_pop_est": 4759.86,
+      "affected_node_count": 1,
+      "affected_cell_count": 1,
+      "affected_pop_est": 4759.86,
+      "detour_pop_est": 0.0,
+      "mean_detour_delay_s": null,
+      "max_detour_delay_s": null,
+      "total_delay_person_min": 0.0,
+      "citywide_mean_travel_time_after_s": 158.64,
+      "citywide_mean_delay_s": 0.77,
+      "rank": 3
+    },
+    {
+      "segment_id": "manisa_center_maj_180_0",
+      "name": "Bahtiyar Tosunbaş Caddesi",
+      "has_osm_name": true,
+      "highway": "secondary",
+      "is_bridge": false,
+      "district": null,
+      "neighborhood": null,
+      "length_m": 129.2,
+      "lon": 27.40416,
+      "lat": 38.61732,
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            27.40387,
+            38.61727
+          ],
+          [
+            27.40402,
+            38.61729
+          ],
+          [
+            27.40416,
+            38.61732
+          ],
+          [
+            27.40531,
+            38.61755
+          ]
+        ]
+      },
+      "lost_access_pop_est": 4170.03,
+      "lost_access_pct": 1.1919,
+      "unreachable_pop_est": 4170.03,
+      "affected_node_count": 1,
+      "affected_cell_count": 1,
+      "affected_pop_est": 4170.03,
+      "detour_pop_est": 0.0,
+      "mean_detour_delay_s": null,
+      "max_detour_delay_s": null,
+      "total_delay_person_min": 0.0,
+      "citywide_mean_travel_time_after_s": 158.68,
+      "citywide_mean_delay_s": 0.81,
+      "rank": 4
+    },
+    {
+      "segment_id": "1396699386+176751221+176751222:1872475853-5471750370:1cbd2cb0",
+      "name": "Manisa-Bursa yolu",
+      "has_osm_name": true,
+      "highway": "trunk",
+      "is_bridge": true,
+      "district": null,
+      "neighborhood": null,
+      "length_m": 424.3,
+      "lon": 27.42584,
+      "lat": 38.6211,
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            27.4282,
+            38.6222
+          ],
+          [
+            27.42717,
+            38.6217
+          ],
+          [
+            27.42584,
+            38.6211
+          ],
+          [
+            27.42453,
+            38.62049
+          ],
+          [
+            27.424,
+            38.62026
+          ]
+        ]
+      },
+      "lost_access_pop_est": 3555.9,
+      "lost_access_pct": 1.0164,
+      "unreachable_pop_est": 3555.9,
+      "affected_node_count": 2,
+      "affected_cell_count": 3,
+      "affected_pop_est": 3555.9,
+      "detour_pop_est": 0.0,
+      "mean_detour_delay_s": null,
+      "max_detour_delay_s": null,
+      "total_delay_person_min": 0.0,
+      "citywide_mean_travel_time_after_s": 157.75,
+      "citywide_mean_delay_s": -0.12,
+      "rank": 5
+    }
+  ],
+  "limitations": [
+    "SCENARIO: Gerçek zamanlı trafik veya kesin yıkım tahmini değildir; mevcut doğrulanmış yol/köprü ağı topolojisi üzerinde tek tek bağlantı kesintisi (N-1) kırılganlık stres testidir. Sayılar senaryo altında tahmini erişim kaybı ve alternatif rota gecikmesidir.",
+    "Analiz, mevcut repo içindeki dışa aktarılmış ana yol/köprü ağı (roads_major.geojson) ve ızgara nüfus katmanı (population_grid.geojson) üzerinde çalıştırılır; tali mahalle sokakları alternatif rota olarak bu katmanda yer almaz.",
+    "Aynı isimli uzun bir koridorda art arda sıralanan kenarlar tekil darboğaz olarak gruplanır (en yüksek etkiyi veren kesim seçilir); böylece ilk 5 liste 5 ayrı kritik bağlantıyı gösterir.",
+    "Hastane kapasiteleri bilinmediği için erişim kapasitesiz (uncapacitated) hesaplanır."
+  ]
+}

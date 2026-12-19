@@ -1,0 +1,372 @@
+{
+  "schema_version": "2",
+  "generated_at": "2026-12-19T20:54:09Z",
+  "city_id": "istanbul_kadikoy_uskudar",
+  "city_name": "İstanbul · Kadıköy–Üsküdar",
+  "kind": "SCENARIO",
+  "source_kinds": [
+    "MODEL_ESTIMATE",
+    "OBSERVED",
+    "SCENARIO"
+  ],
+  "provenance": {
+    "generator": "scripts/run_n1_bottlenecks.py",
+    "engine": "resilience.hazards.bottleneck_n1 (shared v2 calculate_access + exact N-1 tree scan)",
+    "inputs": [
+      "web/public/data/istanbul_kadikoy_uskudar/layers/roads_major.geojson",
+      "web/public/data/istanbul_kadikoy_uskudar/layers/facilities.geojson",
+      "web/public/data/istanbul_kadikoy_uskudar/layers/population_grid.geojson"
+    ]
+  },
+  "disclaimer": "SCENARIO: Gerçek zamanlı trafik veya kesin yıkım tahmini değildir; mevcut doğrulanmış yol/köprü ağı topolojisi üzerinde tek tek bağlantı kesintisi (N-1) kırılganlık stres testidir. Sayılar senaryo altında tahmini erişim kaybı ve alternatif rota gecikmesidir.",
+  "service_type": "hospital",
+  "network": "drive",
+  "threshold_s": 900.0,
+  "threshold_min": 15.0,
+  "evaluated_segment_count": 1190,
+  "total_network_nodes": 3576,
+  "total_network_edges": 8724,
+  "active_hospital_node_count": 77,
+  "baseline": {
+    "core_total_pop_est": 1039858.56,
+    "mapped_pop_est": 1039858.56,
+    "unmapped_pop_est": 0.0,
+    "accessible_pop_est": 1039858.56,
+    "coverage_all_core": 1.0,
+    "mean_travel_time_s": 82.75
+  },
+  "top_bottlenecks": [
+    {
+      "segment_id": "istanbul_kadikoy_uskudar_maj_1749_0",
+      "name": "Nur Baba Sokağı",
+      "has_osm_name": true,
+      "highway": "secondary",
+      "is_bridge": false,
+      "district": null,
+      "neighborhood": null,
+      "length_m": 52.4,
+      "lon": 29.05837,
+      "lat": 41.02714,
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            29.05874,
+            41.02676
+          ],
+          [
+            29.05837,
+            41.02714
+          ]
+        ]
+      },
+      "lost_access_pop_est": 18822.25,
+      "lost_access_pct": 1.8101,
+      "unreachable_pop_est": 18822.25,
+      "affected_node_count": 4,
+      "affected_cell_count": 4,
+      "affected_pop_est": 18822.25,
+      "detour_pop_est": 0.0,
+      "mean_detour_delay_s": null,
+      "max_detour_delay_s": null,
+      "total_delay_person_min": 0.0,
+      "citywide_mean_travel_time_after_s": 79.61,
+      "citywide_mean_delay_s": -3.14,
+      "rank": 1
+    },
+    {
+      "segment_id": "154195438+154406397+237187758:2246153629-3259663463:76bd7a8a",
+      "name": "Dr. Mithat Süer Sokağı",
+      "has_osm_name": true,
+      "highway": "primary",
+      "is_bridge": true,
+      "district": "KADIKÖY",
+      "neighborhood": "ERENKÖY",
+      "length_m": 255.9,
+      "lon": 29.07573,
+      "lat": 40.98025,
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            29.0772,
+            40.98065
+          ],
+          [
+            29.07704,
+            40.98061
+          ],
+          [
+            29.07699,
+            40.9806
+          ],
+          [
+            29.07693,
+            40.98058
+          ],
+          [
+            29.07687,
+            40.98057
+          ],
+          [
+            29.07677,
+            40.98055
+          ],
+          [
+            29.07609,
+            40.98042
+          ],
+          [
+            29.07606,
+            40.98041
+          ],
+          [
+            29.07603,
+            40.9804
+          ],
+          [
+            29.076,
+            40.98039
+          ],
+          [
+            29.07596,
+            40.98038
+          ],
+          [
+            29.07592,
+            40.98036
+          ],
+          [
+            29.07583,
+            40.98032
+          ],
+          [
+            29.07579,
+            40.98029
+          ],
+          [
+            29.07577,
+            40.98028
+          ],
+          [
+            29.07576,
+            40.98027
+          ],
+          [
+            29.07574,
+            40.98026
+          ],
+          [
+            29.07573,
+            40.98025
+          ],
+          [
+            29.07572,
+            40.98023
+          ],
+          [
+            29.07571,
+            40.98021
+          ],
+          [
+            29.0757,
+            40.98019
+          ],
+          [
+            29.07569,
+            40.98016
+          ],
+          [
+            29.07567,
+            40.98013
+          ],
+          [
+            29.07566,
+            40.98009
+          ],
+          [
+            29.0756,
+            40.97968
+          ],
+          [
+            29.0756,
+            40.97964
+          ],
+          [
+            29.07559,
+            40.97961
+          ],
+          [
+            29.07559,
+            40.97959
+          ],
+          [
+            29.07558,
+            40.97957
+          ],
+          [
+            29.07557,
+            40.97955
+          ],
+          [
+            29.07556,
+            40.97953
+          ],
+          [
+            29.07555,
+            40.97951
+          ],
+          [
+            29.0755,
+            40.97945
+          ],
+          [
+            29.07532,
+            40.97921
+          ]
+        ]
+      },
+      "lost_access_pop_est": 6746.67,
+      "lost_access_pct": 0.6488,
+      "unreachable_pop_est": 6746.67,
+      "affected_node_count": 1,
+      "affected_cell_count": 1,
+      "affected_pop_est": 6746.67,
+      "detour_pop_est": 0.0,
+      "mean_detour_delay_s": null,
+      "max_detour_delay_s": null,
+      "total_delay_person_min": 0.0,
+      "citywide_mean_travel_time_after_s": 82.66,
+      "citywide_mean_delay_s": -0.09,
+      "rank": 2
+    },
+    {
+      "segment_id": "istanbul_kadikoy_uskudar_maj_600_0",
+      "name": "Atatürk Caddesi",
+      "has_osm_name": true,
+      "highway": "primary",
+      "is_bridge": false,
+      "district": null,
+      "neighborhood": null,
+      "length_m": 9.5,
+      "lon": 29.0772,
+      "lat": 40.98065,
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            29.07731,
+            40.98067
+          ],
+          [
+            29.0772,
+            40.98065
+          ]
+        ]
+      },
+      "lost_access_pop_est": 6746.67,
+      "lost_access_pct": 0.6488,
+      "unreachable_pop_est": 6746.67,
+      "affected_node_count": 1,
+      "affected_cell_count": 1,
+      "affected_pop_est": 6746.67,
+      "detour_pop_est": 0.0,
+      "mean_detour_delay_s": null,
+      "max_detour_delay_s": null,
+      "total_delay_person_min": 0.0,
+      "citywide_mean_travel_time_after_s": 82.66,
+      "citywide_mean_delay_s": -0.09,
+      "rank": 3
+    },
+    {
+      "segment_id": "istanbul_kadikoy_uskudar_maj_2209_0",
+      "name": "Mehmet Akif Ersoy Caddesi",
+      "has_osm_name": true,
+      "highway": "secondary",
+      "is_bridge": false,
+      "district": null,
+      "neighborhood": null,
+      "length_m": 136.6,
+      "lon": 29.0671,
+      "lat": 41.03837,
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            29.06659,
+            41.03772
+          ],
+          [
+            29.06669,
+            41.03784
+          ],
+          [
+            29.0671,
+            41.03837
+          ],
+          [
+            29.06739,
+            41.03879
+          ]
+        ]
+      },
+      "lost_access_pop_est": 5310.39,
+      "lost_access_pct": 0.5107,
+      "unreachable_pop_est": 5310.39,
+      "affected_node_count": 1,
+      "affected_cell_count": 1,
+      "affected_pop_est": 5310.39,
+      "detour_pop_est": 0.0,
+      "mean_detour_delay_s": null,
+      "max_detour_delay_s": null,
+      "total_delay_person_min": 0.0,
+      "citywide_mean_travel_time_after_s": 82.38,
+      "citywide_mean_delay_s": -0.36,
+      "rank": 4
+    },
+    {
+      "segment_id": "istanbul_kadikoy_uskudar_maj_3937_0",
+      "name": "Sansar Sokağı",
+      "has_osm_name": true,
+      "highway": "secondary",
+      "is_bridge": false,
+      "district": null,
+      "neighborhood": null,
+      "length_m": 30.4,
+      "lon": 29.01879,
+      "lat": 41.02011,
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            29.01843,
+            41.02013
+          ],
+          [
+            29.01879,
+            41.02011
+          ]
+        ]
+      },
+      "lost_access_pop_est": 5059.99,
+      "lost_access_pct": 0.4866,
+      "unreachable_pop_est": 5059.99,
+      "affected_node_count": 1,
+      "affected_cell_count": 1,
+      "affected_pop_est": 5059.99,
+      "detour_pop_est": 0.0,
+      "mean_detour_delay_s": null,
+      "max_detour_delay_s": null,
+      "total_delay_person_min": 0.0,
+      "citywide_mean_travel_time_after_s": 82.88,
+      "citywide_mean_delay_s": 0.14,
+      "rank": 5
+    }
+  ],
+  "limitations": [
+    "SCENARIO: Gerçek zamanlı trafik veya kesin yıkım tahmini değildir; mevcut doğrulanmış yol/köprü ağı topolojisi üzerinde tek tek bağlantı kesintisi (N-1) kırılganlık stres testidir. Sayılar senaryo altında tahmini erişim kaybı ve alternatif rota gecikmesidir.",
+    "Analiz, mevcut repo içindeki dışa aktarılmış ana yol/köprü ağı (roads_major.geojson) ve ızgara nüfus katmanı (population_grid.geojson) üzerinde çalıştırılır; tali mahalle sokakları alternatif rota olarak bu katmanda yer almaz.",
+    "Aynı isimli uzun bir koridorda art arda sıralanan kenarlar tekil darboğaz olarak gruplanır (en yüksek etkiyi veren kesim seçilir); böylece ilk 5 liste 5 ayrı kritik bağlantıyı gösterir.",
+    "Hastane kapasiteleri bilinmediği için erişim kapasitesiz (uncapacitated) hesaplanır."
+  ]
+}
