@@ -102,6 +102,13 @@
       "range": 0.7871476541868964
     }
   },
+  "persistence_definition": {
+    "high_priority_weight_threshold": 1.5,
+    "persistence_ratio_threshold": 0.75,
+    "lst_high_z_threshold": 1.0,
+    "min_valid_scenes": 3
+  },
+  "weight_formula": "w_cell = clip(1.0 + a_lst * z(LST) + b_ndvi * (-z(NDVI)), w_min, w_max)",
   "composite_plans": [
     {
       "threshold_min": 5,

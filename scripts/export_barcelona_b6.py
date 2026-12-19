@@ -67,6 +67,8 @@ def export_b6() -> dict:
         "preserved_single_date_reference": manifest["preserved_single_date_reference"],
         "scene_summary": results["scene_summary"],
         "composite_summary": results["composite_summary"],
+        "persistence_definition": (composite.get("metadata") or {}).get("persistence_definition"),
+        "weight_formula": ((composite.get("metadata") or {}).get("composite_weight_metadata") or {}).get("formula"),
         "composite_plans": results["composite_plans"],
         "single_20250815_plans": results["single_20250815_plans"],
         "uniform_plans": results["uniform_plans"],
