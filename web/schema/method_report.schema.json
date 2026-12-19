@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://resilience-atlas.local/schema/method_report.schema.json",
+  "title": "method_report",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "generated_at",
+    "kind",
+    "source_kinds",
+    "provenance",
+    "disclaimer",
+    "optimization_rows",
+    "forecast_rows"
+  ],
+  "properties": {
+    "schema_version": { "type": "string" },
+    "generated_at": { "type": "string", "minLength": 10 },
+    "kind": { "enum": ["OBSERVED", "MODEL_ESTIMATE", "FORECAST", "SCENARIO", "SYNTHETIC"] },
+    "source_kinds": {
+      "type": "array",
+      "items": { "enum": ["OBSERVED", "MODEL_ESTIMATE", "FORECAST", "SCENARIO", "SYNTHETIC"] },
+      "uniqueItems": true
+    },
+    "provenance": { "type": "object" },
+    "disclaimer": { "type": "string", "minLength": 10 },
+    "optimization_rows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "city_id",
+          "city_name",
+          "city_kind",
+          "hazard",
+          "rows",
+          "objective",
+          "greedy_ge_random",
+          "greedy_ge_cheapest",
+          "greedy_beats_both",
+          "timeout_rows"
+        ]
+      }
+    },
+    "forecast_rows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["city_id", "city_name", "series", "kind", "best_model", "mae", "smape_pct", "origins", "timesfm_ran"]
+      }
+    }
+  }
+}

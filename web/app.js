@@ -414,7 +414,8 @@ function planView(doc, plan, opts = {}) {
     ${capHtml}
     <h3>Aynı bütçe ve aday havuzuyla yöntem kıyası</h3>
     ${table(["Yöntem", "Durum", "Ek erişim (kişi)", "Rastgele aralığı", "Harcanan"], comp, [2, 3, 4])}
-    <p class="small muted">Aday listesi politikası: ${esc(plan.shortlist_policy || "unknown")} · aday ${num(plan.candidate_count)} / ${num(plan.total_candidate_count)}.
+    <p class="small muted"><strong>Model içi kıyas:</strong> aynı varsayımlar altında yöntemler arası fark. Gerçek olayla dış doğrulama değildir.
+      Aday listesi politikası: ${esc(plan.shortlist_policy || "unknown")} · aday ${num(plan.candidate_count)} / ${num(plan.total_candidate_count)}.
       Greedy optimum garantisi vermez.</p>
     ${plan.warnings?.length ? `<details><summary class="small">Uyarılar (${plan.warnings.length})</summary><ul class="tight small">${plan.warnings.map(w => `<li>${esc(w)}</li>`).join("")}</ul></details>` : ""}`;
 }
@@ -982,9 +983,39 @@ async function pageAction(main, token = state.routeSeq) {
   await renderAction();
 }
 
-async function pageSources(main) {
+async function pageSources(main, token = state.routeSeq) {
   const c = state.city;
-  main.innerHTML = `<h2>Kaynaklar ve sınırlar</h2>
+  let mr = null;
+  try { mr = await getJSON("method_report.json"); } catch { mr = null; }
+  if (token !== state.routeSeq) return;
+  const optHtml = mr?.optimization_rows?.length ? `<h3>Yöntem başarısı · Optimizasyon (tüm şehirler × tehlikeler, bütçe &gt; 0)</h3>
+    <p class="warn small"><strong>${esc(mr.disclaimer)}</strong></p>
+    ${table(
+      ["Şehir", "Tür", "Tehlike", "Satır", "Greedy ≥ Rastgele", "Greedy ≥ En ucuz", "İkisinden iyi", "Rastgeleye kat", "Kayıp geri kazanımı", "Tam arama (maks fark)", "Zaman aşımı"],
+      mr.optimization_rows.map(r => [
+        esc(r.city_name), `<span class="badge ${r.city_kind === "SYNTHETIC" ? "SYNTHETIC" : ""}">${esc(r.city_kind)}</span>`,
+        esc(r.hazard_label || r.hazard), num(r.rows),
+        `${num(r.greedy_ge_random)}/${num(r.rows)}`, `${num(r.greedy_ge_cheapest)}/${num(r.rows)}`,
+        `${num(r.greedy_beats_both)}/${num(r.rows)}`,
+        r.median_vs_random_x === null || r.median_vs_random_x === undefined ? "—" : `${num1(r.median_vs_random_x)}×`,
+        r.median_loss_recovered_pct === null || r.median_loss_recovered_pct === undefined ? "—" : `%${num1(r.median_loss_recovered_pct)}`,
+        r.exhaustive_rows > 0 ? `${num(r.exhaustive_rows)} · %${num1(r.max_exhaustive_gap_pct)}` : "—",
+        num(r.timeout_rows),
+      ]), [3, 4, 5, 6, 7, 8, 10])}` : "";
+  const fcHtml = mr?.forecast_rows?.length ? `<h3>Yöntem başarısı · Tahmin sınaması (kayan başlangıç)</h3>
+    <p class="small muted">TimesFM satırı yalnız gerçek koşu yapılmışsa (<code>timesfm_ran: true</code>) görünür.</p>
+    ${table(
+      ["Şehir", "Seri", "Tür", "En iyi model", "MAE", "sMAPE", "Alarm yakalama", "Yanlış alarm", "Başlangıç"],
+      mr.forecast_rows.map(f => [
+        esc(f.city_name), esc(f.series), `<span class="badge ${f.kind === "SYNTHETIC" ? "SYNTHETIC" : ""}">${esc(f.kind)}</span>`,
+        `<code>${esc(f.best_model)}</code>`, num1(f.mae), `%${num1(f.smape_pct)}`,
+        f.hit_rate === null || f.hit_rate === undefined ? "—" : frac(f.hit_rate),
+        f.false_alarm_ratio === null || f.false_alarm_ratio === undefined ? "—" : frac(f.false_alarm_ratio),
+        num(f.origins),
+      ]), [4, 5, 6, 7, 8])}` : "";
+  main.innerHTML = `<h2>Kaynaklar, yöntem başarısı ve sınırlar</h2>
+    ${optHtml}${fcHtml}
+    <h3>Veri kaynakları (${esc(c.name)})</h3>
     ${table(["Kaynak", "Tür", "Sürüm/tarih", "Birim", "Çözünürlük", "Lisans", "Durum", "Sınırlamalar"], c.sources.map(s => [
       s.url ? `<a href="${esc(s.url)}" rel="noopener">${esc(s.id)}</a>` : esc(s.id), `<span class="badge ${s.kind === "SYNTHETIC" ? "SYNTHETIC" : ""}">${esc(s.kind)}</span>`,
       esc(s.version), esc(s.units), esc(s.resolution), esc(s.license), esc(s.status), esc((s.limitations || []).join(" · "))]))}
