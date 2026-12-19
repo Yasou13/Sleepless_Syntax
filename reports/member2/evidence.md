@@ -29,10 +29,8 @@ QC: core MODEL_ESTIMATE nüfusu 712,273 kişi; drive snap 711,426, walk snap 712
 - Combined project suite after Windows portability and fixture newline fixes: **96 passed** using Python 3.13, `PYTHONPATH` set to the repository root, and `.pytest-tmp` as pytest's base directory. The project metadata targets Python 3.11–3.12; Python 3.12 is not installed in this workspace.
 - Veriyi yeniden edin: `.venv\Scripts\python.exe scripts/acquire_climate_sources.py` (ağ erişimi gerekir).
 
-## Entegrasyon sınırı
+## Optimizer integration and local data run
 
-Kişi 1'in kodu ve gerçek şehir paketi artık yerelde var; kişi 3'ün erişim/optimizer modülü hâlâ yok. Resmi iklim noktası walk graph'a snap edilip OSM adaylarıyla dedup edilmedi; before/scenario/plan nüfus metrikleri üretilmedi ve dashboard bunları `unknown` gösteriyor. Fixture planı València sonucu değildir.
+The current main branch integrates the optimizer and result helpers. The heat plan calls `plan()` with the in-memory combined official-center/OSM-candidate list; flood uses the restoration flow. Official center availability remains `unknown`, and unknown facilities are excluded from existing-center baseline access.
 
-## Git
-
-`feature/climate-dashboard` dalı GitHub'da yayınlandı ve son `origin/main` güncellemesi dalda mevcut. Ownership kontrolü yalnız komut bazında `safe.directory` parametresiyle geçildi; global Git ayarı değiştirilmedi.
+Local Valencia readiness and scenario runs completed on 2026-12-19. A medium CEMS flood scenario and the 2025-07-01 to 07 Historical Forecast archive produced heat and flood plans. Results, limitations and the drought network blocker are recorded in `reports/FINAL_REPORT.md` section 9. Raw/processed data remain ignored; a compact source-tagged web export was generated.

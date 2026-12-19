@@ -130,8 +130,8 @@ Bizim temin etmemiz gereken veriler (`docs/VERI_GIRISI.md`):
 | Faz 1: greedy ≥ random ort. ve ≥ cheapest (sentetik grid) | MET | `test_greedy_at_least_random_mean_and_cheapest` |
 | Faz 1: etkiye dayalı liste eski kuraldan fazla kazanç | MET | `test_impact_shortlist_beats_edge_count_shortlist` |
 | Faz 1: gruplama maliyeti, steps kümülatifi = after − disrupted | MET | `test_flood_roadmap` |
-| Faz 1: gerçek València'da plan kazancının artması | NOT MET (gerçek veri) | ekip koşusu §2 |
-| Faz 2: ısı sekmesinde unknown kalmaz | MET (fixture) | `test_app_smoke` |
+| Phase 1: Valencia flood gain on local real-data run | PARTIAL / measured | Budget 5, 30 min: +614 estimated access after disruption; comparison against the former +73 run is in section 9. |
+| Phase 2: heat tab has no unknown result | MET (fixture and local city) | Heat plan connected to optimizer; local result and unknown official-center baseline documented in section 9. |
 | Faz 3: TimesFM adaptörü + baseline + backtest | PARTIAL | kod + mock testi MET; TimesFM gerçek koşu NOT MET |
 | Faz 3: Open-Meteo/CHIRPS istemcisi fixture testi | PARTIAL | Open-Meteo MET; CHIRPS istemcisi yok (CSV ile) |
 | Faz 4: sentetik baraj serisiyle uçtan uca tahmin → seviye → plan → steps | MET | `test_drought_end_to_end_plan` |
@@ -144,8 +144,8 @@ Bizim temin etmemiz gereken veriler (`docs/VERI_GIRISI.md`):
 | Faz 7: site tüm sekmelerde veri okur | MET (stub) | `test_every_page_renders_from_exported_data_in_node_dom_stub`; gerçek tarayıcı testi yapılmadı |
 | Faz 8: new_city, readiness, şablonlar, dokümanlar | MET | `test_new_city`, `docs/` |
 | Web/panel sayıları yalnız hesap çıktısından | MET | site `public/data` okur; test hardcode kontrolü |
-| Gerçek veri çıktıları (València, Manisa) | NOT MET | erişim yok |
-| > 5 MB dosya yok, `data/raw|processed` commit edilmedi | MET | en büyük export dosyası < 1 MB |
+| Real city outputs (Valencia, Manisa) | PARTIAL | Valencia readiness, flood/heat plans and web export generated locally; Manisa real outputs remain NOT MET. |
+| No web export file exceeds 5 MB; raw/processed inputs not committed | MET | Valencia export largest file 1,703,129 bytes; raw/processed data remain untracked/ignored. |
 
 ## 8. Açık riskler
 - **Gerçek veri süresi**: València'da 15 sel planı + Manisa'da deprem Monte Carlo süresi ölçülmedi. Zaman aşımı
@@ -159,3 +159,23 @@ Bizim temin etmemiz gereken veriler (`docs/VERI_GIRISI.md`):
 - **WorldPop TUR URL** türetildi; yanlışsa fetch başarısız olur (log'a düşer, sahte veri üretilmez).
 - **Leaflet CDN**: sunum makinesinde internet yoksa harita altlıksız SVG çizime düşer.
 - **Su noktası adayları**: OSM'den otomatik aday yok; dosya verilmezse su planı hesaplanmaz.
+
+## 9. Local Valencia data run (2026-12-19)
+
+This records the real city run performed on the team workstation, separately from the cloud-agent limitations above. Raw and processed source data remain under ignored `data/raw/` and `data/processed/`; they are not committed. The compact, attributed web export is under `web/public/data/valencia_south/`.
+
+Reproduction commands (PowerShell):
+
+```powershell
+.venv\Scripts\python.exe scripts/city_readiness.py --city configs/valencia_south.yaml
+.venv\Scripts\python.exe scripts/run_scenarios.py --city configs/valencia_south.yaml --no-timesfm
+.venv\Scripts\python.exe scripts/export_web.py --city configs/valencia_south.yaml --out web/public/data
+```
+
+- Readiness: city/flood/heat `READY`; earthquake `MISSING` (no scenario file); drought `MISSING` (no monthly rainfall; Open-Meteo ERA5 request was blocked with Windows `WinError 10013`).
+- Run times: flood 49.42 s, heat 24.61 s, drought readiness 0.14 s. TimesFM was explicitly disabled with `--no-timesfm`.
+- Flood: EMSR773 AOI03 GRA v2 medium, budget 5, 30-minute threshold. Estimated accessible population: 704,492 before -> 622,299 disrupted -> 622,913 after planning. The scenario loss is about 82,192; selected road groups add about 614 estimated accessible people. This is a retrospective scenario, not a measurement of actual road closures or access during the event.
+- Heat: Open-Meteo Historical Forecast archive for 2025-07-01 to 07, 10-minute walking threshold, budget 5. The official center availability is `unknown`, so it is excluded from existing-center baseline access (0). Five hypothetical OSM candidates yield 140,939 estimated accessible people (19.8% of core population); weighted access is 159,261 priority units, not people. Facility capacity is not modeled.
+- Web export: 11 city files, 3,048,410 bytes total; largest file 1,703,129 bytes. Export completed with schema validation. The static package excludes raw raster and graph files.
+
+This pipeline run is not a substitute for unit tests; pytest was not rerun in this update.
