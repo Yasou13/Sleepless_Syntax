@@ -153,6 +153,13 @@ def run_scenarios(config_path: str | Path, out_root: str | Path | None = None, *
                                             "seconds": round(perf_counter() - t0, 2)}
         log(f"[run] earthquake: {len(done)} senaryo, {summary['modules']['earthquake']['seconds']} s")
 
+    # ---------------- urban heat island score (feeds heat, drought, greening) #
+    priority = None
+    if (inp / "urban_heat_grid.geojson").exists():
+        from resilience.sources.thermal import heat_priority, load_heat_grid
+        priority = heat_priority(city, load_heat_grid(inp / "urban_heat_grid.geojson", city), cfg.get("uhi"))
+        _write(root / "greening" / "heat_priority.json", priority)
+
     # ---------------- heat ------------------------------------------------- #
     if mods["heat"]["status"] in {"READY", "DEGRADED"}:
         from resilience.hazards.heat import build_heat_scenario
@@ -179,7 +186,9 @@ def run_scenarios(config_path: str | Path, out_root: str | Path | None = None, *
                                            threshold_c=float(hcfg.get("threshold_c", 32)),
                                            alpha=float(hcfg.get("alpha", 0.5)),
                                            demand_ids=[c.cell_id for c in city.core_demand()],
-                                           candidate_ids=[f.facility_id for f in city.facilities_of("cooling_candidate")])
+                                           candidate_ids=[f.facility_id for f in city.facilities_of("cooling_candidate")],
+                                           vulnerability={k: v["S"] for k, v in priority["cells"].items()}
+                                           if priority else None)
             scenario["scenario_id"] = "heat"
             rows = _run_grid(lambda b, t: plan(city, scenario, b, t), budgets, h_thresholds)
             _write(root / "heat" / "heat" / "plans.json", rows)
@@ -228,7 +237,9 @@ def run_scenarios(config_path: str | Path, out_root: str | Path | None = None, *
             from dataclasses import replace
             plan_city = replace(city, facilities=list(city.facilities) + extra) if extra else city
             ids = [f.facility_id for f in candidates + extra if f.type == "water_point_candidate"]
-            scenario = build_drought_scenario(city.city_id, status, [c.cell_id for c in city.core_demand()], ids)
+            scenario = build_drought_scenario(city.city_id, status, [c.cell_id for c in city.core_demand()], ids,
+                                              vulnerability={k: v["V"] for k, v in priority["cells"].items()}
+                                              if priority else None)
             d_thresholds = (cfg.get("drought") or {}).get("thresholds_min", [10, 15])
             rows = _run_grid(lambda b, t: attach_deadlines(plan(plan_city, scenario, b, t), status), budgets,
                              d_thresholds)
@@ -237,6 +248,39 @@ def run_scenarios(config_path: str | Path, out_root: str | Path | None = None, *
         summary["modules"]["drought"] = {"readiness": status["readiness"], "reason": status.get("reason"),
                                          "seconds": round(perf_counter() - t0, 2)}
         log(f"[run] drought: {status['readiness']}, {summary['modules']['drought']['seconds']} s")
+
+    # ---------------- greening / shading ---------------------------------- #
+    if priority is not None:
+        from dataclasses import replace as dc_replace
+
+        from resilience.hazards.greening import (build_greening_scenario, candidates_from_hotspots,
+                                                 drought_conflict, finalize, load_greening_candidates)
+        t0 = perf_counter()
+        gcfg = cfg.get("greening") or {}
+        if (inp / "greening_candidates.geojson").exists():
+            gfacs, gextra = load_greening_candidates(inp / "greening_candidates.geojson", city,
+                                                     metric_crs=cfg.get("metric_crs", "EPSG:3857"),
+                                                     default_cost=costs.get("greening"))
+            gsource = "greening_candidates.geojson"
+        else:
+            gfacs, gextra = candidates_from_hotspots(city, priority, count=int(gcfg.get("hotspot_candidates", 10)),
+                                                     cost_units=costs.get("shade_structure", 1.0))
+            gsource = "hotspot_cells (DEGRADED)"
+        conflict = drought_conflict(status)
+        gcity = dc_replace(city, facilities=list(city.facilities) + gfacs)
+        gscenario = build_greening_scenario(city.city_id, priority, [f.facility_id for f in gfacs])
+        g_thresholds = gcfg.get("thresholds_min", [5, 10])
+        rows = _run_grid(lambda b, t: finalize(plan(gcity, gscenario, b, t), gextra, gfacs, conflict),
+                         budgets, g_thresholds)
+        _write(root / "greening" / "greening" / "plans.json", rows)
+        _write(root / "greening" / "greening" / "candidates.json",
+               [{"facility_id": f.facility_id, "name": f.name, "lon": f.lon, "lat": f.lat, "cost_units": f.cost_units,
+                 "snapped_walk": f.walk_node_id is not None, "source": f.source, **gextra.get(f.facility_id, {})}
+                for f in gfacs])
+        headline["greening"] = _headline(rows, grid, g_thresholds)
+        summary["modules"]["greening"] = {"candidates": gsource, "drought_conflict": conflict,
+                                          "seconds": round(perf_counter() - t0, 2)}
+        log(f"[run] greening: {gsource}, kuraklık çatışması={conflict}")
 
     generated_at = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
     action = build_action_plan(city.city_id, {k: v for k, v in headline.items() if v}, readiness=readiness,

@@ -237,3 +237,49 @@ def earthquake_scenarios(n: int = 24) -> list[dict[str, Any]]:
         {"id": "synthetic_m60_west", "magnitude": 6.0, "lon": round(-4 * SPACING_DEG, 6), "lat": y,
          "depth_km": 12.0, "source": "SYNTHETIC: batı dışında 'olursa' senaryosu; tahmin değildir."},
     ]
+
+
+def urban_heat_grid(city: CityBundle, n: int = 24, *, seed: int = 17) -> dict[str, Any]:
+    """SYNTHETIC LST/NDVI/elderly per core cell: a heat island on the dense east bank,
+    a hot low-NDVI industrial corner and a green belt in the west."""
+    rng = random.Random(seed)
+    half = SPACING_DEG / 2
+    cx, cy = _xy(int(n * 0.6), int(n * 0.6))
+    feats = []
+    for c in sorted(city.core_demand(), key=lambda c: c.cell_id):
+        if c.drive_node_id is None:
+            continue
+        r, col = map(int, c.cell_id[5:].split("_"))
+        d2 = ((c.lon - cx) ** 2 + (c.lat - cy) ** 2) / (6 * SPACING_DEG) ** 2
+        island = math.exp(-d2)
+        industrial = 1.0 if (r >= n - 6 and col >= n - 5) else 0.0
+        park = 1.0 if col <= 3 else 0.0
+        lst = 31 + 8 * island + 5 * industrial - 3 * park + rng.gauss(0, 0.6)
+        ndvi = max(-0.1, min(0.85, 0.55 - 0.35 * island - 0.4 * industrial + 0.25 * park + rng.gauss(0, 0.04)))
+        elderly = round(0.08 + 0.17 * (1 - abs(col - n / 2) / (n / 2)) + rng.uniform(0, 0.03), 3)
+        x0, y0 = c.lon - half, c.lat - half
+        feats.append({"type": "Feature", "properties": {
+            "cell_id": c.cell_id, "lst_c": round(lst, 2), "ndvi": round(ndvi, 3), "elderly_pct": elderly,
+            "impervious_pct": round(100 * (0.4 + 0.4 * island + 0.2 * industrial), 1), "source": "SYNTHETIC"},
+            "geometry": {"type": "Polygon", "coordinates": [[[round(x0, 6), round(y0, 6)],
+                                                             [round(x0 + SPACING_DEG, 6), round(y0, 6)],
+                                                             [round(x0 + SPACING_DEG, 6), round(y0 + SPACING_DEG, 6)],
+                                                             [round(x0, 6), round(y0 + SPACING_DEG, 6)],
+                                                             [round(x0, 6), round(y0, 6)]]]}})
+    return {"type": "FeatureCollection", "kind": "SYNTHETIC",
+            "description": "SYNTHETIC LST (°C yüzey), NDVI, yaşlı oranı; gerçek uydu verisi değildir.",
+            "features": feats}
+
+
+def greening_candidates(n: int = 24, *, seed: int = 19) -> dict[str, Any]:
+    rng = random.Random(seed)
+    feats = []
+    for i in range(12):
+        r, c = rng.randrange(2, n - 2), rng.randrange(2, n - 2)
+        x, y = _xy(r, c)
+        kind = "tree_corridor" if i % 2 == 0 else "shade_structure"
+        feats.append({"type": "Feature", "properties": {
+            "candidate_id": f"G{i + 1:02d}", "name": f"Aday yeşil alan {i + 1}", "intervention_type": kind,
+            "area_m2": rng.choice([800, 1500, 3000]), "cost_units": float(rng.randint(1, 3)), "source": "SYNTHETIC"},
+            "geometry": {"type": "Point", "coordinates": [x, y]}})
+    return {"type": "FeatureCollection", "kind": "SYNTHETIC", "features": feats}

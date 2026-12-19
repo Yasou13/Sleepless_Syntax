@@ -13,9 +13,10 @@ from __future__ import annotations
 from typing import Any
 
 SCHEMA_VERSION = "2"
-PREPAREDNESS = ("drought", "heat")
+PREPAREDNESS = ("drought", "heat", "greening")
 RESPONSE = ("flood", "earthquake")
-HAZARD_LABEL = {"drought": "Kuraklık ve su", "heat": "Sıcak hava", "flood": "Sel", "earthquake": "Deprem"}
+HAZARD_LABEL = {"drought": "Kuraklık ve su", "heat": "Sıcak hava", "greening": "Ağaçlandırma ve gölgelendirme",
+                "flood": "Sel", "earthquake": "Deprem"}
 
 
 def _segment_ids(step: dict[str, Any]) -> list[str]:
@@ -46,6 +47,8 @@ def build_action_plan(city_id: str, plans: dict[str, dict[str, Any]], *, readine
                 deadline = step.get("deadline_month")
                 if hazard == "heat":
                     deadline_text = "sıcak sezon öncesi (tarih kullanıcı tarafından belirlenir)"
+                elif hazard == "greening":
+                    deadline_text = "dikim/kurulum sezonu (tarih kullanıcı tarafından belirlenir)"
                 elif hazard == "drought":
                     deadline_text = deadline or "alarm seviyesi tahmin ufkunda görülmüyor"
                 else:
@@ -57,6 +60,7 @@ def build_action_plan(city_id: str, plans: dict[str, dict[str, Any]], *, readine
                     "cumulative_cost": step["cumulative_cost"], "geometry_ref": step.get("geometry_ref"),
                     "deadline": deadline_text, "scenarios": shared or [hazard],
                     "priority": group == "response" and len(shared) > 1,
+                    "note": step.get("note"),
                 })
             totals[hazard] = {"budget_units": result["budget_units"], "spent_units": result["spent_units"],
                               "threshold_s": result["threshold_s"],
@@ -75,6 +79,14 @@ def build_action_plan(city_id: str, plans: dict[str, dict[str, Any]], *, readine
     if any(s["priority"] for sec in sections["response"] for s in sec["steps"]):
         warnings.add("'priority' işaretli müdahaleler birden fazla afet senaryosunun planında ortak çıktı.")
     deadline = (drought_status or {}).get("time_to_levels", {}).get("alarm", {}).get("pessimistic")
+    spent_by_type: dict[str, dict[str, float]] = {}
+    for sec in sections["preparedness"] + sections["response"]:
+        for step in sec["steps"]:
+            row = spent_by_type.setdefault(step["type"], {"cost_units": 0.0, "steps": 0})
+            row["cost_units"] += step["cost_units"]
+            row["steps"] += 1
+    for sec in sections["preparedness"]:
+        warnings.update(w for w in sec["warnings"] if w.startswith(("Kuraklık riski yüksek", "Bu plan kesin")))
     return {
         "schema_version": SCHEMA_VERSION, "city_id": city_id, "generated_at": generated_at, "kind": "SCENARIO",
         "source_kinds": sorted(kinds | {"SCENARIO"}),
@@ -82,9 +94,9 @@ def build_action_plan(city_id: str, plans: dict[str, dict[str, Any]], *, readine
                        "inputs": sorted(plans), "budget_policy": "per_hazard_no_sharing"},
         "preparedness": sections["preparedness"], "response": sections["response"],
         "missing_modules": missing,
-        "totals": {"per_hazard": totals,
-                   "combined_spent_units": sum(t["spent_units"] for t in totals.values()),
-                   "combined_note": "Toplam maliyet bilgi amaçlıdır; tehlikeler arası bütçe paylaşımı yapılmadı."},
+        "totals": {"per_hazard": totals, "spent_by_type": spent_by_type,
+                   "combined_note": "Maliyetler müdahale türüne göre ayrı gösterilir; farklı tür birimleri tek bir "
+                                    "toplamda birleştirilmez. Tehlikeler arası bütçe paylaşımı yapılmadı."},
         "water_alarm_deadline": deadline,
         "warnings": sorted(warnings),
     }

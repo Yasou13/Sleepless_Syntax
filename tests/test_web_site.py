@@ -42,6 +42,9 @@ def test_static_paths_used_by_app_exist_in_committed_export():
         for rel in static:
             if rel.startswith("scenarios/heat") and not meta["scenarios"]["heat"]:
                 continue
+            if (rel.startswith("scenarios/greening") or rel == "layers/heat_priority_grid.geojson") \
+                    and not meta["scenarios"].get("greening"):
+                continue
             if rel.startswith("scenarios/drought") and not any(
                     d.get("readiness") != "MISSING" for d in meta["scenarios"]["drought"]):
                 continue

@@ -71,7 +71,7 @@
       "type": "object",
       "required": [
         "per_hazard",
-        "combined_spent_units",
+        "spent_by_type",
         "combined_note"
       ]
     },
@@ -97,7 +97,8 @@
             "flood",
             "earthquake",
             "heat",
-            "drought"
+            "drought",
+            "greening"
           ]
         },
         "steps": {
@@ -134,7 +135,9 @@
                   "road_segment",
                   "road_segment_group",
                   "cooling_center",
-                  "water_point"
+                  "water_point",
+                  "tree_corridor",
+                  "shade_structure"
                 ]
               },
               "cost_units": {

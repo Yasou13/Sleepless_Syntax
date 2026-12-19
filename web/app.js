@@ -6,7 +6,8 @@ const nf = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 0 });
 const nf1 = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 1 });
 const pct = new Intl.NumberFormat("tr-TR", { style: "percent", maximumFractionDigits: 1 });
 const STATUS_TEXT = { READY: "✓ hazır", DEGRADED: "⚠ kısıtlı", MISSING: "✕ veri yok" };
-const MODULE_TEXT = { city: "Şehir verisi", flood: "Sel", earthquake: "Deprem", heat: "Sıcak hava", drought: "Kuraklık ve su" };
+const MODULE_TEXT = { city: "Şehir verisi", flood: "Sel", earthquake: "Deprem", heat: "Sıcak hava", drought: "Kuraklık ve su",
+  greening: "Ağaçlandırma ve gölgelendirme" };
 const METHOD_TEXT = { greedy: "Greedy (bizim yöntem)", random: "Rastgele (10 seed ort.)", cheapest: "En ucuz önce", exhaustive: "Tam arama" };
 const state = { index: null, city: null, cityId: null, cache: new Map(), maps: [] };
 
@@ -71,6 +72,10 @@ function featureStyle(f, opts) {
   }
   if (p.status === "closed") return STYLE.closed;
   if (p.status === "slow") return STYLE.slow;
+  if (p.heat_priority !== undefined) {
+    const t = p.heat_priority;
+    return { stroke: false, fillColor: `rgba(${Math.round(255)},${Math.round(220 - 190 * t)},${Math.round(120 - 110 * t)},0.6)`, fillOpacity: 1 };
+  }
   if (p.pop_est !== undefined) return { stroke: false, fillColor: popColor(p.pop_est, opts.popMax), fillOpacity: 1 };
   if (p.highway !== undefined) return STYLE.road;
   return STYLE.core;
@@ -144,14 +149,15 @@ function pickPlan(doc, budget, threshold) {
   return doc.plans.find(p => p.budget_units === budget && p.threshold_min === threshold) || doc.plans[0];
 }
 function planView(doc, plan, opts = {}) {
-  const coverage = doc.hazard === "heat" || doc.hazard === "drought";
+  const coverage = doc.hazard === "heat" || doc.hazard === "drought" || doc.hazard === "greening";
   const unit = coverage ? "kişi (yürüme eşiği içinde)" : "kişi";
   const gain = plan.after.accessible_pop_est - plan.disrupted.accessible_pop_est;
   const cards = coverage ? [
     card("Mevcut tesislerle erişen", `${num(plan.before.accessible_pop_est)} ${unit}`, "senaryo altında tahmin"),
     card("Plan sonrası erişen", `${num(plan.after.accessible_pop_est)} ${unit}`, "senaryo altında tahmin"),
     card("Senaryoda ek erişim kazanan tahmini nüfus", num(gain), "kurtarılan kişi değildir"),
-    card("Ağırlıklı kapsama (plan sonrası)", frac(plan.after.weighted_coverage), "boyutsuz öncelik birimi; kişi değildir"),
+    card("Ağırlıklı kapsama (plan sonrası)", frac(plan.after.weighted_coverage),
+      plan.weighting === "uniform" ? "üniform ağırlık (DEGRADED): nüfus kapsamasıyla aynı" : "hücre bazlı öncelik; kişi değildir"),
     card("Kullanılan bütçe", `${num1(plan.spent_units)} / ${num1(plan.budget_units)}`, "senaryo birimi"),
   ] : [
     card("Önce: eşik içinde erişen", `${num(plan.before.accessible_pop_est)} kişi`, `toplam core nüfus ${num(plan.before.total_pop)}`),
@@ -172,7 +178,9 @@ function planView(doc, plan, opts = {}) {
     num(s.cumulative_pop_est), num1(s.cumulative_cost), esc(s.deadline_month || "")]);
   const stepHeaders = ["Sıra", "Müdahale", "Tür", "Maliyet", "Ek erişim (kişi)", "Kümülatif (kişi)", "Kümülatif maliyet"];
   if (doc.hazard === "drought") stepHeaders.push("En geç kurulum ayı");
-  return `<div class="grid">${cards.join("")}</div>
+  const disabled = plan.disabled_facility_ids?.length
+    ? `<p class="warn">Sel alanında kalan ${num(plan.disabled_facility_ids.length)} hastane senaryo boyunca devre dışı sayıldı: ${plan.disabled_facility_ids.map(esc).join(", ")}</p>` : "";
+  return `${disabled}<div class="grid">${cards.join("")}</div>
     <h3>Yol haritası (adım adım)</h3>${table(stepHeaders, steps.map(r => doc.hazard === "drought" ? r : r.slice(0, 7)), [3, 4, 5, 6])}
     <h3>Aynı bütçe ve aday havuzuyla yöntem kıyası</h3>
     ${table(["Yöntem", "Durum", "Ek erişim (kişi)", "Rastgele aralığı", "Harcanan"], comp, [2, 3, 4])}
@@ -309,6 +317,22 @@ async function pageHeat(main) {
     const chosen = new Set(plan.chosen_ids);
     return [{ data: { ...fac, features: fac.features.filter(f => f.properties.type.startsWith("cooling") && (f.properties.type === "cooling_existing" || chosen.has(f.properties.facility_id))) } }];
   }, { legend: legend([["#2a9d8f", "Mevcut serinleme merkezi", 1], ["#e9c46a", "Planda açılan aday", 1]]) });
+  if (!(state.city.scenarios.greening || []).length) {
+    main.insertAdjacentHTML("beforeend", `<h2>Isı adası ve ağaçlandırma</h2>${missingBox("greening", readiness)}`);
+    return;
+  }
+  const [gdoc, gcand, hgrid] = await Promise.all([cityJSON("scenarios/greening/greening/plans.json"),
+    cityJSON("scenarios/greening/greening/candidates.geojson"), cityJSON("layers/heat_priority_grid.geojson")]);
+  main.insertAdjacentHTML("beforeend", `<h2>Isı adası ve ağaçlandırma / gölgelendirme önceliği</h2>
+    <p class="warn">${esc(gdoc.no_temperature_claim)}</p>
+    ${gdoc.drought_conflict ? `<p class="missing">${esc(gdoc.plans[0].warnings.find(w => w.startsWith("Kuraklık riski")) || "")}</p>` : ""}
+    <p class="small muted">${esc(gdoc.weighted_note)} Öncelik S = ısı aşımı (LST) + yeşil açığı (1 − NDVI) + nüfus/yaşlı oranı; katsayılar config'te.</p>
+    <div id="green-body"></div>`);
+  await planSection($("#green-body"), gdoc, async plan => {
+    const chosen = new Set(plan.chosen_ids);
+    return [{ data: hgrid }, { data: { ...gcand, features: gcand.features.map(f => ({ ...f, properties: { ...f.properties,
+      type: chosen.has(f.properties.facility_id) ? "cooling_existing" : "cooling_candidate" } })) } }];
+  }, { legend: legend([["rgba(255,60,20,.6)", "Isı önceliği yüksek"], ["rgba(255,210,110,.6)", "Düşük"], ["#2a9d8f", "Planda seçilen alan", 1], ["#e9c46a", "Aday alan", 1]]) });
 }
 
 async function pageDrought(main) {
@@ -365,7 +389,7 @@ async function pageAction(main) {
   const a = await cityJSON("action_plan.json");
   const section = sec => `<h3>${esc(sec.label)} · ${esc(sec.scenario_id)}</h3>${kindsLine(sec.source_kinds)}
     ${table(["Sıra", "Ne", "Ne zaman", "Maliyet", "Ek erişim (kişi)", "Kümülatif (kişi)", "Senaryolar"], sec.steps.map(s => [
-      String(s.order), `${esc(s.label)} ${s.priority ? '<span class="badge priority">öncelikli</span>' : ""}`, esc(s.deadline),
+      String(s.order), `${esc(s.label)} ${s.priority ? '<span class="badge priority">öncelikli</span>' : ""}${s.note ? `<br><span class="small">${esc(s.note)}</span>` : ""}`, esc(s.deadline),
       num1(s.cost_units), num(s.gain_pop_est), num(s.cumulative_pop_est), esc(s.scenarios.join(", "))]), [3, 4, 5])}`;
   const totals = Object.entries(a.totals.per_hazard).map(([h, t]) => [esc(h), num1(t.budget_units), num1(t.spent_units), num1(t.threshold_s / 60), num(t.gain_pop_est)]);
   main.innerHTML = `<h2>Şehir eylem planı · ${esc(state.city.name)}</h2>${kindsLine(a.source_kinds)}
@@ -373,7 +397,8 @@ async function pageAction(main) {
     <h2>1 · Önceden hazırlık</h2>${a.preparedness.length ? a.preparedness.map(section).join("") : '<p class="muted">Hazırlık planı yok (modüller eksik).</p>'}
     <h2>2 · Afet sonrası müdahale</h2>${a.response.length ? a.response.map(section).join("") : '<p class="muted">Müdahale planı yok (modüller eksik).</p>'}
     <h3>Özet</h3>${table(["Tehlike", "Bütçe", "Harcanan", "Eşik (dk)", "Ek erişim (kişi)"], totals, [1, 2, 3, 4])}
-    <p>Birleşik harcama (bilgi amaçlı): <strong>${num1(a.totals.combined_spent_units)}</strong> birim</p>
+    <h3>Müdahale türüne göre maliyet</h3>${table(["Tür", "Adım", "Maliyet (senaryo birimi)"],
+      Object.entries(a.totals.spent_by_type || {}).map(([t, v]) => [esc(t), num(v.steps), num1(v.cost_units)]), [1, 2])}
     ${Object.keys(a.missing_modules).length ? `<h3>Planda olmayan modüller</h3><ul class="tight">${Object.entries(a.missing_modules).map(([k, m]) => `<li>${esc(MODULE_TEXT[k] || k)}: ${badge(m.status)} ${esc(m.reason || "")}</li>`).join("")}</ul>` : ""}
     <h3>Notlar</h3><ul class="tight small">${a.warnings.map(w => `<li>${esc(w)}</li>`).join("")}</ul>`;
 }

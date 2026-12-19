@@ -44,6 +44,8 @@ def write_grid_city(out: Path = DEFAULT_OUT, n: int = 24, seed: int = 7) -> Path
     _write_csv(synthetic.reservoirs(n), inputs / "reservoirs.csv")
     _write_csv(synthetic.reservoir_levels(rain), inputs / "reservoir_levels.csv")
     write_json(synthetic.flood_polygon(n), inputs / "hazard_flood.geojson")
+    write_json(synthetic.urban_heat_grid(city, n), inputs / "urban_heat_grid.geojson")
+    write_json(synthetic.greening_candidates(n), inputs / "greening_candidates.geojson")
     (inputs / "earthquake_scenarios.yaml").write_text(
         "# SYNTHETIC 'olursa' senaryoları; deprem tahmini değildir.\n"
         + yaml.safe_dump({"scenarios": synthetic.earthquake_scenarios(n)}, allow_unicode=True, sort_keys=False),

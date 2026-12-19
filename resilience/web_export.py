@@ -112,6 +112,25 @@ class Exporter:
         if abs(total - exported) > max(1.0, 1e-6 * total):
             raise ExportError(f"population grid mass not conserved: {total} vs {exported}")
         pop_kind = "SYNTHETIC" if city.manifest.kind == "SYNTHETIC" else "MODEL_ESTIMATE"
+        prio_path = self.src / "greening" / "heat_priority.json"
+        if prio_path.exists():
+            prio = read_json(prio_path)["cells"]
+            sums = defaultdict(lambda: [0.0, 0.0])
+            for c in city.core_demand():
+                if c.cell_id in prio:
+                    key = (math.floor(c.lon / dx), math.floor(c.lat / dy))
+                    sums[key][0] += prio[c.cell_id]["S"] * c.pop_est
+                    sums[key][1] += c.pop_est
+            hfeats = []
+            for (i, j), (sp, pop) in sorted(sums.items()):
+                w, s = i * dx, j * dy
+                hfeats.append({"type": "Feature", "properties": {"heat_priority": round(sp / pop, 4) if pop else 0.0,
+                                                                 "pop_est": round(pop, 2)},
+                               "geometry": _coords({"type": "Polygon", "coordinates": [
+                                   [[w, s], [w + dx, s], [w + dx, s + dy], [w, s + dy], [w, s]]]})})
+            self.write("layers/heat_priority_grid.geojson", self.fc(
+                hfeats, "MODEL_ESTIMATE", ["MODEL_ESTIMATE"] + ([pop_kind] if pop_kind == "SYNTHETIC" else []),
+                cell_m=cell_m, note="Nüfus ağırlıklı ortalama ısı önceliği S (0..1); °C değildir."), "geojson")
         self.write("layers/population_grid.geojson", self.fc(
             feats, pop_kind, [pop_kind], cell_m=cell_m, core_total_pop=round(total, 2),
             exported_total_pop=round(exported, 2), note="Core nüfus kütle korunarak grid'e toplandı."), "geojson")
@@ -161,6 +180,7 @@ class Exporter:
             "shortlist_policy": row.get("shortlist_policy"), "candidate_count": row.get("candidate_count"),
             "total_candidate_count": row.get("total_candidate_count"),
             "deadline_month": row.get("drought_deadline_month"),
+            "weighting": row.get("weighting"), "disabled_facility_ids": row.get("disabled_facility_ids", []),
         }
 
     def plans_doc(self, hazard: str, scenario_id: str, rows: list[dict[str, Any]], **extra) -> dict[str, Any]:
@@ -240,6 +260,25 @@ class Exporter:
             gmpe=sim["gmpe"], fragility=sim["fragility"]), "plans")
         return {"scenario_id": sid, "magnitude": sim["scenario"]["magnitude"]}
 
+    def greening(self) -> dict[str, Any]:
+        base = self.src / "greening" / "greening"
+        rows = read_json(base / "plans.json")
+        cands = read_json(base / "candidates.json")
+        feats = [{"type": "Feature", "id": c["facility_id"], "properties": {
+            "facility_id": c["facility_id"], "intervention_id": c["facility_id"], "name": c["name"],
+            "intervention_type": c.get("intervention_type"), "area_m2": c.get("area_m2"),
+            "cost_units": c["cost_units"], "source": c["source"], "snapped_walk": c["snapped_walk"]},
+            "geometry": {"type": "Point", "coordinates": [_r(c["lon"]), _r(c["lat"])]}} for c in cands]
+        kinds = sorted({"MODEL_ESTIMATE"} | {"SYNTHETIC" for c in cands if c["source"] == "SYNTHETIC"})
+        self.write("scenarios/greening/greening/candidates.geojson", self.fc(feats, "SCENARIO", kinds + ["SCENARIO"]),
+                   "geojson")
+        self.write("scenarios/greening/greening/plans.json", self.plans_doc(
+            "greening", "greening", rows, no_temperature_claim=rows[0].get("no_temperature_claim"),
+            drought_conflict=rows[0].get("drought_conflict", False),
+            weighted_note="Ağırlıklı kapsama = Σ ısı önceliği S_i x nüfus_i; boyutsuz öncelik birimi."), "plans")
+        return {"scenario_id": "greening", "drought_conflict": rows[0].get("drought_conflict", False),
+                "candidates": len(cands)}
+
     def heat(self) -> dict[str, Any]:
         base = self.src / "heat" / "heat"
         rows = read_json(base / "plans.json")
@@ -283,7 +322,7 @@ class Exporter:
             raise ExportError(f"{self.src} yok; önce scripts/run_scenarios.py çalıştırın")
         readiness = read_json(self.src / "readiness.json")
         stats = self.layers()
-        scenarios: dict[str, list] = {"flood": [], "earthquake": [], "heat": [], "drought": []}
+        scenarios: dict[str, list] = {"flood": [], "earthquake": [], "heat": [], "drought": [], "greening": []}
         for sid_dir in sorted((self.src / "flood").glob("*/plans.json")):
             scenarios["flood"].append(self.flood(sid_dir.parent.name))
         for sid_dir in sorted((self.src / "earthquake").glob("*/plans.json")):
@@ -292,6 +331,8 @@ class Exporter:
             scenarios["heat"].append(self.heat())
         if (self.src / "drought" / "drought_water" / "status.json").exists():
             scenarios["drought"].append(self.drought())
+        if (self.src / "greening" / "greening" / "plans.json").exists():
+            scenarios["greening"].append(self.greening())
         self.write("readiness.json", {**self.meta(readiness.get("kind", "SCENARIO"), self.base_kinds),
                                       "modules": readiness["modules"]}, "readiness")
         action = read_json(self.src / "action_plan.json")

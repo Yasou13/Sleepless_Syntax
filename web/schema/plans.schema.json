@@ -56,7 +56,8 @@
         "flood",
         "earthquake",
         "heat",
-        "drought"
+        "drought",
+        "greening"
       ]
     },
     "scenario_id": {
@@ -187,7 +188,9 @@
                     "road_segment",
                     "road_segment_group",
                     "cooling_center",
-                    "water_point"
+                    "water_point",
+                    "tree_corridor",
+                    "shade_structure"
                   ]
                 },
                 "cost_units": {
