@@ -236,7 +236,11 @@ function makeMap(el, layers, bbox) {
         onEachFeature: (f, l) => {
           l.bindPopup(describe(f.properties));
           const k = featureKey(f.properties);
-          if (k) { if (!byKey.has(k)) byKey.set(k, []); byKey.get(k).push({ l, f, layer }); }
+          if (k) {
+            if (!byKey.has(k)) byKey.set(k, []); byKey.get(k).push({ l, f, layer });
+            // D3: let the page select the matching list row when a feature is clicked on the map.
+            if (l.on) l.on("click", () => el.dispatchEvent(new CustomEvent("map-select", { detail: { key: k } })));
+          }
         },
       }).addTo(map);
     }
@@ -297,6 +301,11 @@ function svgMap(el, layers, bbox) {
   }
   el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Harita (altlık haritasız çizim)">${out}</svg>
     <p class="small muted">Harita kütüphanesi yüklenemedi; altlıksız basit çizim gösteriliyor.</p>`;
+  const svgEl = el.querySelector ? el.querySelector("svg") : null;
+  if (svgEl && svgEl.addEventListener) svgEl.addEventListener("click", ev => {
+    const k = ev.target?.closest?.("[data-key]")?.getAttribute("data-key");
+    if (k) el.dispatchEvent(new CustomEvent("map-select", { detail: { key: k } }));
+  });
   return {
     has(key) { return extent.has(key); },
     remove() {},
@@ -1257,6 +1266,16 @@ async function registryCoolingPage(root, token) {
   const el = id => $("#reg-" + id), basis=el("basis"), threshold=el("threshold"), budget=el("budget"), weight=el("weight"), layer=el("layer");
   const facById=new Map(fac.features.map(f=>[f.properties.facility_id,f]));
   basis.value=state.sel.case==="heat"?"osm_proxy":"official_registry"; threshold.value=d.thresholds_min.includes(state.sel.threshold)?state.sel.threshold:d.thresholds_min[0];budget.value=d.budgets.includes(state.sel.budget)?state.sel.budget:state.city.plan_grid.default_budget;weight.value="uniform";layer.value="access";
+  // D3: list -> map and map -> list select the same candidate.
+  let regHandle=null;
+  const selectRegStep=key=>{
+    let label=null;
+    const buttons=$$('[data-reg-focus]',el("steps"));
+    if(!buttons.some(b=>b.dataset.regFocus===key))return;  // a map feature that is not a plan step
+    for(const b of buttons){const on=b.dataset.regFocus===key;const row=b.closest?b.closest("tr"):null;if(row&&row.classList)row.classList.toggle("selected",on);if(on){label=b.textContent;if(b.scrollIntoView)b.scrollIntoView({block:"nearest"});}}
+    if(regHandle)regHandle.focus(key,label);
+  };
+  for(const host of [el("before"),el("after")])if(host&&host.addEventListener)host.addEventListener("map-select",e=>selectRegStep(e.detail.key));
   const render=()=>{
     if(token!==state.routeSeq)return;
     const t=Number(threshold.value),b=Number(budget.value),mode=weight.value,network=basis.value,p=d.plans.find(r=>r.basis===network&&r.threshold_s===t*60&&r.budget_units===b&&r.weighting===mode);
@@ -1269,7 +1288,7 @@ async function registryCoolingPage(root, token) {
     const sites=after=>({...fac,features:fac.features.filter(f=>f.properties.facility_role==="candidate"||f.properties.facility_role===(network==="official_registry"?"official":"osm_proxy")).map(f=>({...f,properties:{...f.properties,type:after&&chosen.has(f.properties.facility_id)?"cooling_proposed":f.properties.type}}))});
     const layers=after=>{let overlay;if(layer.value==="access"){overlay={data:{...access,features:access.features.map(f=>{let s=f.properties.access_by_plan[key];if(!after&&s==="gained")s="inaccessible";return {...f,properties:{cell_id:f.properties.cell_id,pop_est:f.properties.pop_est,access_status:s,erişim:({existing:"Mevcut erişim",gained:"Ek erişim",inaccessible:"Erişemiyor",unmapped:"Eşlenemedi"})[s]}};})}};}else if(layer.value==="population"){overlay={data:pop,popMax:Math.max(...pop.features.map(f=>f.properties.pop_est))};}else if(layer.value==="persistent_heat_island"&&hasMultidateLayer){overlay={data:multidateLayer,uhiMode:"persistent_heat_island"};}else{const values=grid.features.map(f=>f.properties[layer.value]).filter(v=>typeof v==="number");const lo=Math.min(...values),hi=Math.max(...values);overlay={data:grid,uhiMode:layer.value,uhiStats:{lst_min_c:lo,lst_max_c:hi,ndvi_min:lo,ndvi_max:hi,priority_min:lo,priority_max:hi}};el("scale").textContent=`Katman aralığı ${num1(lo)} – ${num1(hi)}; gri = bilinmiyor.`;}return [overlay,{data:core},{data:sites(after)}];};
     const bounds=[...state.city.bbox];for(const f of sites(false).features){const [x,y]=f.geometry.coordinates;bounds[0]=Math.min(bounds[0],x);bounds[1]=Math.min(bounds[1],y);bounds[2]=Math.max(bounds[2],x);bounds[3]=Math.max(bounds[3],y);}
-    el("scale").textContent=layer.value==="population"?"Koyu renk = daha yüksek tahmini nüfus.":layer.value==="persistent_heat_island"?"Koyu kırmızı = kalıcı ısı adası (SCENARIO); turuncu/sarı = kalıcı değil; gri = yetersiz gözlem. Hücreye tıklayıp medyan LST, std/IQR ve gözlem sayısını gör.":"";makeMap(el("before"),layers(false),bounds);const handle=makeMap(el("after"),layers(true),bounds);
+    el("scale").textContent=layer.value==="population"?"Koyu renk = daha yüksek tahmini nüfus.":layer.value==="persistent_heat_island"?"Koyu kırmızı = kalıcı ısı adası (SCENARIO); turuncu/sarı = kalıcı değil; gri = yetersiz gözlem. Hücreye tıklayıp medyan LST, std/IQR ve gözlem sayısını gör.":"";makeMap(el("before"),layers(false),bounds);const handle=makeMap(el("after"),layers(true),bounds);regHandle=handle;
     const mdHost=el("multidate");if(mdHost){const mdHtml=window.BarcelonaMultidate?window.BarcelonaMultidate.renderMultidateStabilityCard(multidateSummary,{thresholdMin:t,budgetUnits:b}):"";mdHost.innerHTML=mdHtml;mdHost.hidden=!mdHtml;}
     const pair=d.objective_comparison.find(r=>r.basis===network&&r.threshold_s===t*60&&r.budget_units===b);
     const popCell=c=>c.min_gain_accessible_pop_est!==undefined&&c.max_gain_accessible_pop_est!==undefined?`${num(c.gain_accessible_pop_est)} (${num(c.min_gain_accessible_pop_est)}–${num(c.max_gain_accessible_pop_est)})`:num(c.gain_accessible_pop_est);
@@ -1278,18 +1297,14 @@ async function registryCoolingPage(root, token) {
     const statusCell=c=>c.status==="skipped"?"Çalıştırılmadı":c.status==="timeout"?"Eksik":null;
     el("comparison").innerHTML=`<h3>Nüfus ve ısı odaklı plan karşılaştırması</h3>${table(["Plan","Ek tahmini kişi","Ek ısı puanı"],[["Nüfus",num(pair.uniform_gain_pop_est),num1(pair.uniform_reference_heat_gain_units)],["Isı",num(pair.heat_gain_pop_est),num1(pair.heat_reference_heat_gain_units)]])}<p class="small">Amaç değişince ${num(pair.only_uniform.length)} yer değişir: ${pair.only_uniform.map(id=>esc(facById.get(id)?.properties.name||id)).join(", ")||"—"} → ${pair.only_heat.map(id=>esc(facById.get(id)?.properties.name||id)).join(", ")||"—"}.</p><h3>Yöntem kıyası · ${num(t)} dk · bütçe ${num(b)}</h3>${table(["Yöntem","Ek tahmini kişi","Ek ısı puanı"],p.comparisons.map(c=>[esc(({greedy:"Önerilen (greedy)",random:"Rastgele (10 seed)",cheapest:"En ucuz önce",exhaustive:"Tam arama"})[c.method]||c.method),statusCell(c)||popCell(c),statusCell(c)||heatCell(c)]))}<p class="small muted">Bütün adaylar 1 birim; “en ucuz önce” eşit maliyette kimlik sırası kullanır, fiyat avantajı değildir.</p><details open><summary class="small">Bu sonucun veri sınırları</summary><ul class="small">${(d.assumptions||[]).map(a=>`<li>${esc(a)}</li>`).join("")}</ul></details>`;
     const loc=id=>{const g=facById.get(id)?.geometry;return g&&g.type==="Point"?`${g.coordinates[0].toFixed(5)}, ${g.coordinates[1].toFixed(5)}`:"—";};
-    el("steps").innerHTML=`<h3>Aday sırası (haritada seçmek için tıklayın)</h3>${p.steps.length?table(["Sıra","Aday","Konum (lon, lat)","Birim maliyet","Ek katkı (kişi)","Amaç değişince"],p.steps.map(s=>[String(s.order),`<button type="button" data-reg-focus="${esc(s.intervention_id)}">${esc(s.label)}</button>`,loc(s.intervention_id),num(s.cost_units),num(s.gain_pop_est),changed.has(s.intervention_id)?'<span class="badge">değişir</span>':"aynı"])):'<p class="small muted">Bütçe 0: yeni nokta seçilmedi.</p>'}`;for(const button of $$('[data-reg-focus]',el("steps")))button.addEventListener("click",()=>handle.focus(button.dataset.regFocus,button.textContent));
+    el("steps").innerHTML=`<h3>Aday sırası (haritada seçmek için tıklayın)</h3>${p.steps.length?table(["Sıra","Aday","Konum (lon, lat)","Birim maliyet","Ek katkı (kişi)","Amaç değişince"],p.steps.map(s=>[String(s.order),`<button type="button" data-reg-focus="${esc(s.intervention_id)}">${esc(s.label)}</button>`,loc(s.intervention_id),num(s.cost_units),num(s.gain_pop_est),changed.has(s.intervention_id)?'<span class="badge">değişir</span>':"aynı"])):'<p class="small muted">Bütçe 0: yeni nokta seçilmedi.</p>'}`;for(const button of $$('[data-reg-focus]',el("steps")))button.addEventListener("click",()=>selectRegStep(button.dataset.regFocus));
     // C08: one-page printable summary of the selected plan.
     el("print-summary").innerHTML=`<h2>Ciutat Vella · ${esc(objective)} · bütçe ${num(b)} · ${num(t)} dk yürüme</h2>
       <p>Başlangıç ${num(p.before.accessible_pop_est)} kişi → plan sonrası ${num(p.after.accessible_pop_est)} kişi. Ek erişim ${num(p.gain_pop_est)} kişi; kalan açık ${num(p.after.inaccessible_mapped_pop_est)} kişi (senaryo tahmini).</p>
       ${table(["Sıra","Aday","Konum","Ek katkı (kişi)","Saha kontrolü"],p.steps.map(s=>[String(s.order),esc(s.label),loc(s.intervention_id),num(s.gain_pop_est),"☐ saat ☐ kapasite ☐ yetki"]))}
       <p class="small">Kaynak tarihi ${esc((d.generated_at||"").slice(0,10))} · veri sürümü ${esc(dataVersion)}. Kapasite, açılış saati ve gerçek maliyet modellenmez; birim para değildir. Hazır plan, canlı optimizasyon değildir.</p>`;
   };for(const control of [basis,threshold,budget,weight,layer])control.addEventListener("change",render);
-  const pr=el("print");if(pr)pr.addEventListener("click",()=>{
-    // C08: print only the summary, as a top-level block so the page fits one A4 sheet.
-    let rootEl=document.getElementById("print-root");if(!rootEl){rootEl=document.createElement("div");rootEl.id="print-root";document.body.appendChild(rootEl);}
-    rootEl.innerHTML=el("print-summary").innerHTML;document.body.classList.add("printing-plan");
-    window.addEventListener("afterprint",()=>document.body.classList.remove("printing-plan"),{once:true});window.print();});
+  const pr=el("print");if(pr)pr.addEventListener("click",()=>window.print());
   render();
 }
 
@@ -1895,13 +1910,16 @@ async function route() {
     if (location.hash !== "#kuraklik") history.replaceState(null, "", `${location.pathname}${location.search}#kuraklik`);
   }
   updateKindBanner(page);
-  // F01: a hazard tab whose module is MISSING for this city cannot be selected.
+  // F01/D4: a hazard tab whose module is MISSING stays visible but marked; its page shows MISSING and the reason.
   const TAB_HAZARD = { sel: "flood", deprem: "earthquake", sicak: "heat", kuraklik: "drought" };
   const readiness = (state.index?.cities || []).find(c => c.city_id === state.cityId)?.readiness || {};
   const unsupported = t => TAB_HAZARD[t] && readiness[TAB_HAZARD[t]] === "MISSING";
   document.querySelectorAll("#tabs a").forEach(a => {
     const t = a.dataset.tab;
-    a.hidden = (isDroughtOnly && t !== "kuraklik" && t !== "kanit") || unsupported(t);
+    a.hidden = isDroughtOnly && t !== "kuraklik" && t !== "kanit";
+    const missing = Boolean(unsupported(t));
+    if (a.classList) a.classList.toggle("missing-tab", missing);
+    if (missing) a.title = "Bu şehirde veri yok (MISSING); sayfa nedenini gösterir."; else if (a.removeAttribute) a.removeAttribute("title");
     a.classList.toggle("active", t === page);
   });
   const main = $("#page");
@@ -1992,6 +2010,20 @@ async function init() {
   sel.addEventListener("change", () => selectCity(sel.value));
   window.addEventListener("hashchange", route);
   await selectCity(sel.value, { preserveSelection: true });
+}
+
+// C08/D2: whenever the Barcelona plan summary is on screen, any print (button or Ctrl+P) prints only
+// that summary as a top-level block so it fits one A4 sheet.
+if (typeof window !== "undefined" && window.addEventListener) {
+  window.addEventListener("beforeprint", () => {
+    const summary = document.getElementById("reg-print-summary");
+    if (!summary) return;
+    let rootEl = document.getElementById("print-root");
+    if (!rootEl) { rootEl = document.createElement("div"); rootEl.id = "print-root"; document.body.appendChild(rootEl); }
+    rootEl.innerHTML = summary.innerHTML;
+    document.body.classList.add("printing-plan");
+  });
+  window.addEventListener("afterprint", () => document.body.classList.remove("printing-plan"));
 }
 
 init();

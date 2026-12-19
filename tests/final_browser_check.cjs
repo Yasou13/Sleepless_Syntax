@@ -88,8 +88,20 @@ async function main() {
   assert((await text("#reg-comparison")).includes("Rastgele (10 seed)"));
   ok("C07 method comparison visible");
 
+  // D3: clicking a chosen site on the map selects its row in the list.
+  const mapSel = await ev(`(()=>{const id=document.querySelector("#reg-steps [data-reg-focus]:not([data-reg-focus=''])").dataset.regFocus;
+    const host=document.querySelector("#reg-after");const node=[...host.querySelectorAll("[data-key]")].find(n=>n.getAttribute("data-key")===id);
+    if(node){node.dispatchEvent(new MouseEvent("click",{bubbles:true}));}
+    let fired=false;
+    if(!node&&host._resilienceMap){host._resilienceMap.eachLayer(l=>{const p=l.feature&&l.feature.properties;if(!fired&&p&&p.facility_id===id&&l.fire){l.fire("click");fired=true;}});}
+    const row=document.querySelector("#reg-steps tr.selected [data-reg-focus]");return {id,node:!!node,leaflet:fired,sel:row?row.dataset.regFocus:null};})()`);
+  assert(mapSel.sel === mapSel.id, JSON.stringify(mapSel));
+  ok("D3 map click selects list row", JSON.stringify(mapSel));
+
   // C08: one-page A4 print preview of the summary.
-  await ev('window.print = () => {}; document.querySelector("#reg-print").click(); true');
+  // D2: the print event alone (Ctrl+P) must select the summary, not only the button.
+  assert(await ev('!!document.querySelector("#reg-print")'));
+  await ev('window.dispatchEvent(new Event("beforeprint")); true');
   await send("Emulation.setEmulatedMedia", { media: "print" });
   const pr = await ev('(()=>{const e=document.querySelector("#print-root");const r=e.getBoundingClientRect();return {h:r.height,w:r.width,rows:e.querySelectorAll("tbody tr").length,vis:getComputedStyle(e).display}})()');
   const pdf = await send("Page.printToPDF", { paperWidth: 8.27, paperHeight: 11.69, marginTop: 0.55, marginBottom: 0.55, marginLeft: 0.55, marginRight: 0.55, printBackground: false });

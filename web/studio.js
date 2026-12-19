@@ -19,7 +19,6 @@
     // B10: the live engine can only recompute a city whose network package is installed.
     const cityLive = () => K.engineState.live && !(K.engineState.info?.missing_package_cities || []).includes(st.cityId);
     const isEq = () => st.hazard === "earthquake";
-    const STATUS_TEXT = c => c.status === "skipped" ? "Çalıştırılmadı" : c.status === "timeout" ? "Eksik" : null;
     const params = new URLSearchParams(location.search);
     const startCity = STUDIO_CITIES.some(c => c.id === params.get("city")) ? params.get("city") : "atlasova";
     const startMode = params.get("mode") === "crisis" ? "crisis" : "prep";

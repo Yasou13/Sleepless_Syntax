@@ -813,7 +813,7 @@ async function homeHighlight() {
     const jucar = brief.jucar_reservoirs;
     const ct = brief.cape_town_drought;
     const metrics = [
-      { value: `${NUM1.format(manisa.backtest_summary.xreg_mae)} m³/s`, label: "Manisa Gediz TimesFM 2.5+xreg MAE (tüm tabanları geçti)" },
+      { value: `${NUM1.format(manisa.backtest_summary.xreg_mae)} m³/s`, label: `Manisa Gediz TimesFM 2.5+xreg MAE (3 aylık sınama${manisa.backtest_summary.beats_best_baseline ? ", bu seride basit yöntemleri geçti" : `, ${manisa.backtest_summary.best_baseline_model} daha iyi`})` },
       bcn ? { value: `${NUM1.format(bcn.avg_days_ge_34_3_first_5y)} → ${NUM1.format(bcn.avg_days_ge_34_3_last_5y)} gün`, label: "Barcelona X4 yıllık ≥34,3 °C gün artışı (2009–2026)" } : null,
       jucar ? { value: `%${NUM1.format(jucar.basin_fill_pct)} · ${num(jucar.reservoir_count)} baraj`, label: `València CHJ Júcar gözlenen baraj doluluğu (${jucar.date})` } : null,
       ct ? { value: `%${NUM1.format(ct.alarm_recall_pct)}`, label: `Cape Town Big-6 kuraklık alarm yakalama (${num(ct.month_count)} ay)` } : null,

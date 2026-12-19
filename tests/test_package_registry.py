@@ -40,6 +40,8 @@ def test_f01_primary_decision_is_a_supported_hazard():
             assert c["primary_decision"]["hazard"] not in c["missing_hazards"]
 
 
-def test_f01_panel_hides_missing_hazard_tabs():
+def test_f01_panel_marks_missing_hazard_tabs():
+    # D4: AGENTS.md asks for "MISSING + reason", so the tab is marked, not hidden.
     js = (ROOT / "web" / "app.js").read_text(encoding="utf-8")
     assert 'readiness[TAB_HAZARD[t]] === "MISSING"' in js
+    assert 'classList.toggle("missing-tab", missing)' in js
