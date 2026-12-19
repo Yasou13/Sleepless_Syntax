@@ -6,6 +6,11 @@ from dataclasses import dataclass
 from typing import Any
 
 
+def _tr_int(value: float) -> str:
+    """Türkçe binlik ayırıcı: 704651 -> '704.651'."""
+    return f"{value:,.0f}".replace(",", ".")
+
+
 @dataclass(frozen=True)
 class DashboardControls:
     city_label: str
@@ -51,9 +56,27 @@ def select_scenario_day(st: Any, forecast: dict[str, Any]) -> tuple[str, dict[st
 
 
 def render_access_comparison(st: Any, hazard: str, drive_threshold_min: int,
-                             walk_threshold_min: int, budget_units: int) -> None:
-    """Show the required before/scenario/plan comparison without invented KPIs."""
+                             walk_threshold_min: int, budget_units: int,
+                             values: tuple[float, float, float] | None = None,
+                             spent_units: float | None = None) -> None:
+    """Show the required before/scenario/plan comparison without invented KPIs.
+
+    ``values`` are read from a real PlanResult (before, disrupted, after accessible_pop_est);
+    when absent, the panel shows ``unknown`` instead of a placeholder number.
+    """
     st.subheader("Erişim karşılaştırması")
+    if values is not None and hazard == "Sel · P0":
+        labels = ["Önce · hastaneye araç erişimi", "Sel senaryosu sonrası", "Bütçe planı sonrası"]
+        before, disrupted, after = values
+        columns = st.columns(3)
+        columns[0].metric(labels[0], f"{_tr_int(before)} kişi")
+        columns[1].metric(labels[1], f"{_tr_int(disrupted)} kişi", delta=_tr_int(disrupted - before))
+        columns[2].metric(labels[2], f"{_tr_int(after)} kişi", delta=_tr_int(after - disrupted))
+        st.caption(f"Objective: {drive_threshold_min} dakika araç eşiği içinde hastaneye erişebilen tahmini nüfus "
+                   "(MODEL_ESTIMATE nüfus, SCENARIO sel etkisi). Kurtarılan kişi sayısı değildir.")
+        spent = "—" if spent_units is None else f"{spent_units:g}"
+        st.caption(f"Bütçe: {budget_units} birim · kullanılan: {spent} birim.")
+        return
     if hazard == "Sel · P0":
         labels = ["Önce · hastaneye araç erişimi", "Sel senaryosu sonrası", "Bütçe planı sonrası"]
         threshold = f"{drive_threshold_min} dakika araç eşiği"
@@ -73,14 +96,17 @@ def render_access_comparison(st: Any, hazard: str, drive_threshold_min: int,
     st.caption(f"Bütçe girdisi: {budget_units} birim. Planlayıcı yokken seçilen bütçe sonuç üretmez.")
 
 
-def render_layer_legend(st: Any, official_count: int | None = None) -> None:
+def render_layer_legend(st: Any, official_count: int | None = None,
+                        city_connected: bool = False) -> None:
     """Text-and-symbol legend that remains meaningful while map layers are absent."""
     st.subheader("Harita katmanları")
     official_status = "download unavailable" if official_count is None else f"{official_count} registered · open state unknown"
+    road_status = "city bundle loaded; map rendering pending" if city_connected else "city bundle unavailable"
+    candidate_status = "OSM candidates loaded; plan pending" if city_connected else "SYNTHETIC fixture"
     st.markdown(
-        "■ Sel extent · **not connected**  \n"
-        "━ Roads / hospitals · **city bundle pending**  \n"
+        "■ Sel extent · **map layer pending**  \n"
+        f"━ Roads / hospitals · **{road_status}**  \n"
         f"● Official climate spaces · **{official_status}**  \n"
-        "◇ Cooling candidates K1/K2 · **SYNTHETIC fixture**"
+        f"◇ Cooling candidates · **{candidate_status}**"
     )
-    st.caption("Harita ve OSM atfı, kişi 1'in doğrulanmış map data layer'ı geldiğinde gösterilecek.")
+    st.caption("OSM attribution: © OpenStreetMap contributors, ODbL. Harita çizimi city bundle katman adaptörüyle eklenecek.")

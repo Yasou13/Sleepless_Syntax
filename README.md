@@ -1,14 +1,39 @@
 # Sleepless_Syntax — Resilience Atlas
 
-Afet/iklim senaryolarında temel hizmet erişimini analiz eden ve sabit bütçeyle müdahale planlayan karar destek prototipi. Operasyonel acil durum navigasyonu değildir.
+Afet/iklim senaryolarında temel hizmet erişimini analiz eden ve sabit bütçeyle müdahale planlayan karar destek prototipi. Operasyonel acil durum navigasyonu değildir. Amaç ve yol haritası: [`MVP.md`](MVP.md); rol kuralları: `AGENTS.md`, `AGENTS-01/02/03-*.md`.
 
-## Kurulum
+## Hızlı başlangıç (tüm proje)
 
 ```bash
 uv venv --python 3.12 .venv
-uv pip install --python .venv/bin/python -e '.[geo,dev,climate-ui]'
+uv pip install --python .venv/bin/python -e '.[all]'        # veya sabit sürümler: -r requirements.txt -e .
 source .venv/bin/activate
+
+pytest -q                                                    # tüm testler, offline
+RESILIENCE_DATA_MODE=fixture streamlit run app.py           # ağsız tiny_city (SYNTHETIC) demo
+python scripts/fetch_data.py --city configs/valencia_south.yaml   # gerçek veri (~210 MB, internet)
+python scripts/build_city.py --city configs/valencia_south.yaml   # València paketi + sel senaryoları
+streamlit run app.py                                        # paket varsa València, yoksa fixture
 ```
+
+- `RESILIENCE_DATA_MODE`: `auto` (varsayılan; `data/processed/valencia_south/` varsa onu kullanır) veya `fixture`.
+- Arayüzde **Sel erişim planı** sekmesi gerçek `plan()` sonucunu gösterir (önce / sel sonrası / plan sonrası, eşit bütçeli yöntem kıyası). Isı planı henüz arayüze bağlı değildir (`unknown`).
+
+## Karar motoru (kişi 3)
+
+```bash
+python -m resilience.cli run --fixture --budget 1                                   # SYNTHETIC, beklenen 250 -> 170 -> 250
+python -m resilience.cli run --city configs/valencia_south.yaml --hazard flood --budget 5 --seed 42 \
+    --scenario data/processed/valencia_south/hazards/flood/cems_emsr773_aoi03_gra_v2_medium.json
+python scripts/run_benchmark.py --sizes 50 500 5000 50000 --seed 42
+```
+
+```python
+from resilience.optimize import plan
+result = plan(city, scenario_dict, budget_units=5, threshold_s=1800, method="greedy", seed=42)  # PlanResult v2
+```
+
+Ayrıntı: `reports/member3/assumptions.md`, `reports/member3/evidence.md`.
 
 ## Şehir paketi ve sel (kişi 1)
 
@@ -43,7 +68,7 @@ layers = map_layers(city, sc)                        # dict[str, GeoJSON Feature
 
 ## Heat scenario and dashboard (member 2)
 
-The project configuration supports Python 3.11 and 3.12. On Windows, install the project and dashboard extra in a separate environment:
+The project configuration supports Python 3.11–3.13. On Windows, install the project and dashboard extra in a separate environment:
 
 ```powershell
 py -3.12 -m venv .venv-climate
@@ -63,4 +88,4 @@ Refresh Open-Meteo and Generalitat snapshots (internet required):
 .venv-climate\Scripts\python.exe scripts/acquire_climate_sources.py
 ```
 
-The free Open-Meteo API is for non-commercial use. Heat access and centre-placement plans await integration with the city graph and optimizer; the dashboard shows these metrics as `unknown` until then. See `reports/member2/evidence.md` and `reports/member2/assumptions.md`.
+The free Open-Meteo API is for non-commercial use. The flood tab is connected to the real optimizer; heat access and centre-placement plans are not yet connected in the dashboard and show `unknown`. See `reports/member2/evidence.md` and `reports/member2/assumptions.md`.

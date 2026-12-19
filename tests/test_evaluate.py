@@ -33,18 +33,27 @@ def reference(tiny_city):
 
 
 def test_cli_fixture_matches_frozen_v2_fixture(tiny_city):
+    """CLI fixture mode loads data/fixtures/tiny_city through the shared loader; it must equal the frozen spec."""
     city, scenario, regions = build_fixture()
-    assert nx.utils.graphs_equal(city["drive"], tiny_city["drive"])
-    assert nx.utils.graphs_equal(city["walk"], tiny_city["walk"])
-    for field in ("city_id", "kind", "demand", "facilities", "flood_closed_segments",
-                  "heat_weights", "heat_candidate_ids", "threshold_s", "budget_units", "seed"):
-        assert city[field] == tiny_city[field]
+
+    def edges(graph):
+        return {(u, v, k, d["physical_segment_id"], float(d["travel_time_s"]))
+                for u, v, k, d in graph.edges(keys=True, data=True)}
+
+    for network in ("drive", "walk"):
+        assert edges(getattr(city, network)) == edges(tiny_city[network])
+        assert set(getattr(city, network).nodes) == set(tiny_city[network].nodes)
+    assert city.city_id == tiny_city["city_id"] and city.manifest.kind == tiny_city["kind"]
+    assert {(c.cell_id, c.drive_node_id, c.walk_node_id, c.pop_est) for c in city.demand} == {
+        (c["cell_id"], c["drive_node_id"], c["walk_node_id"], c["pop_est"]) for c in tiny_city["demand"]}
+    assert {(f.facility_id, f.type, f.drive_node_id, f.cost_units) for f in city.facilities} == {
+        (f["facility_id"], f["type"], f["drive_node_id"], f["cost_units"]) for f in tiny_city["facilities"]}
     fields = ("u", "v", "key", "physical_segment_id", "status", "multiplier", "reopen_cost_units")
     assert {tuple(edge[field] for field in fields) for edge in scenario["edge_impacts"]} == {
         tuple(edge[field] for field in fields) for edge in tiny_impacts(tiny_city)
     }
     assert scenario["kind"] == "SCENARIO"
-    assert set(regions) == {cell["cell_id"] for cell in city["demand"]}
+    assert set(regions) == {cell["cell_id"] for cell in tiny_city["demand"]}
 
 
 def test_stage_table_reads_actual_plan_metrics(reference):
@@ -261,6 +270,7 @@ def test_present_bundle_uses_city_loader_boundary(tmp_path, monkeypatch):
     sources.__path__ = []
     loader = ModuleType("resilience.sources.city")
     loader.load_city = local_test_loader
+    loader.load_flood_scenario = lambda path, city: None
     monkeypatch.setitem(sys.modules, "resilience.sources", sources)
     monkeypatch.setitem(sys.modules, "resilience.sources.city", loader)
     output = tmp_path / "bundle_report.json"

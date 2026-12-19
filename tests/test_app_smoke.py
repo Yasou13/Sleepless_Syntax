@@ -31,15 +31,31 @@ def test_empty_forecast_shows_warning_and_has_no_scenario_day():
     assert warnings
 
 
-def test_dashboard_renders_from_recorded_snapshot_offline():
+def test_dashboard_renders_from_recorded_snapshot_offline(monkeypatch):
+    monkeypatch.setenv("RESILIENCE_DATA_MODE", "fixture")  # offline + hızlı; yerelde València paketi olsa bile
     app_path = Path(__file__).resolve().parents[1] / "app.py"
-    result = AppTest.from_file(str(app_path)).run()
+    result = AppTest.from_file(str(app_path), default_timeout=60).run()
     assert not result.exception
-    labels = {metric.label for metric in result.metric}
-    assert "Seçili gün maksimumu" in labels
-    assert "Önce · hastaneye araç erişimi" in labels
-    assert "Mevcut merkezlerle erişim" in labels
-    assert any(metric.value == "unknown" for metric in result.metric)
+    metrics = {metric.label: metric.value for metric in result.metric}
+    assert "Seçili gün maksimumu" in metrics
+    assert "Mevcut merkezlerle erişim" in metrics
+    # Sel sekmesi gerçek plan() sonucunu okur (tiny_city: 250 -> 170 -> 250), unknown değil
+    assert metrics["Önce · hastaneye araç erişimi"] == "250 kişi"
+    assert metrics["Sel senaryosu sonrası"] == "170 kişi"
+    assert metrics["Bütçe planı sonrası"] == "250 kişi"
+    # Isı planı henüz bağlanmadı (Faz 2): orada unknown kalır, uydurma sayı yok
+    assert any(value == "unknown" for value in metrics.values())
+
+
+def test_dashboard_budget_change_recomputes_plan(monkeypatch):
+    monkeypatch.setenv("RESILIENCE_DATA_MODE", "fixture")
+    app_path = Path(__file__).resolve().parents[1] / "app.py"
+    app = AppTest.from_file(str(app_path), default_timeout=60).run()
+    budget = next(s for s in app.slider if s.label.startswith("Müdahale bütçesi"))
+    budget.set_value(0).run()
+    assert not app.exception
+    metrics = {metric.label: metric.value for metric in app.metric}
+    assert metrics["Bütçe planı sonrası"] == "170 kişi"  # bütçe 0 -> müdahale yok
 
 
 def test_stale_saved_forecast_is_flagged_but_archive_is_not_stale():

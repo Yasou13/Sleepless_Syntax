@@ -14,19 +14,25 @@
 
 Resmi Generalitat kataloğu CSV'si başarıyla indirildi: kaynak 24 kayıt, sabit València güney bbox'ı ve 3 km metrik buffer içinde 1 kayıt. Dışarıda 23, koordinat hatası 0. Kayıt Museu de les Ciències (tesis id 14); zaman çizelgesi 2026 yaz sezonunu listeliyor. Bu kayıt bugünkü açıklık durumunu, kapasiteyi veya hizmeti kanıtlamaz. Nokta henüz walk graph'a snap edilmedi. Ham CSV ve GeoJSON SHA-256 değerleri `logs/data_status.json` ve `reports/member2/sources.json` içinde.
 
+## Yerel şehir paketi smoke testi (2026-12-19 UTC)
+
+GitHub `main`'de bulunan AOI03 Horta Sud değişikliğiyle `.venv\Scripts\python.exe scripts/fetch_data.py --city configs/valencia_south.yaml` ve ardından `build_city.py` Windows üzerinde çalıştırıldı. WorldPop (92.6 MB), OSM drive/walk/POI ve CEMS AOI03 GRA v2 indirildi; şehir paketi `data/processed/valencia_south/` altında üretildi ve loader doğrulamasından geçti. `data/raw/` ve `data/processed/` gitignored; ekip üyeleri kendi makinelerinde komutları çalıştırmalı.
+
+QC: core MODEL_ESTIMATE nüfusu 712,273 kişi; drive snap 711,426, walk snap 712,245. Drive `too_far` nüfusu 847, walk `too_far` 27.6 kişidir. Erişim modelinde bunlar **unmapped** sayılmalıdır; mapped nüfustan çıkarılıp unreachable/inaccessible olarak raporlanmamalı. `CityBundle.population_summary()` bu sözleşmeyi uygular (`unmapped_pop = total_pop - mapped_pop`). Pakette 32 hastane ve 183 OSM cooling candidate var. Bu değerler OSM snapshot'ı ve 2025 nüfus modeline bağlıdır.
+
 ## Çalıştırma ve doğrulama
 
 - Ortam: Python 3.13.2, Streamlit 1.68.0, pytest 9.2.0, Requests 2.34.2, pyproj 3.8.0, Shapely 2.2.0.
 - Dashboard: `.venv\Scripts\python.exe -m streamlit run app.py`
 - Test: `.venv\Scripts\python.exe -m pytest -q tests/test_weather.py tests/test_climate_facilities.py tests/test_heat.py tests/test_app_smoke.py` — **26 passed**.
 - `README.md` documents environment setup, dashboard, tests and data refresh commands. `.gitignore` keeps raw CSV private to the checkout and permits the small AOI-filtered climate GeoJSON export.
-- Combined project suite on this Windows/Python 3.13 workspace: **89 passed, 4 failed, 2 errors**. Main-branch failures include the POSIX-only `resource` import in person 1's city builder and a tiny-fixture hash mismatch. These files are outside this role and unchanged; the project's `pyproject.toml` currently targets Python 3.11–3.12.
+- Combined project suite after Windows portability and fixture newline fixes: **96 passed** using Python 3.13, `PYTHONPATH` set to the repository root, and `.pytest-tmp` as pytest's base directory. The project metadata targets Python 3.11–3.12; Python 3.12 is not installed in this workspace.
 - Veriyi yeniden edin: `.venv\Scripts\python.exe scripts/acquire_climate_sources.py` (ağ erişimi gerekir).
 
 ## Entegrasyon sınırı
 
-Bu çalışma ağacında kişi 1'in city bundle/OSM grafı ve kişi 3'ün erişim/optimizer modülü yok. Bu yüzden resmi nokta harita/yaya ağına bağlanmadı, before/scenario/plan nüfus metrikleri üretilmedi ve bu değerler `unknown` gösteriliyor. Fixture planı València sonucu değildir.
+Kişi 1'in kodu ve gerçek şehir paketi artık yerelde var; kişi 3'ün erişim/optimizer modülü hâlâ yok. Resmi iklim noktası walk graph'a snap edilip OSM adaylarıyla dedup edilmedi; before/scenario/plan nüfus metrikleri üretilmedi ve dashboard bunları `unknown` gösteriyor. Fixture planı València sonucu değildir.
 
 ## Git
 
-`feature/climate-dashboard` dalı `origin/main` tabanından açıldı. GitHub'daki dal oluşturma ve push durumu commit sonrasında ayrıca doğrulanacaktır. Ownership kontrolü yalnız komut bazında `safe.directory` parametresiyle geçildi; global Git ayarı değiştirilmedi.
+`feature/climate-dashboard` dalı GitHub'da yayınlandı ve son `origin/main` güncellemesi dalda mevcut. Ownership kontrolü yalnız komut bazında `safe.directory` parametresiyle geçildi; global Git ayarı değiştirilmedi.

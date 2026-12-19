@@ -11,7 +11,7 @@ import geopandas as gpd
 import pytest
 from shapely.geometry import box
 
-from conftest import ROOT, load_build_module, make_raw_city
+from tests.conftest import ROOT, load_build_module, make_raw_city
 from resilience.schema import read_json
 from resilience.sources.city import flood_scenario_paths, load_city, load_config, load_flood_scenario
 from resilience.ui.map_data import map_layers
@@ -23,6 +23,11 @@ def built(tmp_path):
     cfg = load_config(cfg_path)
     qc = load_build_module().build(cfg)
     return cfg, qc, load_city(cfg["paths"]["processed_dir"])
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="Exercises the Windows memory counter path")
+def test_build_memory_counter_is_available_on_windows():
+    assert load_build_module()._rss_mb() > 0
 
 
 def test_build_produces_valid_package(built):

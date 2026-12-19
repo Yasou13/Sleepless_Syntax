@@ -1,13 +1,18 @@
-"""Resilience Atlas demo shell. Run with ``streamlit run app.py``."""
+"""Resilience Atlas dashboard. Run with ``streamlit run app.py``."""
 
 from __future__ import annotations
 
 import json
+import os
 from datetime import datetime, timezone
 from pathlib import Path
 
 from resilience.hazards.heat import build_heat_scenario
+from resilience.optimize import plan
+from resilience.sources.city import load_city
 from resilience.sources.weather import WeatherDataError, fetch_forecast, fetch_historical_forecast
+from resilience.ui.city_adapter import load_dashboard_city
+from resilience.ui.results import render_results
 from resilience.ui.controls import render_access_comparison, render_layer_legend, render_scenario_controls, select_scenario_day
 
 ROOT = Path(__file__).resolve().parent
@@ -15,16 +20,43 @@ FIXTURE_PATH = ROOT / "data" / "fixtures" / "member2" / "heat_forecast.json"
 FORECAST_PATH = ROOT / "reports" / "member2" / "forecast_sample.json"
 ARCHIVE_PATH = ROOT / "reports" / "member2" / "historical_forecast_2025-07-01_07.json"
 CLIMATE_FACILITIES_PATH = ROOT / "data" / "processed" / "valencia_south" / "climate_facilities.geojson"
+CITY_CONFIG_PATH = ROOT / "configs" / "valencia_south.yaml"
+CITY_MANIFEST_PATH = ROOT / "data" / "processed" / "valencia_south" / "manifest.json"
+FIXTURE_CITY_DIR = ROOT / "data" / "fixtures" / "tiny_city"
+FIXTURE_THRESHOLD_MIN = 5  # sözleşme v2 fixture eşiği (300 sn)
+# auto (varsayılan): şehir paketi varsa onu, yoksa fixture'ı kullan; fixture: her zaman tiny_city (offline, hızlı)
+DATA_MODE_ENV = "RESILIENCE_DATA_MODE"
+
+def _tr_int(value: float) -> str:
+    """Türkçe binlik ayırıcı: 704651 -> '704.651'."""
+    return f"{value:,.0f}".replace(",", ".")
+
+
+
+def data_mode() -> str:
+    """Return ``city`` or ``fixture``; never pretends a missing city package exists."""
+    if os.environ.get(DATA_MODE_ENV, "auto").strip().lower() == "fixture":
+        return "fixture"
+    return "city" if CITY_CONFIG_PATH.exists() and CITY_MANIFEST_PATH.exists() else "fixture"
+
+
+def _cache_resource(fn):
+    """Streamlit cache when available; plain function otherwise (tests, CLI)."""
+    try:
+        import streamlit as st
+    except ImportError:
+        return fn
+    return st.cache_resource(show_spinner=False)(fn)
 
 
 def load_heat_fixture() -> dict:
-    with FIXTURE_PATH.open(encoding="utf-8") as fixture_file:
-        return json.load(fixture_file)
+    with FIXTURE_PATH.open(encoding="utf-8") as stream:
+        return json.load(stream)
 
 
 def load_recorded_forecast(path: Path) -> dict:
-    with path.open(encoding="utf-8") as forecast_file:
-        forecast = json.load(forecast_file)
+    with path.open(encoding="utf-8") as stream:
+        forecast = json.load(stream)
     fetched_at = forecast.get("fetched_at")
     if forecast.get("product") == "HISTORICAL_FORECAST":
         forecast["stale"] = False
@@ -40,27 +72,79 @@ def load_recorded_forecast(path: Path) -> dict:
 def load_climate_facilities(path: Path = CLIMATE_FACILITIES_PATH) -> dict | None:
     if not path.exists():
         return None
-    with path.open(encoding="utf-8") as facilities_file:
-        return json.load(facilities_file)
+    with path.open(encoding="utf-8") as stream:
+        return json.load(stream)
+
+
+@_cache_resource
+def cached_dashboard_city():
+    """València paketini (resmi iklim merkezleriyle) bir kez yükle; her yeniden çizimde tekrar okuma."""
+    return load_dashboard_city(CITY_CONFIG_PATH, load_climate_facilities())
+
+
+@_cache_resource
+def cached_fixture_city():
+    return load_city(FIXTURE_CITY_DIR)
+
+
+def flood_scenario_options(mode: str) -> dict[str, Path]:
+    root = FIXTURE_CITY_DIR if mode == "fixture" else CITY_MANIFEST_PATH.parent
+    return {path.stem: path for path in sorted((root / "hazards" / "flood").glob("*.json"))}
+
+
+@_cache_resource
+def cached_flood_plan(mode: str, scenario_path: str, budget_units: int, threshold_min: int, seed: int) -> dict:
+    """Gerçek Kişi 3 plan() çağrısı; aynı girdiler için sonuç önbellekten gelir."""
+    city = cached_fixture_city() if mode == "fixture" else cached_dashboard_city()[0]
+    with open(scenario_path, encoding="utf-8") as stream:
+        scenario = json.load(stream)
+    return plan(city, scenario, budget_units, threshold_min * 60, method="greedy", seed=seed)
 
 
 def main() -> None:
     try:
         import streamlit as st
     except ImportError:
-        raise SystemExit("Streamlit is not installed. Add it to the shared requirements before running this app.")
+        raise SystemExit("Streamlit is not installed. Install the climate-ui extra to run this app.")
 
     st.set_page_config(page_title="Resilience Atlas", page_icon="🌍", layout="wide")
     st.title("Resilience Atlas")
-    st.caption("Bölgesel hizmet erişimi için senaryo karar desteği · operasyonel acil durum navigasyonu değildir")
-
+    st.caption("Bölgesel hizmet erişimi için senaryo karar desteği · acil durum navigasyonu değildir")
     controls = render_scenario_controls(st)
+    city = None
+    facilities = []
+    city_status = None
+    mode = data_mode()
+    if mode == "city":
+        try:
+            with st.spinner("València şehir paketi yükleniyor (ilk açılışta ~15 sn)…"):
+                city, facilities, city_status = cached_dashboard_city()
+        except Exception as error:
+            st.error(f"València şehir paketi yüklenemedi: {error}")
+            mode = "fixture"
+    if city is None:
+        st.info("Gerçek şehir paketi bulunamadı. Önce `fetch_data.py` ve `build_city.py` komutlarını çalıştırın. Isı adapterı aşağıda açıkça SYNTHETIC fixture kipinde gösterilir.")
+        heat_city = {"city_id": "tiny_city", "demand_ids": ["a", "b", "c", "d", "e", "f", "x"],
+                     "heat_candidate_ids": ["K1", "K2"], "kind": "SYNTHETIC"}
+        demand_ids = None
+        candidate_ids = None
+    else:
+        heat_city = {"city_id": city.city_id, "demand_kind": "MODEL_ESTIMATE",
+                     "candidate_kind": "OBSERVED", "kind": "OBSERVED"}
+        demand_ids = [cell.cell_id for cell in city.core_demand()]
+        candidate_ids = [f.facility_id for f in facilities if f.type == "cooling_candidate"]
+        st.subheader(controls.city_label)
+        summary = city.population_summary("drive")
+        snap = city.snap_summary("drive")
+        columns = st.columns(4)
+        columns[0].metric("Core nüfus tahmini", _tr_int(summary['total_pop']), help="WorldPop MODEL_ESTIMATE; olay anındaki gerçek nüfus değildir.")
+        columns[1].metric("Drive ağına snap", _tr_int(snap['snapped_pop']))
+        columns[2].metric("Snap limiti dışında", _tr_int(snap['too_far_pop']), help="Erişilemez sayılmadı; ağ düğümüne eşlenemedi.")
+        columns[3].metric("Ağa eşlenemedi", _tr_int(snap['unmapped_pop']))
+        st.caption(f"Şehir: {city.city_id} · {len(city.drive):,} drive düğümü · {len(city.walk):,} walk düğümü · {len(city.facilities)} OSM tesis/adayı · {city_status['official_count']} resmi iklim merkezi · resmi/OSM dedup yarıçapı {city_status['dedup_radius_m']:g} m")
+        st.caption("Paket retrospektif/planlama girdisidir: 2025 MODEL_ESTIMATE nüfus, OSM alım tarihindeki ağ, 2024 tarihli CEMS olay ürünü. Gerçek olay anındaki hizmet kaybı ölçümü değildir.")
 
-    st.subheader(controls.city_label)
-    st.info("Erişim girdileri: SYNTHETIC fixture. València nüfus, yol ağı ve resmi tesis katmanı henüz planlayıcıya bağlanmadı.")
     heat_tab, flood_tab, sources_tab = st.tabs(["Isı senaryosu", "Sel erişim planı", "Kaynaklar ve sınırlar"])
-    official_facilities = load_climate_facilities()
-    official_count = official_facilities["metadata"]["record_count"] if official_facilities else None
     forecast = load_heat_fixture()
     if controls.weather_mode == "Kaydedilmiş tahmin · FORECAST":
         forecast = load_recorded_forecast(FORECAST_PATH)
@@ -74,64 +158,91 @@ def main() -> None:
                 forecast = fetch_historical_forecast(39.435, -0.4, "2025-07-01", "2025-07-07")
             st.success(f"Hava kaynağı alındı: {forecast['provider']} · {forecast['kind']}")
         except WeatherDataError as error:
-            st.warning(f"Hava kaynağına erişilemedi ({error}); açıkça etiketli sentetik offline fixture gösteriliyor.")
-    heat_city = {"city_id": "tiny_city", "demand_ids": ["a", "b", "c", "d", "e", "f", "x"],
-                 "heat_candidate_ids": ["K1", "K2"], "kind": "SYNTHETIC"}
+            st.warning(f"Hava kaynağına erişilemedi ({error}); sentetik offline fixture kullanılıyor.")
+
     with heat_tab:
         selected_date, selected_forecast = select_scenario_day(st, forecast)
         scenario = None
         if selected_forecast["daily"]:
             scenario = build_heat_scenario(heat_city, selected_forecast,
                                            threshold_c=controls.heat_threshold_c, alpha=controls.alpha,
-                                           seed=controls.seed)
+                                           seed=controls.seed, demand_ids=demand_ids,
+                                           candidate_ids=candidate_ids)
         if forecast["kind"] == "SYNTHETIC":
-            st.markdown("**Hava verisi:** SYNTHETIC offline fixture; 2025-07-01–07 tarihleri örnek tarihidir, gerçek hava kaydı değildir.")
+            st.markdown("**Hava verisi:** SYNTHETIC offline fixture; örnek tarihler gerçek hava kaydı değildir.")
         elif forecast.get("product") == "HISTORICAL_FORECAST":
-            st.markdown("**Hava verisi:** Open-Meteo Historical Forecast arşivi, 2025-07-01–07. Gözlem/reanalysis değildir.")
+            st.markdown("**Hava verisi:** Open-Meteo Historical Forecast arşivi; gözlem/reanalysis değildir.")
         elif controls.weather_mode.startswith("Kaydedilmiş"):
-            st.markdown("**Hava verisi:** alım zamanı gösterilen kaydedilmiş Open-Meteo FORECAST snapshot'ı; mahalle gözlemi değildir.")
+            st.markdown("**Hava verisi:** kaydedilmiş Open-Meteo FORECAST snapshot'ı; mahalle gözlemi değildir.")
         else:
-            st.markdown("**Hava verisi:** Open-Meteo canlı FORECAST; grid hücresi koordinatı AOI noktasından farklı olabilir.")
+            st.markdown("**Hava verisi:** Open-Meteo FORECAST; AOI noktasındaki grid hücresi mahalle ölçümü değildir.")
         if scenario is None:
-            st.warning("Geçerli sıcaklık verisi bulunmadığı için ısı senaryosu üretilemedi.")
+            st.warning("Geçerli sıcaklık verisi olmadığından ısı senaryosu üretilemedi.")
         else:
-            st.metric("Seçili gün maksimumu", f"{scenario['forecast']['peak_temperature_c']:.1f} °C")
-            st.metric("Boyutsuz öncelik ağırlığı", f"{scenario['demand_weights'][0]['weight']:.2f}×")
-            st.caption(f"Seçili gün: {selected_date} · senaryo eşiği: {controls.heat_threshold_c:g} °C · alpha: {controls.alpha:g} · ölçek: 10 °C")
-        st.caption(f"Alım zamanı: {forecast.get('fetched_at', 'unknown')} · forecast grid: {forecast.get('coordinates', {}).get('latitude', 'unknown')}, {forecast.get('coordinates', {}).get('longitude', 'unknown')} · model: {forecast.get('model', 'unknown')}")
+            columns = st.columns(2)
+            columns[0].metric("Seçili gün maksimumu", f"{scenario['forecast']['peak_temperature_c']:.1f} °C")
+            columns[1].metric("Boyutsuz öncelik ağırlığı", f"{scenario['demand_weights'][0]['weight']:.2f}×" if scenario["demand_weights"] else "—")
+            st.caption(f"Seçili gün: {selected_date} · senaryo eşiği: {controls.heat_threshold_c:g} °C · alpha: {controls.alpha:g}")
+            st.caption(f"Girdi türleri: hava {scenario['input_kinds']['forecast']} · talep {scenario['input_kinds']['demand']} · merkez adayı {scenario['input_kinds']['candidate_facilities']}")
+        st.caption(f"Alım zamanı: {forecast.get('fetched_at', 'unknown')} · model: {forecast.get('model', 'unknown')}")
         if forecast.get("stale"):
-            st.warning("Kaydedilmiş forecast snapshot 24 saatten eski veya alım zamanı eksik; canlı tahmin değildir.")
-        st.caption("Ağırlık gerçek kişi sayısı, sağlık riski veya tahmin doğruluğu değildir. Talep hücreleri ve K1/K2 adayları SYNTHETIC fixture'dır; gerçek València planı değildir.")
-        if scenario is not None:
-            st.write(f"Sentetik fixture serinleme adayı ID'leri: {', '.join(scenario['candidate_facility_ids'])}")
-        if official_facilities:
-            official_rows = [{"Tesis": row["properties"].get("name"),
-                              "Belediye": row["properties"].get("municipality"),
-                              "İl": row["properties"].get("province"),
-                              "Durum": row["properties"].get("availability"),
-                              "Koordinat": row["geometry"].get("coordinates")}
-                             for row in official_facilities["features"]]
-            st.caption("Resmî katalog kaydı; sezonluk açık olma ve kapasite durumu bilinmiyor. Noktalar henüz walk graph'a snap edilmedi.")
-            st.dataframe(official_rows, use_container_width=True, hide_index=True)
-        else:
-            st.info("AOI + 3 km buffer içinde resmî tesis dosyası bulunamadı.")
-        st.dataframe(forecast["daily"], use_container_width=True, hide_index=True)
-        st.warning("Gerçek yaya erişim ve merkez seçimi planlayıcısı henüz bağlanmadı; hesaplanmış plan yok.")
+            st.warning("Kaydedilmiş forecast snapshot 24 saatten eski veya alım zamanı eksik.")
+        if city is None:
+            st.caption("Talep hücreleri ve K1/K2 adayları SYNTHETIC fixture'dır.")
+        elif facilities:
+            st.caption("Resmi merkez ve OSM adayları walk ağına snap edildi. Katalog kaydı mevcut sezon açıklığını veya kapasiteyi doğrulamaz.")
+            st.dataframe([{"Tesis": f.name or f.facility_id, "Tür": f.type, "Durum": f.availability,
+                           "Walk snap": "eşlendi" if f.walk_node_id else "unknown", "Kaynak": f.source}
+                          for f in facilities if f.type in {"cooling_existing", "cooling_candidate"}],
+                         use_container_width=True, hide_index=True)
+        st.caption("Ağırlık gerçek kişi sayısı, sağlık riski veya tahmin doğruluğu değildir. Şehir çapında tek hava girdisi tüm hücrelere eşit uygulanır.")
         render_access_comparison(st, "Sıcaklık · P1", controls.drive_threshold_min,
                                  controls.walk_threshold_min, controls.budget_units)
+
     with flood_tab:
-        st.warning("Sel senaryosu ve optimizer henüz mevcut değil; P0 önce/bozulma/onarım metrikleri unknown.")
-        render_access_comparison(st, "Sel · P0", controls.drive_threshold_min,
-                                 controls.walk_threshold_min, controls.budget_units)
-        render_layer_legend(st, official_count)
-    with sources_tab:
-        st.write("Hava servisi: Open-Meteo Forecast / Historical Forecast API · Weather data by Open-Meteo.com (CC BY 4.0). Free API non-commercial kullanımla sınırlı.")
-        if official_facilities:
-            st.write(f"Resmî Generalitat Valenciana kataloğu · {official_count} kayıt core AOI + 3 km buffer içinde. Sezon ve çalışma durumu bilinmiyor.")
+        options = flood_scenario_options(mode)
+        if mode == "fixture":
+            st.info("Sel planı SYNTHETIC tiny_city fixture üzerinde çalışıyor; gerçek şehir sonucu değildir. "
+                    f"Fixture sözleşme eşiği {FIXTURE_THRESHOLD_MIN} dakikadır.")
+        threshold_min = FIXTURE_THRESHOLD_MIN if mode == "fixture" else controls.drive_threshold_min
+        if not options:
+            st.warning("Sel senaryosu bulunamadı. `python scripts/build_city.py --city configs/valencia_south.yaml` çalıştırın.")
+            render_access_comparison(st, "Sel · P0", threshold_min,
+                                     controls.walk_threshold_min, controls.budget_units)
         else:
-            st.write("Resmî Generalitat Valenciana katalog meta verisi CC BY; AOI+buffer GeoJSON dosyası henüz indirilemedi.")
-        st.write("Harita/OSM katmanları ve kaynak manifesti kişi 1'in city bundle entegrasyonunu bekliyor.")
-        render_layer_legend(st, official_count)
+            names = list(options)
+            default = next((i for i, name in enumerate(names) if name.endswith("_medium")), 0)
+            scenario_name = st.selectbox("Sel senaryosu (SCENARIO)", names, index=default)
+            try:
+                with st.spinner("Plan hesaplanıyor (gerçek optimizer; şehir paketinde ~15–60 sn)…"):
+                    flood_result = cached_flood_plan(mode, str(options[scenario_name]), controls.budget_units,
+                                                     threshold_min, controls.seed)
+            except Exception as error:
+                st.error(f"Sel planı hesaplanamadı: {error}")
+                flood_result = None
+            if flood_result is None:
+                render_access_comparison(st, "Sel · P0", threshold_min,
+                                         controls.walk_threshold_min, controls.budget_units)
+            else:
+                render_access_comparison(
+                    st, "Sel · P0", threshold_min, controls.walk_threshold_min, controls.budget_units,
+                    values=(flood_result["before"]["accessible_pop_est"],
+                            flood_result["disrupted"]["accessible_pop_est"],
+                            flood_result["after"]["accessible_pop_est"]),
+                    spent_units=flood_result["spent_units"])
+                render_results(flood_result, st)
+        render_layer_legend(st, city_status["official_count"] if city_status else None,
+                            city_connected=city is not None)
+    with sources_tab:
+        st.write("Hava: Open-Meteo Forecast / Historical Forecast · Weather data by Open-Meteo.com, CC BY 4.0; ücretsiz API ticari olmayan kullanım içindir.")
+        if city is not None:
+            st.write("Nüfus: WorldPop Spain 2025, MODEL_ESTIMATE. Yol ve OSM tesisleri: OSM snapshot alım zamanında, © OpenStreetMap contributors, ODbL.")
+            st.write("Sel: Copernicus EMS EMSR773 AOI03 Horta Sud GRA v2, 29 Ekim 2024 olay ürünü. Yol kesişimi otomatik gerçek kapanma kanıtı değildir.")
+            st.write("Resmi serinleme merkezi: Generalitat Valenciana iklim alanları kataloğu; availability unknown, kapasite bilinmiyor.")
+        else:
+            st.write("València nüfus, ağ ve tesis paketi henüz bulunamadı; sentetik demo verileri gerçek şehir metriği değildir.")
+        render_layer_legend(st, city_status["official_count"] if city_status else None,
+                            city_connected=city is not None)
 
 
 if __name__ == "__main__":
