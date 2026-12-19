@@ -85,9 +85,11 @@ def damage_probabilities(pga_g: float, segment_class: str) -> dict[str, float]:
 
 
 def load_shakemap(path: str | Path) -> dict[str, Any]:
-    """ShakeMap-like PGA field (GeoJSON). Polygons (contours) or Points (grid) with
-    ``pga_g`` (g) or ``pga_pctg`` / ``value`` (%g, USGS contour convention)."""
-    from shapely.geometry import shape
+    """ShakeMap-like PGA field (GeoJSON). Supports Polygon/MultiPolygon contours,
+    USGS MultiLineString/LineString closed contour rings (e.g. cont_pga.json),
+    or Point grids with ``pga_g`` (g) or ``pga_pctg`` / ``value`` (%g)."""
+    from shapely.geometry import Polygon, shape
+    from shapely.ops import polygonize
 
     from resilience.schema import read_json
     polys, points = [], []
@@ -100,7 +102,22 @@ def load_shakemap(path: str | Path) -> dict[str, Any]:
         else:
             raise ValueError(f"shakemap feature {i}: pga_g, pga_pctg or value required")
         geom = shape(f["geometry"])
-        (points if geom.geom_type == "Point" else polys).append((geom, pga))
+        if geom.geom_type == "Point":
+            points.append((geom, pga))
+        elif geom.geom_type in ("Polygon", "MultiPolygon"):
+            polys.append((geom, pga))
+        elif geom.geom_type in ("LineString", "MultiLineString"):
+            built = list(polygonize(geom))
+            if not built:
+                lines = [geom] if geom.geom_type == "LineString" else list(geom.geoms)
+                for ls in lines:
+                    if len(ls.coords) >= 4 and ls.coords[0] == ls.coords[-1]:
+                        built.append(Polygon(ls.coords))
+            for poly in built:
+                if not poly.is_empty:
+                    polys.append((poly, pga))
+        else:
+            polys.append((geom, pga))
     if not polys and not points:
         raise ValueError("shakemap has no features")
     return {"polygons": polys, "points": points, "source": Path(path).name}

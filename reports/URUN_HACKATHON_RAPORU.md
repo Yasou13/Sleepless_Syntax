@@ -25,10 +25,11 @@
 ### 2.1 Otomatik Testler
 ```text
 pytest -q -o addopts=""
-364 passed, 1 skipped in ~34 s
+371 passed, 1 skipped in ~35 s
 ```
 - **Korunan sözleşme:** `tiny_city` 360 / 350 / 10; 300 sn'de erişen 250 → 170 → `BC` ile 250.
-- **Yeni testler:** `tests/test_p0_consistency.py`, `tests/test_atlasova.py`, `tests/test_evidence.py`, genişletilen `tests/test_web_site.py` (URL durumu round-trip, `"Nasıl hesaplandı?"`, 8 sekme Node DOM stub).
+- **Yeni testler:** `tests/test_p0_consistency.py`, `tests/test_atlasova.py`, `tests/test_evidence.py`, `tests/test_real_data_inputs.py` (tüm şehirlerin gerçek açık veri dosyaları üzerinde doğrudan parser/adaptör testi), genişletilen `tests/test_web_site.py`.
+- **Gerçek veriyle yakalanıp düzeltilen hata:** Gerçek USGS Noto 2024 ShakeMap (`cont_pga.json`) `MultiLineString` kontur çizgileri içerdiği için `load_shakemap()` ilk sınamada 0,0 g döndürdü; kapalı kontur halkaları `polygonize` ile poligona çevrilerek düzeltildi ve gerçek USGS verisinde doğrulandı (Wajima 1,0 g, Suzu 0,5 g, Kanazawa 0,2 g).
 - **Dosya boyutu ve git hijyeni:** Commit'li hiçbir dosya > 5 MB değil; `data/raw/`, `data/cache/`, `data/processed/` commit edilmedi.
 
 ### 2.2 Gerçek Tarayıcı (Headless Chrome CDP, `http://127.0.0.1:8080`)
