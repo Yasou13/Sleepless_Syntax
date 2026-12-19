@@ -5,6 +5,7 @@
 > (oradaki sahiplik/paralel branch kuralları geçersiz). Çelişki olursa: `resilience/schema.py` > bu dosya > `AGENTS.md` > `docs/archive/`.
 >
 > **Teslim:** Pazar 20 Aralık 2026, 12:00 (Europe/Istanbul). **Kod dondurma:** Pazar 09:00.
+> **Hackathon teslim kabulü:** Kalan 12 saat için [teslim planındaki](docs/URUN_PLANI.md#0-hackathon-teslim-kararı--12-saat) doğrulanmış akışlar ve kabul ölçütleri esas alınır. Belediye pilotu bu teslimin kapsamında değildir. Fazlar ve v2 sözleşmesi yürürlüktedir.
 
 ---
 
@@ -326,11 +327,11 @@ Zorunlu alanlar değişmedi; aşağıdakiler yalnız **eklenen** opsiyonel alan/
 
 ## 10. Demo hikâyesi (2 dakika, web sitesinden)
 
-1. **Problem (15 sn):** Ekim 2024, València. Paiporta'da sel. Hastaneye kim ulaşabiliyor?
-2. **Sel (30 sn):** Harita: su basan alan, kapanan yollar. 30 dakikada hastaneye ulaşan nüfus: önce → sonra. Onarım yol haritası adım adım; rastgele seçim ve en ucuz önce ile kıyas.
-3. **Önceden hazırlık (30 sn):** Kuraklık ve su: baraj doluluğu + TimesFM tahmini, sınama tablosu, "alarm seviyesine ~N ay", su dağıtım noktası planı. Sıcak: serinleme merkezleri.
-4. **Manisa (25 sn):** Aynı motor, farklı şehir, farklı tehlike: deprem senaryosu, sağlam onarım sırası. Readiness: hangi veri var, hangisi eksik.
-5. **Şehir eylem planı (20 sn):** Tek sayfa yol haritası: önce hazırlık, sonra müdahale. Benchmark: büyük şehirde de çalışır.
+1. **0:00–0:45 · Atlasova.** Sentetik şehirde afet öncesi ve sonrası erişimi göster. Bütçeyi değiştir, ilk müdahaleyi ve tahmini erişim katkısını aç.
+2. **0:45–1:30 · Gerçek şehirlerden kanıt.** València ve Manisa'da aynı karar zincirinin gerçek veriyle çalışan örneklerini işaretle. İstanbul ile Noto'yu deprem girdisi ve doğrulama, Barcelona ile Cape Town ve Buffalo'yu sıcak, kuraklık ve kar kanıtı olarak göster. Kahramanmaraş deprem grubunda ek hasar kaynağıdır. Her kartta veri tarihi ve kanıt düzeyi okunur.
+3. **1:30–2:00 · Kaynaktan karara.** Bir şehir kartından yerel kaynağı ve Atlasova'daki karşılığını aç. Eylem planına dön. Baraj doluluğu eksikse alarm zamanı hesaplanamadı görünür. TimesFM yalnız gerçek koşu ve baseline kıyası hazırsa gösterilir.
+
+**Yedek demo.** València verisinin yeni sürümü gecikirse son doğrulanan sürüm kullanılır. Erişim hesabı tamamlanmayan şehir kaynak kartıyla gösterilir. Atlasova kararı yerel demo paketinden açılır.
 
 ---
 
