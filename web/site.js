@@ -84,6 +84,9 @@ function makeMap(svg, bounds, { interactive = true } = {}) {
   const P = ([x, y]) => [+((x - minx) * kx * k).toFixed(1), +((maxy - y) * k).toFixed(1)];
   const path = coords => "M" + coords.map(c => P(c).join(",")).join("L");
   const g = name => el("g", { class: `m-layer m-${name}-layer` }, svg);
+  const defs = el("defs", {}, svg);
+  defs.innerHTML = `<pattern id="m-hatch" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(45)">
+      <rect width="7" height="7" fill="rgba(74,143,201,0.26)"/><line x1="0" y1="0" x2="0" y2="7" stroke="rgba(52,120,186,0.38)" stroke-width="2.4"/></pattern>`;
   const layers = {};
   for (const n of ["districts", "cells", "water", "roads", "flood", "hazard", "focus", "fixes", "sites", "labels"]) layers[n] = g(n);
 
@@ -152,7 +155,7 @@ function makeMap(svg, bounds, { interactive = true } = {}) {
       const d = rings(geom).map(r => path(r) + "Z").join("");
       return d ? el("path", { d, class: cls }, layers[parent]) : null;
     },
-    site(coords, kind, { label = null, state = "" } = {}) {
+    site(coords, kind, { label = null, state = "", title = null } = {}) {
       const [x, y] = P(coords);
       const outer = el("g", { transform: `translate(${x},${y})` }, layers.sites);
       const grp = el("g", { class: `m-site ${state}` }, outer);
@@ -168,6 +171,7 @@ function makeMap(svg, bounds, { interactive = true } = {}) {
         el("circle", { r: 5.2, fill: chosen || existing ? color : "#fff", stroke: chosen || existing ? "#fff" : color, "stroke-width": chosen || existing ? 1.8 : 1.6 }, grp);
       }
       if (label) { const t = el("text", { x: 11, y: 4, class: "m-label" }, grp); t.textContent = label; }
+      tip(outer, title || (kind === "hospital" ? `Hastane${label ? ": " + label : ""}` : null));
       return grp;
     },
     text(coords, str, cls = "m-label", parent = "labels") {
@@ -242,7 +246,7 @@ function makeMap(svg, bounds, { interactive = true } = {}) {
 // Base layers: Atlasova's full synthetic street grid, or a real city's OSM major roads + population.
 function drawAtlasovaBase(map, base, { labels = true, draw = false } = {}) {
   for (const d of base.districts) el("path", { d: map.path(d.ring) + "Z", class: "m-district", fill: DISTRICT_FILL[d.name] || "#ebe7df" }, map.layers.districts);
-  for (const w of base.water) el("path", { d: map.path(w.coords), class: `m-water ${w.kind}` }, map.layers.water);
+  for (const pass of ["edge", "body", "shine"]) for (const w of base.water) el("path", { d: map.path(w.coords), class: `m-water ${w.kind} ${pass}` }, map.layers.water);
   for (const pass of ["case", "fill"]) {
     for (const r of base.roads) {
       el("path", { d: map.path(r.coords), class: `m-road m-road-${pass} r-${r.class}${r.bridge ? " bridge" : ""}${draw ? " draw" : ""}`,
@@ -264,7 +268,7 @@ function drawRealBase(map, roads, pop, core) {
     const p = map.polygon(f.geometry, "m-cell", "cells");
     if (p) p.setAttribute("fill", `rgba(150,120,90,${(0.03 + 0.22 * t).toFixed(3)})`);
   }
-  for (const f of core.features) map.polygon(f.geometry, "m-core", "districts");
+  for (const f of core.features) tip(map.polygon(f.geometry, "m-core", "districts"), "Hesap alanı sınırı");
   for (const pass of ["case", "fill"]) {
     for (const f of roads.features) {
       const hw = String(f.properties.highway || "");
@@ -274,9 +278,19 @@ function drawRealBase(map, roads, pop, core) {
   }
 }
 
+// Hover text so a symbol explains itself; works on single nodes or arrays of nodes.
+function tip(nodes, text) {
+  if (!text) return nodes;
+  for (const n of [].concat(nodes)) if (n) { const t = document.createElementNS(NS, "title"); t.textContent = text; n.appendChild(t); }
+  return nodes;
+}
+
 function legend(target, items) {
   target.innerHTML = items.map(([color, text, dot]) => {
-    const style = color.startsWith("hollow:") ? `background:#fff;box-shadow:inset 0 0 0 2px ${color.slice(7)}` : `background:${color}`;
+    const [kind, c] = color.includes(":") ? color.split(":") : ["", color];
+    const style = kind === "hollow" ? `background:#fff;box-shadow:inset 0 0 0 2px ${c}`
+      : kind === "ring" ? `background:transparent;box-shadow:inset 0 0 0 2px ${c}`
+        : kind === "dash" ? `background:repeating-linear-gradient(90deg,${c} 0 3px,transparent 3px 6px);height:2px` : `background:${color}`;
     return `<span><i class="${dot ? "dot" : ""}" style="${style}"></i>${esc(text)}</span>`;
   }).join("");
 }
@@ -311,6 +325,7 @@ async function init() {
   if (has("home-highlight")) homeHighlight().catch(err => showError($("#home-highlight"), err));
   if (has("real-frame")) realCities(base, document.body.dataset.page === "atlasova" ? "atlasova" : "real").catch(err => showError($("#real-text"), err));
   if (has("evidence-cards")) evidence().catch(err => showError($("#evidence-cards"), err));
+  if (document.querySelector("[data-fact]")) facts().catch(() => {});
 
   if (has("story-svg") || has("lab-svg") || has("hazard-svg") || has("limit-notes")) {
     const [city, facilities] = await Promise.all([getJSON("atlasova/city.json"), getJSON("atlasova/layers/facilities.geojson")]);
@@ -350,6 +365,35 @@ function setupMenu() {
 }
 
 // Home page: one real run, in its own words and numbers.
+// Fills [data-fact] spans on the home and method pages from the crew-shift and satellite-heat outputs.
+async function facts() {
+  const idx = await getJSON("evidence/index.json");
+  const ev = (await Promise.all(idx.cities.map(c => getJSON(c.file).catch(() => null)))).filter(e => e?.app_link);
+  const out = {};
+  const flood = ev.find(e => e.app_link.tab === "sel" && e.app_link.city_id !== "atlasova");
+  if (flood) {
+    const p = await getJSON(`${flood.app_link.city_id}/scenarios/flood/${flood.app_link.case_id}/plans.json`);
+    const c = p.flood_exposure_analysis?.crew_recovery;
+    if (c) Object.assign(out, {
+      crew: `${num(c.crew_count)} ekip × ${num(c.shift_hours)} saat`,
+      crew_jobs: `${num(c.work_package_count)} iş`,
+      crew_saving: `${num(c.reduced_travel_time_person_minutes_est)} kişi-dakika`,
+      crew_city: flood.name.split("·")[0].trim(),
+    });
+  }
+  const heat = ev.find(e => e.app_link.tab === "sicak");
+  if (heat) {
+    const city = await getJSON(`${heat.app_link.city_id}/city.json`);
+    const m = city.urban_heat_grid_meta || {}, sm = m.summary || {};
+    Object.assign(out, {
+      heat_city: heat.name.split("·")[0].trim(),
+      heat_sensor: (m.sensor || "uydu").split(" (")[0].replace(" OLI/TIRS", ""),
+      heat_range: `${NUM1.format(sm.lst_min_c)}–${NUM1.format(sm.lst_max_c)} °C`,
+    });
+  }
+  document.querySelectorAll("[data-fact]").forEach(n => { if (out[n.dataset.fact]) n.textContent = out[n.dataset.fact]; });
+}
+
 async function homeHighlight() {
   const idx = await getJSON("evidence/index.json");
   const pick = idx.cities.find(c => c.evidence_level === "run_available" && c.module_status === "READY") || idx.cities[0];
@@ -405,14 +449,14 @@ function story(base, bounds, city, facilities, doc, hazard, grid) {
   const caption = $("#story-caption"), leg = $("#story-legend");
   const states = {
     city: () => { set({ flood: 0, hazard: 0, fixes: 0, labels: 1 }); hospitalNodes.forEach(n => n.classList.add("hidden")); caption.textContent = "Atlasova · sentetik test şehri"; legend(leg, []); map.home(); },
-    districts: () => { states.city(); legend(leg, [["#9cc3e4", "Nehir ve kanal"]]); },
+    districts: () => { states.city(); legend(leg, [["#9cc3e4", "Nehir ve kanal"], ["#e3d9c6", "Semt (renk semti ayırır)"]]); },
     hospitals: () => { set({ flood: 0, hazard: 0, fixes: 0, labels: 1 }); hospitalNodes.forEach(n => n.classList.remove("hidden"));
       caption.textContent = `Afet öncesi · ${num(plan.threshold_min)} dk araçla hastane`; legend(leg, [["#d93a4a", "Hastane", true]]); map.home(); },
     flood: () => { set({ flood: 1, hazard: 1, labels: 0 }); hospitalNodes.forEach(n => n.classList.remove("hidden"));
-      caption.textContent = `${doc.label} · senaryo`; legend(leg, [["rgba(74,143,201,.45)", "Taşkın alanı"], ["#c9302c", "Kapalı yol"], ["#d93a4a", "Hastane", true]]); map.home(); },
+      caption.textContent = `${doc.label} · senaryo`; legend(leg, [["rgba(74,143,201,.45)", "Su basmış alan"], ["#c9302c", "Kapalı yol"], ["#d93a4a", "Hastane", true]]); map.home(); },
     bottleneck: () => { states.flood(); focus(true); if (pairFeatures.length) map.fit(pairFeatures.map(f => f.geometry), 0.38); },
     plan: () => { states.flood(); fixes.forEach(f => f.classList.add("on")); set({ fixes: 1 });
-      caption.textContent = `Plan · bütçe ${num(plan.budget_units)} birim`; legend(leg, [["#c9302c", "Kapalı yol"], ["#1f7a3a", "Onarılan yol"], ["#d93a4a", "Hastane", true]]); },
+      caption.textContent = `Plan · bütçe ${num(plan.budget_units)} birim`; legend(leg, [["#c9302c", "Kapalı yol"], ["#1f7a3a", "Plan bu yolu açıyor"], ["#d93a4a", "Hastane", true]]); },
   };
   function focus(on) { map.layers.focus.querySelectorAll(".m-focus").forEach(p => p.classList.toggle("on", on)); }
   function set(vis) {
@@ -495,11 +539,11 @@ function lab(base, bounds, city, facilities, cases, docs, hazards, grid) {
     for (const f of hazard.features) if (f.properties.layer === "flood_extent") map.polygon(f.geometry, "m-flood", "flood");
     const closed = hazard.features.filter(f => f.properties.status === "closed");
     const chosen = new Set(plan.steps.map(s => s.intervention_id));
-    for (const f of closed) if (!chosen.has(f.id)) map.line(f.geometry, "m-closed", "hazard");
-    const fixes = closed.filter(f => chosen.has(f.id)).flatMap(f => map.line(f.geometry, "m-fix", "fixes"));
+    for (const f of closed) if (!chosen.has(f.id)) tip(map.line(f.geometry, "m-closed", "hazard"), "Kapalı yol: bu bütçeyle açılmıyor");
+    const fixes = closed.filter(f => chosen.has(f.id)).flatMap(f => tip(map.line(f.geometry, "m-fix", "fixes"), "Onarılan yol: plan bu yolu açıyor"));
     requestAnimationFrame(() => requestAnimationFrame(() => fixes.forEach(p => p.classList.add("on"))));
     const disabled = new Set(plan.disabled_facility_ids || []);
-    for (const h of hospitals) map.site(h.geometry.coordinates, "hospital", { state: disabled.has(h.properties.facility_id) ? "disabled" : "" });
+    for (const h of hospitals) { const off = disabled.has(h.properties.facility_id); map.site(h.geometry.coordinates, "hospital", { state: off ? "disabled" : "", title: `Hastane: ${h.properties.name}${off ? " · bu senaryoda hizmet dışı varsayılır" : ""}` }); }
 
     list.querySelectorAll("li[data-id]").forEach(li => {
       const f = featureById(hazard, li.dataset.id);
@@ -509,8 +553,8 @@ function lab(base, bounds, city, facilities, cases, docs, hazards, grid) {
     });
 
     $("#lab-caption").textContent = `${doc.label} · ${num(threshold)} dk · bütçe ${num(plan.budget_units)}`;
-    legend($("#lab-legend"), [["#c9302c", "Kapalı yol"], ["#1f7a3a", "Onarılan"], ["#d93a4a", "Hastane", true]]
-      .concat(disabled.size ? [["#9a9a9f", "Devre dışı (varsayım)", true]] : []));
+    legend($("#lab-legend"), [["#c9302c", "Kapalı yol"], ["#1f7a3a", "Plan bu yolu açıyor"], ["#d93a4a", "Hastane", true]]
+      .concat(disabled.size ? [["#9a9a9f", "Hizmet dışı hastane (varsayım)", true]] : []));
     const disabledNames = hospitals.filter(h => disabled.has(h.properties.facility_id)).map(h => h.properties.name);
     $("#lab-note").textContent = [
       `${num(threshold)} dakikalık araç yolculuğuyla hastaneye erişim. Hastane kapasitesi hesaba katılmaz.`,
@@ -563,7 +607,7 @@ async function hazardsSection(base, bounds, city, facilities, grid) {
       }
       const fixes = plan.steps.flatMap(s => stepFeatures(eqHaz, s)).flatMap(f => map.line(f.geometry, "m-fix", "fixes"));
       requestAnimationFrame(() => requestAnimationFrame(() => fixes.forEach(p => p.classList.add("on"))));
-      byType("hospital").forEach(h => map.site(h.geometry.coordinates, "hospital"));
+      byType("hospital").forEach(h => map.site(h.geometry.coordinates, "hospital", { title: `Hastane: ${h.properties.name}` }));
       text.innerHTML = `<p class="eyebrow">Deprem · “olursa” senaryosu</p>
         <h3>${esc(variantName(eqDoc.label))} senaryoda ${sc.magnitude ? `M${esc(NUM1.format(sc.magnitude))} ` : ""}sarsıntı.</h3>
         <p class="muted">Her yolun kapanma olasılığı ayrı hesaplanır. Sonuç ${num(eqDoc.realizations || 0)} farklı sonucun ortalamasıdır.
@@ -572,7 +616,7 @@ async function hazardsSection(base, bounds, city, facilities, grid) {
         <h3 class="small">Onarım sırası</h3>${stepList(plan)}
         <p class="muted small">${esc(eqDoc.basis_card?.synthetic_notice || "")}</p>`;
       caption.textContent = `${eqDoc.label} · ${num(plan.threshold_min)} dk`;
-      legend(leg, [["#c9302c", "Kapanma olasılığı"], ["#1f7a3a", "Onarılan"], ["#d93a4a", "Hastane", true]]);
+      legend(leg, [["#c9302c", "Kapanma olasılığı (koyu = yüksek)"], ["ring:#c9302c", "Senaryo merkez üssü", true], ["#1f7a3a", "Plan bu yolu açıyor"], ["#d93a4a", "Hastane", true]]);
     },
     heat() {
       const plan = pickPlan(heatDoc, grid.default_budget, grid.default_threshold_min);
@@ -585,8 +629,8 @@ async function hazardsSection(base, bounds, city, facilities, grid) {
         p.setAttribute("fill", `rgba(${Math.round(244 - 30 * t)},${Math.round(170 - 110 * t)},${Math.round(90 - 60 * t)},${(0.08 + 0.5 * t).toFixed(2)})`);
       }
       map.show("cells", true);
-      byType("cooling_existing").forEach(f => map.site(f.geometry.coordinates, "cooling", { state: "existing" }));
-      byType("cooling_candidate").forEach(f => map.site(f.geometry.coordinates, "cooling", { state: chosen.has(f.properties.facility_id) ? "chosen" : "" }));
+      byType("cooling_existing").forEach(f => map.site(f.geometry.coordinates, "cooling", { state: "existing", title: "Mevcut serinleme merkezi" }));
+      byType("cooling_candidate").forEach(f => { const c = chosen.has(f.properties.facility_id); map.site(f.geometry.coordinates, "cooling", { state: c ? "chosen" : "", title: c ? "Plan bu noktayı açıyor" : "Aday nokta: bu bütçeyle açılmıyor" }); });
       text.innerHTML = `<p class="eyebrow">Sıcak hava</p>
         <h3>Serinleme merkezine yürüyerek kim ulaşıyor?</h3>
         <p class="muted">${num(plan.threshold_min)} dakikalık yürüme mesafesi. Turuncu tonlar ısı önceliğidir (sıcaklık değil): sıcak,
@@ -595,14 +639,14 @@ async function hazardsSection(base, bounds, city, facilities, grid) {
         <h3 class="small">Açılacak merkezler</h3>${stepList(plan)}
         <p class="muted small">${esc(heatDoc.weighted_note || "")}</p>`;
       caption.textContent = `Sıcak hava · ${num(plan.threshold_min)} dk yürüme`;
-      legend(leg, [["#16857a", "Mevcut veya önerilen", true], ["hollow:#16857a", "Diğer aday", true], ["rgba(214,80,40,.5)", "Isı önceliği"]]);
+      legend(leg, [["#16857a", "Mevcut ya da planla açılan merkez", true], ["hollow:#16857a", "Aday, açılmıyor", true], ["rgba(214,80,40,.5)", "Isı önceliği (koyu = önce)"]]);
     },
     drought() {
       const plan = pickPlan(drDoc, grid.default_budget, grid.default_threshold_min);
       const chosen = new Set(plan.chosen_ids || plan.steps.map(s => s.intervention_id));
       map.show("cells", false);
-      byType("water_point_existing").forEach(f => map.site(f.geometry.coordinates, "water", { state: "existing" }));
-      byType("water_point_candidate").forEach(f => map.site(f.geometry.coordinates, "water", { state: chosen.has(f.properties.facility_id) ? "chosen" : "" }));
+      byType("water_point_existing").forEach(f => map.site(f.geometry.coordinates, "water", { state: "existing", title: "Mevcut su noktası" }));
+      byType("water_point_candidate").forEach(f => { const c = chosen.has(f.properties.facility_id); map.site(f.geometry.coordinates, "water", { state: c ? "chosen" : "", title: c ? "Plan bu su noktasını açıyor" : "Aday su noktası: bu bütçeyle açılmıyor" }); });
       for (const r of base.reservoirs) {
         const [x, y] = map.P(r.coords);
         el("ellipse", { cx: x, cy: y, rx: 26, ry: 16, fill: "#9cc3e4" }, map.layers.hazard);
@@ -619,7 +663,7 @@ async function hazardsSection(base, bounds, city, facilities, grid) {
         ${kpis(plan, ["Su noktasına yürüyerek erişen", "", `Bütçe ${num(plan.budget_units)} ile ek erişim`])}
         <h3 class="small">Açılacak su noktaları</h3>${stepList(plan)}`;
       caption.textContent = `Kuraklık · ${num(plan.threshold_min)} dk yürüme`;
-      legend(leg, [["#2f7fc1", "Mevcut veya önerilen", true], ["hollow:#2f7fc1", "Diğer aday", true], ["#9cc3e4", "Baraj", true]]);
+      legend(leg, [["#2f7fc1", "Mevcut ya da planla açılan su noktası", true], ["hollow:#2f7fc1", "Aday, açılmıyor", true], ["#9cc3e4", "Baraj", true]]);
     },
   };
 
@@ -640,6 +684,7 @@ function epicenter(map, coords) {
   const inner = el("g", { class: "m-epi" }, g);
   for (const r of [1, 2, 3]) el("circle", { r: 14 * r, class: `ring ring${r}` }, inner);
   el("circle", { r: 4.5, fill: "#c9302c" }, inner);
+  tip(g, "Senaryo deprem merkez üssü (varsayım, tahmin değil)");
 }
 
 function spark(fc) {
@@ -680,21 +725,53 @@ function epicenterNote(hazard, coreBounds) {
   return `Deprem merkezi haritanın yaklaşık ${num(km)} km ${dir}.`;
 }
 
+const HAZ_TABS = { sel: "flood", deprem: "earthquake", sicak: "heat" };
+const HAZ_TAG = { flood: "Sel", earthquake: "Deprem", heat: "Sıcak hava" };
+// Plain-language headline per hazard; the evidence card's own question stays underneath.
+const HAZ_HEADLINE = {
+  flood: "Sel yolları kestiğinde hastaneye ulaşımı hangi onarım en çabuk geri getirir?",
+  earthquake: "Deprem yolları kapatırsa hastaneye ulaşım için önce hangi yol açılmalı?",
+  heat: "Sıcak günde gölgeli bir yere yürüyerek kim ulaşabiliyor, kim ulaşamıyor?",
+};
+const STAGES = {
+  flood: { before: "Önce", event: "Sel sonrası", plan: "Onarım sonrası" },
+  earthquake: { before: "Önce", event: "Deprem sonrası", plan: "Onarım sonrası" },
+  heat: { before: "Yüzey sıcaklığı", event: "Öncelik", plan: "Yeni noktalar" },
+};
+const caseName = (id, plans) => plans?.label
+  || (plans?.scenario?.magnitude ? `M${NUM1.format(plans.scenario.magnitude)}${plans.scenario.source ? "" : ""}` : "")
+  || id;
+function shortCase(id, label) {
+  if (label) { const [head, rest] = label.split("·").map(t => t.trim()); return head.length < 4 && rest ? cap(rest) : head; }
+  const m = /_m(\d)(\d)_?(.*)$/.exec(id);
+  if (!m) return id;
+  const TR = { dogu: "doğu", bati: "batı", guney: "güney", fayi: "fayı", senaryosu: "senaryosu" };
+  const rest = m[3].replace(/_/g, " ").replace(/[a-z]+/g, w => TR[w] || w).trim();
+  return `M${m[1]},${m[2]} ${rest ? cap(rest) : ""}`.trim();
+}
+const DAMAGE_TR = { "Possibly damaged": "muhtemel hasarlı", Damaged: "hasarlı", Destroyed: "yıkılmış" };
+
+function heatNote(city) {
+  const m = city.urban_heat_grid_meta || {};
+  const day = m.scene_date ? new Date(m.scene_date).toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" }) : "";
+  return `Isı: ${m.sensor ? m.sensor.split(" (")[0].replace(" OLI/TIRS", "") : "uydu"}, ${day} geçişi (gözlem). Bu yüzey sıcaklığıdır, hava sıcaklığı değildir. `
+    + "Öncelik skoru sıcaklık, yeşil alan ve nüfusu varsayımsal ağırlıklarla birleştirir (senaryo). "
+    + "Serinleme noktaları OpenStreetMap'teki park ve meydanlardır, resmî iklim sığınağı değildir.";
+}
+
 async function realCities(base, mode = "real") {
   const idx = await getJSON("evidence/index.json");
   const ev = (await Promise.all(idx.cities.map(c => getJSON(c.file).catch(() => null)))).filter(Boolean);
-  const HAZ = { sel: "flood", deprem: "earthquake" };
   const atlas = await getJSON("atlasova/city.json");
   const atlasEntry = { city_id: "atlasova", hazard: "flood", case_id: atlas.default_cases.flood, name: "Atlasova", tag: "Sel · sentetik", evidence: null };
-  const entries = mode === "atlasova" ? [atlasEntry] : ev.filter(e => e.app_link && HAZ[e.app_link.tab] && e.module_status === "READY").map(e => ({
-      city_id: e.app_link.city_id, hazard: HAZ[e.app_link.tab], case_id: e.app_link.case_id,
-      name: e.name.split("·")[0].trim(), tag: e.hazard === "flood" ? "Sel" : "Deprem", evidence: e,
-    }));
+  const entries = mode === "atlasova" ? [atlasEntry] : ev
+    .filter(e => e.app_link && HAZ_TABS[e.app_link.tab] && e.module_status !== "MISSING" && e.module_status !== "SOURCE_ONLY")
+    .map(e => ({ city_id: e.app_link.city_id, hazard: HAZ_TABS[e.app_link.tab], case_id: e.app_link.case_id,
+      name: e.name.split("·")[0].trim(), tag: HAZ_TAG[HAZ_TABS[e.app_link.tab]], evidence: e }));
   $("#real-cities").hidden = entries.length < 2;
-  const state = { i: 0, stage: "before", view: "map", data: null };
+  const state = { i: 0, caseId: null, budget: null, threshold: null, stage: "before", view: "map", data: null, simT: null };
   const frame = $("#real-frame"), canvas = $("#real-3d");
-  const stageNames = { before: "Olaydan önce", event: "Olaydan sonra", plan: "Plan sonrası" };
-  let map = null, scene = null, token = 0, onScreen = false;
+  let map = null, scene = null, token = 0, onScreen = false, simTimer = 0;
 
   $("#real-cities").innerHTML = entries.map((e, i) =>
     `<button type="button" role="radio" aria-checked="${i === 0}" data-i="${i}">${esc(e.name)} <small>${esc(e.tag)}</small></button>`).join("");
@@ -702,121 +779,345 @@ async function realCities(base, mode = "real") {
   $("#real-stage").onclick = e => { const b = e.target.closest("button"); if (b) setStage(b.dataset.v); };
   $("#real-view").onclick = e => { const b = e.target.closest("button"); if (b) setView(b.dataset.v); };
 
+  async function loadCase(entry, caseId) {
+    const c = entry.city_id, root = `${c}/scenarios/${entry.hazard}/${caseId}`;
+    const [plans, hazard] = await Promise.all([getJSON(`${root}/plans.json`),
+      entry.hazard === "heat" ? Promise.resolve({ features: [] }) : getJSON(`${root}/hazard.geojson`)]);
+    return { plans, hazard };
+  }
   async function load(entry) {
-    const c = entry.city_id, root = `${c}/scenarios/${entry.hazard}/${entry.case_id}`;
-    const [city, pop, core, fac, plans, hazard] = await Promise.all([
+    const c = entry.city_id;
+    const [city, pop, core, fac] = await Promise.all([
       getJSON(`${c}/city.json`), getJSON(`${c}/layers/population_grid.geojson`), getJSON(`${c}/layers/core.geojson`),
-      getJSON(`${c}/layers/facilities.geojson`), getJSON(`${root}/plans.json`), getJSON(`${root}/hazard.geojson`)]);
+      getJSON(`${c}/layers/facilities.geojson`)]);
     const roads = c === "atlasova"
       ? { features: base.roads.map(r => ({ properties: { highway: r.class === "arterial" ? "primary" : "secondary" }, geometry: { type: "LineString", coordinates: r.coords } })) }
       : await getJSON(`${c}/layers/roads_major.geojson`);
-    const plan = pickPlan(plans, city.plan_grid.default_budget, city.plan_grid.default_threshold_min);
-    return { entry, city, pop, core, fac, plans, hazard, roads, plan };
+    const heatGrid = entry.hazard === "heat" && city.urban_heat_grid_layer ? await getJSON(`${c}/${city.urban_heat_grid_layer}`) : null;
+    const cases = (city.scenarios[entry.hazard] || []).map(s => s.scenario_id);
+    return { entry, city, pop, core, fac, roads, heatGrid, cases };
   }
 
   async function select(i) {
     state.i = i;
+    state.stage = "before";
     const my = ++token;
+    stopSim();
     [...$("#real-cities").children].forEach((b, k) => b.setAttribute("aria-checked", String(k === i)));
     frame.classList.add("loading");
     const d = await load(entries[i]);
     if (my !== token) return;
     state.data = d;
+    state.caseId = d.cases.includes(entries[i].case_id) ? entries[i].case_id : d.cases[0];
+    state.budget = d.city.plan_grid.default_budget;
+    state.threshold = d.city.plan_grid.default_threshold_min;
+    state.bounds = bboxOf(d.core.features.map(f => f.geometry));
+    const crewBox = $("#real-crew"); if (crewBox) { crewBox.hidden = true; crewBox.dataset.city = ""; }
+    await showCase(my);
+  }
+
+  async function showCase(my = token) {
+    const d = state.data;
+    frame.classList.add("loading");
+    const { plans, hazard } = await loadCase(d.entry, state.caseId);
+    if (my !== token) return;
     frame.classList.remove("loading");
-    const bounds = bboxOf(d.core.features.map(f => f.geometry));
-    map = makeMap($("#real-svg"), bounds);
+    Object.assign(d, { plans, hazard });
+    const ths = [...new Set(plans.plans.map(p => p.threshold_min))];
+    if (!ths.includes(state.threshold)) state.threshold = ths.includes(d.city.plan_grid.default_threshold_min) ? d.city.plan_grid.default_threshold_min : ths[0];
+    d.plan = pickPlan(plans, state.budget, state.threshold);
+    map = makeMap($("#real-svg"), state.bounds);
     if (d.entry.city_id === "atlasova") drawAtlasovaBase(map, base, { labels: false }); else drawRealBase(map, d.roads, d.pop, d.core);
     drawHazard(d);
-    scene = make3D(canvas, d, bounds);
+    scene = make3D(canvas, d, state.bounds);
     scene.visible(onScreen);
-    renderText(d, bounds);
-    setStage("before");
+    renderControls(d);
+    renderText(d);
+    renderCrew(d);
+    setStage(state.stage);
     setView(state.view);
+  }
+
+  function seg(target, items, current, onPick) {
+    if (!target) return;
+    target.hidden = items.length < 2;
+    target.innerHTML = items.map(([v, t]) => `<button type="button" role="radio" aria-checked="${String(v) === String(current)}" data-v="${esc(v)}">${esc(t)}</button>`).join("");
+    target.onclick = e => { const b = e.target.closest("button"); if (b) onPick(b.dataset.v); };
+  }
+  function renderControls(d) {
+    const labels = d.cases.map(id => [id, shortCase(id, id === state.caseId ? d.plans.label : (d.city.scenarios[d.entry.hazard].find(s => s.scenario_id === id) || {}).label)]);
+    seg($("#real-case"), labels, state.caseId, v => { state.caseId = v; stopSim(); showCase(); });
+    const ths = [...new Set(d.plans.plans.map(p => p.threshold_min))];
+    seg($("#real-threshold"), ths.map(t => [t, `${num(t)} dk`]), state.threshold, v => { state.threshold = Number(v); refreshPlan(); });
+    seg($("#real-budget"), d.plans.budgets.map(b => [b, num(b)]), state.budget, v => { state.budget = Number(v); refreshPlan(); });
+    if (d.entry.city_id !== "atlasova") $("#real-stage").querySelectorAll("button").forEach(b => { b.textContent = STAGES[d.entry.hazard][b.dataset.v]; });
+  }
+  function refreshPlan() {
+    const d = state.data;
+    d.plan = pickPlan(d.plans, state.budget, state.threshold);
+    map.clear("fixes", "focus");
+    if (d.entry.hazard !== "heat") for (const s of d.plan.steps) for (const f of stepFeatures(d.hazard, s)) map.line(f.geometry, "m-fix", "fixes");
+    else drawHeatSites(d);
+    scene = make3D(canvas, d, state.bounds); scene.visible(onScreen);
+    renderControls(d); renderText(d); setStage(state.stage); setView(state.view);
+  }
+
+  function drawHeatSites(d, withPlan = false) {
+    map.clear("sites");
+    const chosen = new Set(d.plan.chosen_ids || []);
+    for (const f of d.fac.features) {
+      const t = f.properties.type;
+      if (t === "cooling_existing") map.site(f.geometry.coordinates, "cooling", { state: "", title: "Mevcut park ya da meydan (serinleme noktası, OSM)" });
+      else if (withPlan && t === "cooling_candidate" && chosen.has(f.properties.facility_id)) map.site(f.geometry.coordinates, "cooling", { state: "chosen", title: `Önerilen yeni serinleme noktası${f.properties.name && !f.properties.name.startsWith("osm_") ? ": " + f.properties.name : ""}` });
+    }
   }
 
   function drawHazard(d) {
     const { hazard, plan, fac } = d;
+    if (d.entry.hazard === "heat") {
+      const cells = d.heatGrid?.features || [];
+      const lst = cells.map(f => f.properties.lst_c).filter(v => typeof v === "number");
+      const lo = Math.min(...lst), hi = Math.max(...lst);
+      const pr = cells.map(f => f.properties.priority_score).filter(v => typeof v === "number");
+      const plo = Math.min(...pr), phi = Math.max(...pr);
+      for (const f of cells) {
+        const p = f.properties;
+        if (typeof p.lst_c === "number") {
+          const t = (p.lst_c - lo) / Math.max(0.01, hi - lo);
+          const path = tip(map.polygon(f.geometry, "m-cell", "flood"), `Uydu yüzey sıcaklığı ${NUM1.format(p.lst_c)} °C`);
+          path.setAttribute("fill", `rgba(${Math.round(250 - 20 * t)},${Math.round(200 - 140 * t)},${Math.round(120 - 100 * t)},${(0.12 + 0.55 * t).toFixed(2)})`);
+        }
+        if (typeof p.priority_score === "number") {
+          const t = (p.priority_score - plo) / Math.max(0.01, phi - plo);
+          const path = tip(map.polygon(f.geometry, "m-cell", "hazard"), `Isı önceliği sırası ${num(p.rank)} (yüksek sıcaklık, az yeşil, kalabalık)`);
+          path.setAttribute("fill", `rgba(${Math.round(120 + 80 * t)},${Math.round(60 - 20 * t)},${Math.round(150 - 90 * t)},${(0.05 + 0.6 * t * t).toFixed(2)})`);
+        }
+      }
+      drawHeatSites(d);
+      return;
+    }
     for (const f of hazard.features) {
-      if (f.properties.layer === "flood_extent") map.polygon(f.geometry, "m-flood", "flood");
-      else if (f.properties.status === "closed") map.line(f.geometry, "m-closed", "hazard");
-      else if (f.properties.status === "slow") map.line(f.geometry, "m-slow", "hazard");
+      const dmg = DAMAGE_TR[f.properties.damage_class];
+      if (f.properties.layer === "flood_extent") tip(map.polygon(f.geometry, "m-flood", "flood"), "Taşkın alanı: su basmış bölge (gözlem)");
+      else if (f.properties.status === "closed") tip(map.line(f.geometry, "m-closed", "hazard"), `Kapalı yol${f.properties.name ? ": " + f.properties.name : ""}${dmg ? " · uydu: " + dmg : ""}`);
+      else if (f.properties.status === "slow") tip(map.line(f.geometry, "m-slow", "hazard"), `Yavaşlayan yol${f.properties.name ? ": " + f.properties.name : ""}${dmg ? " · uydu: " + dmg : ""}`);
       else if (f.properties.layer === "segment") {
         const p = Number(f.properties.closure_probability) || 0;
-        if (p >= 0.05) for (const path of map.line(f.geometry, "m-risk", "hazard")) path.style.opacity = (0.15 + 0.85 * p).toFixed(2);
+        if (p >= 0.05) for (const path of tip(map.line(f.geometry, "m-risk", "hazard"), `Bu senaryoda kapanma olasılığı %${Math.round(p * 100)}`)) path.style.opacity = (0.15 + 0.85 * p).toFixed(2);
       } else if (f.properties.layer === "epicenter") {
         const [x, y] = map.P(f.geometry.coordinates);
         if (x >= 0 && x <= map.W && y >= 0 && y <= map.H) epicenter(map, f.geometry.coordinates);
       }
     }
-    for (const s of plan.steps) for (const f of stepFeatures(hazard, s)) map.line(f.geometry, "m-fix", "fixes");
+    for (const s of plan.steps) for (const f of stepFeatures(hazard, s)) tip(map.line(f.geometry, "m-fix", "fixes"), `Önerilen onarım: ${stepName(s)} (+${num(s.gain_pop_est)} kişi erişim)`);
     const disabled = new Set(plan.disabled_facility_ids || []);
     for (const h of fac.features.filter(f => f.properties.type === "hospital")) {
-      map.site(h.geometry.coordinates, "hospital", { label: h.properties.name || null, state: disabled.has(h.properties.facility_id) ? "will-off" : "" });
+      const off = disabled.has(h.properties.facility_id);
+      map.site(h.geometry.coordinates, "hospital", { label: h.properties.name || null, state: off ? "will-off" : "", title: `Hastane${h.properties.name ? ": " + h.properties.name : ""}${off ? " · bu senaryoda hizmet dışı varsayılır" : ""}` });
     }
   }
 
-  function renderText(d, bounds) {
-    const { entry, plan, plans, hazard } = d;
-    const e = entry.evidence;
-    const mag = plans.scenario?.magnitude;
-    const label = plans.label || plans.scenario?.label || (mag ? `M${NUM1.format(mag)} senaryosu` : "");
+  function renderText(d) {
+    const { entry, plan, plans, hazard, city } = d;
+    const e = entry.evidence, hz = entry.hazard;
     const gain = plan.after.accessible_pop_est - plan.disrupted.accessible_pop_est;
-    const svc = plans.service_type === "hospital" ? "hastaneye" : "hizmete";
-    const claim = e ? e.result_or_gap?.claim_limit : (d.city.limitations || [])[1];
-    const disabledN = (plan.disabled_facility_ids || []).length;
+    const loss = plan.before.accessible_pop_est - plan.disrupted.accessible_pop_est;
+    const claim = e ? e.result_or_gap?.claim_limit : (city.limitations || [])[1];
+    const focus = plans.population_focus;
+    const period = e?.local_data?.period;
+    let kpis;
+    if (hz === "heat") {
+      const s = city.urban_heat_grid_meta?.summary || {};
+      kpis = `
+        <div class="kpi" data-stage="before"><span>Uydu yüzey sıcaklığı aralığı</span><b>${NUM1.format(s.lst_min_c)}–${NUM1.format(s.lst_max_c)}°</b></div>
+        <div class="kpi" data-stage="event"><span>Şu an ${num(plan.threshold_min)} dk yürüyüşle park ya da meydana ulaşan</span><b>${num(plan.before.accessible_pop_est)}</b></div>
+        <div class="kpi gain" data-stage="plan"><span>${num(plan.budget_units)} yeni noktayla ek ulaşan</span><b>+${num(gain)}</b></div>`;
+    } else {
+      kpis = `
+        <div class="kpi" data-stage="before"><span>Olaydan önce ${num(plan.threshold_min)} dk içinde hastaneye ulaşan</span><b>${num(plan.before.accessible_pop_est)}</b></div>
+        <div class="kpi loss" data-stage="event"><span>Senaryonun kestiği erişim${hz === "earthquake" ? " (ortalama)" : ""}</span><b>${num(loss)}</b></div>
+        <div class="kpi gain" data-stage="plan"><span>${num(plan.budget_units)} birim bütçeyle geri kazanılan</span><b>+${num(gain)}</b></div>`;
+    }
+    const stepsTitle = hz === "heat" ? "Önerilen yeni serinleme noktaları" : "İlk onarımlar";
     $("#real-text").innerHTML = `
-      <p class="eyebrow">${esc(entry.tag)}${label ? ` · ${esc(label)}` : ""}</p>
-      <h3>${esc(e ? e.question : "Sel sonrası hangi yollar önce onarılır?")}</h3>
-      <div class="kpis kpis-real">
-        <div class="kpi" data-stage="before"><span>Olaydan önce ${num(plan.threshold_min)} dk içinde ${svc} ulaşan</span><b>${num(plan.before.accessible_pop_est)}</b></div>
-        <div class="kpi loss" data-stage="event"><span>Olaydan sonra ulaşamayan</span><b>${num(plan.before.accessible_pop_est - plan.disrupted.accessible_pop_est)}</b></div>
-        <div class="kpi gain" data-stage="plan"><span>Bütçe ${num(plan.budget_units)} ile yeniden ulaşan</span><b>+${num(gain)}</b></div>
-      </div>
-      ${disabledN ? `<p class="muted small">Senaryoda ${num(disabledN)} hastane, taşkın alanında kaldığı için varsayım gereği hizmet dışı.</p>` : ""}
-      <h3 class="small">İlk onarımlar <span class="muted">· tıklayınca harita yakınlaşır</span></h3>
-      <ol class="real-steps">${plan.steps.slice(0, 5).map(s => `<li tabindex="0" data-id="${esc(s.intervention_id)}">${esc(stepName(s))} <span class="muted">· +${num(s.gain_pop_est)}</span></li>`).join("") || "<li>Bu bütçeyle onarım yok.</li>"}</ol>
-      <p class="muted small">${esc(epicenterNote(hazard, bounds))} ${esc(claim || "")}</p>
-      ${e && e.app_link ? `<a class="more" href="${esc(panelUrl({ city: e.app_link.city_id, case: e.app_link.case_id }) + "#" + e.app_link.tab)}">Panelde ayrıntıyı aç</a>` : ""}`;
+      <p class="eyebrow">${esc(entry.tag)}${plans.label ? ` · ${esc(plans.label)}` : ""}</p>
+      <h3>${esc(HAZ_HEADLINE[hz])}</h3>
+      ${e ? `<p class="muted small">${esc(e.question)}</p>` : ""}
+      <div class="kpis kpis-real">${kpis}</div>
+      ${focus ? `<p class="muted small">Hesap alanı: ${esc(focus.label)}, tahmini ${num(focus.total_population_est)} kişi.</p>` : ""}
+      <h3 class="small">${stepsTitle} <span class="muted">· tıklayınca harita yakınlaşır</span></h3>
+      <ol class="real-steps">${plan.steps.slice(0, 5).map(s => `<li tabindex="0" data-id="${esc(s.intervention_id)}">${esc(stepName(s).replace(/ noktasını aç$/, ""))} <span class="muted">· +${num(s.gain_pop_est)}</span></li>`).join("") || `<li class="muted">${loss > 0 ? "Bu bütçe yetmiyor." : "Bu senaryoda erişim kaybı yok, onarım gerekmiyor."}</li>`}</ol>
+      <p class="muted small">${hz === "heat" ? esc(heatNote(city)) + " " : ""}${hz === "earthquake" ? esc(epicenterNote(hazard, state.bounds)) + " " : ""}${esc(claim || "")}</p>
+      ${period ? `<p class="muted small">Veri: ${esc(period)}</p>` : ""}
+      <p class="small muted">Bütçe birimi para değildir; yol uzunluğundan türetilen planlama birimidir.</p>
+      ${e && e.app_link ? `<a class="more" href="${esc(panelUrl({ city: e.app_link.city_id, case: state.caseId, budget: plan.budget_units, threshold: plan.threshold_min }) + "#" + e.app_link.tab)}">Panelde ayrıntıyı aç</a>` : ""}`;
     $("#real-text").querySelectorAll(".real-steps li[data-id]").forEach(li => {
       const go = () => {
         const step = plan.steps.find(s => s.intervention_id === li.dataset.id);
-        const feats = step ? stepFeatures(hazard, step) : [];
-        if (!feats.length) return;
+        let geoms = step ? stepFeatures(hazard, step).map(f => f.geometry) : [];
+        if (!geoms.length && step) geoms = d.fac.features.filter(f => f.properties.facility_id === step.intervention_id).map(f => f.geometry);
+        if (!geoms.length) return;
         if (state.view !== "map") setView("map");
         if (state.stage !== "plan") setStage("plan");
         map.clear("focus");
-        for (const f of feats) map.line(f.geometry, "m-focus on", "focus");
-        map.fit(feats.map(f => f.geometry), 0.06);
+        for (const g of geoms) if (g.type !== "Point") map.line(g, "m-focus on", "focus");
+        map.fit(geoms, 0.06);
       };
       li.addEventListener("click", go);
       li.addEventListener("keydown", ev2 => { if (ev2.key === "Enter" || ev2.key === " ") { ev2.preventDefault(); go(); } });
     });
   }
 
-  function setStage(stage) {
+  // ----- crew shift (València stress test): Gantt + step-by-step simulation -----
+  async function renderCrew(d) {
+    const box = $("#real-crew");
+    if (!box) return;
+    if (box.dataset.city === d.entry.city_id && !box.hidden) return;
+    box.dataset.city = d.entry.city_id;
+    let src = d.plans.flood_exposure_analysis?.crew_recovery ? d : null;
+    if (!src && d.entry.hazard === "flood") {
+      for (const id of d.cases) {
+        const p = await getJSON(`${d.entry.city_id}/scenarios/flood/${id}/plans.json`);
+        if (p.flood_exposure_analysis?.crew_recovery) { src = { plans: p, caseId: id }; break; }
+      }
+    }
+    const crew = src?.plans.flood_exposure_analysis?.crew_recovery;
+    if (!crew) { box.hidden = true; box.innerHTML = ""; return; }
+    const crewCase = src.caseId || state.caseId;
+    box.hidden = false;
+    const roles = [...new Set(crew.assignments.map(a => a.crew))].sort((a, b) => a - b);
+    const roleOf = c => crew.assignments.find(a => a.crew === c)?.crew_role || "";
+    const H = crew.shift_hours, W = 1000, rowH = 34, top = 26, left = 150;
+    const x = h => left + (W - left) * h / H;
+    const bars = crew.assignments.map((a, i) => {
+      const r = roles.indexOf(a.crew);
+      const repair = a.crew_role === "onarım";
+      return `<rect class="gantt-bar ${repair ? "repair" : "check"}" data-i="${i}" x="${x(a.start_h).toFixed(1)}" y="${top + r * rowH + 6}" width="${Math.max(2, x(a.finish_h) - x(a.start_h) - 2).toFixed(1)}" height="${rowH - 12}" rx="4"><title>${esc(stepName(a))} · ${NUM1.format(a.start_h)}–${NUM1.format(a.finish_h)} saat</title></rect>`;
+    }).join("");
+    const ticks = Array.from({ length: H + 1 }, (_, h) => `<line x1="${x(h)}" x2="${x(h)}" y1="${top - 4}" y2="${top + roles.length * rowH}" class="gantt-grid"/><text x="${x(h)}" y="${top - 10}" text-anchor="${h === H ? "end" : "middle"}">${h === 0 ? "başlangıç" : h + ". saat"}</text>`).join("");
+    const total = crew.before_accessible_pop_est;
+    box.innerHTML = `
+      <div class="crew-head">
+        <div><p class="eyebrow">Ekip vardiyası · ${esc(shortCase(crewCase, (d.city.scenarios.flood.find(s => s.scenario_id === crewCase) || {}).label))} senaryosu</p>
+          <h3>${num(crew.crew_count)} ekip, ${num(crew.shift_hours)} saatlik vardiya, ${num(crew.work_package_count)} iş.</h3>
+          <p class="muted">Bütçe birimi yerine ekip-saat: hangi ekip hangi yola ne zaman gitsin? Hesap, gözlenen sel izinde yaşayan tahmini ${num(src.plans.flood_exposure_analysis.population_est)} kişi için yapılır. İş süreleri senaryo varsayımıdır, gerçek saha kaydı değildir.</p></div>
+      </div>
+      <div class="crew-kpis">
+        <div><b>${NUM1.format(crew.spent_crew_hours)}</b><span>kullanılan ekip-saat (${num(crew.budget_crew_hours)} saatten)</span></div>
+        <div><b>${NUM1.format(crew.makespan_h)} sa</b><span>tüm işlerin bitişi</span></div>
+        <div><b>+${num(crew.reconnected_population_est)}</b><span>${num(crew.threshold_min)} dk içinde yeniden hastaneye ulaşan</span></div>
+        <div><b>${num(crew.reduced_travel_time_person_minutes_est)}</b><span>kişi-dakika daha kısa yol</span></div>
+      </div>
+      <svg class="gantt" viewBox="0 -8 ${W + 10} ${top + roles.length * rowH + 4}" role="img" aria-label="Ekip vardiya çizelgesi">${ticks}
+        ${roles.map((c, r) => `<text class="gantt-row" x="0" y="${top + r * rowH + rowH / 2 + 4}">Ekip ${c} · ${roleOf(c) === "onarım" ? "onarım" : "geçiş kontrolü"}</text>`).join("")}
+        ${bars}<line class="gantt-now" x1="${x(0)}" x2="${x(0)}" y1="${top - 4}" y2="${top + roles.length * rowH}"/></svg>
+      <div class="sim">
+        <button type="button" class="sim-play" aria-label="Simülasyonu oynat">Oynat</button>
+        <input type="range" class="sim-range" min="0" max="${crew.makespan_h}" step="0.01" value="0" aria-label="Vardiya saati">
+        <span class="sim-out" aria-live="polite"></span>
+      </div>
+      <p class="muted small">${num(crew.destroyed_held_closed_count)} yıkılmış kesim bu vardiyada kapalı tutulur. Muhtemel hasarlı kesimlerde iş, geçiş kontrolüdür.
+        Ekiplerin depodan iş yerine yolculuğu hesaba katılmaz. Simülasyon haritada tamamlanan işleri yeşil, sürenleri mor gösterir.</p>`;
+    let byTask = null;
+    const range = $(".sim-range", box), out = $(".sim-out", box), play = $(".sim-play", box), now = $(".gantt-now", box);
+    const showAt = async t => {
+      if (state.caseId !== crewCase) { state.caseId = crewCase; await showCase(); return showAt(t); }
+      state.simT = t;
+      now.setAttribute("x1", x(t)); now.setAttribute("x2", x(t));
+      let snap = { accessible_pop_est: crew.disrupted_accessible_pop_est, unserved_pop_est: total - crew.disrupted_accessible_pop_est };
+      for (const s of crew.timeline) if (s.time_h <= t + 1e-6) snap = s;
+      out.textContent = `${NUM1.format(t)}. saat · ${num(crew.threshold_min)} dk içinde ulaşan ${num(snap.accessible_pop_est)} · ulaşamayan ${num(snap.unserved_pop_est)}`;
+      box.querySelectorAll(".gantt-bar").forEach(r => {
+        const a = crew.assignments[r.dataset.i];
+        r.classList.toggle("done", a.finish_h <= t); r.classList.toggle("running", a.start_h <= t && t < a.finish_h);
+      });
+      map.clear("fixes", "focus");
+      if (!byTask || byTask.src !== state.data.hazard) {
+        byTask = new Map(); byTask.src = state.data.hazard;
+        for (const f of state.data.hazard.features) for (const k of [f.id, f.properties.intervention_id]) if (k != null) (byTask.get(k) || byTask.set(k, []).get(k)).push(f);
+      }
+      for (const a of crew.assignments) {
+        if (a.start_h > t) continue;
+        const done = a.finish_h <= t;
+        for (const f of byTask.get(a.task_id) || []) {
+          for (const p of map.line(f.geometry, done ? "m-fix on sim" : "m-work", "fixes")) p.classList.add("on");
+        }
+      }
+      setStage("event", true);
+    };
+    range.oninput = () => { stopSim(); showAt(Number(range.value)); };
+    play.onclick = async () => {
+      if (simTimer) { stopSim(); return; }
+      if (state.caseId !== crewCase) { state.caseId = crewCase; await showCase(); }
+      let t = Number(range.value) >= crew.makespan_h ? 0 : Number(range.value);
+      play.textContent = "Durdur";
+      const stepH = crew.makespan_h / (REDUCED ? 8 : 120);
+      simTimer = setInterval(() => {
+        t = Math.min(crew.makespan_h, t + stepH); range.value = t; showAt(t);
+        if (t >= crew.makespan_h) stopSim();
+      }, REDUCED ? 600 : 70);
+    };
+    out.textContent = `Vardiya başlamadı · ${num(crew.threshold_min)} dk içinde ulaşan ${num(crew.disrupted_accessible_pop_est)}`;
+  }
+  function stopSim() {
+    if (simTimer) clearInterval(simTimer);
+    simTimer = 0;
+    const p = $("#real-crew .sim-play"); if (p) p.textContent = "Oynat";
+  }
+
+  function setStage(stage, keepSim = false) {
+    if (!keepSim) { stopSim(); state.simT = null; }
     state.stage = stage;
+    const hz = state.data?.entry.hazard;
     [...$("#real-stage").children].forEach(b => b.setAttribute("aria-checked", String(b.dataset.v === stage)));
     if (map) {
-      map.show("flood", stage !== "before"); map.show("hazard", stage !== "before"); map.show("fixes", stage === "plan");
-      map.layers.fixes.querySelectorAll(".m-fix").forEach(p => p.classList.toggle("on", stage === "plan"));
-      map.svg.classList.toggle("after", stage !== "before");
+      if (hz === "heat") {
+        map.show("flood", stage === "before"); map.show("hazard", stage === "event");
+        drawHeatSites(state.data, stage === "plan");
+      } else {
+        map.show("flood", stage !== "before"); map.show("hazard", stage !== "before"); map.show("fixes", stage === "plan" || keepSim);
+        if (!keepSim) map.layers.fixes.querySelectorAll(".m-fix").forEach(p => p.classList.toggle("on", stage === "plan"));
+        if (!keepSim && stage === "plan" && map.layers.fixes.querySelector(".sim")) refreshPlan();
+      }
+      $("#real-svg").classList.toggle("after", stage !== "before");
       if (stage !== "plan") map.clear("focus");
     }
     const shown = { before: ["before"], event: ["before", "event"], plan: ["before", "event", "plan"] }[stage];
     document.querySelectorAll("#real-text .kpi").forEach(k => k.classList.toggle("dim", !shown.includes(k.dataset.stage)));
-    $("#real-caption").textContent = `${state.data?.city.name || ""} · ${stageNames[stage]}`;
-    const isFlood = state.data?.entry.hazard === "flood";
-    legend($("#real-legend"), (stage === "before" ? [] :
-      (isFlood ? [["rgba(74,143,201,.45)", "Taşkın alanı"], ["#c9302c", "Kapalı yol"]] : [["#c9302c", "Kapanma olasılığı"]]))
-      .concat(stage === "plan" ? [["#1f7a3a", "Onarılan yol"]] : []).concat([["#d93a4a", "Hastane", true]]));
+    $("#real-caption").textContent = `${state.data?.city.name || ""} · ${STAGES[hz || "flood"][stage]}`;
+    const is3d = state.view === "3d";
+    const anyOff = (state.data?.plan?.disabled_facility_ids || []).length > 0;
+    let items;
+    if (hz === "heat") {
+      items = stage === "before" ? [[is3d ? "#c9783e" : "rgba(220,70,30,.6)", is3d ? "Sütun yüksekliği: yüzey sıcaklığı" : "Uydu yüzey sıcaklığı (koyu = sıcak)"]]
+        : stage === "event" ? [["rgba(150,40,90,.7)", "Isı önceliği (sıcak, az yeşil, kalabalık)"]]
+          : [["#16857a", "Önerilen yeni nokta", true]];
+      items.push(["hollow:#16857a", "Mevcut park ya da meydan", true]);
+    } else {
+      items = [[is3d ? "#8c96ad" : "rgba(150,120,90,.45)", is3d ? "Sütun yüksekliği: nüfus" : "Nüfus (koyu = kalabalık)"]];
+      if (stage !== "before") items.push(...(hz === "flood"
+        ? [["rgba(74,143,201,.6)", "Su basmış alan"], ["#c9302c", "Kapalı yol"], ["#d98a1c", "Yavaşlayan yol"]]
+        : [["#c9302c", "Kapanma olasılığı (koyu = yüksek)"], ["ring:#c9302c", "Senaryo merkez üssü", true]]));
+      if (stage === "plan") items.push(["#1f7a3a", "Önerilen onarım"]);
+      if (state.simT != null) items.push(["#1f7a3a", "Biten iş"], ["#7a3fb0", "Süren iş"]);
+      items.push(["#d93a4a", "Hastane", true]);
+      if (anyOff && stage !== "before") items.push(["#9a9a9f", "Hizmet dışı hastane", true]);
+    }
+    if (!is3d) items.push(["dash:#6e6e73", "Hesap alanı sınırı"]);
+    legend($("#real-legend"), items);
     if (scene) scene.setStage(stage);
   }
   function setView(v) {
     state.view = v;
     [...$("#real-view").children].forEach(b => b.setAttribute("aria-checked", String(b.dataset.v === v)));
     frame.classList.toggle("show-3d", v === "3d");
-    $("#real-3d-note").hidden = v !== "3d";
+    const note = $("#real-3d-note");
+    note.hidden = v !== "3d";
+    note.textContent = state.data?.entry.hazard === "heat"
+      ? "Şematik 3B: sütun yüksekliği uydu yüzey sıcaklığıdır, renk ısı önceliğidir. Bina modeli değildir. Sürükleyerek döndürün."
+      : "Şematik 3B: sütun yüksekliği o hücredeki nüfus tahminidir, bina modeli değildir. Su yüksekliği ve sarsıntı yalnızca temsilîdir. Sürükleyerek döndürün.";
     if (scene) scene.active(v === "3d");
+    if (state.data) setStage(state.stage, state.simT != null);
   }
 
   new IntersectionObserver(es => es.forEach(e => { onScreen = e.isIntersecting; if (scene) scene.visible(onScreen); })).observe(frame);
@@ -835,22 +1136,34 @@ function make3D(canvas, d, bounds) {
   const toM = ([x, y]) => [(x - cx) * kx / span, (y - cy) * ky / span];
   const isFlood = d.entry.hazard === "flood";
   const floodRings = d.hazard.features.filter(f => f.properties.layer === "flood_extent").flatMap(f => rings(f.geometry));
+  const isHeat = d.entry.hazard === "heat";
+  const heatCells = isHeat ? (d.heatGrid?.features || []).filter(f => typeof f.properties.lst_c === "number") : [];
+  const lstVals = heatCells.map(f => f.properties.lst_c), prVals = heatCells.map(f => f.properties.priority_score || 0);
+  const lstLo = Math.min(...lstVals), lstHi = Math.max(...lstVals), prLo = Math.min(...prVals), prHi = Math.max(...prVals);
   const maxPop = Math.max(1, ...d.pop.features.map(f => f.properties.pop_est || 0));
-  const cells = d.pop.features.map(f => {
+  const cells = (isHeat ? heatCells : d.pop.features).map(f => {
     const r = rings(f.geometry)[0];
     if (!r) return null;
-    const pts = r.slice(0, -1).map(toM);
+    const full = r.slice(0, -1).map(toM);
     const ccx = r.slice(0, -1).reduce((s, c) => s + c[0], 0) / (r.length - 1), ccy = r.slice(0, -1).reduce((s, c) => s + c[1], 0) / (r.length - 1);
-    const h = 0.008 + 0.16 * Math.sqrt((f.properties.pop_est || 0) / maxPop);
+    const h = isHeat ? 0.006 + 0.17 * (f.properties.lst_c - lstLo) / Math.max(0.01, lstHi - lstLo)
+      : 0.008 + 0.16 * Math.sqrt((f.properties.pop_est || 0) / maxPop);
     const wet = isFlood && floodRings.some(fr => inRing([ccx, ccy], fr));
-    return { pts, h, wet, c: toM([ccx, ccy]), seed: (ccx * 9301 + ccy * 49297) % 6.28 };
+    const pr = isHeat ? ((f.properties.priority_score || 0) - prLo) / Math.max(1e-6, prHi - prLo) : 0;
+    const cm = toM([ccx, ccy]);
+    const pts = full.map(([x, y]) => [cm[0] + (x - cm[0]) * 0.84, cm[1] + (y - cm[1]) * 0.84]);
+    return { pts, full, h, wet, pr, t: isHeat ? 0 : Math.sqrt((f.properties.pop_est || 0) / maxPop), c: cm, seed: (ccx * 9301 + ccy * 49297) % 6.28 };
   }).filter(c => c && c.pts.every(([x, y]) => Math.abs(x) < 0.62 && Math.abs(y) < 0.62));
   const roadLines = d.roads.features.flatMap(f => lines(f.geometry).map(l => l.map(toM)));
   const bad = d.hazard.features.filter(f => f.properties.status === "closed" || (Number(f.properties.closure_probability) || 0) >= 0.3)
     .flatMap(f => lines(f.geometry).map(l => ({ l: l.map(toM), p: f.properties.status === "closed" ? 1 : Number(f.properties.closure_probability) })));
+  const badTop = bad.slice().sort((a, b) => b.p - a.p).slice(0, 700);
   const fixIds = new Set(d.plan.steps.map(s => s.intervention_id));
   const fixes = d.hazard.features.filter(f => fixIds.has(f.properties.intervention_id) || fixIds.has(f.id)).flatMap(f => lines(f.geometry).map(l => l.map(toM)));
   const disabled = new Set(d.plan.disabled_facility_ids || []);
+  const chosen = new Set(d.plan.chosen_ids || []);
+  const cool = isHeat ? d.fac.features.filter(f => f.properties.type === "cooling_existing" || chosen.has(f.properties.facility_id))
+    .map(f => ({ p: toM(f.geometry.coordinates), isNew: f.properties.type !== "cooling_existing" })).filter(h => Math.abs(h.p[0]) < 0.6 && Math.abs(h.p[1]) < 0.6) : [];
   const hosp = d.fac.features.filter(f => f.properties.type === "hospital").map(f => ({ p: toM(f.geometry.coordinates), off: disabled.has(f.properties.facility_id) }))
     .filter(h => Math.abs(h.p[0]) < 0.6 && Math.abs(h.p[1]) < 0.6);
   const epi = d.hazard.features.find(f => f.properties.layer === "epicenter");
@@ -897,8 +1210,8 @@ function make3D(canvas, d, bounds) {
   }
   const tex = {
     base: texture((c, path) => {
-      c.fillStyle = "#ece7dc"; path([[-0.58, -0.58], [0.58, -0.58], [0.58, 0.58], [-0.58, 0.58]], true); c.fill();
-      c.strokeStyle = "#ffffff"; c.lineWidth = 2.2;
+      c.fillStyle = "#e9e4d9"; path([[-0.58, -0.58], [0.58, -0.58], [0.58, 0.58], [-0.58, 0.58]], true); c.fill();
+      c.strokeStyle = "#fbfaf6"; c.lineWidth = 2.4;
       for (const l of roadLines) { path(l); c.stroke(); }
     }),
     event: texture((c, path) => {
@@ -919,10 +1232,26 @@ function make3D(canvas, d, bounds) {
     ctx.restore();
   }
 
+  const BG = [240, 237, 230];
+  const mix = (c, k) => c.map((v, i) => v + (BG[i] - v) * k);
+  const rgb = c => `rgb(${Math.round(c[0])},${Math.round(c[1])},${Math.round(c[2])})`;
+  // Calm two-stop ramp: pale stone for few people, slate blue for dense cells.
+  const popColor = t => [236 - 108 * t, 231 - 92 * t, 222 - 62 * t];
+  function lineZ(l, z, sh = 0) {
+    ctx.beginPath();
+    l.forEach(([x, y], i) => { const [u, v] = proj(x, y, z, sh); i ? ctx.lineTo(u, v) : ctx.moveTo(u, v); });
+    ctx.stroke();
+  }
+
   function draw() {
     if (!W || !st.on) return;
     const now = performance.now();
     ctx.clearRect(0, 0, W, H);
+    // soft contact shadow under the city
+    const [gx, gy] = proj(0, 0, 0);
+    const sg = ctx.createRadialGradient(gx, gy, 0, gx, gy, S * 0.75);
+    sg.addColorStop(0, "rgba(60,50,30,0.16)"); sg.addColorStop(1, "rgba(60,50,30,0)");
+    ctx.fillStyle = sg; ctx.beginPath(); ctx.ellipse(gx, gy + 6, S * 0.75, S * 0.75 * Math.sin(st.pitch), 0, 0, 2 * Math.PI); ctx.fill();
     ground(tex.base, 1);
     const ev = st.eventT;
     if (ev > 0) {
@@ -938,36 +1267,78 @@ function make3D(canvas, d, bounds) {
     }
     if (st.plan > 0) ground(tex.fix, st.plan);
     const shakeAmp = !isFlood && st.stage !== "before" ? Math.max(0, 1 - (now - st.shakeAt) / 1600) * 3 : 0;
+    const co = Math.cos(st.yaw), si = Math.sin(st.yaw);
     const order = cells.map(c => ({ c, depth: proj(c.c[0], c.c[1], 0)[2] })).sort((a, b) => b.depth - a.depth);
-    for (const { c } of order) {
+    const wl = 0.035 * st.water;
+    for (const { c, depth } of order) {
       const sh = shakeAmp ? Math.sin(now / 38 + c.seed) * shakeAmp : 0;
-      const wl = c.wet ? Math.min(c.h, 0.05) * st.water : 0;
+      const fog = Math.max(0, Math.min(1, (depth + 0.6) / 1.2)) * 0.32;
+      let baseCol = isHeat ? heatColor(c, ev) : popColor(c.t);
+      if (c.wet && st.water > 0) baseCol = baseCol.map((v, i) => v + ([92, 150, 205][i] - v) * 0.55 * st.water);
       const top = c.pts.map(([x, y]) => proj(x, y, c.h, sh));
       const bottom = c.pts.map(([x, y]) => proj(x, y, 0, sh));
       for (let i = 0; i < c.pts.length; i++) {
         const j = (i + 1) % c.pts.length;
         const [ax, ay] = c.pts[i], [bx, by] = c.pts[j];
         const mx = (ax + bx) / 2 - c.c[0], my = (ay + by) / 2 - c.c[1];
-        if (proj(c.c[0] + mx, c.c[1] + my, 0)[2] > proj(c.c[0], c.c[1], 0)[2]) continue; // back face
-        const shade = 0.78 + 0.14 * Math.max(-1, Math.min(1, (mx * Math.cos(st.yaw) - my * Math.sin(st.yaw)) * 400));
-        poly([bottom[i], bottom[j], top[j], top[i]], `rgb(${Math.round(222 * shade)},${Math.round(213 * shade)},${Math.round(198 * shade)})`);
-        if (wl > 0) poly([bottom[i], bottom[j], proj(bx, by, wl, sh), proj(ax, ay, wl, sh)], "rgba(74,143,201,0.8)");
+        const sx = mx * co - my * si, sy = mx * si + my * co, len = Math.hypot(sx, sy) || 1;
+        if (sy / len > 0.02) continue; // faces turned away from the viewer
+        const light = 0.66 + 0.3 * Math.max(0, -sx / len * 0.8 - sy / len * 0.45);
+        poly([bottom[i], bottom[j], top[j], top[i]], rgb(mix(baseCol.map(v => v * light), fog)));
+        // darker foot of each wall: reads as ambient occlusion on the ground
+        const k = Math.min(1, 0.012 / Math.max(c.h, 0.012));
+        poly([bottom[i], bottom[j], proj(bx, by, c.h * k * 2.2, sh), proj(ax, ay, c.h * k * 2.2, sh)], "rgba(40,35,25,0.10)");
       }
-      const wt = c.wet ? st.water : 0;
-      poly(top, `rgb(${Math.round(246 - 82 * wt)},${Math.round(242 - 46 * wt)},${Math.round(234 - 4 * wt)})`, "rgba(0,0,0,0.07)");
+      ctx.lineJoin = "round";
+      poly(top, rgb(mix(baseCol.map(v => Math.min(255, v + 14)), fog)), "rgba(255,255,255,0.55)");
+      if (c.wet && wl > 0.001) {
+        const wtop = c.full.map(([x, y]) => proj(x, y, wl, sh));
+        poly(wtop, `rgba(58,128,196,${(0.5 * st.water).toFixed(3)})`);
+        ctx.strokeStyle = `rgba(255,255,255,${(0.35 * st.water).toFixed(3)})`; ctx.lineWidth = 0.6; ctx.stroke();
+      }
+    }
+    // event and plan overlays drawn above the blocks so they stay readable from every angle
+    if (ev > 0.02 && badTop.length) {
+      ctx.lineCap = "round"; ctx.lineWidth = 2.2;
+      ctx.strokeStyle = `rgba(201,48,44,${(0.85 * ev * (1 - 0.55 * st.plan)).toFixed(3)})`;
+      for (const b of badTop) lineZ(b.l, 0.006, shakeAmp ? Math.sin(now / 38) * shakeAmp : 0);
+    }
+    if (st.plan > 0.02 && fixes.length) {
+      ctx.save(); ctx.lineCap = "round";
+      ctx.shadowColor = "rgba(31,122,58,0.7)"; ctx.shadowBlur = 10;
+      ctx.strokeStyle = `rgba(31,140,70,${st.plan.toFixed(3)})`; ctx.lineWidth = 4;
+      for (const l of fixes) lineZ(l, 0.01);
+      ctx.restore();
+    }
+    for (const h of cool) {
+      if (h.isNew && st.plan < 0.5) continue;
+      const [x0, y0] = proj(h.p[0], h.p[1], 0), [x1, y1] = proj(h.p[0], h.p[1], h.isNew ? 0.24 : 0.13);
+      ctx.strokeStyle = "rgba(22,133,122,0.9)"; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+      ctx.beginPath(); ctx.arc(x1, y1, h.isNew ? 6.5 : 3.8, 0, 2 * Math.PI);
+      ctx.fillStyle = h.isNew ? "#16857a" : "#fff"; ctx.fill(); ctx.strokeStyle = h.isNew ? "#fff" : "#16857a"; ctx.lineWidth = 1.6; ctx.stroke();
     }
     for (const h of hosp) {
-      const pin = hosp.length > 20 ? 0.1 : 0.2;
+      const pin = hosp.length > 20 ? 0.12 : 0.22;
       const [x0, y0] = proj(h.p[0], h.p[1], 0), [x1, y1] = proj(h.p[0], h.p[1], pin);
-      const color = h.off && st.stage !== "before" ? "#8e8e93" : "#d93a4a";
-      ctx.strokeStyle = color; ctx.lineWidth = 1.4;
-      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
-      ctx.fillStyle = color; ctx.beginPath();
-      if (ctx.roundRect) ctx.roundRect(x1 - 6, y1 - 6, 12, 12, 3); else ctx.rect(x1 - 6, y1 - 6, 12, 12);
-      ctx.fill();
-      ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.8; ctx.beginPath();
-      ctx.moveTo(x1 - 3, y1); ctx.lineTo(x1 + 3, y1); ctx.moveTo(x1, y1 - 3); ctx.lineTo(x1, y1 + 3); ctx.stroke();
+      const off = h.off && st.stage !== "before";
+      const color = off ? "#8e8e93" : "#d93a4a";
+      ctx.fillStyle = "rgba(0,0,0,0.18)"; ctx.beginPath(); ctx.ellipse(x0, y0, 5, 2.2, 0, 0, 2 * Math.PI); ctx.fill();
+      ctx.strokeStyle = color; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1 + 7); ctx.stroke();
+      ctx.save(); ctx.shadowColor = "rgba(0,0,0,0.25)"; ctx.shadowBlur = 6; ctx.shadowOffsetY = 2;
+      ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(x1, y1, 8.5, 0, 2 * Math.PI); ctx.fill(); ctx.restore();
+      ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x1, y1, 7, 0, 2 * Math.PI); ctx.fill();
+      ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.lineCap = "round"; ctx.beginPath();
+      ctx.moveTo(x1 - 3.4, y1); ctx.lineTo(x1 + 3.4, y1); ctx.moveTo(x1, y1 - 3.4); ctx.lineTo(x1, y1 + 3.4); ctx.stroke();
+      if (off) { ctx.strokeStyle = "#1d1d1f"; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(x1 - 7, y1 - 7); ctx.lineTo(x1 + 7, y1 + 7); ctx.stroke(); }
     }
+  }
+
+  // Heat: warm sand by surface temperature, shifting to plum as the priority score rises once the event stage is on.
+  function heatColor(c, ev) {
+    const t = c.h / 0.176, base = [240 - 10 * t, 214 - 90 * t, 170 - 120 * t], hot = [150, 40, 90];
+    const k = ev * c.pr;
+    return base.map((v, i) => v + (hot[i] - v) * k);
   }
 
   function loop() {

@@ -46,23 +46,41 @@ def test_every_static_data_path_exists():
 
 
 def test_real_city_maps_have_their_layers():
-    """The Gerçek şehirler page draws every READY flood/earthquake evidence run from its own export."""
+    """The Gerçek şehirler page draws every flood, earthquake or heat evidence run from its own export."""
     index = json.loads((DATA / "evidence" / "index.json").read_text(encoding="utf-8"))
-    tabs = {"sel": "flood", "deprem": "earthquake"}
-    runs = 0
+    tabs = {"sel": "flood", "deprem": "earthquake", "sicak": "heat"}
+    runs = set()
     for c in index["cities"]:
         ev = json.loads((DATA / c["file"]).read_text(encoding="utf-8"))
         link = ev.get("app_link")
-        if not link or link["tab"] not in tabs or ev["module_status"] != "READY":
+        if not link or link["tab"] not in tabs or ev["module_status"] in ("MISSING", "SOURCE_ONLY"):
             continue
-        runs += 1
+        hazard = tabs[link["tab"]]
+        runs.add(hazard)
         base = DATA / link["city_id"]
         for rel in ("city.json", "layers/core.geojson", "layers/roads_major.geojson", "layers/population_grid.geojson",
                     "layers/facilities.geojson"):
             assert (base / rel).is_file(), (link["city_id"], rel)
-        case = base / "scenarios" / tabs[link["tab"]] / link["case_id"]
-        assert (case / "plans.json").is_file() and (case / "hazard.geojson").is_file()
-    assert runs >= 1
+        city = json.loads((base / "city.json").read_text(encoding="utf-8"))
+        assert link["case_id"] in [s["scenario_id"] for s in city["scenarios"][hazard]]
+        case = base / "scenarios" / hazard / link["case_id"]
+        assert (case / "plans.json").is_file()
+        if hazard == "heat":
+            assert (base / city["urban_heat_grid_layer"]).is_file()
+        else:
+            assert (case / "hazard.geojson").is_file()
+    assert {"flood", "earthquake", "heat"} <= runs
+
+
+def test_crew_shift_tasks_exist_on_the_map():
+    """Every crew task in the València shift can be drawn: it matches a hazard feature id or intervention id."""
+    ev = json.loads((DATA / "evidence" / "valencia.json").read_text(encoding="utf-8"))
+    case = DATA / ev["app_link"]["city_id"] / "scenarios" / "flood" / ev["app_link"]["case_id"]
+    crew = json.loads((case / "plans.json").read_text(encoding="utf-8"))["flood_exposure_analysis"]["crew_recovery"]
+    hazard = json.loads((case / "hazard.geojson").read_text(encoding="utf-8"))
+    ids = {f.get("id") for f in hazard["features"]} | {f["properties"].get("intervention_id") for f in hazard["features"]}
+    assert crew["assignments"] and all(a["task_id"] in ids for a in crew["assignments"])
+    assert crew["timeline"][-1]["time_h"] <= crew["shift_hours"]
 
 
 def test_map_export_matches_fixture():
