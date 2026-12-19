@@ -11,7 +11,7 @@ import networkx as nx
 from resilience.access import (
     _SOURCE_KINDS, _field, _nonnegative, _population_sum, _records, calculate_access, facility_utilization,
 )
-from resilience.search import _BudgetSearch, _comparison, _gain_metrics, _random_comparison, _run_searches
+from resilience.search import _BudgetSearch, _comparison, _gain_metrics, _random_comparison, _run_searches, tie_key
 
 
 @dataclass
@@ -207,14 +207,14 @@ class _FloodSearch(_BudgetSearch):
 
     lookahead = 2
 
-    def __init__(self, city, state, threshold_s, budget_units, candidates):
+    def __init__(self, city, state, threshold_s, budget_units, candidates, *, shortlist_order=None):
         self.city = city
         self.state = state
         self.threshold_s = threshold_s
         self.node_pop = _core_node_population(state.before)
         self.sources = list(state.disrupted["active_facility_nodes"])
         super().__init__(budget_units, {candidate: state.candidate_costs[candidate] for candidate in candidates},
-                         state.disrupted["accessible_pop_est"])
+                         state.disrupted["accessible_pop_est"], shortlist_order=shortlist_order)
 
     def after_graph(self, chosen_ids):
         if not chosen_ids:
@@ -445,12 +445,13 @@ def _flood_steps(search, selection, members, hazard_type, scenario_id):
     steps = []
     cumulative_cost = 0.0
     previous = search.initial.accessible_pop
+    group_of = dict(getattr(selection, "step_groups", ()) or ())
     for order, candidate in enumerate(selection.chosen_ids, start=1):
         value = search.evaluate(selection.chosen_ids[:order], math.inf)
         cost = float(search.costs[candidate])
         cumulative_cost += cost
         segment_ids = members.get(candidate, [candidate])
-        steps.append({
+        step = {
             "order": order, "intervention_id": candidate,
             "label": _intervention_label(search.state._original_edges[candidate], candidate),
             "type": "road_segment_group" if len(segment_ids) > 1 else "road_segment",
@@ -458,7 +459,10 @@ def _flood_steps(search, selection, members, hazard_type, scenario_id):
             "gain_pop_est": value - previous, "cumulative_pop_est": value - search.initial.accessible_pop,
             "cumulative_cost": cumulative_cost,
             "geometry_ref": f"scenarios/{hazard_type}/{scenario_id}/hazard.geojson#{candidate}",
-        })
+        }
+        if candidate in group_of:
+            step["step_group"] = group_of[candidate]
+        steps.append(step)
         previous = value
     return steps
 
@@ -492,17 +496,18 @@ def _plan_network(city, scenario, city_id, scenario_id, budget_units, threshold_
     impact, reconnect = _impact_scores(graph, state, threshold_s, candidate_of_segment)
     if shortlist == "impact":
         # Lost population on the cheapest-reconnection tree, then on the original
-        # shortest-path tree, then edge count, then ID.
+        # shortest-path tree, then edge count, then name-neutral SHA-256 digest.
         ranked = sorted(state.candidate_costs, key=lambda item: (
-            -reconnect.get(item, 0.0), -impact.get(item, 0.0), -len(state._original_edges[item]), item))
+            -reconnect.get(item, 0.0), -impact.get(item, 0.0), -len(state._original_edges[item]), tie_key(item)))
         policy = ("descending_lost_population_on_cheapest_reconnection_tree_then_original_shortest_path_tree"
-                  "_then_edge_count_then_id")
+                  "_then_edge_count_then_sha256_id")
     else:
-        # More represented direction/key edges first; stable IDs resolve equal ranks.
-        ranked = sorted(state.candidate_costs, key=lambda item: (-len(state._original_edges[item]), item))
-        policy = "descending_original_directed_edge_count_then_id"
-    candidates = sorted(ranked[:max_candidates])
-    search = _FloodSearch(city, state, threshold_s, budget_units, candidates)
+        # More represented direction/key edges first; SHA-256 digest resolves equal ranks neutrally.
+        ranked = sorted(state.candidate_costs, key=lambda item: (-len(state._original_edges[item]), tie_key(item)))
+        policy = "descending_original_directed_edge_count_then_sha256_id"
+    shortlisted = ranked[:max_candidates]
+    candidates = sorted(shortlisted, key=tie_key)
+    search = _FloodSearch(city, state, threshold_s, budget_units, candidates, shortlist_order=shortlisted)
     if method == "exhaustive" and len(candidates) > 12:
         raise ValueError("Exhaustive search supports at most 12 shortlisted candidates")
 

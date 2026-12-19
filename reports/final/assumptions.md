@@ -70,12 +70,20 @@ importlar için yeniden dışa aktarır.
 - **Su basan hastane (P0-1):** sel poligonu içinde kalan hastane `disabled_facility_ids` ile senaryo boyunca
   devre dışıdır. Binanın gerçekten hizmet dışı kaldığının kanıtı değildir. Derinlik rasterinde eşik nokta
   derinliğidir.
-- **Seri darboğaz (P0-2):** greedy tek adayla kazanç yoksa bütçeye sığan **çiftleri** dener (2 adımlı ileri
-  bakış; MILP yok, scipy kurulu değil). `grouping="corridor"`: yol grubu + yalnız iki komşulu düğümde
+- **Ad-nötr eşitlik bozma (D1):** `en ucuz önce` (`cheapest`), kısa liste, `greedy` ve `tam arama`
+  deterministik eşitlik bozmada alfabetik aday kimliği yerine `sha256(id)` özetini (`tie_key`) kullanır.
+  Böylece aday isimlendirmesi (ör. `atl_bridge_kuzey`) baseline sıralamasına sızmaz.
+- **Genişletilmiş ileri bakış ve 1-değişim (D1):** `greedy` her adımda bütçeye sığan en iyi tek aday ile
+  kısa listenin ilk `K=12` adayından (en çok 66 çift) bütçeye sığan en iyi çifti `kazanç / maliyet`
+  oranıyla karşılaştırır; çift daha iyiyse ikisini birlikte ekler ve `steps[]` kaydında opsiyonel
+  `step_group` (ör. `pair_1`) ile işaretler. Çift aramasında zaman bütçesi aşılırsa tek adıma düşer ve
+  `stop_reason: "pair_lookahead_time_budget_fallback"` yazar. Ardından bütçeye sığan 1-değişim yerel
+  iyileştirme (1-swap) uygulanır; optimum garantisi iddia edilmez.
+- **Seri darboğaz (P0-2):** `grouping="corridor"`: yol grubu + yalnız iki komşulu düğümde
   birleşen ardışık kapalı segmentler tek müdahale. Aday listesi önce **en ucuz yeniden bağlanma ağacına**
   (kapalı segment cezası = 10 × eşik × segment süresi), sonra orijinal en kısa yol ağacına göre sıralanır.
 - **Deprem kısa listesi (P0-3):** beklenen etki = tekrarlar üzerinden ortalama taşınan kayıp nüfus
-  (kapanma sıklığı × kayıp nüfus); eşitlikte sıklık, sonra ID.
+  (kapanma sıklığı × kayıp nüfus); eşitlikte sıklık, sonra `sha256(id)`.
 - **Hücre ağırlıkları (P0-4):** ağırlık_i = w · (1 + v_i); v_i ısıda S, kuraklıkta V skorudur. Veri yoksa
   üniform ağırlık ve "DEGRADED: uniform" uyarısı.
 - **Isı adası skoru (P1-5):** H = LST'nin şehir içi 5–95. yüzdelik aralığına göre normalize aşımı, G = 1 − NDVI

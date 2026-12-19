@@ -77,6 +77,7 @@ def build_action_plan(city_id: str, plans: dict[str, dict[str, Any]], *, readine
                     "scenarios": shared or [hazard],
                     "priority": group == "response" and len(shared) > 1,
                     "note": step.get("note"),
+                    **({"step_group": step["step_group"]} if step.get("step_group") else {}),
                 })
             totals[hazard] = {"budget_units": result["budget_units"], "spent_units": result["spent_units"],
                               "threshold_s": result["threshold_s"],

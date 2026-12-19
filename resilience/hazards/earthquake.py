@@ -29,6 +29,7 @@ from resilience.optimize import (
     _BudgetSearch, _FloodSearch, _carried, _comparison, _flood_steps, _random_comparison, _run_searches,
     _shortest_path_tree, prepare_flood,
 )
+from resilience.search import tie_key
 from resilience.schema import SCHEMA_VERSION
 
 GMPE = {"a": -4.842, "b": 1.1, "c": 1.297, "d": 5.0, "sigma": 0.6,
@@ -347,10 +348,12 @@ def _realization_impact(graph, state, threshold_s):
 class _RobustSearch(_BudgetSearch):
     """Mean accessible population over N damage realizations."""
 
-    def __init__(self, searches, budget, costs):
+    lookahead = 2
+
+    def __init__(self, searches, budget, costs, *, shortlist_order=None):
         self.searches = searches
         initial = fmean(s.initial.accessible_pop for s in searches)
-        super().__init__(budget, costs, initial)
+        super().__init__(budget, costs, initial, shortlist_order=shortlist_order)
         first = searches[0].state
         self.state = SimpleNamespace(
             disrupted={"total_pop": first.disrupted["total_pop"], "accessible_pop_est": initial},
@@ -406,11 +409,13 @@ def plan_robust(city, simulation: dict[str, Any], budget_units: float, threshold
     n = len(states)
     # expected_impact = P(closed) x lost population carried when closed (original shortest-path tree)
     expected = {c: impact_sum.get(c, 0.0) / n for c in costs}
-    ranked = sorted(costs, key=lambda c: (-expected[c], -freq[c], c))
-    candidates = sorted(ranked[:max_candidates])
-    searches = [_FloodSearch(city, st, threshold_s, budget_units, [c for c in candidates if c in st.candidate_costs])
+    ranked = sorted(costs, key=lambda c: (-expected[c], -freq[c], tie_key(c)))
+    shortlisted = ranked[:max_candidates]
+    candidates = sorted(shortlisted, key=tie_key)
+    searches = [_FloodSearch(city, st, threshold_s, budget_units, [c for c in candidates if c in st.candidate_costs],
+                             shortlist_order=shortlisted)
                 for st in states]
-    search = _RobustSearch(searches, budget_units, {c: costs[c] for c in candidates})
+    search = _RobustSearch(searches, budget_units, {c: costs[c] for c in candidates}, shortlist_order=shortlisted)
     for st in states:  # labels for steps come from any realization that closes the segment
         for c in candidates:
             search.state._original_edges[c] = search.state._original_edges[c] or st._original_edges.get(c, [])
@@ -440,7 +445,7 @@ def plan_robust(city, simulation: dict[str, Any], budget_units: float, threshold
         "candidate_closure_frequency": {c: freq[c] / len(states) for c in candidates},
         "candidate_expected_impact_pop_est": {c: expected[c] for c in candidates},
         "shortlist_policy": "descending_expected_impact_(closure_frequency_x_lost_population_on_shortest_path_tree)"
-                            "_then_closure_frequency_then_id", "steps": steps,
+                            "_then_closure_frequency_then_sha256_id", "steps": steps,
         "disabled_facility_ids": list(simulation["scenario"].get("disabled_facility_ids") or []),
         "units": {"population": "people", "travel_time": "seconds", "cost": "scenario_units",
                   "coverage": "fraction"},

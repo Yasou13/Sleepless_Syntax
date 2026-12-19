@@ -47,7 +47,8 @@ def test_tiny_heat_coverage_sets_and_v2_plan(tiny_city):
     assert result["service_type"] == "cooling"
     assert result["capacity_model"] == "uncapacitated"
     assert result["objective"] == "priority_weighted_population_coverage"
-    assert result["candidate_ids"] == ["K1", "K2"]
+    from resilience.search import tie_key
+    assert result["candidate_ids"] == sorted(["K1", "K2"], key=tie_key)
     assert result["candidate_coverage"]["K1"]["reachable_node_ids"] == ["A", "B", "C", "D", "E"]
     assert result["candidate_coverage"]["K2"]["reachable_node_ids"] == ["B", "C", "D", "E"]
     assert result["candidate_coverage"]["K1"]["covered_cell_ids"] == ["a", "b", "c", "d", "e"]
@@ -80,7 +81,7 @@ def test_tiny_heat_coverage_sets_and_v2_plan(tiny_city):
     assert result["weighted_gain_accessible_pop_est"] == 495
     assert result["greedy_gap"] == 0
     assert comparison(result, "greedy")["chosen_ids"] == ["K1"]
-    assert comparison(result, "cheapest")["chosen_ids"] == ["K1"]
+    assert comparison(result, "cheapest")["chosen_ids"] == [sorted(["K1", "K2"], key=tie_key)[0]]
     assert comparison(result, "exhaustive")["chosen_ids"] == ["K1"]
     assert nx.utils.graphs_equal(tiny_city["walk"], original_walk)
     assert tiny_city["facilities"] == original_facilities
@@ -95,9 +96,10 @@ def test_random_heat_baseline_uses_ten_reproducible_seeds(tiny_city):
     row = comparison(first, "random")
     assert row["completed_runs"] == 10
     assert row["seeds"] == list(range(42, 52))
+    from resilience.search import tie_key
     expected_pop, expected_weighted = [], []
     for run in row["runs"]:
-        order = ["K1", "K2"]
+        order = sorted(["K1", "K2"], key=tie_key)
         random.Random(run["seed"]).shuffle(order)
         assert run["chosen_ids"] == order[:1]
         assert run["spent_units"] == 1
@@ -116,8 +118,9 @@ def test_overlapping_candidate_coverage_never_double_counts(tiny_city):
     result = plan(tiny_city, scenario, 2, 300)
     assert result["chosen_ids"] == ["K1"]
     assert comparison(result, "greedy")["stop_reason"] == "no_positive_marginal_gain"
+    from resilience.search import tie_key
     cheapest = comparison(result, "cheapest")
-    assert cheapest["chosen_ids"] == ["K1", "K2"]
+    assert cheapest["chosen_ids"] == sorted(["K1", "K2"], key=tie_key)
     assert cheapest["accessible_pop_est"] == 330
     assert cheapest["weighted_accessible_pop_est"] == 495
     assert cheapest["spent_units"] == 2
@@ -158,7 +161,7 @@ def test_weighted_gain_per_cost_controls_selection_not_unweighted_population():
     assert result["chosen_ids"] == ["K3", "K1"]
     assert result["after"]["accessible_pop_est"] == 130
     assert result["after"]["weighted_accessible_pop_est"] == 250
-    assert comparison(result, "exhaustive")["chosen_ids"] == ["K1", "K3"]
+    assert set(comparison(result, "exhaustive")["chosen_ids"]) == {"K1", "K3"}
     assert result["spent_units"] == 2
 
 
@@ -175,23 +178,26 @@ def test_candidate_coverage_uses_walk_snaps_and_directed_edges_including_paralle
 
 
 def test_unknown_weights_preserve_unweighted_demand_and_are_reported(tiny_city):
+    from resilience.search import tie_key
     weights = dict(tiny_city["heat_weights"])
     weights.pop("a")
     result = plan(tiny_city, heat_scenario(tiny_city, weights=weights), 1, 300)
-    assert result["chosen_ids"] == ["K1"]
+    winner = sorted(["K1", "K2"], key=tie_key)[0]
+    assert result["chosen_ids"] == [winner]
     assert result["missing_weight_cell_ids"] == ["a"]
     assert result["missing_weight_pop_est"] == 100
     assert result["after"]["weighted_total_pop_est"] == 390
     assert result["after"]["weighted_accessible_pop_est"] == 345
-    assert result["after"]["accessible_pop_est"] == 330
+    assert result["after"]["accessible_pop_est"] == (330 if winner == "K1" else 230)
     assert result["after"]["weighted_coverage"] == pytest.approx(345 / 390)
     assert result["after"]["cell_access"]["a"]["priority_weight"] is None
     assert result["after"]["cell_access"]["a"]["weighted_pop_est"] is None
-    assert result["after"]["cell_access"]["a"]["accessible"] is True
+    assert result["after"]["cell_access"]["a"]["accessible"] is (winner == "K1")
     assert any("Missing demand weights" in warning for warning in result["warnings"])
 
 
 def test_multiple_cells_at_same_node_are_counted_once_per_cell():
+    from resilience.search import tie_key
     graph = nx.MultiDiGraph(kind="SYNTHETIC")
     graph.add_node("A")
     demand = [demand_cell("a1", "A", 10), demand_cell("a2", "A", 20),
@@ -202,12 +208,12 @@ def test_multiple_cells_at_same_node_are_counted_once_per_cell():
     scenario = heat_scenario(city, {"a1": 2, "a2": 3, "x": 1, "outside": 1}, ["K1", "K2"])
     result = plan(city, scenario, 2, 0)
     assert result["before"]["accessible_pop_est"] == 0
-    assert result["chosen_ids"] == ["K1"]
+    assert result["chosen_ids"] == [sorted(["K1", "K2"], key=tie_key)[0]]
     assert result["after"]["total_pop"] == 35
     assert result["after"]["accessible_pop_est"] == 30
     assert result["after"]["weighted_accessible_pop_est"] == 80
     assert result["after"]["weighted_total_pop_est"] == 85
-    assert comparison(result, "cheapest")["chosen_ids"] == ["K1", "K2"]
+    assert comparison(result, "cheapest")["chosen_ids"] == sorted(["K1", "K2"], key=tie_key)
     assert comparison(result, "cheapest")["weighted_accessible_pop_est"] == 80
     assert "outside" not in result["after"]["cell_access"]
 

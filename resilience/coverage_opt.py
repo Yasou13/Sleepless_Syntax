@@ -12,7 +12,7 @@ from resilience.access import (
     _SOURCE_KINDS, _field, _node_id, _nonnegative, _population_sum, _records, _travel_time_weight,
     calculate_access, facility_utilization,
 )
-from resilience.search import _BudgetSearch, _gain_metrics, _percentage, _random_trials, _run_searches
+from resilience.search import _BudgetSearch, _gain_metrics, _percentage, _random_trials, _run_searches, tie_key
 
 
 def _heat_weights(city, scenario):
@@ -94,12 +94,12 @@ class _HeatDemand:
 class _HeatSearch(_BudgetSearch):
     """Maximum coverage over cached reverse-walk neighbourhoods."""
 
-    def __init__(self, budget, costs, coverages, existing_nodes, demand, baseline):
+    def __init__(self, budget, costs, coverages, existing_nodes, demand, baseline, *, shortlist_order=None):
         self.coverages = coverages
         self.existing_nodes = existing_nodes
         self.demand = demand
         self.baseline = baseline
-        super().__init__(budget, costs, demand.coverage(existing_nodes)[1])
+        super().__init__(budget, costs, demand.coverage(existing_nodes)[1], shortlist_order=shortlist_order)
 
     def covered_nodes(self, chosen_ids):
         return self.existing_nodes.union(*(self.coverages[key] for key in chosen_ids))
@@ -253,12 +253,13 @@ def _coverage_steps(search, selection, facilities, hazard_type, scenario_id):
     steps, cumulative_cost = [], 0.0
     previous_pop, previous_weighted = search.coverage(())
     start_pop, start_weighted = previous_pop, previous_weighted
+    group_of = dict(getattr(selection, "step_groups", ()) or ())
     for order, candidate in enumerate(selection.chosen_ids, start=1):
         pop, weighted = search.coverage(selection.chosen_ids[:order])
         cost = float(search.costs[candidate])
         cumulative_cost += cost
         name = _field(facilities.get(candidate, {}), "name")
-        steps.append({
+        step = {
             "order": order, "intervention_id": candidate,
             "label": f"{name or candidate} noktasını aç",
             "type": {"drought": "water_point", "greening": "tree_corridor"}.get(hazard_type, "cooling_center"),
@@ -266,7 +267,10 @@ def _coverage_steps(search, selection, facilities, hazard_type, scenario_id):
             "weighted_gain": weighted - previous_weighted, "cumulative_weighted": weighted - start_weighted,
             "cumulative_cost": cumulative_cost,
             "geometry_ref": f"layers/facilities.geojson#{candidate}",
-        })
+        }
+        if candidate in group_of:
+            step["step_group"] = group_of[candidate]
+        steps.append(step)
         previous_pop, previous_weighted = pop, weighted
     return steps
 
@@ -291,11 +295,13 @@ def _plan_heat(city, scenario, city_id, scenario_id, budget, threshold, method, 
     existing_nodes = {cell["node_id"] for cell in baseline["cell_access"].values() if cell["accessible"]}
 
     initial_gains = {key: demand.coverage(nodes - existing_nodes)[1] for key, nodes in coverages.items()}
-    ranked = sorted(costs, key=lambda key: (-Fraction(str(initial_gains[key])) / Fraction(str(costs[key])), key))
-    candidates = sorted(ranked[:max_candidates])
+    ranked = sorted(costs, key=lambda key: (-Fraction(str(initial_gains[key])) / Fraction(str(costs[key])), tie_key(key)))
+    shortlisted = ranked[:max_candidates]
+    candidates = sorted(shortlisted, key=tie_key)
     if method == "exhaustive" and len(candidates) > 12:
         raise ValueError("Exhaustive search supports at most 12 shortlisted candidates")
-    search = _HeatSearch(budget, {key: costs[key] for key in candidates}, coverages, existing_nodes, demand, baseline)
+    search = _HeatSearch(budget, {key: costs[key] for key in candidates}, coverages, existing_nodes, demand, baseline,
+                         shortlist_order=shortlisted)
     selections, comparisons = _run_searches(search, seed, time_budget_s, _heat_comparison, _heat_random_comparison)
     chosen = selections[method]
     after = _heat_after(city, graph, threshold, facilities, chosen.chosen_ids, demand, source_kinds, baseline,
@@ -354,7 +360,7 @@ def _plan_heat(city, scenario, city_id, scenario_id, budget, threshold, method, 
         "candidate_count": len(candidates), "total_candidate_count": len(costs),
         "requested_candidate_count": len(requested), "excluded_candidates": excluded,
         "candidate_limit": max_candidates, "candidate_costs": {key: costs[key] for key in candidates},
-        "candidate_coverage": candidate_coverage, "shortlist_policy": "descending_initial_weighted_gain_per_cost_then_id",
+        "candidate_coverage": candidate_coverage, "shortlist_policy": "descending_initial_weighted_gain_per_cost_then_sha256_id",
         "missing_weight_cell_ids": demand.missing_ids, "missing_weight_pop_est": demand.missing_pop,
         "cache": {"scope": "shared_plan_comparisons", "hits": search.cache_hits, "evaluations": search.evaluations,
                   "cached_subsets": len(search.cache)}, "time_budget_s_per_method": time_budget_s,

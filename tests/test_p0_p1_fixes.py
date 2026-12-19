@@ -111,6 +111,7 @@ def test_serial_bottleneck_with_different_names_is_fully_restored(grouping):
 def test_reconnection_shortlist_finds_cheap_bottleneck_off_the_shortest_path():
     g = nx.MultiDiGraph(kind="SYNTHETIC")
     edge(g, "N", "a", "r1a", t=30)   # fast route, two expensive closures
+    g.add_edge("N", "a", key="1", physical_segment_id="r1a", travel_time_s=30.0, name="r1a", highway="local")
     edge(g, "a", "H", "r1b", t=30)
     edge(g, "N", "b", "r2a", t=100)  # slower route, one cheap closure
     edge(g, "b", "H", "r2b", t=100)
