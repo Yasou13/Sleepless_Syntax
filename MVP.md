@@ -100,7 +100,7 @@ senaryosunda 2 357 kapalı + 429 yavaş segment. Ayrıntı: `reports/member1/evi
 **İlke:** Gelen kod hatalı olabilir; düzeltiriz. Ama düzeltirken **sözleşmeyi değil kodu** düzeltiriz.
 Sözleşme değişikliği gerekiyorsa üç kişinin onayıyla yapılır ve bu dosyaya yazılır.
 
-### Faz 0 — Entegrasyon (hedef: ilk 2 saat)
+### Faz 0 — Entegrasyon (kritik yol · Kişi 2 ve 3 gelir gelmez)
 1. `integration` branch'i aç (`main`'den). Merge sırası: Kişi 1 (`feature/valencia-data`) → Kişi 3 → Kişi 2.
 2. Tek `requirements`/`pyproject` birleştir; Python 3.12 venv'de `pytest -q` tamamı geçsin.
 3. Stub/fixture adaptörlerini kapat: Kişi 2 ve 3'ün kodu gerçek `resilience.sources.city.load_city` ve `resilience.schema` nesnelerini kullansın. Başka rolün import yolunu taklit eden stub kalmasın.
@@ -114,7 +114,7 @@ Sözleşme değişikliği gerekiyorsa üç kişinin onayıyla yapılır ve bu do
    - `reopen_cost_units` her yön kaydında tekrarlanır; maliyet **segment başına bir kez** (`FloodScenario.segment_costs()`).
 6. **Çıkış kriteri:** `streamlit run app.py` tiny_city ile açılıyor, bütçe slider'ı değişince gerçek `plan()` çağrılıyor.
 
-### Faz 1 — València sel demosu, uçtan uca (hedef: Cumartesi öğlen)
+### Faz 1 — València sel demosu, uçtan uca (kritik yol · Faz 0 biter bitmez)
 1. València paketiyle `plan()`: before / disrupted / after; T = 15/30/60 dk; bütçe 1/3/5/10.
 2. **Yol haritası çıktısı** (PlanResult'a opsiyonel alan önerisi, ekip onayıyla):
    `steps[]: {order, intervention_id, cost_units, gain_pop_est, cumulative_pop_est, cumulative_cost}`.
@@ -124,12 +124,12 @@ Sözleşme değişikliği gerekiyorsa üç kişinin onayıyla yapılır ve bu do
 5. Benchmark: 50 / 500 / 5 000 / 50 000 düğüm, donanım + süre + RAM.
 6. **Çıkış kriteri:** Paiporta hikâyesi ekranda 2 dakikada anlatılabiliyor (bkz. §8).
 
-### Faz 2 — Sıcak hava ve serinleme (hedef: Cumartesi akşamüstü)
+### Faz 2 — Sıcak hava ve serinleme (Faz 0'dan sonra, Faz 1 ile paralel)
 1. Kişi 2'nin heat senaryosu (2025-07-01–07 yaz replay, eşik 32 °C kullanıcı parametresi) + resmî iklim sığınakları (`climate_facilities.geojson`) + OSM adayları; bellekte birleştir, dedup.
 2. Kişi 3 maximum coverage, walk ağı; ağırlıklı ve ağırlıksız kapsama ayrı gösterilir.
 3. **Çıkış kriteri:** Isı sekmesi gerçek planla çalışıyor; ağırlıklı kapsamanın kişi sayısı olmadığı ekranda yazıyor.
 
-### Faz 3 — Kuraklık: TimesFM ile tahmin + hazırlık planı (hedef: Cumartesi gece)
+### Faz 3 — Kuraklık: TimesFM ile tahmin + hazırlık planı (tahmin kısmı hemen başlar)
 **Sahibi önerisi:** Kişi 2 (tahmin), Kişi 3 (yerleşim — mevcut max coverage), Kişi 1 (su noktası adayları + veri).
 
 1. **Model:** Google TimesFM (`google-research/timesfm`). İlk adımda "3.0" sürümünün varlığı, lisansı ve CPU'da çalışıp çalışmadığı doğrulanır; yoksa en güncel yayınlanmış sürüm. Sürüm ve checkpoint adı manifest'e yazılır.
@@ -142,7 +142,7 @@ Sözleşme değişikliği gerekiyorsa üç kişinin onayıyla yapılır ve bu do
 8. **Keskin çizgi:** Yağış tahmini ≠ su kesintisi. Su şebekesi/baraj verisi yoksa etki **proxy**'dir ve öyle etiketlenir (`kind: "FORECAST"` tahmin, `kind: "SCENARIO"` etki). "X litre su gerekir" gibi uydurma ihtiyaç yok.
 9. **Çıkış kriteri:** Arayüzde tahmin grafiği (gözlem + tahmin + belirsizlik bandı), sınama tablosu ve yerleşim planı.
 
-### Faz 4 — Deprem senaryosu + ikinci şehir (hedef: Pazar sabah 08:00)
+### Faz 4 — Deprem senaryosu + ikinci şehir (veri ve adaptör hemen başlar)
 **Sahibi önerisi:** Kişi 1.
 
 1. **Deprem tahmin edilmez.** Senaryo: "M büyüklüğünde, şu merkezde deprem olursa".
@@ -152,7 +152,7 @@ Sözleşme değişikliği gerekiyorsa üç kişinin onayıyla yapılır ve bu do
 5. **İkinci şehir önerisi: Manisa.** Hem deprem bölgesi hem rol dosyalarındaki "Türkiye/Manisa yerel kanıt" şartı hem de ölçeklenebilirlik kanıtı. Aynı `fetch_data`/`build_city` komutları, yeni config `configs/manisa_center.yaml` (AOI ekip kararıyla). WorldPop Turkey + OSM. Sel ürünü yoksa yalnız deprem senaryosu.
 6. **Çıkış kriteri:** Manisa paketi `load_city` + `validate_city` geçiyor; deprem senaryosu `validate_flood` uyumlu doğrulamadan geçiyor; arayüzde şehir seçimi çalışıyor.
 
-### Faz 5 — Son cila ve sunum (Pazar 08:00–12:00)
+### Faz 5 — Son cila ve sunum (tüm şeritler bitince; en geç Pazar 09:00 dondurma)
 - 09:00 **kod dondurma**. Sonrası yalnız hata düzeltme.
 - Temiz makinede README komutlarıyla sıfırdan kurulum provası (offline fixture modu dahil).
 - Demo provası (2 dakika, §8), yedek: önceden kaydedilmiş PlanResult JSON'larıyla çalışan offline mod.
@@ -160,19 +160,45 @@ Sözleşme değişikliği gerekiyorsa üç kişinin onayıyla yapılır ve bu do
 
 ---
 
-## 6. Zaman çizelgesi (öneri, ekip ayarlar)
+## 6. Akış: saat yok, bağımlılık var — en hızlı şekilde
 
-| Saat | İş |
-|---|---|
-| Cmt 04:00–06:00 | Faz 0 entegrasyon |
-| Cmt 06:00–12:00 | Faz 1 València sel demosu · paralel: Kişi 2 TimesFM doğrulama + yağış verisi, Kişi 1 Manisa veri smoke test |
-| Cmt 12:00–17:00 | Faz 2 sıcak + serinleme · paralel: Faz 3 tahmin ve sınama |
-| Cmt 17:00–23:00 | Faz 3 kuraklık yerleşim planı · paralel: Faz 4 deprem senaryosu |
-| Pazar 00:00–08:00 | Faz 4 Manisa + deprem, benchmark, dinlenme vardiyası |
-| Pazar 08:00–09:00 | Son entegrasyon, kod dondurma |
-| Pazar 09:00–12:00 | Prova, sunum, teslim |
+**Kural:** Bir işin çıkış kriteri karşılandığı anda sıradaki iş başlar; kimse saati beklemez.
+Bağımlılığı olmayan her iş **şimdi** başlar. Tek sabit nokta: **Pazar 09:00 kod dondurma, 12:00 teslim.**
 
-Bir faz gecikirse sonraki fazın **çıkış kriterini küçült**, öncekini bozma. Öncelik: Faz 0 > 1 > 2 > 3 > 4.
+### Bağımlılık grafiği
+
+```
+                ┌─────────────── Faz 1 València sel demosu ──┐
+Faz 0 ──────────┤                                            ├──► Faz 5 cila + sunum
+(entegrasyon)   └─────────────── Faz 2 sıcak + serinleme ────┤
+                                                             │
+Faz 3a TimesFM tahmin + sınama ── (Faz 0 sonrası) Faz 3b ────┤
+   (bağımsız, hemen)              kuraklık yerleşim planı    │
+                                                             │
+Faz 4a Manisa paketi + deprem ─── (Faz 0 sonrası) Faz 4b ────┘
+   adaptörü (bağımsız, hemen)     deprem restorasyon planı
+```
+
+- **Kritik yol:** Faz 0 → Faz 1 → Faz 5. Bu yol hiç beklemez; tıkanırsa herkes ona yardım eder.
+- **Hemen başlayabilenler** (Kişi 2/3 kodunu beklemez): Faz 3a ve Faz 4a. Sözleşme v2 dosya formatına
+  çıktı üretirler; birleşimde karar motoruna doğrudan takılırlar.
+
+### Paralel şeritler
+
+| Şerit | Şimdi (Faz 0'ı beklemeden) | Faz 0 biter bitmez | Sonra |
+|---|---|---|---|
+| **Kişi 1** | Faz 4a: Manisa config + fetch/build; deprem senaryo adaptörü (`edge_impacts[]`, `hazard_type: "earthquake"`) + testleri; su noktası adayları (OSM) | Faz 0'da sözleşme/loader sorunlarını düzelt | Faz 4b deprem planı arayüzde; Manisa şehir seçimi |
+| **Kişi 2** | Faz 3a: TimesFM sürüm/lisans doğrula, yağış serisi (CHIRPS/Open-Meteo), SPI, tahmin + sınama | `app.py`'yi gerçek `plan()`'a bağla | Faz 2 ısı sekmesi → Faz 3b kuraklık sekmesi |
+| **Kişi 3** | Kendi kodunu gerçek València paketiyle dene (`feature/valencia-data`'dan üret) | Faz 1: yol haritası (`steps[]`), baseline kıyası, performans | Benchmark; Faz 2/3b max coverage; Faz 4b sağlam (çok senaryolu) plan |
+
+### Önceliklendirme ve kesme kuralları
+1. Öncelik: Faz 0 > 1 > 2 > 3 > 4. Bir iş tıkanırsa **daha düşük öncelikli** işten adam çekilir, tersi değil.
+2. Bir faz uzarsa çıkış kriteri **küçültülür**, önceki fazın çalışan hali bozulmaz.
+   Örnek küçültmeler: deprem → yalnız València'da tek senaryo; Manisa → yalnız paket + erişim, deprem yok;
+   kuraklık → tahmin + sınama grafiği, yerleşim planı yok.
+3. Her çıkış kriteri karşılandığında: testler geçer → commit → kendi branch'ine push → ekibe tek satır
+   "Faz X bitti" mesajı. Birleşim `integration` branch'inde yapılır.
+4. Pazar 09:00'dan sonra yeni özellik yok; yalnız hata düzeltme ve prova.
 
 ---
 
