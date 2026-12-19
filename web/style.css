@@ -175,3 +175,6 @@ ul.tight { margin: .3rem 0; padding-left: 1.2rem; }
 .b6-honesty-note { background: #f8fafc; border-left: 3px solid #64748b; padding: .4rem .65rem; margin: .55rem 0 .35rem; border-radius: 4px; }
 .b6-limits summary { cursor: pointer; font-size: .84rem; font-weight: 600; color: var(--muted); margin-top: .35rem; }
 @media (max-width: 480px) { .b6-multidate-card { padding: .7rem .75rem; } .b6-metrics-grid { grid-template-columns: minmax(0, 1fr); } }
+.atl-capacity-card { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--syn); border-radius: 8px; padding: .85rem 1rem; margin: 1rem 0; max-width: 100%; overflow-wrap: anywhere; }
+.atl-cap-facs { margin: .6rem 0 .4rem; }
+@media (max-width: 480px) { .atl-capacity-card { padding: .7rem .75rem; } }

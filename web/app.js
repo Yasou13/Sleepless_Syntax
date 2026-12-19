@@ -1317,6 +1317,15 @@ async function pageHeat(main, token = state.routeSeq) {
     return [{ data: hgrid }, { data: { ...gcand, features: gcand.features.map(f => ({ ...f, properties: { ...f.properties,
       type: chosen.has(f.properties.facility_id) ? "cooling_existing" : "cooling_candidate" } })) } }];
   }, { caseLabel: "Isı adası · ağaçlandırma", legend: legend([["rgba(255,60,20,.6)", "Isı önceliği yüksek"], ["rgba(255,210,110,.6)", "Düşük"], ["#2a9d8f", "Planda seçilen alan", 1], ["#e9c46a", "Aday alan", 1]]) });
+  await appendAtlasovaCapacity(main, "heat", token);
+}
+
+async function appendAtlasovaCapacity(main, serviceKey, token) {
+  if (!state.city?.capacity_analysis || !window.AtlasovaCapacity) return;
+  const doc = await cityJSON(state.city.capacity_analysis).catch(() => null);
+  if (token !== state.routeSeq || !doc) return;
+  const html = window.AtlasovaCapacity.renderAtlasovaCapacityCard(doc, serviceKey);
+  if (html) main.insertAdjacentHTML("beforeend", html);
 }
 
 async function renderUrbanHeatGrid(main, core) {
@@ -1504,6 +1513,7 @@ async function pageDrought(main, token = state.routeSeq) {
     return [{ data: { ...fac, features: fac.features.filter(f => f.properties.type === "water_point_existing" || chosen.has(f.properties.facility_id)) } }];
   }, { caseLabel: "Kuraklık ve su · dağıtım noktası planı", legend: legend([["#1d4ed8", "Mevcut su noktası", 1], ["#93c5fd", "Planda açılan aday", 1], ["#7c3aed", "Seçili adım", 1]]) });
   $("#dr-body").insertAdjacentHTML("afterbegin", `<p class="warn">${esc(doc.weighted_note)}</p>`);
+  await appendAtlasovaCapacity(main, "drought", token);
 }
 
 async function pageAction(main, token = state.routeSeq) {
