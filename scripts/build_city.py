@@ -15,10 +15,15 @@ from __future__ import annotations
 
 import argparse
 import math
-import resource
+import sys
 import time
 from pathlib import Path
 from typing import Any
+
+try:
+    import resource
+except ImportError:  # Windows does not provide the POSIX resource module.
+    resource = None
 
 from resilience.geo.graph import graph_stats, prepare_graph
 from resilience.geo.preprocess import (
@@ -33,8 +38,36 @@ class BuildError(RuntimeError):
     pass
 
 
-def _rss_mb() -> float:
-    return round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024, 1)
+def _rss_mb() -> float | None:
+    if resource is not None:
+        peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+        divisor = 1024 * 1024 if sys.platform == "darwin" else 1024
+        return round(peak / divisor, 1)
+    if sys.platform != "win32":
+        return None
+
+    from ctypes import POINTER, Structure, WinDLL, byref, c_size_t, sizeof
+    from ctypes.wintypes import BOOL, DWORD, HANDLE
+
+    class ProcessMemoryCounters(Structure):
+        _fields_ = [
+            ("cb", DWORD), ("PageFaultCount", DWORD),
+            ("PeakWorkingSetSize", c_size_t), ("WorkingSetSize", c_size_t),
+            ("QuotaPeakPagedPoolUsage", c_size_t), ("QuotaPagedPoolUsage", c_size_t),
+            ("QuotaPeakNonPagedPoolUsage", c_size_t), ("QuotaNonPagedPoolUsage", c_size_t),
+            ("PagefileUsage", c_size_t), ("PeakPagefileUsage", c_size_t),
+        ]
+
+    counters = ProcessMemoryCounters()
+    counters.cb = sizeof(counters)
+    kernel32 = WinDLL("Kernel32.dll")
+    kernel32.GetCurrentProcess.restype = HANDLE
+    psapi = WinDLL("Psapi.dll")
+    psapi.GetProcessMemoryInfo.argtypes = [HANDLE, POINTER(ProcessMemoryCounters), DWORD]
+    psapi.GetProcessMemoryInfo.restype = BOOL
+    if not psapi.GetProcessMemoryInfo(kernel32.GetCurrentProcess(), byref(counters), counters.cb):
+        return None
+    return round(counters.PeakWorkingSetSize / (1024 * 1024), 1)
 
 
 def _population_file(cfg: dict[str, Any], raw: Path) -> tuple[Path, dict[str, Any]] | None:
@@ -276,9 +309,11 @@ def write_reports(cfg: dict[str, Any], qc: dict[str, Any], city: CityBundle | No
     reports = Path(cfg["paths"].get("reports_dir", "reports/member1"))
     reports.mkdir(parents=True, exist_ok=True)
     write_json(qc, reports / "qc_report.json")
+    rss = qc.get("max_rss_mb")
+    rss_label = f"{rss} MB" if rss is not None else "unknown"
     lines = [f"# QC raporu — {qc['city_id']}", "", f"- Durum: **{qc['status']}**",
              f"- Başlangıç: {qc.get('started_utc')}  Bitiş: {qc.get('finished_utc')}",
-             f"- Toplam süre: {qc.get('seconds_total')} s, en yüksek RSS: {qc.get('max_rss_mb')} MB"]
+             f"- Toplam süre: {qc.get('seconds_total')} s, en yüksek RSS: {rss_label}"]
     if qc.get("error"):
         lines.append(f"- Hata: `{qc['error']}`")
     for w in qc.get("warnings", []):
