@@ -187,3 +187,15 @@ ul.tight { margin: .3rem 0; padding-left: 1.2rem; }
 @media (max-width: 480px) { .n1-bottleneck-card { padding: .7rem .75rem; } }
 .ct-trigger-card { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid #0284c7; border-radius: 8px; padding: .85rem 1rem; margin: 1rem 0; max-width: 100%; overflow-wrap: anywhere; }
 @media (max-width: 480px) { .ct-trigger-card { padding: .7rem .75rem; } }
+
+/* C04/C08: selection line and one-page print summary of the Barcelona plan */
+.selection-line { font-weight: 600; margin: 8px 0; }
+.print-summary { display: none; }
+@media print {
+  @page { size: A4; margin: 14mm; }
+  body.printing-plan * { visibility: hidden !important; }
+  body.printing-plan #reg-print-summary, body.printing-plan #reg-print-summary * { visibility: visible !important; }
+  body.printing-plan #reg-print-summary { display: block !important; position: absolute; left: 0; top: 0; width: 100%; font-size: 11pt; }
+  #reg-print-summary table { width: 100%; border-collapse: collapse; page-break-inside: avoid; }
+  #reg-print-summary td, #reg-print-summary th { border: 1px solid #999; padding: 3px 5px; }
+}

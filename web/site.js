@@ -680,6 +680,7 @@ async function init() {
   await detectLiveEngine();
   loadTelemetry().catch(() => {});
   renderPlatformStats().catch(() => {});
+  renderDecisionCard().catch(err => showError($("#decision-card"), err));
   const has = id => Boolean(document.getElementById(id));
   const base = await getJSON("site/atlasova_map.json");
   const atlasBounds = bboxOf(base.roads.map(r => ({ coordinates: r.coords })));
@@ -768,6 +769,28 @@ async function facts() {
     });
   }
   document.querySelectorAll("[data-fact]").forEach(n => { if (out[n.dataset.fact]) n.textContent = out[n.dataset.fact]; });
+}
+
+// C01: home decision card, read from the same Barcelona registry results the panel uses.
+async function renderDecisionCard() {
+  const box = $("#decision-card");
+  if (!box) return;
+  const d = await getJSON("barcelona_ciutat_vella/scenarios/heat/registry/results.json");
+  const pick = (w, b) => d.plans.find(p => p.basis === "official_registry" && p.threshold_s === 300 && p.budget_units === b && p.weighting === w);
+  const p = pick("uniform", 5), h = pick("heat_weighted", 5);
+  if (!p) { box.innerHTML = `<p class="warn">Hazır plan bulunamadı (MISSING).</p>`; return; }
+  const comp = Object.fromEntries((p.comparisons || []).map(c => [c.method, c]));
+  const first = p.steps[0];
+  const date = (d.generated_at || "").slice(0, 10);
+  box.innerHTML = `
+    <p class="eyebrow">Hazır plan · nüfus hedefi · bütçe 5 birim</p>
+    <div class="decision-nums">
+      <div><b>${num(p.before.accessible_pop_est)}</b><span>Bugün beş dakikada erişen (kişi)</span></div>
+      <div><b class="gain">+${num(p.gain_pop_est)}</b><span>Plan sonrası ek erişim (kişi)</span></div>
+      <div><b>${num(p.after.inaccessible_mapped_pop_est)}</b><span>Hâlâ eşiğin dışında (kişi)</span></div>
+    </div>
+    <p class="small">İlk aday: <strong>${esc(first?.label || "—")}</strong> (+${num(first?.gain_pop_est || 0)} kişi). Aynı bütçede rastgele seçim ${methodGainText(comp.random || {})}, en ucuz önce ${methodGainText(comp.cheapest || {})}.${h ? ` Isı hedefinde bir yer değişir: ${num(h.gain_pop_est)} kişi, ısı puanı +${NUM1.format(h.reference_heat_gain_units - p.reference_heat_gain_units)}.` : ""}</p>
+    <p class="muted small">Senaryo tahmini, gerçek erişim ölçümü değildir. Tesis kapasitesi ve açılış saati modellenmez; birim para değildir. Kaynak tarihi ${esc(date)}.</p>`;
 }
 
 async function homeHighlight() {

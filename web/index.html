@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Resilience Atlas — Afet Öncesi Öngörü ve Hazırlık Platformu</title>
+  <title>Resilience Atlas — Beş serinleme noktasını nereye kuralım?</title>
   <meta name="description" content="Google TimesFM 2.5, çok yıllık iklim ve baraj serileri, uydu ısı/hasar katmanları ve yapı stoğuyla afet öncesi riski öngören, önleyici yatırımı planlayan ve kriz anı yol/ekip opsiyonu sunan belediye karar platformu.">
   <link rel="stylesheet" href="site.css">
 </head>
@@ -13,88 +13,49 @@
     <span class="engine-pill" id="engine-pill" title="Sunucu bağlantısı kontrol ediliyor"><i></i><span>Hazırlanıyor</span></span>
     <button class="bar-menu" type="button" aria-expanded="false" aria-controls="site-nav">Menü</button>
     <nav id="site-nav" aria-label="Site">
-      <a href="ongoru.html">Öngörü &amp; Hazırlık</a>
-      <a href="plan.html">Hazırlık Stüdyosu</a>
-      <a href="sehirler.html">Gerçek şehirler</a>
-      <a href="atlasova.html">Atlasova</a>
+      <a href="sehirler.html">Şehirler</a>
+      <a href="panel.html?city=barcelona_ciutat_vella&amp;case=registry&amp;budget=5&amp;threshold=5#sicak">Planlama</a>
+      <a href="ongoru.html">Öngörü</a>
       <a href="yontem.html">Yöntem</a>
-      <a href="hakkinda.html">Ürün</a>
+      <a class="nav-secondary" href="atlasova.html">Eğitim örneği</a>
+      <a class="nav-secondary" href="plan.html">Stüdyo</a>
       <a class="bar-cta" id="panel-link" href="panel.html">Panel</a>
     </nav>
   </header>
 
-  <aside class="telemetry-bar" id="telemetry-strip" aria-label="Canlı açık veri izleme" hidden></aside>
-
   <main>
-    <section class="hero">
+    <section class="hero decision-hero" aria-labelledby="hero-q">
       <div class="hero-text">
-        <p class="eyebrow">Sleepless Syntax · Afet Öncesi Öngörü ve Hazırlık Platformu</p>
-        <h1>Afet gelmeden öngör.<br>Veriyle önceden hazırlan.</h1>
-        <p class="lead">Google TimesFM 2.5, çok yıllık iklim ve baraj gözlemleri, uydu yüzey ısısı ve bina stoğuyla afet öncesi risk penceresini yakalıyoruz. Hangi önleyici yatırımın en çok insanı koruyacağını önceden hesaplıyor; afet vurursa acil yol ve ekip vardiyası opsiyonunu da aynı motorda hazır tutuyoruz.</p>
+        <p class="eyebrow">Barcelona · Ciutat Vella · sıcak hava</p>
+        <h1 id="hero-q">Beş serinleme noktasını nereye kuralım?</h1>
+        <p class="lead">Ciutat Vella'da beş yeni serinleme noktası için hangi yerler önce incelenmeli? Plan, beş dakikalık yürüme mesafesinde kimin resmî serinleme tesisine ulaşamadığını ve hangi adayın en çok ek erişim sağladığını gösterir.</p>
+        <ul class="decision-facts" id="decision-facts" aria-live="polite">
+          <li><span>İlçe</span><b>Ciutat Vella</b></li>
+          <li><span>Erişim ölçütü</span><b>beş dakika yürüme</b></li>
+          <li><span>Senaryo</span><b id="decision-label">Resmî tesis senaryosu · kapasitesiz model tahmini</b></li>
+        </ul>
         <p class="hero-actions">
-          <a class="button" href="ongoru.html">Öngörü &amp; Hazırlık (TimesFM 2.5)</a>
-          <a class="button button-quiet" href="plan.html">Hazırlık Stüdyosu</a>
-          <a class="button button-quiet" href="sehirler.html">Gerçek şehirler</a>
+          <a class="button" id="decision-cta" href="panel.html?city=barcelona_ciutat_vella&amp;case=registry&amp;budget=5&amp;threshold=5#sicak">Planı karşılaştır</a>
+          <a class="button button-quiet" href="yontem.html">Yöntem ve sınırlar</a>
         </p>
       </div>
-      <div class="hero-map">
-        <svg id="hero-svg" role="img" aria-label="Afet öncesi hazırlık ve koruma döngüsü"></svg>
-        <div class="hero-phase" id="hero-phase" hidden>
-          <div class="hero-phase-btns" role="group" aria-label="Aşama önizlemesi">
-            <button type="button" data-phase="before" aria-pressed="false">Normal gün</button>
-            <button type="button" data-phase="flood" aria-pressed="false">Önlemsiz afet</button>
-            <button type="button" data-phase="plan" aria-pressed="true">Önleyici hazırlık</button>
-          </div>
-          <span class="hero-phase-stat" id="hero-phase-stat"></span>
-        </div>
+      <div class="decision-card" id="decision-card" aria-live="polite">
+        <p class="muted small">Hazır plan verisi yükleniyor…</p>
       </div>
     </section>
 
-    <div class="impact-strip" id="platform-stats" aria-label="Doğrulanmış platform kapsamı"></div>
-
-    <section class="problem">
-      <div class="section-head">
-        <p class="eyebrow">Asıl Mesele</p>
-        <h2>Afet gelmeden, hangi yerin önce inceleneceğini veriyle seçin.</h2>
-        <p class="lead">Klasik tahmin araçları yalnız "yağış artıyor" veya "baraj düşüyor" der ama belediyeye ne yapacağını söylemez. Klasik kriz haritaları ise afet vurduktan sonra devreye girer. Resilience Atlas, öngörü ile somut hazırlık yatırımını aynı karar motorunda birleştirir.</p>
-      </div>
-      <div class="problem-grid">
-        <div><h3>1 · Öngörü &amp; Erken Uyarı</h3><p>Google TimesFM 2.5 (ERA5 yağış/ET0 kovaryatlı akış tahmini), 26 yıllık Cape Town baraj serisi, 18 yıllık Barcelona sıcaklık eğilimi ve canlı Open-Meteo/USGS akışıyla risk pencereleri önceden yakalanır.</p></div>
-        <div><h3>2 · Afet Öncesi Hazırlık Yatırımı</h3><p>Afet gelmeden önce hangi köprünün güçlendirilmesi, hangi hastaneye taşkın bariyeri kurulması, hangi mahalleye serinleme/su yatırımı yapılması gerektiği 1× ve 2× stres altında hesaplanır.</p></div>
-        <div><h3>3 · Kriz Anı Yol &amp; Ekip Opsiyonu</h3><p>Tüm önlemlere rağmen afet vurursa, aynı ağ motoru sınırlı bütçe ve ekip saatiyle saatlik yol açma / enkaz kaldırma vardiya emrini (PDF · QGIS GeoJSON · CSV) anında üretir.</p></div>
-      </div>
-      <div class="decide-grid">
-        <div><span class="tag">TimesFM 2.5 · Hidroloji</span><h3>Kovaryatlı 12 aylık öngörü</h3><p>Manisa Gediz ve València Júcar tarama noktalarında ERA5 yağış ve buharlaşma kovaryatlı <code>timesfm-2.5-200m-pytorch</code> koşusu; 30 gözlenen CHJ barajı ve şeffaf model kıyası.</p></div>
-        <div><span class="tag">Uydu &amp; İklim Hazırlığı</span><h3>Sıcaklık ve kuraklık politikası</h3><p><span data-fact="heat_city">Barcelona</span>'da <span data-fact="heat_sensor">uydu</span> yüzey sıcaklığı (<span data-fact="heat_range">ölçüm</span>) ve 18 yıllık istasyon artışı; Cape Town baraj serisinde afet öncesi su tasarrufu politikası testi.</p></div>
-        <div><span class="tag">Opsiyon · Kriz Müdahalesi</span><h3>Çoklu ekip vardiya planı</h3><p>İhtiyaç hâlinde <span data-fact="crew_city">València</span> (<span data-fact="crew">ekip</span>, <span data-fact="crew_jobs">iş</span>, <span data-fact="crew_saving">tasarruf</span>), İstanbul Mw 7,5 ve Manisa M6,5 için saatlik yol açma ve enkaz kaldırma çizelgesi.</p></div>
-      </div>
-      <figure class="highlight" id="home-highlight" aria-live="polite"></figure>
-    </section>
-
-    <section class="how">
-      <div class="section-head">
-        <p class="eyebrow">Üç Fazlı Akış</p>
-        <h2>Öngörüden hazırlığa, gerekirse sahaya.</h2>
-      </div>
-      <ol class="how-steps">
-        <li><span class="how-n"></span><h3>İzle &amp; Öngör</h3><p>TimesFM 2.5, çok yıllık istasyon/baraj gözlemleri ve canlı Open-Meteo/USGS akışıyla yaklaşan risk pencereleri belirlenir.</p></li>
-        <li><span class="how-n"></span><h3>Kırılganlığı Ölç</h3><p>Gerçek yol ağı, İBB yapı stoğu, uydu LST/NDVI ve nüfus katmanlarıyla kimin hizmetten kopacağı tespit edilir.</p></li>
-        <li><span class="how-n"></span><h3>Önceden Hazırlan</h3><p>Köprü güçlendirme, hastane koruması, serinleme noktası veya su tasarrufu yatırımlarının koruduğu nüfus ve ROI kıyaslanır.</p></li>
-        <li><span class="how-n"></span><h3>Kriz Opsiyonu</h3><p>Afet gerçekleşirse aynı motor saha ekipleri için saatlik müdahale sırası, QGIS GeoJSON ve PDF vardiya emri üretir.</p></li>
-      </ol>
-      <p><a href="ongoru.html">TimesFM 2.5 öngörülerini aç →</a> · <a href="yontem.html">Yöntem ve bilimsel sınırlar →</a> · <a href="hakkinda.html">Belediye iş modeli →</a></p>
-    </section>
+    <div class="impact-strip" id="platform-stats" aria-label="Platform kapsamı (model içi)"></div>
 
     <section class="explore">
       <div class="section-head">
-        <p class="eyebrow">Keşfedin</p>
-        <h2>Nereden başlamak istersiniz?</h2>
+        <p class="eyebrow">Sonra</p>
+        <h2>Aynı yöntem başka hangi kararı sınıyor?</h2>
       </div>
       <div class="explore-grid">
-        <a class="tile" href="ongoru.html"><span>TimesFM 2.5 &amp; Uzun Dönem Veri</span><h3>Öngörü &amp; Hazırlık</h3><p>Manisa ve València TimesFM 2.5 akış tahmini, Barcelona 18 yıllık sıcak artışı, Cape Town kuraklık ve 5 şehir hazırlık karnesi.</p></a>
-        <a class="tile" href="plan.html"><span>Canlı karar motoru</span><h3>Hazırlık Stüdyosu</h3><p>Mod 1: Afet öncesi köprü/hastane güçlendirme ve stres testi. Mod 2 (opsiyon): Afet sonrası acil yol ve ekip vardiyası.</p></a>
-        <a class="tile" href="sehirler.html"><span>Beş gerçek şehir</span><h3>Gerçek şehirler</h3><p>València, İstanbul, Manisa, Barcelona ve Cape Town. Harita, 3B görselleştirme, ekip simülasyonu ve GIS çıktısı.</p></a>
-        <a class="tile" href="panel.html"><span>Analist görünümü</span><h3>Ayrıntılı panel</h3><p>Tüm iklim veri paketleri, TimesFM 2.5 JSON çıktıları, yöntem kıyas tabloları ve 8 şehir kanıt kartı.</p></a>
+        <a class="tile" href="sehirler.html"><span>Şehirler</span><h3>Gerçek şehir senaryoları</h3><p>València sel, Manisa ve İstanbul deprem, Barcelona sıcak hava ve Cape Town kuraklık. Her ekran senaryo etiketini ve veri tarihini taşır.</p></a>
+        <a class="tile" href="ongoru.html"><span>Öngörü</span><h3>Basit yöntemlerle kıyaslı öngörü</h3><p>TimesFM ve basit yöntemler aynı geçmiş pencerelerinde sınandı. Kazanan veriden okunur; 12 aylık projeksiyon ayrıca sınanmadı.</p></a>
+        <a class="tile" href="yontem.html"><span>Yöntem</span><h3>Nasıl hesaplıyoruz?</h3><p>Aynı aday havuzu, bütçe ve eşikte öneri, rastgele ve en ucuz seçim. Model içi kıyastır; gerçek olayla doğrulama değildir.</p></a>
+        <a class="tile" href="atlasova.html"><span>Eğitim örneği</span><h3>Atlasova (sentetik)</h3><p>Yöntemi adım adım öğrenmek için kurgusal şehir. Gerçek şehir değildir.</p></a>
       </div>
     </section>
   </main>
@@ -102,7 +63,7 @@
   <footer class="foot">
     <div class="foot-grid">
       <div><strong>Resilience Atlas</strong><p>Afet öncesi öngörü, hazırlık planlama ve kriz anı erişim karar destek platformu. Acil durum navigasyonu değildir.</p></div>
-      <div><strong>Site</strong><p><a href="index.html">Ana sayfa</a> · <a href="ongoru.html">Öngörü &amp; Hazırlık</a> · <a href="plan.html">Hazırlık Stüdyosu</a> · <a href="sehirler.html">Gerçek şehirler</a> · <a href="atlasova.html">Atlasova</a> · <a href="yontem.html">Yöntem</a> · <a href="hakkinda.html">Ürün</a> · <a href="panel.html">Panel</a></p></div>
+      <div><strong>Site</strong><p><a href="index.html">Ana sayfa</a> · <a href="sehirler.html">Şehirler</a> · <a href="ongoru.html">Öngörü</a> · <a href="yontem.html">Yöntem</a> · <a href="plan.html">Stüdyo</a> · <a href="atlasova.html">Eğitim örneği (Atlasova)</a> · <a href="hakkinda.html">Ürün</a> · <a href="panel.html">Panel</a></p></div>
       <div><strong>Veri</strong><p>Sayılar yalnızca <code>public/data/</code> çıktılarından ve bağlıysa canlı motordan okunur. Atlasova sentetiktir.
         Gerçek şehirler: © OpenStreetMap contributors (ODbL), WorldPop (CC BY 4.0), Copernicus EMS, İBB Açık Veri, Landsat 9, Meteocat XEMA, CHJ, Open-Meteo, USGS ve Google TimesFM 2.5 (Apache-2.0).</p></div>
     </div>
