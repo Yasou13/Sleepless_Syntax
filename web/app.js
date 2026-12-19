@@ -180,8 +180,15 @@ function planView(doc, plan, opts = {}) {
   if (doc.hazard === "drought") stepHeaders.push("En geç kurulum ayı");
   const disabled = plan.disabled_facility_ids?.length
     ? `<p class="warn">Sel alanında kalan ${num(plan.disabled_facility_ids.length)} hastane senaryo boyunca devre dışı sayıldı: ${plan.disabled_facility_ids.map(esc).join(", ")}</p>` : "";
+  const cap = plan.capacity_utilization;
+  const capHtml = cap?.facilities?.length ? `<details><summary class="small">Tesis yükü (planın ardından en yakın tesise atanan kişi)${cap.overloaded_ids.length ? ` · <span class="warn">${num(cap.overloaded_ids.length)} tesis kapasite üstünde</span>` : ""}</summary>
+    ${table(["Tesis", "Atanan (kişi)", "Kapasite", "Doluluk"], cap.facilities.map(f => [esc(f.facility_id), num(f.assigned_pop_est),
+      f.capacity === null || f.capacity === undefined ? "bilinmiyor" : num(f.capacity),
+      f.utilization_ratio === null || f.utilization_ratio === undefined ? "—" : `${num1(f.utilization_ratio * 100)}%`]), [1, 2, 3])}
+    <p class="small muted">Plan kapasiteyi kısıt olarak kullanmaz; bu tablo yalnız yük dağılımını gösterir.</p></details>` : "";
   return `${disabled}<div class="grid">${cards.join("")}</div>
     <h3>Yol haritası (adım adım)</h3>${table(stepHeaders, steps.map(r => doc.hazard === "drought" ? r : r.slice(0, 7)), [3, 4, 5, 6])}
+    ${capHtml}
     <h3>Aynı bütçe ve aday havuzuyla yöntem kıyası</h3>
     ${table(["Yöntem", "Durum", "Ek erişim (kişi)", "Rastgele aralığı", "Harcanan"], comp, [2, 3, 4])}
     <p class="small muted">Aday listesi politikası: ${esc(plan.shortlist_policy || "unknown")} · aday ${num(plan.candidate_count)} / ${num(plan.total_candidate_count)}.

@@ -13,7 +13,7 @@ import networkx as nx
 
 from resilience.access import (
     _SOURCE_KINDS, _field, _node_id, _nonnegative, _population_sum, _records,
-    _travel_time_weight, calculate_access,
+    _travel_time_weight, calculate_access, facility_utilization,
 )
 
 
@@ -356,14 +356,20 @@ class _FloodSearch(_BudgetSearch):
         super().__init__(budget_units, {candidate: state.candidate_costs[candidate] for candidate in candidates},
                          state.disrupted["accessible_pop_est"])
 
-    def full_metrics(self, chosen_ids):
+    def after_graph(self, chosen_ids):
         if not chosen_ids:
-            return self.state.disrupted
+            return self.state.graph
         working = replace(self.state, graph=self.state.graph.copy(),
                           restored_ids=set(), spent_units=0.0)
         for candidate in sorted(chosen_ids):
             restore(working, candidate)
-        return calculate_access(self.state.scenario_city or self.city, working.graph, "hospital", self.threshold_s)
+        return working.graph
+
+    def full_metrics(self, chosen_ids):
+        if not chosen_ids:
+            return self.state.disrupted
+        return calculate_access(self.state.scenario_city or self.city, self.after_graph(chosen_ids), "hospital",
+                                self.threshold_s)
 
     def _reverse_adjacency(self):
         """Static reverse adjacency of the disrupted graph (fastest parallel arc) plus,
@@ -733,18 +739,22 @@ def _heat_source_kinds(baseline, scenario, facilities, warnings):
     return sorted(kinds)
 
 
+def _active_view(city, facilities, chosen_ids, types):
+    active_facilities = [
+        {"facility_id": key, "type": types[2], "availability": "assumed",
+         "walk_node_id": _field(facility, "walk_node_id"), "capacity": _field(facility, "capacity")}
+        if key in chosen_ids else facility
+        for key, facility in facilities.items()
+    ]
+    return {"manifest": _field(city, "manifest", {}), "kind": _field(city, "kind"),
+            "demand": _field(city, "demand"), "facilities": active_facilities}
+
+
 def _heat_after(city, graph, threshold, facilities, chosen_ids, demand, source_kinds, baseline,
                 types=_COVERAGE_TYPES["heat"]):
     if not chosen_ids:
         return baseline
-    active_facilities = [
-        {"facility_id": key, "type": types[2], "availability": "assumed",
-         "walk_node_id": _field(facility, "walk_node_id")}
-        if key in chosen_ids else facility
-        for key, facility in facilities.items()
-    ]
-    city_view = {"manifest": _field(city, "manifest", {}), "kind": _field(city, "kind"),
-                 "demand": _field(city, "demand"), "facilities": active_facilities}
+    city_view = _active_view(city, facilities, chosen_ids, types)
     return demand.annotate(calculate_access(city_view, graph, types[0], threshold), source_kinds)
 
 
@@ -816,6 +826,9 @@ def _plan_heat(city, scenario, city_id, scenario_id, budget, threshold, method, 
             "cost_units": costs[key], "shortlisted": key in candidates,
         }
     warnings.update(after["warnings"])
+    utilization = facility_utilization(_active_view(city, facilities, chosen.chosen_ids, types), graph,
+                                       types[0], threshold, after["cell_access"])
+    warnings.update(utilization["warnings"])
     warnings.add("Uncapacitated scenario: facility capacities and operational suitability are not modeled.")
     warnings.add("Weighted population measures priority units; unweighted estimates report population separately.")
     warnings.add("Heat before/disrupted both represent existing-only access under the same walk network and priority weights.")
@@ -844,6 +857,7 @@ def _plan_heat(city, scenario, city_id, scenario_id, budget, threshold, method, 
         "method": method, "status": chosen.status, "threshold_s": threshold, "budget_units": budget,
         "spent_units": float(search.cost(chosen.chosen_ids)), "chosen_ids": list(chosen.chosen_ids), "seed": seed,
         "before": baseline, "disrupted": baseline, "after": after,
+        "capacity_utilization": utilization,
         **_heat_gain_metrics(baseline, after["accessible_pop_est"], after["weighted_accessible_pop_est"]),
         "comparisons": comparisons, "greedy_gap": gap, "candidate_ids": candidates,
         "candidate_count": len(candidates), "total_candidate_count": len(costs),
@@ -1141,7 +1155,10 @@ def plan(city, scenario, budget_units, threshold_s, method="greedy", seed=42, *,
         if optimum_gain > 0:
             gap = (exact.accessible_pop - greedy.accessible_pop) / optimum_gain
 
-    warnings = set(state.before["warnings"] + state.disrupted["warnings"] + after["warnings"])
+    utilization = facility_utilization(state.scenario_city or city, search.after_graph(chosen.chosen_ids),
+                                       "hospital", threshold_s, after["cell_access"])
+    warnings = set(state.before["warnings"] + state.disrupted["warnings"] + after["warnings"]
+                   + utilization["warnings"])
     if greedy.stop_reason == "no_positive_marginal_gain":
         warnings.add("Greedy stopped at zero marginal gain; combined restorations can still improve access.")
     if gap != "N/A" and gap > 0:
@@ -1165,6 +1182,7 @@ def plan(city, scenario, budget_units, threshold_s, method="greedy", seed=42, *,
         "budget_units": budget_units, "spent_units": float(search.cost(chosen.chosen_ids)),
         "chosen_ids": list(chosen.chosen_ids), "seed": seed,
         "before": state.before, "disrupted": state.disrupted, "after": after,
+        "capacity_utilization": utilization,
         **_gain_metrics(state.disrupted, after["accessible_pop_est"] - search.initial.accessible_pop),
         "comparisons": comparisons, "greedy_gap": gap,
         "candidate_ids": candidates, "candidate_count": len(candidates),

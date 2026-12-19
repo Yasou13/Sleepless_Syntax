@@ -131,3 +131,42 @@ def test_graph_cache_roundtrip(tmp_path, monkeypatch):
     assert dict(first.nodes(data=True)) == dict(second.nodes(data=True))
     monkeypatch.setenv(city_mod.GRAPH_CACHE_ENV, "0")
     assert city_mod._graph_cache_path(GRID / "drive.graphml") is None
+
+
+def test_capacity_utilization_flags_overload():
+    import networkx as nx
+
+    from resilience.access import facility_utilization
+    from tests.test_p0_p1_fixes import edge, mini_city
+    g = nx.MultiDiGraph()
+    for n in "ABHK":
+        g.add_node(n, x=0.0, y=0.0)
+    edge(g, "A", "H", "s1"); edge(g, "B", "K", "s2")
+    city = mini_city(g, {"A": 300, "B": 50}, hospitals=("H", "K"))
+    city["facilities"][0]["capacity"] = 100  # H serves 300 -> overloaded
+    city["facilities"][1]["capacity"] = None
+    cells = {f"c{n}": {"node_id": n, "pop_est": p, "accessible": True} for n, p in {"A": 300, "B": 50}.items()}
+    util = facility_utilization(city, g, "hospital", 600, cells)
+    rows = {r["facility_id"]: r for r in util["facilities"]}
+    assert rows["H_H"]["assigned_pop_est"] == 300 and rows["H_H"]["utilization_ratio"] == 3.0
+    assert rows["H_K"]["assigned_pop_est"] == 50 and rows["H_K"]["utilization_ratio"] is None
+    assert util["overloaded_ids"] == ["H_H"] and util["capacity_known_count"] == 1
+    assert any("capacity" in w for w in util["warnings"])
+
+
+def test_plans_report_capacity_utilization(grid):
+    from resilience.hazards.heat import build_heat_scenario
+    from resilience.optimize import plan
+    flood = build_flood_scenario(grid, GRID / "inputs" / "hazard_flood.geojson", "high")
+    res = plan(grid, flood, 6, 600)
+    util = res["capacity_utilization"]
+    assert {r["facility_id"] for r in util["facilities"]} <= {"H1", "H2", "H3"}
+    assert sum(r["assigned_pop_est"] for r in util["facilities"]) == pytest.approx(res["after"]["accessible_pop_est"])
+    forecast = json.loads((ROOT / "data" / "fixtures" / "member2" / "heat_forecast.json").read_text())
+    scenario = build_heat_scenario({"city_id": grid.city_id}, forecast, 20,
+                                   demand_ids=[c.cell_id for c in grid.core_demand()],
+                                   candidate_ids=[f.facility_id for f in grid.facilities_of("cooling_candidate")])
+    heat = plan(grid, scenario, 3, 600)
+    assert heat["chosen_ids"]
+    assert sum(r["assigned_pop_est"] for r in heat["capacity_utilization"]["facilities"]) == pytest.approx(
+        heat["after"]["accessible_pop_est"])

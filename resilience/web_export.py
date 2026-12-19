@@ -181,7 +181,19 @@ class Exporter:
             "total_candidate_count": row.get("total_candidate_count"),
             "deadline_month": row.get("drought_deadline_month"),
             "weighting": row.get("weighting"), "disabled_facility_ids": row.get("disabled_facility_ids", []),
+            "capacity_utilization": Exporter._capacity(row.get("capacity_utilization")),
         }
+
+    @staticmethod
+    def _capacity(util: dict[str, Any] | None) -> dict[str, Any] | None:
+        if not util:
+            return None
+        rows = [{"facility_id": r["facility_id"], "assigned_pop_est": round(r["assigned_pop_est"], 1),
+                 "capacity": r["capacity"],
+                 "utilization_ratio": None if r["utilization_ratio"] is None else round(r["utilization_ratio"], 3)}
+                for r in util["facilities"] if r["assigned_pop_est"] > 0 or r["capacity"] is not None]
+        return {"overloaded_ids": util["overloaded_ids"], "capacity_known_count": util["capacity_known_count"],
+                "facilities": rows}
 
     def plans_doc(self, hazard: str, scenario_id: str, rows: list[dict[str, Any]], **extra) -> dict[str, Any]:
         kinds = sorted({k for r in rows for k in r.get("source_kinds", [])} | {"SCENARIO"})
