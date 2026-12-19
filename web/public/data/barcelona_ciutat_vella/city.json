@@ -73,6 +73,7 @@
       {
         "access_basis": "osm_proxy",
         "access_layer": "scenarios/heat/heat/access.geojson",
+        "label": "OSM proxy",
         "scenario_id": "heat"
       },
       {

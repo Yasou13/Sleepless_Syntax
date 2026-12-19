@@ -253,6 +253,8 @@ def run_verification() -> dict:
         card_5_5 = cdp.eval("document.querySelector('#reg-multidate').innerText")
         assert "OBSERVED" in card_5_5 and "SCENARIO" in card_5_5 and "DEGRADED" in card_5_5
         assert "uydu sahnesine duyarsızlığını gösterir" in card_5_5
+        brief_text = cdp.eval("document.querySelector('#panel-forecast-brief')?.innerText || ''")
+        assert "+1.976 kişi" in brief_text and "12.979" not in brief_text, f"Unexpected forecast brief text: {brief_text}"
         desktop_ov = cdp.eval("({scrollWidth: document.documentElement.scrollWidth, innerWidth: window.innerWidth})")
         assert desktop_ov["scrollWidth"] <= desktop_ov["innerWidth"] + 1, f"Desktop overflow: {desktop_ov}"
 

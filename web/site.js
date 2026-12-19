@@ -1141,6 +1141,7 @@ const caseName = (id, plans) => plans?.label
   || id;
 function shortCase(id, label) {
   if (label) { const [head, rest] = label.split("·").map(t => t.trim()); return head.length < 4 && rest ? cap(rest) : head; }
+  if (!label && id === "heat") return "OSM proxy";
   const m = /_m(\d)(\d)_?(.*)$/.exec(id);
   if (!m) return id;
   const TR = { dogu: "doğu", bati: "batı", guney: "güney", fayi: "fayı", senaryosu: "senaryosu" };

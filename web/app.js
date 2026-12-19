@@ -802,7 +802,7 @@ function renderBcnTrendSvg(bcn) {
     <line x1="${L}" x2="${W - R}" y1="${H - B}" y2="${H - B}" stroke="rgba(0,0,0,.15)"/>${bars}</svg>`;
 }
 
-function renderForecastBriefHtml(cityId, brief, tel) {
+function renderForecastBriefHtml(cityId, brief, tel, regPlans = null) {
   if (!brief) return "";
   const cardData = (brief.city_cards || []).find(c => c.city_id === cityId);
   const tfm = (brief.timesfm_summary?.datasets || []).find(d => d.city_id === cityId);
@@ -850,6 +850,9 @@ function renderForecastBriefHtml(cityId, brief, tel) {
   }
 
   if (bcn) {
+    const p55 = (regPlans?.plans || []).find(p => Number(p.threshold_min) === 5 && Number(p.budget_units) === 5);
+    const bcnGainVal = p55 ? `+${num(p55.gain_pop_est)} kişi` : "—";
+    const bcnGainNote = p55 ? `${num(p55.chosen_ids?.length ?? p55.spent_units)} yeni nokta · 5 dk yürüme · resmî tesis senaryosu` : "resmî tesis senaryosu";
     return `<section class="forecast-box" id="panel-forecast-brief">
       <h3>Afet Öncesi Öngörü ve Hazırlık · 18 Yıllık Aşırı Sıcak Eğilimi (${esc(bcn.station)})</h3>
       <p class="small">${badge("OBSERVED")} <strong>${num(bcn.record_count)} günlük temsilî Tmax gözlemi</strong> (${esc((bcn.period || []).join(" – "))})</p>
@@ -858,7 +861,7 @@ function renderForecastBriefHtml(cityId, brief, tel) {
         ${card("İlk 5 yıl ort. (≥34,3 °C)", `${num1(bcn.avg_days_ge_34_3_first_5y)} gün/yıl`, "2009–2013")}
         ${card("Son 5 yıl ort. (≥34,3 °C)", `${num1(bcn.avg_days_ge_34_3_last_5y)} gün/yıl`, "yaklaşık 3× artış")}
         ${card("Gözlenen en yüksek", `${num1(bcn.peak_observed_c)} °C`, esc(bcn.peak_observed_date || "—"))}
-        ${card("Yaz öncesi serinleme yatırımı", "+12.979 kişi", "5 yeni nokta · 5 dk yürüme")}
+        ${card("Yaz öncesi serinleme yatırımı", bcnGainVal, bcnGainNote)}
       </div>
       <div class="forecast-two">
         <div><strong>Yıllık yoğun sıcak gün sayısı (turuncu ≥34,3 °C · kırmızı ≥36,3 °C)</strong>${renderBcnTrendSvg(bcn)}</div>
@@ -898,7 +901,8 @@ function renderForecastBriefHtml(cityId, brief, tel) {
 }
 
 async function pageOverview(main, token = state.routeSeq) {
-  const [readiness, pop, fac, roads, core, brief, tel] = await Promise.all([
+  const [regPlans, readiness, pop, fac, roads, core, brief, tel] = await Promise.all([
+    state.city.registry_analysis ? cityJSON(state.city.registry_analysis.replace("results.json", "plans.json")).catch(() => null) : Promise.resolve(null),
     cityJSON("readiness.json"),
     cityJSON("layers/population_grid.geojson"),
     cityJSON(state.city.registry_analysis ? "scenarios/heat/registry/facilities.geojson" : "layers/facilities.geojson"),
@@ -910,7 +914,7 @@ async function pageOverview(main, token = state.routeSeq) {
   const s = state.city.summary, fc = s.facility_counts || {};
   const walkOnly = state.city.network === "walk";
   const popMax = Math.max(...pop.features.map(f => f.properties.pop_est), 0);
-  const forecastHtml = renderForecastBriefHtml(state.cityId, brief, tel);
+  const forecastHtml = renderForecastBriefHtml(state.cityId, brief, tel, regPlans);
   main.innerHTML = `<h2>${esc(state.city.name)} · öngörü ve genel bakış</h2>${kindsLine(state.city.source_kinds)}
     ${forecastHtml}
     <div class="grid">
@@ -1247,14 +1251,15 @@ async function registryCoolingPage(root, token) {
 
 async function pageHeat(main, token = state.routeSeq) {
   if (state.city.heat_context_file) {
-    const [context, brief, tel] = await Promise.all([
+    const [regPlans, context, brief, tel] = await Promise.all([
+      state.city.registry_analysis ? cityJSON(state.city.registry_analysis.replace("results.json", "plans.json")).catch(() => null) : Promise.resolve(null),
       cityJSON(state.city.heat_context_file),
       getJSON("preparedness_brief.json").catch(() => null),
       getJSON("live_telemetry_snapshot.json").catch(() => null),
     ]);
     if (token !== state.routeSeq) return;
     pageHeatContext(main, context);
-    const bcnTrendHtml = state.cityId === "barcelona_ciutat_vella" ? renderForecastBriefHtml(state.cityId, brief, tel) : "";
+    const bcnTrendHtml = state.cityId === "barcelona_ciutat_vella" ? renderForecastBriefHtml(state.cityId, brief, tel, regPlans) : "";
     if (bcnTrendHtml) main.insertAdjacentHTML("afterbegin", bcnTrendHtml);
     if (state.city.registry_analysis) { await registryCoolingPage($("#proxy-access-body"), token); return; }
     const info = (state.city.scenarios?.heat || [])[0];
