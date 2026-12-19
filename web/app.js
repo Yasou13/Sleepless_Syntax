@@ -575,6 +575,10 @@ async function pageAction(main) {
 
 async function pageSources(main) {
   const c = state.city;
+  let climatePacks = null;
+  try { climatePacks = await getJSON("climate_packs/index.json"); } catch (_) { /* export may predate climate packs */ }
+  const climateRows = climatePacks?.datasets || [];
+  const climateAnalyses = climatePacks?.analysis || [];
   main.innerHTML = `<h2>Kaynaklar ve sınırlar</h2>
     ${table(["Kaynak", "Tür", "Sürüm/tarih", "Birim", "Çözünürlük", "Lisans", "Durum", "Sınırlamalar"], c.sources.map(s => [
       s.url ? `<a href="${esc(s.url)}" rel="noopener">${esc(s.id)}</a>` : esc(s.id), `<span class="badge ${s.kind === "SYNTHETIC" ? "SYNTHETIC" : ""}">${esc(s.kind)}</span>`,
@@ -592,6 +596,15 @@ async function pageSources(main) {
       <li>Weather data by Open-Meteo.com, CC BY 4.0 (ücretsiz API ticari olmayan kullanım içindir); ERA5: Copernicus Climate Change Service</li>
       <li>CHIRPS: Climate Hazards Center, UC Santa Barbara</li>
       <li>Google TimesFM: kod Apache-2.0; TimesFM 3.0 ağırlıkları ticari olmayan lisanslı, 2.5 ve öncesi Apache-2.0</li></ul>
+    <h3>İklim veri paketleri</h3>
+    <p class="small muted">Gözlem ve yeniden analizler şehir nüfusu veya hizmet erişimi sonucu değildir. GloFAS akışı model tahminidir; kıyı/nehir kimliği ve yakalama noktası doğrulanmalıdır.</p>
+    ${table(["Paket", "Tür", "Dönem", "Kayıt", "Durum", "Veri"], climateRows.map(p => [
+      esc(p.id), `<span class="badge ${p.kind === "SYNTHETIC" ? "SYNTHETIC" : ""}">${esc(p.kind || "unknown")}</span>`,
+      esc((p.period || []).join(" – ") || "unknown"), num(p.record_count), esc(p.status),
+      p.status === "available" ? `<a href="${DATA}/climate_packs/${encodeURIComponent(p.id)}.json" rel="noopener">JSON</a>` : esc(p.error || "veri yok")]))}
+    ${climateAnalyses.length ? `<h4>TimesFM 2.5 · yağış/ET0 kovaryatlı akış tahmini</h4>${table(["Analiz", "Geçmiş ay", "Durum", "Çıktı / açıklama"], climateAnalyses.map(a => [
+      esc(a.id), num(a.history_count), esc(a.status), a.path ? `<a href="${DATA}/climate_packs/${encodeURIComponent(a.path)}" rel="noopener">JSON</a>` : esc(a.reason || a.error || "çıktı yok")]))}` : ""}
+    <p class="small muted">Alım zamanı: ${esc(climatePacks?.acquired_at || "paket henüz alınmadı")}. Kaynak manifesti ve sınırlamalar her JSON paketinde bulunur.</p>
     <p class="small muted">Dosyalar: ${c.files.map(esc).join(", ")}</p>`;
 }
 

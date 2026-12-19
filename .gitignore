@@ -1,4 +1,5 @@
 .venv/
+.venv-timesfm/
 __pycache__/
 *.pyc
 .pytest_cache/
@@ -13,3 +14,4 @@ data/processed/valencia_south/*
 cache/
 *.egg-info/
 reports/scenarios/
+.venv-timesfm-*/

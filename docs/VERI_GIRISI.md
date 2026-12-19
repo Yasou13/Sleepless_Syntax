@@ -24,6 +24,28 @@ ortamından açılamadı (proxy 403); ilk kullanımda erişim ve lisans kontrol 
 
 ## Katman B/C — dosyalar
 
+### İklim veri paketlerini edinme
+Üç hazır açık veri grubunu bir seferde indirip manifestli çıktıları ve kaynak sayfası verisini üret:
+
+```bash
+python scripts/fetch_climate_bundles.py --start 2009-01-01 --end 2026-12-19 --with-timesfm
+```
+
+Install `pip install -e ".[geo]"` for the CHJ PDF parser. Install `timesfm[torch,xreg]` and run the TimesFM step in Linux/WSL; its current CUDA JAX extra does not resolve in this Windows environment.
+
+Ham önbellek `data/raw/climate_packs/` altındadır (git dışı); statik sitede kullanılan kopyalar
+`web/public/data/climate_packs/` altındadır. CHJ haftalık baraj bülteni, Valencia/Jucar ile Manisa/Gediz
+noktalarında ERA5 yağış + FAO referans ET0 + 0–7 cm toprak nemi, iki noktadaki GloFAS model debisi ve
+Barcelona El Raval X4 günlük maksimum sıcaklığı alınır. Manifest `logs/climate_packs_status.json` dosyasına
+yazılır. Her veri katmanının `kind`, URL, tarih aralığı, birim, lisans, sha256 ve sınırlamaları pakette bulunur.
+
+GloFAS koordinatı nehir kimliğini tek başına kanıtlamaz; pakette istenen ve servisin döndürdüğü hücre
+koordinatları bulunur, nehir adı doğrulanana kadar debi yalnız `MODEL_ESTIMATE` tarama girdisidir. CHJ
+bülteni havza genelindeki haftalık baraj fotoğrafıdır; Valencia şebekesine hizmet veren barajları veya
+uzun vadeli doluluk serisini tek başına belirlemez. X4 eşikleri 34.3/36.3 °C senaryo test eşikleridir,
+resmî uyarı seviyesi değildir. ERA5 aylık değişkenleri TimesFM'e eklenecek tarihsel kovaryatları sağlar;
+Monthly ERA5 covariates are wired to the TimesFM 2.5 xreg handoff. Future rainfall/ET0 inputs are calendar-month climatology scenarios, not weather forecasts; a missing model runtime is recorded as MISSING, never as a successful forecast.
+
 ### `reservoirs.csv` — su planı
 | Alan | Açıklama |
 |---|---|
