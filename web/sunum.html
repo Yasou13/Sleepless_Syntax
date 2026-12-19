@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Resilience Atlas — afetten sonra kim ulaşabilir?</title>
+  <meta name="description" content="Afet ve iklim senaryolarında hastane, serinleme ve suya erişimi ölçen, sınırlı bütçeyle onarım sırasını gösteren karar destek prototipi.">
+  <link rel="stylesheet" href="sunum.css">
+</head>
+<body>
+  <header class="bar">
+    <a class="bar-brand" href="#giris">Resilience Atlas</a>
+    <nav aria-label="Bölümler">
+      <a href="#sehir">Atlasova</a>
+      <a href="#plan">Planı deneyin</a>
+      <a href="#riskler">Diğer riskler</a>
+      <a href="#kanit">Gerçek şehirler</a>
+      <a class="bar-cta" id="panel-link" href="index.html">Paneli aç</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- 1 · Giriş -->
+    <section id="giris" class="hero">
+      <div class="hero-text">
+        <p class="eyebrow">Sleepless Syntax · Resilience Atlas</p>
+        <h1>Afetten sonra<br>hastaneye kim ulaşabilir?</h1>
+        <p class="lead">Bir şehrin yollarını, nüfusunu ve hastanelerini birlikte okuyoruz. Sonra sınırlı bir bütçeyle
+          hangi yolu önce açarsanız en çok insanın yeniden hizmete ulaşacağını gösteriyoruz.</p>
+        <p class="hero-hint">Kaydırın ve hikâyeyi izleyin</p>
+      </div>
+      <div class="hero-map" aria-hidden="true"><svg id="hero-svg"></svg></div>
+    </section>
+
+    <!-- 2 · Atlasova anlatısı (sabit harita + adımlar) -->
+    <section id="sehir" class="story">
+      <div class="story-map">
+        <figure class="map-frame">
+          <svg id="story-svg" role="img" aria-label="Atlasova haritası"></svg>
+          <figcaption class="map-caption">
+            <span id="story-caption">Atlasova · sentetik test şehri</span>
+            <span class="legend" id="story-legend"></span>
+          </figcaption>
+        </figure>
+      </div>
+      <div class="story-steps">
+        <article class="step" data-step="city">
+          <p class="eyebrow">01 · Ütopya şehri</p>
+          <h2>Atlasova gerçek bir şehir değil.</h2>
+          <p>Yöntemi herkesin aynı haritada deneyebilmesi için kurduğumuz bir test şehri. Yolları, nüfusu ve
+            tesisleri bilerek tasarlandı. Gerçek şehirlerde kullandığımız hesap motoru burada da aynen çalışır.</p>
+          <p class="tag tag-synthetic">Sentetik gösterim · sayılar gerçek kişi değildir</p>
+        </article>
+        <article class="step" data-step="districts">
+          <p class="eyebrow">02 · Mahalleler</p>
+          <h2>Beş mahalle, bir nehir.</h2>
+          <ul class="district-list" id="district-list"></ul>
+        </article>
+        <article class="step" data-step="hospitals">
+          <p class="eyebrow">03 · Hizmet</p>
+          <h2>Üç hastane, herkes yakında.</h2>
+          <p>Normal bir günde <strong data-bind="threshold"></strong> dakikalık araç yolculuğuyla hastaneye ulaşan nüfus:</p>
+          <p class="figure"><span data-bind="before"></span><small>kişi</small></p>
+          <p class="muted">Şehrin tahmini nüfusu <span data-bind="total"></span> kişi.</p>
+        </article>
+        <article class="step" data-step="flood">
+          <p class="eyebrow">04 · Sel</p>
+          <h2>Sonra nehir taşıyor.</h2>
+          <p>Nehir Ovası su altında kalıyor. Kırmızı çizgiler senaryoda kapanan yollar.</p>
+          <p class="figure figure-loss"><span data-bind="loss"></span><small>kişi hastaneye ulaşamıyor</small></p>
+          <p class="muted">Sel alanı ile yol kapanması aynı şey değildir. Hangi yolun kapanacağı senaryo varsayımıdır.</p>
+        </article>
+        <article class="step" data-step="bottleneck">
+          <p class="eyebrow">05 · Darboğaz</p>
+          <h2>İki parça, tek kapı.</h2>
+          <p id="bottleneck-text">Ovanın kuzeyi hastaneye yalnızca bir köprü ve onun yaklaşım yolu üzerinden bağlanıyor.
+            Birini açmak yetmez. İkisi birlikte açılınca yol yeniden bağlanır.</p>
+          <ol class="mini-steps" id="bottleneck-steps"></ol>
+        </article>
+        <article class="step" data-step="plan">
+          <p class="eyebrow">06 · Plan</p>
+          <h2>Önce bu ikisi.</h2>
+          <p><strong data-bind="budget"></strong> birimlik bütçeyle plan, iki parçayı birlikte onarıyor.</p>
+          <p class="figure figure-gain">+<span data-bind="gain"></span><small>kişi yeniden erişiyor</small></p>
+          <p class="muted">Bu, senaryoda ek erişim kazanan tahmini nüfustur. Kurtarılan kişi sayısı değildir.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- 3 · Etkileşimli plan -->
+    <section id="plan" class="lab">
+      <div class="section-head">
+        <p class="eyebrow">Planı deneyin</p>
+        <h2>Bütçeyi siz seçin.</h2>
+        <p class="lead">Her seçenek önceden hesaplandı. Bütçeyi ya da senaryonun şiddetini değiştirin, planın nasıl
+          değiştiğine bakın.</p>
+      </div>
+      <div class="lab-grid">
+        <div class="lab-controls">
+          <div class="control">
+            <span class="control-label">Senaryo</span>
+            <div class="segmented" id="variant-control" role="radiogroup" aria-label="Senaryo şiddeti"></div>
+          </div>
+          <div class="control">
+            <span class="control-label">Bütçe <small>(sentetik birim)</small></span>
+            <div class="segmented" id="budget-control" role="radiogroup" aria-label="Bütçe"></div>
+          </div>
+          <div class="result">
+            <p class="result-label">Senaryoda ek erişim kazanan tahmini nüfus</p>
+            <p class="result-big">+<span id="lab-gain">0</span></p>
+            <div class="bars" id="lab-bars"></div>
+          </div>
+          <div class="lab-steps">
+            <h3>Onarım sırası</h3>
+            <ol id="lab-steps"></ol>
+          </div>
+          <div class="lab-methods">
+            <h3>Aynı bütçe, farklı yöntemler</h3>
+            <div id="lab-methods"></div>
+            <p class="muted small">Hepsi aynı aday listesi, maliyet ve eşikle çalıştı. Rastgele seçim birden fazla
+              denemenin ortalamasıdır.</p>
+          </div>
+        </div>
+        <figure class="map-frame lab-map">
+          <svg id="lab-svg" role="img" aria-label="Seçili planın haritası"></svg>
+          <figcaption class="map-caption"><span id="lab-caption"></span><span class="legend" id="lab-legend"></span></figcaption>
+        </figure>
+      </div>
+      <p class="note" id="lab-note"></p>
+    </section>
+
+    <!-- 4 · Diğer riskler -->
+    <section id="riskler" class="hazards">
+      <div class="section-head">
+        <p class="eyebrow">Aynı şehir, başka riskler</p>
+        <h2>Deprem, sıcak ve kuraklık.</h2>
+        <p class="lead">Aynı yollar, aynı nüfus, aynı hesap. Yalnızca soru değişiyor.</p>
+      </div>
+      <div class="tabs" role="tablist" id="hazard-tabs">
+        <button role="tab" data-hazard="earthquake" aria-selected="true">Deprem</button>
+        <button role="tab" data-hazard="heat" aria-selected="false">Sıcak hava</button>
+        <button role="tab" data-hazard="drought" aria-selected="false">Kuraklık ve su</button>
+      </div>
+      <div class="hazard-grid">
+        <div class="hazard-text" id="hazard-text" aria-live="polite"></div>
+        <figure class="map-frame">
+          <svg id="hazard-svg" role="img" aria-label="Seçili riskin haritası"></svg>
+          <figcaption class="map-caption"><span id="hazard-caption"></span><span class="legend" id="hazard-legend"></span></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- 5 · Gerçek şehirler -->
+    <section id="kanit" class="evidence">
+      <div class="section-head">
+        <p class="eyebrow">Gerçek şehirlerden kanıt</p>
+        <h2>Aynı yöntem, gerçek veriyle.</h2>
+        <p class="lead">Atlasova'da gördüğünüz her adımın gerçek bir şehirde karşılığı var. Bazılarında hesap tamamlandı,
+          bazılarında yalnızca veri kaynağı hazır. Her kart hangisi olduğunu açıkça söyler.</p>
+      </div>
+      <div class="cards" id="evidence-cards"></div>
+    </section>
+
+    <!-- 6 · Sınırlar -->
+    <section id="sinirlar" class="limits">
+      <div class="section-head">
+        <p class="eyebrow">Dürüst olmak gerekirse</p>
+        <h2>Neyi iddia etmiyoruz.</h2>
+      </div>
+      <div class="limit-grid">
+        <div><h3>Navigasyon değil</h3><p>Afet anında rota vermez. Planlama ekiplerinin önceden karar vermesine yardım eder.</p></div>
+        <div><h3>Kurtarılan kişi değil</h3><p>Sonuçlar senaryoda hizmete yeniden ulaşan tahmini nüfustur. Ölüm, yaralanma veya hizmet garantisi hesaplanmaz.</p></div>
+        <div><h3>Deprem tahmini değil</h3><p>Deprem için yalnızca “olursa” senaryosu kurulur. Ne zaman olacağı söylenmez.</p></div>
+        <div><h3>Kapasite yok</h3><p>Hastane kapasitesi bilinmeden karşılanamayan talep hesaplanmaz. Ölçtüğümüz şey fiziksel erişimdir.</p></div>
+      </div>
+      <ul class="limit-notes" id="limit-notes"></ul>
+    </section>
+
+    <!-- 7 · Kapanış -->
+    <section class="closing">
+      <h2>Kendi senaryonuzu açın.</h2>
+      <p class="lead">Ayrıntılı panelde her şehir, eşik, yöntem ve veri kaynağı tek tek incelenebilir.</p>
+      <a class="button" id="closing-link" href="index.html">Ayrıntılı paneli aç</a>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Sayılar yalnızca <code>public/data/</code> altındaki hesap çıktılarından okunur. Atlasova ve sayıları sentetiktir.</p>
+    <p>Gerçek şehir verileri: © OpenStreetMap contributors (ODbL), WorldPop (CC BY 4.0), Copernicus EMS ve kartlarda
+      belirtilen diğer kaynaklar.</p>
+  </footer>
+
+  <script src="sunum.js"></script>
+</body>
+</html>
