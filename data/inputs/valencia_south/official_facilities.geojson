@@ -1,0 +1,218 @@
+{
+  "type": "FeatureCollection",
+  "metadata": {
+    "kind": "OBSERVED",
+    "source_id": "gv_svs_public_hospitals",
+    "source": "https://datos.gob.es/es/catalogo/a10002983-sistema-valenciano-de-salud-centros-sanitarios-hospitales1",
+    "url": "https://terramapas.icv.gva.es/15_SistemaValencianoSalud?request=GetFeature&service=WFS&version=2.0.0&typename=CentrosSanitarios.Hospitales&outputformat=csv",
+    "license": "CC BY 4.0",
+    "input_crs": "EPSG:25830",
+    "output_crs": "EPSG:4326",
+    "city_id": "valencia_south",
+    "retrieved_at": "2026-12-19T09:44:39Z",
+    "feature_count": 9,
+    "limitations": [
+      "public-hospital location inventory; not historical operational status or capacity"
+    ]
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "gva_hospital_254",
+      "properties": {
+        "facility_id": "gva_hospital_254",
+        "type": "hospital",
+        "name": "H. UNIV. I POLITEC. LA FE",
+        "availability": "unknown",
+        "capacity": null,
+        "cost_units": null,
+        "source": "Generalitat Valenciana · CC BY",
+        "source_record_id": "254",
+        "operational_status_note": "location inventory; event-time status unknown"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.37602868039359927,
+          39.44362291464713
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "gva_hospital_257",
+      "properties": {
+        "facility_id": "gva_hospital_257",
+        "type": "hospital",
+        "name": "COMPLEJO SANITARIO MISLATA QUART (ANTIGUO HOSPITAL MILITAR)",
+        "availability": "unknown",
+        "capacity": null,
+        "cost_units": null,
+        "source": "Generalitat Valenciana · CC BY",
+        "source_record_id": "257",
+        "operational_status_note": "location inventory; event-time status unknown"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.42715492360012736,
+          39.47982272505881
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "gva_hospital_259",
+      "properties": {
+        "facility_id": "gva_hospital_259",
+        "type": "hospital",
+        "name": "H. LA MALVA-ROSA",
+        "availability": "unknown",
+        "capacity": null,
+        "cost_units": null,
+        "source": "Generalitat Valenciana · CC BY",
+        "source_record_id": "259",
+        "operational_status_note": "location inventory; event-time status unknown"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.32540716531193603,
+          39.477575943914076
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "gva_hospital_265",
+      "properties": {
+        "facility_id": "gva_hospital_265",
+        "type": "hospital",
+        "name": "HOSPITAL PARE JOFRE",
+        "availability": "unknown",
+        "capacity": null,
+        "cost_units": null,
+        "source": "Generalitat Valenciana · CC BY",
+        "source_record_id": "265",
+        "operational_status_note": "location inventory; event-time status unknown"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.39378240133016523,
+          39.45313779642126
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "gva_hospital_271",
+      "properties": {
+        "facility_id": "gva_hospital_271",
+        "type": "hospital",
+        "name": "C.H.GRAL.UNIV.DE VALENCIA",
+        "availability": "unknown",
+        "capacity": null,
+        "cost_units": null,
+        "source": "Generalitat Valenciana · CC BY",
+        "source_record_id": "271",
+        "operational_status_note": "location inventory; event-time status unknown"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.4075771292695902,
+          39.46803670807434
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "gva_hospital_276",
+      "properties": {
+        "facility_id": "gva_hospital_276",
+        "type": "hospital",
+        "name": "H. CLINICO DE VALENCIA",
+        "availability": "unknown",
+        "capacity": null,
+        "cost_units": null,
+        "source": "Generalitat Valenciana · CC BY",
+        "source_record_id": "276",
+        "operational_status_note": "location inventory; event-time status unknown"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.36189101755914843,
+          39.478627885777335
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "gva_hospital_277",
+      "properties": {
+        "facility_id": "gva_hospital_277",
+        "type": "hospital",
+        "name": "HOSPITAL UNIVERSITARIO ARNAU DE VILANOVA",
+        "availability": "unknown",
+        "capacity": null,
+        "cost_units": null,
+        "source": "Generalitat Valenciana · CC BY",
+        "source_record_id": "277",
+        "operational_status_note": "location inventory; event-time status unknown"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.40358652325399014,
+          39.4905357086384
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "gva_hospital_282",
+      "properties": {
+        "facility_id": "gva_hospital_282",
+        "type": "hospital",
+        "name": "H.UNIVERSIT. DOCTOR PESET",
+        "availability": "unknown",
+        "capacity": null,
+        "cost_units": null,
+        "source": "Generalitat Valenciana · CC BY",
+        "source_record_id": "282",
+        "operational_status_note": "location inventory; event-time status unknown"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.3934820685743011,
+          39.45267598381021
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "gva_hospital_283",
+      "properties": {
+        "facility_id": "gva_hospital_283",
+        "type": "hospital",
+        "name": "HOSPITAL DE MANISES",
+        "availability": "unknown",
+        "capacity": null,
+        "cost_units": null,
+        "source": "Generalitat Valenciana · CC BY",
+        "source_record_id": "283",
+        "operational_status_note": "location inventory; event-time status unknown"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.45147892118088573,
+          39.485343876739094
+        ]
+      }
+    }
+  ]
+}

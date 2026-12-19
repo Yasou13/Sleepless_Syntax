@@ -8,7 +8,7 @@ import pytest
 from jsonschema import Draft202012Validator
 
 from resilience.action_plan import build_action_plan
-from resilience.pipeline import run_scenarios, slim_plan
+from resilience.pipeline import _default_scenario, run_scenarios, slim_plan
 from resilience.web_export import MAX_BYTES, export_city
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -55,6 +55,13 @@ def test_slim_plan_drops_cell_detail():
     assert "cell_access" not in out["before"] and "candidate_coverage" not in out
 
 
+def test_flood_action_plan_reference_severity_is_medium():
+    scenarios = [{"scenario_id": "flood_high", "severity": "high"},
+                 {"scenario_id": "flood_low", "severity": "low"},
+                 {"scenario_id": "flood_medium", "severity": "medium"}]
+    assert _default_scenario(scenarios, "medium")["scenario_id"] == "flood_medium"
+
+
 def test_export_files_validate_and_fit(outputs):
     web = outputs / "web"
     index = json.loads((web / "index.json").read_text(encoding="utf-8"))
@@ -97,3 +104,31 @@ def test_export_is_deterministic(outputs, tmp_path):
     for path in (tmp_path / "synthetic_grid").rglob("*"):
         if path.is_file():
             assert path.read_bytes() == (a / path.relative_to(tmp_path / "synthetic_grid")).read_bytes(), path
+
+
+def test_export_removes_scenario_files_no_longer_generated(tmp_path):
+    scenarios = tmp_path / "scenarios"
+    web = tmp_path / "web"
+    config = ROOT / "configs" / "grid_city.yaml"
+    run_scenarios(config, scenarios, use_timesfm=False, log=lambda *_: None)
+    export_city(config, web, generated_at=GEN, scenarios_root=scenarios)
+
+    city_dir = web / "synthetic_grid"
+    old_drought_files = [
+        city_dir / "scenarios" / "drought" / "drought_water" / "forecast.json",
+        city_dir / "scenarios" / "drought" / "drought_water" / "backtest.json",
+        city_dir / "scenarios" / "drought" / "drought_water" / "plans.json",
+    ]
+    assert all(path.exists() for path in old_drought_files)
+
+    status_path = scenarios / "synthetic_grid" / "drought" / "drought_water" / "status.json"
+    status = json.loads(status_path.read_text(encoding="utf-8"))
+    status["readiness"] = "MISSING"
+    status["reason"] = "fixture missing"
+    status_path.write_text(json.dumps(status), encoding="utf-8")
+
+    result = export_city(config, web, generated_at=GEN, scenarios_root=scenarios)
+    city = json.loads((city_dir / "city.json").read_text(encoding="utf-8"))
+    assert result["removed_stale_files"] == 3
+    assert not any(path.exists() for path in old_drought_files)
+    assert not any(path.startswith("scenarios/drought/") for path in city["files"])

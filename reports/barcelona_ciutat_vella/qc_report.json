@@ -1,9 +1,68 @@
 {
   "city_id": "barcelona_ciutat_vella",
   "steps": {
+    "urban_heat_grid": {
+      "status": "READY",
+      "expected_path": "data/inputs/barcelona_ciutat_vella/urban_heat_grid.geojson",
+      "format": "urban_heat_grid_u1",
+      "warnings": [],
+      "sha256": "dc3d22d364f70c488d0b3e9888dc6325bc9ca0ff7e4e791f3faa07ae4db328e3",
+      "reason": null,
+      "kind": "SCENARIO",
+      "source_kinds": [
+        "MODEL_ESTIMATE",
+        "OBSERVED"
+      ],
+      "cells": 547,
+      "ranked_cells": 515,
+      "size_bytes": 729832,
+      "cell_size_m": 100.0,
+      "provenance": {
+        "id": "landsat_c2_l2_urban_heat_grid",
+        "name": "Landsat Collection 2 Level-2 (Planetary Computer STAC) — LST & NDVI",
+        "url": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LC09_L2SP_197031_20250815_02_T1",
+        "catalog_url": "https://planetarycomputer.microsoft.com/api/stac/v1",
+        "collection": "landsat-c2-l2",
+        "scene_id": "LC09_L2SP_197031_20250815_02_T1",
+        "scene_date": "2025-08-15T10:30:32Z",
+        "version": "LC09_L2SP_197031_20250815_02_T1 (2025-08-15T10:30:32Z)",
+        "sensor": "Landsat 9 OLI/TIRS (Collection 2 Level-2)",
+        "units": "°C (LST), dimensionless -1..1 (NDVI)",
+        "resolution": "30 m (Landsat TIRS 100 m -> 30 m)",
+        "crs": "EPSG:4326 (export); EPSG:25831 (grid); EPSG:32631 (scene)",
+        "kind": "OBSERVED",
+        "output_kind": "SCENARIO",
+        "source_kinds": [
+          "MODEL_ESTIMATE",
+          "OBSERVED"
+        ],
+        "license": "Public Domain / USGS Landsat Data Policy (STAC collection license: proprietary; https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits)",
+        "sha256": "dc3d22d364f70c488d0b3e9888dc6325bc9ca0ff7e4e791f3faa07ae4db328e3",
+        "file": "data/inputs/barcelona_ciutat_vella/urban_heat_grid.geojson",
+        "cloud_cover_pct": 0.09,
+        "cloud_fraction": 0.0009,
+        "status": "downloaded",
+        "download_status": "downloaded",
+        "http_status": 200,
+        "readiness": "READY",
+        "reason": null,
+        "limitations": [
+          "LST, uydu geçiş saatindeki yüzey sıcaklığıdır, hava sıcaklığı değildir",
+          "sahne tarihi 14-16 Ağustos 2025 olay gününü temsil etmez",
+          "LST ve NDVI uydu ölçümlerinden geri çıkarılan ürünlerdir; mahalle hava sıcaklığı ölçümü yapılmaz.",
+          "Öncelikli inceleme alanı skoru boyutsuz bir senaryodur; fiziksel müdahale veya sıcaklık düşüşü hesaplanmaz.",
+          "LST, uydu geçiş saatindeki yüzey sıcaklığıdır, hava sıcaklığı değildir.",
+          "Tek uydu geçişi anlık görüntüdür; 14-16 Ağustos 2025 sıcak hava olayının tamamını temsil etmez.",
+          "Landsat TIRS termal bandı 100 m doğal çözünürlüktür; USGS tarafından 30 m'ye yeniden örneklenmiştir.",
+          "Bulut ve gölge maskesi USGS Collection 2 Level-2 QA_PIXEL bitlerine (0..5) dayanır.",
+          "Nüfus kişi/piksel alan oranıyla paylaştırılır. Kısmi nüfus bilinen alt toplamdır.",
+          "Nüfus tamamen eksikse nüfus terimi bütün hücrelerde kullanılmaz."
+        ]
+      }
+    },
     "population": {
-      "seconds": 0.12,
-      "max_rss_mb": 95.3,
+      "seconds": 0.1,
+      "max_rss_mb": 97.7,
       "file": "data/raw/barcelona_ciutat_vella/esp_pop_2025_CN_100m_R2025A_v1.tif",
       "window": {
         "row_off": 2844,
@@ -27,7 +86,7 @@
     },
     "graph_drive": {
       "seconds": 0.0,
-      "max_rss_mb": 143.2,
+      "max_rss_mb": 145.6,
       "status": "MISSING",
       "nodes": 0,
       "edges": 0,
@@ -37,8 +96,8 @@
       "total_length_km": 0.0
     },
     "graph_walk": {
-      "seconds": 4.97,
-      "max_rss_mb": 545.6,
+      "seconds": 5.24,
+      "max_rss_mb": 548.1,
       "source": "data/raw/barcelona_ciutat_vella/osm_walk_raw.graphml",
       "nodes": 20871,
       "edges": 63684,
@@ -3678,8 +3737,8 @@
       "walk_unmapped": 0
     },
     "facilities_and_snap": {
-      "seconds": 2.02,
-      "max_rss_mb": 545.6,
+      "seconds": 2.0,
+      "max_rss_mb": 548.1,
       "facilities": {
         "path": "osm_cooling_proxy.geojson",
         "kind": "SCENARIO",
@@ -7357,8 +7416,8 @@
       }
     },
     "package": {
-      "seconds": 6.56,
-      "max_rss_mb": 671.5,
+      "seconds": 6.87,
+      "max_rss_mb": 672.1,
       "out": "data/processed/barcelona_ciutat_vella"
     }
   },
@@ -7366,11 +7425,11 @@
     "Sel modülü MISSING: config'te sel kaynağı yok."
   ],
   "status": "ok",
-  "started_utc": "2026-12-19T11:32:36Z",
+  "started_utc": "2026-12-19T13:00:12Z",
   "config": "barcelona_ciutat_vella.yaml",
-  "finished_utc": "2026-12-19T11:32:51Z",
-  "seconds_total": 15.3,
-  "max_rss_mb": 671.5,
+  "finished_utc": "2026-12-19T13:00:28Z",
+  "seconds_total": 16.0,
+  "max_rss_mb": 672.1,
   "population_summary": {
     "drive": {
       "total_pop": 83998.43149966002,

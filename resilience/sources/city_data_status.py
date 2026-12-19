@@ -92,6 +92,10 @@ def write_data_status(cfg: dict, log: FetchLog, qc: dict | None = None) -> dict[
         log.save()
     records = source_records(cfg, log)
     steps = (qc or {}).get("steps", {})
+    uhi_step = steps.get("urban_heat_grid") or {}
+    if uhi_step.get("status") == "READY" and isinstance(uhi_step.get("provenance"), dict):
+        uhi_prov = uhi_step["provenance"]
+        records = [r for r in records if r.get("id") != uhi_prov.get("id")] + [uhi_prov]
     facilities = steps.get("osm_proxy_facilities") or steps.get("official_facilities")
     if facilities is None:
         path = Path(cfg["paths"]["inputs_dir"]) / "official_facilities.geojson"
@@ -136,7 +140,10 @@ def write_data_status(cfg: dict, log: FetchLog, qc: dict | None = None) -> dict[
                                  "population_scope": "AOI dışı nüfus yalnız kırpılmış raster penceresinin toplamıdır."},
               "population_year": cfg["sources"]["population"]["year"],
               "population": population,
-              "facilities": facilities, "provenance": records}
+              "facilities": facilities,
+              **({"urban_heat_grid": {k: v for k, v in uhi_step.items() if k != "provenance"}}
+                 if uhi_step.get("status") == "READY" else {}),
+              "provenance": records}
     output = Path(cfg["paths"]["reports_dir"]) / "data_status.json"
     output.parent.mkdir(parents=True, exist_ok=True)
     write_json(report, output)

@@ -34,6 +34,7 @@ def city_readiness(config_path: str | Path, city=None) -> dict[str, Any]:
         modules["city"] = _entry("MISSING", AOI_MISSING, ["onaylı çekirdek AOI (EPSG:4326)"])
         for name in MODULES[1:]:
             modules[name] = _entry("MISSING", "Şehir paketi yok; " + AOI_MISSING, ["şehir paketi"])
+        modules["greening"] = _entry("MISSING", AOI_MISSING, [str(inp / "urban_heat_grid.geojson")])
         return _report(cfg, modules)
     if city is None:
         try:
@@ -56,9 +57,26 @@ def city_readiness(config_path: str | Path, city=None) -> dict[str, Any]:
                                        reason="OSM idari ilişki sınırı ve açık alan proxy'leri kullanıldı; resmî sınır/tesis kaynağı 403."
                                        if cfg.get("facilities", {}).get("osm_proxy") else
                                        "Resmî sınır/tesis kaynağı eksik; yalnız onaylı pilot AOI ve mevcut veri.")
+    from resilience.geo.preprocess import core_polygon
+    from resilience.sources.urban_heat_grid import GRID_FORMAT, inspect_heat_grid
+
+    grid_path = inp / "urban_heat_grid.geojson"
+    grid_report = inspect_heat_grid(grid_path, city=city,
+                                    core_aoi=core_polygon(cfg) if grid_path.is_file() and cfg.get("core_bbox") else None)
+    inspection = grid_report["format"] == GRID_FORMAT
+    if cfg.get("_root") and grid_path.is_relative_to(Path(cfg["_root"])):
+        grid_report["expected_path"] = grid_path.relative_to(cfg["_root"]).as_posix()
+    if inspection and grid_report["status"] == "READY":
+        grid_entry = _entry("READY", "Öncelikli inceleme alanı grid katmanı hazır.", scope="inspection_only",
+                            data_kinds=sorted(set(grid_report["source_kinds"]) | {grid_report["kind"]}),
+                            grid=grid_report)
+    else:
+        grid_entry = _entry("MISSING", grid_report["reason"] or "Şehir paketi yok.",
+                            [grid_report["expected_path"]], grid=grid_report)
     if city is None:
         for name in MODULES[1:]:
             modules[name] = _entry("MISSING", "Şehir paketi yok; önce şehir verisi üretilmeli.", ["şehir paketi"])
+        modules["greening"] = grid_entry
         return _report(cfg, modules)
 
     hospitals = city.facilities_of("hospital")
@@ -100,7 +118,7 @@ def city_readiness(config_path: str | Path, city=None) -> dict[str, Any]:
             cooling = []
     if cfg.get("facilities", {}).get("official_only"):
         cooling = [f for f in cooling if f.walk_node_id is not None]
-    heat_grid = (inp / "urban_heat_grid.geojson").exists()
+    heat_grid = grid_report["status"] == "READY" and not inspection
     if not cooling:
         modules["heat"] = _entry("MISSING", "Serinleme merkezi adayı yok.",
                                  ["OSM aday tesisleri veya official_facilities.geojson"])
@@ -115,9 +133,8 @@ def city_readiness(config_path: str | Path, city=None) -> dict[str, Any]:
         modules["heat"] = _entry("DEGRADED", "Hücre bazlı ısı/kırılganlık verisi yok; üniform ağırlık "
                                  "(ağırlıklı kapsama = nüfus kapsaması).", ["urban_heat_grid.geojson"],
                                  candidates=len(cooling), weighting="uniform")
-    if not heat_grid:
-        modules["greening"] = _entry("MISSING", "Isı adası verisi (LST + NDVI) yok.",
-                                     ["data/inputs/<city>/urban_heat_grid.geojson"])
+    if not heat_grid or inspection:
+        modules["greening"] = grid_entry
     elif (inp / "greening_candidates.geojson").exists():
         modules["greening"] = _entry("READY", None, data_kinds=["MODEL_ESTIMATE"])
     else:

@@ -108,6 +108,29 @@ def read_observed_event(zip_path: str | Path, extract_dir: str | Path, *,
     return gdf, meta
 
 
+def read_cems_aoi(zip_path: str | Path, area_id: str, metric_crs: str = DEFAULT_METRIC_CRS):
+    """Read one official CEMS Area of Interest polygon from a product ZIP."""
+    import geopandas as gpd
+
+    zip_path = Path(zip_path)
+    with zipfile.ZipFile(zip_path) as archive:
+        layer = next((name for name in archive.namelist()
+                      if "areaofinteresta" in PurePosixPath(name).name.lower()
+                      and name.lower().endswith(".shp")), None)
+    if layer is None:
+        raise ContractError(f"{zip_path}: areaOfInterestA shapefile not found")
+    gdf = gpd.read_file(f"zip://{zip_path.as_posix()}!{layer}")
+    if gdf.crs is None or "area_id" not in gdf.columns:
+        raise ContractError(f"{layer}: CRS or area_id missing")
+    rows = gdf[gdf["area_id"].astype(str).str.zfill(2) == str(area_id).zfill(2)]
+    if len(rows) != 1:
+        raise ContractError(f"{layer}: expected one AOI {area_id}, found {len(rows)}")
+    row = rows.iloc[0]
+    properties = {key: str(row[key]) for key in ("emsr_id", "area_id", "locality", "map_type")
+                  if key in rows.columns and row[key] is not None}
+    return row.geometry, properties
+
+
 def guess_valid_time(meta: dict[str, Any]) -> str | None:
     """Tarih benzeri değerlerden ISO tarih (YYYY-MM-DD...) seçer; en geç tarihi döner.
 
@@ -145,13 +168,19 @@ def synthetic_flood_polygon(core_metric: Polygon, width_m: float = 800.0) -> Pol
 
 
 def write_extent_geojson(geoms_metric: list[Any], path: str | Path, metadata: dict[str, Any],
-                         metric_crs: str = DEFAULT_METRIC_CRS, simplify_m: float = 0.0) -> Path:
+                         metric_crs: str = DEFAULT_METRIC_CRS, simplify_m: float = 0.0,
+                         feature_properties: list[dict[str, Any]] | None = None) -> Path:
     """Metrik geometrileri EPSG:4326 GeoJSON'a yazar (+ metadata yabancı üyesi)."""
+    if feature_properties is not None and len(feature_properties) != len(geoms_metric):
+        raise ContractError("feature_properties length must match geoms_metric")
     feats = []
     for i, g in enumerate(geoms_metric):
         if simplify_m:
             g = g.simplify(simplify_m, preserve_topology=True)
-        feats.append({"type": "Feature", "properties": {"id": i, "kind": metadata.get("kind")},
+        properties = {"id": i, "kind": metadata.get("kind")}
+        if feature_properties is not None:
+            properties.update(feature_properties[i])
+        feats.append({"type": "Feature", "properties": properties,
                       "geometry": mapping(to_lonlat(g, metric_crs))})
     fc = {"type": "FeatureCollection", "metadata": metadata, "features": feats}
     path = Path(path)

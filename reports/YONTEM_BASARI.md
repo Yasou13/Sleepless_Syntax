@@ -1,7 +1,7 @@
 # Yöntem Başarısı Raporu (Model İçi Kıyas)
 
 > **Önemli not:** Model içi kıyas: aynı varsayımlar altında yöntemler arası fark. Gerçek olayla dış doğrulama değildir.
-> Üretim zamanı: `2026-12-19T12:03:42+00:00` · Kaynak: `web/public/data/*/scenarios/*/*/plans.json` ve tahmin sınamaları.
+> Üretim zamanı: `2026-12-19T14:14:19+00:00` · Kaynak: `web/public/data/*/scenarios/*/*/plans.json` ve tahmin sınamaları.
 
 ## 1. Optimizasyon Yöntemleri (Şehir × Tehlike, Bütçe > 0)
 
@@ -27,7 +27,7 @@
 | tiny_city (SYNTHETIC fixture) | `SYNTHETIC` | Sel | 3 | Erişen nüfus | 3/3 | 3/3 | 0/3 | 1,67× | %100,0 | 3 · %0,0 | 0 |
 | tiny_city (SYNTHETIC fixture) | `SYNTHETIC` | Sıcak hava | 3 | Erişen nüfus | 3/3 | 3/3 | 1/3 | 1,00× | — | 3 · %0,0 | 0 |
 | València güneyi (Paiporta · Benetússer) | `SCENARIO` | Kuraklık / su | 8 | Erişen nüfus | 8/8 | 8/8 | 8/8 | 1,47× | — | — | 0 |
-| València güneyi (Paiporta · Benetússer) | `SCENARIO` | Sel | 12 | Erişen nüfus | 12/12 | 12/12 | 12/12 | 10,51× | %37,7 | — | 0 |
+| València güneyi (Paiporta · Benetússer) | `SCENARIO` | Sel | 48 | Erişen nüfus | 48/48 | 48/48 | 30/48 | 4,68× | %100,0 | 36 · %0,0 | 0 |
 | València güneyi (Paiporta · Benetússer) | `SCENARIO` | Sıcak hava | 8 | Erişen nüfus | 8/8 | 8/8 | 8/8 | 1,42× | — | — | 0 |
 
 ## 2. Tahmin Sınaması (Kayan Başlangıç · Geçmişte Tahmin)

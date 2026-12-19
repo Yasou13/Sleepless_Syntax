@@ -217,3 +217,40 @@ Bizim temin etmemiz gereken veriler (`docs/VERI_GIRISI.md`):
 - **Yeni fizik katmanları**: derinlik eşikleri (0,3 / 0,6 m), moloz kırılganlığı ve korelasyon bloğu planlama
   varsayımıdır; gerçek ShakeMap veya derinlik rasteriyle henüz koşulmadı.
 - **Isı adası skoru**: gerçek LST/NDVI dosyası yoksa ısı modülü DEGRADED (üniform ağırlık), ağaçlandırma MISSING.
+
+## 9. Latest local Valencia run after main sync (2026-12-19)
+
+The current feature branch was synchronized with `origin/main` through PR #14. Valencia was rebuilt from the existing downloaded raw inputs, then readiness, scenarios and web export were regenerated. Raw and processed inputs remain ignored. The compact attributed output is in `web/public/data/valencia_south/`.
+
+Commands (PowerShell):
+
+```powershell
+$env:PYTHONPATH = (Get-Location).Path
+$env:PYTHONUTF8 = '1'
+.venv\Scripts\python.exe scripts/build_city.py --city configs/valencia_south.yaml
+.venv\Scripts\python.exe scripts/city_readiness.py --city configs/valencia_south.yaml
+.venv\Scripts\python.exe scripts/run_scenarios.py --city configs/valencia_south.yaml --no-timesfm
+.venv\Scripts\python.exe scripts/export_web.py --city configs/valencia_south.yaml --out web/public/data --scenarios reports/scenarios
+```
+
+- QC: `build_status=ok`; core population 712,273.0 (WorldPop MODEL_ESTIMATE); drive 19,059 nodes / 36,360 edges; walk 78,923 nodes / 240,916 edges; 32 hospitals and 183 cooling candidates. Drive `too_far` population is 847.1 and remains unmapped for access reporting.
+- Readiness: city/flood `READY`; heat `DEGRADED` (no cell-level heat priority grid, so weights are uniform); earthquake/greening `MISSING`. The Open-Meteo ERA5 rainfall request was blocked with Windows `WinError 10013`, so drought is `MISSING` in this run. TimesFM was disabled.
+- Runtime: rebuild 86.2 s; flood scenarios 187.8 s; heat 23.24 s; drought attempt 0.09 s; web export 5.8 s (17 files).
+- Flood comparison population is weighted to the part of official CEMS EMSR773 AOI03 Horta Sud inside the current demo core: 312,987 estimated residents (WorldPop 2025; area-weighted 100 m cells). This is not the full Horta Sud population or a count of residents inside flooded polygons. At the same 5-unit budget and 30-minute threshold, low/central/high cases show 0/12/641 modeled access loss and 0/12/195 estimated residents regaining access after planned repairs. These are passability sensitivities, not event-time closure observations or probability quantiles.
+- A separate flood-footprint view intersects CEMS observed `Flooded area` + `Flood trace` polygons with the current core and estimates 50,200 residents inside that footprint. Under low/central/high road cases, 0/1,618/48,587 residents have longer modeled hospital routes; high stress adds 65,562 resident-minutes among cells that retain a route and leaves 238 with no route. With 5 existing road-length proxy units, the high-case optimizer reconnects an estimated 84.5 residents. These are scenario estimates, not a census of affected people or measured event travel times.
+- A Spanish Transport Ministry update reports up to 300 people and 120 machines at peak while reopening 118 km on the V-31, V-30, A-3, and A-7. It does not provide local crew assignments or repair duration per road segment; these totals are documented as context and are not used as local crew inventory. Current optimizer budget units are road-length proxies, not crew counts or work hours.
+- Flood destinations use only 9 Generalitat public-hospital locations. Event-time operating status and capacities are unknown; they are assumed open only for this access calculation. No official public hospital intersects the mapped flood extent, so the separate hospital-outage sensitivity disables none.
+- CEMS transportation damage is used as observed evidence and explicit passability assumptions. The spatial crosswalk matched 3,638 physical OSM segments unambiguously and excluded 11 ambiguous records; matching does not validate passability. The map outlines the AOI03 population focus.
+- Heat: the 2025-07-01 to 07 Historical Forecast archive was used. Uniform priority weighting remains `DEGRADED`; existing-center baseline is 0 while official operating status is unknown. Five hypothetical OSM candidates produce 140,939 estimated accessible population at the 10-minute walking threshold; capacities are unknown.
+- Export: 17 Valencia files; schema validation completed. Readiness modules in the report and web export match. Raw raster and graph files are not exported.
+- Verification: full pytest suite passed (`PYTHONUTF8=1`, exit code 0); the population-focus and access-impact helper tests pass; the flood page rendered in-browser with zero console errors.
+
+## 10. Flood scenario map playback
+
+The flood page shows the AOI03 population boundary, observed CEMS road damage, scenario closures/slowing, and repair steps as separate map layers. Its comparison table reports access lost under each road case and estimated access regained after repairs. Low/central/high are sensitivity assumptions, not probabilities. Access gain need not increase with severity because each network disruption is optimized separately under the same budget; it is not a severity score. The extra hospital option is separate and currently reports no intersecting official hospital, so it applies no hospital closure.
+
+Source provenance, limitations and defense-ready Q&A are recorded in [`reports/VALENCIA_SCENARIO_SAVUNMA_NOTLARI.md`](VALENCIA_SCENARIO_SAVUNMA_NOTLARI.md).
+
+## 11. Scenario-based crew recovery pilot
+
+The high-stress CEMS road case uses a scenario-based 3-crew, 8-hour shift: two crews repair `Damaged` segments, one verifies `Possibly damaged` segments, while `Destroyed` segments stay closed for this shift. A class-stratified shortlist selected 13 `Damaged` and 11 `Possibly damaged` jobs (21.35 assumed crew-hours); the schedule fits in 7.86 hours. Modeled population within the 30-minute access threshold rises by 120.8; the weighted route-time sum also falls by 18,266 person-minutes. Crew allocation, closure policy, and work rates are planning assumptions, not observed Valencia operations; depot travel is excluded and no global optimum is claimed. The web plan JSON labels the output `MODEL_ESTIMATE` derived partly from `SCENARIO` inputs.

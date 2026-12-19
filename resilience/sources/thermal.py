@@ -18,6 +18,7 @@ from __future__ import annotations
 from pathlib import Path
 from statistics import median
 from typing import Any
+from math import isfinite
 
 from resilience.schema import read_json
 
@@ -53,6 +54,8 @@ def load_heat_grid(path: str | Path, city) -> dict[str, dict[str, float]]:
                    "impervious_pct": None if p.get("impervious_pct") is None else float(p["impervious_pct"])}
         except (KeyError, TypeError, ValueError) as exc:
             raise ThermalDataError(f"urban_heat_grid feature {i}: lst_c/ndvi missing or invalid ({exc})") from None
+        if not isfinite(rec["lst_c"]):
+            raise ThermalDataError(f"urban_heat_grid feature {i}: lst_c sonlu sayı olmalı")
         if not -1 <= rec["ndvi"] <= 1:
             raise ThermalDataError(f"urban_heat_grid feature {i}: ndvi outside -1..1")
         if p.get("cell_id") is not None:

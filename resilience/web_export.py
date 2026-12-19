@@ -10,6 +10,7 @@ import json
 import math
 from collections import defaultdict
 from pathlib import Path
+from pathlib import PurePosixPath
 from typing import Any
 
 from jsonschema import Draft202012Validator
@@ -190,6 +191,100 @@ class Exporter:
         return {"population_total": total, "population_cells": len(feats), "roads": len(roads),
                 "has_building_exposure": has_bexp}
 
+    def urban_heat_grid(self) -> dict[str, Any] | None:
+        """Export U-1 inspection grid (LST, NDVI, priority_score) when present and READY."""
+        from statistics import median
+
+        from resilience.geo.preprocess import core_polygon
+        from resilience.sources.urban_heat_grid import GRID_FORMAT, inspect_heat_grid
+
+        grid_path = inputs_dir(self.cfg) / "urban_heat_grid.geojson"
+        if not grid_path.is_file():
+            return None
+        doc = read_json(grid_path)
+        meta = doc.get("metadata") or {}
+        if meta.get("format") != GRID_FORMAT:
+            return None
+        report = inspect_heat_grid(grid_path, core_aoi=core_polygon(self.cfg))
+        if report["status"] != "READY":
+            return None
+
+        def opt_round(val, digits):
+            return None if val is None else round(float(val), digits)
+
+        feats = []
+        lsts, ndvis, scores = [], [], []
+        for f in doc["features"]:
+            p = f["properties"]
+            lst_v = opt_round(p.get("lst_c"), 2)
+            ndvi_v = opt_round(p.get("ndvi"), 4)
+            pop_v = opt_round(p.get("population"), 2)
+            prio_v = opt_round(p.get("priority_score"), 4)
+            if lst_v is not None:
+                lsts.append(lst_v)
+            if ndvi_v is not None:
+                ndvis.append(ndvi_v)
+            if prio_v is not None:
+                scores.append(prio_v)
+            feats.append({
+                "type": "Feature",
+                "id": p["cell_id"],
+                "properties": {
+                    "cell_id": p["cell_id"],
+                    "lst_c": lst_v,
+                    "ndvi": ndvi_v,
+                    "population": pop_v,
+                    "priority_score": prio_v,
+                    "rank": p.get("rank"),
+                    "valid_fraction": opt_round(p.get("valid_fraction"), 4),
+                    "flags": list(p.get("flags") or []),
+                    "kind": p.get("kind"),
+                    "priority_kind": p.get("priority_kind"),
+                    "source_kinds": list(p.get("source_kinds") or []),
+                },
+                "geometry": _coords(f["geometry"]),
+            })
+        summary = {
+            "cells": len(feats),
+            "ranked_cells": len(scores),
+            "lst_min_c": min(lsts) if lsts else None,
+            "lst_median_c": round(float(median(lsts)), 2) if lsts else None,
+            "lst_max_c": max(lsts) if lsts else None,
+            "ndvi_min": min(ndvis) if ndvis else None,
+            "ndvi_median": round(float(median(ndvis)), 4) if ndvis else None,
+            "ndvi_max": max(ndvis) if ndvis else None,
+            "priority_min": min(scores) if scores else None,
+            "priority_max": max(scores) if scores else None,
+        }
+        source_kinds = sorted(set(doc.get("source_kinds") or []) | {doc["kind"]})
+        prov = {
+            "format": GRID_FORMAT,
+            "source_url": meta.get("source_url"),
+            "stac_api_url": meta.get("stac_api_url"),
+            "collection": meta.get("collection"),
+            "scene_id": meta.get("scene_id"),
+            "scene_date": meta.get("scene_date"),
+            "sensor": meta.get("sensor"),
+            "resolution": meta.get("resolution"),
+            "cloud_cover_pct": meta.get("cloud_cover_pct"),
+            "cloud_fraction": meta.get("cloud_fraction"),
+            "source_crs": meta.get("source_crs"),
+            "metric_crs": meta.get("metric_crs"),
+            "cell_size_m": meta.get("cell_size_m"),
+            "min_valid_fraction": meta.get("min_valid_fraction"),
+            "license": meta.get("license"),
+            "sha256": report.get("sha256"),
+            "weights": meta.get("weights"),
+            "weights_label": meta.get("weights_label"),
+            "layers": meta.get("layers"),
+            "units": {"lst_c": "°C", "ndvi": "-1..1", "priority_score": "boyutsuz z-skor"},
+            "summary": summary,
+            "limitations": list(meta.get("limitations") or []),
+        }
+        rel = "layers/urban_heat_grid.geojson"
+        self.write(rel, self.fc(feats, doc["kind"], source_kinds, **prov), "geojson")
+        return {"layer": rel, "kind": doc["kind"], "source_kinds": source_kinds, **prov}
+
     # -------------------------------------------------------------- plans
     @staticmethod
     def plan_entry(row: dict[str, Any]) -> dict[str, Any]:
@@ -240,13 +335,32 @@ class Exporter:
 
     def flood(self, sid: str) -> dict[str, Any]:
         base = self.src / "flood" / sid
-        rows = read_json(base / "plans.json")
         sc = read_json(base / "scenario.json")
+        plan_path = base / "plans.json"
+        if not plan_path.exists() and sc.get("scenario_group") == "hospital_outage_sensitivity" \
+                and sc.get("scenario_status") == "NO_FACILITIES_MATCHED":
+            # Zero facility outages: reuse central road plans and label the zero-effect case.
+            plan_path = self.src / "flood" / "cems_emsr773_aoi03_gra_v2_medium" / "plans.json"
+        rows = read_json(plan_path)
         G = self.city.graph(sc.get("network", "drive"))
         groups = {}
         for r in rows:
             groups.update({seg: gid for gid, segs in (r.get("intervention_groups") or {}).items() for seg in segs})
         seen, feats = set(), []
+        road_evidence = sc.get("road_evidence") or []
+        evidence_by_seg = {str(item["physical_segment_id"]): item for item in road_evidence}
+        segment_edge = {}
+        for u, v, key, data in G.edges(keys=True, data=True):
+            segment_edge.setdefault(str(data["physical_segment_id"]), (u, v, key, data))
+        for seg, item in sorted(evidence_by_seg.items()):
+            if seg not in segment_edge:
+                continue
+            u, v, key, data = segment_edge[seg]
+            feats.append({"type": "Feature", "id": f"evidence-{seg}", "properties": {
+                "layer": "road_damage_evidence", "physical_segment_id": seg,
+                "damage_class": item["damage_class"], "match_distance_m": item["match_distance_m"],
+                "scenario_status": item.get("scenario_status"), "source_feature_ids": item.get("source_feature_ids", [])},
+                "geometry": _edge_line(G, u, v, data)})
         for e in sorted(sc["edge_impacts"], key=lambda x: (x["physical_segment_id"], x["u"], x["v"], x["key"])):
             seg = e["physical_segment_id"]
             if seg in seen or not G.has_edge(e["u"], e["v"], e["key"]):
@@ -264,7 +378,9 @@ class Exporter:
                 from shapely.geometry import mapping, shape
                 for f in read_json(self.city.root / rel).get("features", []):
                     g = shape(f["geometry"]).simplify(0.0002, preserve_topology=True)
-                    extent.append({"type": "Feature", "properties": {"layer": "flood_extent"}, "geometry": _coords(mapping(g))})
+                    properties = dict(f.get("properties") or {})
+                    properties["layer"] = ref.get("layer", "flood_extent")
+                    extent.append({"type": "Feature", "properties": properties, "geometry": _coords(mapping(g))})
         local = inputs_dir(self.cfg) / "hazard_flood.geojson"
         if not extent and local.exists():
             extent = [{"type": "Feature", "properties": {"layer": "flood_extent", **(f.get("properties") or {})},
@@ -273,12 +389,23 @@ class Exporter:
         self.write(f"scenarios/flood/{sid}/hazard.geojson",
                    self.fc(extent + feats, "SCENARIO", ref_kinds + ["SCENARIO"], scenario_id=sid,
                            assumptions=sc.get("assumptions", [])), "geojson")
+        population_focus = rows[0].get("population_focus") if rows else None
+        flood_exposure_analysis = rows[0].get("flood_exposure_analysis") if rows else None
         self.write(f"scenarios/flood/{sid}/plans.json",
                    self.plans_doc("flood", sid, rows, assumptions=sc.get("assumptions", []),
-                                  label=sc.get("label"), variant=sc.get("variant"),
-                                  basis_card=sc.get("basis_card")), "plans")
-        return {"scenario_id": sid, "severity": sc.get("severity"), "label": sc.get("label"),
-                "variant": sc.get("variant"), "source_kinds": ref_kinds}
+                                  label=sc.get("label") or sc.get("scenario_label"),
+                                  variant=sc.get("variant"),
+                                  basis_card=sc.get("basis_card"),
+                                  population_focus=population_focus,
+                                  flood_exposure_analysis=flood_exposure_analysis), "plans")
+        return {"scenario_id": sid, "severity": sc.get("severity"),
+                "label": sc.get("label") or sc.get("scenario_label"),
+                "variant": sc.get("variant"),
+                "scenario_group": sc.get("scenario_group"),
+                "scenario_case": sc.get("scenario_case"),
+                "scenario_status": sc.get("scenario_status"),
+                "summary": sc.get("summary", {}),
+                "source_kinds": ref_kinds}
 
     def earthquake(self, sid: str) -> dict[str, Any]:
         base = self.src / "earthquake" / sid
@@ -523,8 +650,9 @@ class Exporter:
         run_summary = read_json(self.src / "run_summary.json") if (self.src / "run_summary.json").exists() else {}
         proxy = bool(self.cfg.get("facilities", {}).get("osm_proxy"))
         stats = self.layers()
+        uhi_grid = self.urban_heat_grid()
         scenarios: dict[str, list] = {"flood": [], "earthquake": [], "heat": [], "drought": [], "greening": []}
-        for sid_dir in sorted((self.src / "flood").glob("*/plans.json")):
+        for sid_dir in sorted((self.src / "flood").glob("*/scenario.json")):
             scenarios["flood"].append(self.flood(sid_dir.parent.name))
         for sid_dir in sorted((self.src / "earthquake").glob("*/plans.json")):
             scenarios["earthquake"].append(self.earthquake(sid_dir.parent.name))
@@ -581,6 +709,7 @@ class Exporter:
                            "intervention_costs": run_summary.get("intervention_costs") or {}},
             "sources": sources,
             **({"heat_context_file": "heat_context.json", "network": "walk"} if proxy else {}),
+            **({"urban_heat_grid_layer": uhi_grid["layer"], "urban_heat_grid_meta": uhi_grid} if uhi_grid else {}),
             "limitations": city.manifest.notes + [
                 "Sonuçlar senaryo altında tahmindir; gerçek olay anındaki erişim kaybı ölçümü değildir.",
                 "Kurtarılan kişi, önlenen ölüm veya hizmet garantisi iddia edilmez."],
@@ -620,6 +749,34 @@ def update_index(out: Path, generated_at: str) -> dict[str, Any]:
 
 def export_city(config_path: str | Path, out: str | Path, *, generated_at: str,
                 scenarios_root: str | Path | None = None) -> dict[str, Any]:
-    result = Exporter(config_path, out, generated_at=generated_at, scenarios_root=scenarios_root).run()
-    update_index(Path(out), generated_at)
+    out_path = Path(out)
+    city_id = str(load_config(config_path)["city_id"])
+    city_dir = out_path / city_id
+    previous_files: list[str] = []
+    previous_manifest = city_dir / "city.json"
+    if previous_manifest.exists():
+        try:
+            previous_files = list(read_json(previous_manifest).get("files", []))
+        except (OSError, ValueError, TypeError):
+            # A corrupt/older manifest is not permission to remove unknown files.
+            previous_files = []
+
+    result = Exporter(config_path, out_path, generated_at=generated_at, scenarios_root=scenarios_root).run()
+    update_index(out_path, generated_at)
+
+    current_files = set(result["files"])
+    removed = 0
+    city_root = city_dir.resolve()
+    for rel in sorted(set(previous_files) - current_files):
+        relative = PurePosixPath(str(rel))
+        if relative.is_absolute() or not relative.parts or any(part in {".", ".."} for part in relative.parts):
+            continue
+        stale_path = city_dir.joinpath(*relative.parts)
+        if stale_path.is_symlink():
+            stale_path.unlink()
+            removed += 1
+        elif stale_path.is_file() and stale_path.resolve().is_relative_to(city_root):
+            stale_path.unlink()
+            removed += 1
+    result["removed_stale_files"] = removed
     return result
