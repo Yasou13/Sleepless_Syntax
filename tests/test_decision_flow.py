@@ -63,3 +63,10 @@ def test_c08_print_summary_has_five_candidates_source_date_and_checks(flow):
 def test_c09_links_to_method_and_sources_keep_selection():
     js = (ROOT / "web" / "app.js").read_text(encoding="utf-8")
     assert 'href="yontem.html">Yöntem</a>' in js and 'href="#kaynaklar">Veri kaynakları' in js
+
+
+def test_k1_failed_city_load_does_not_relabel_previous_result(flow):
+    r = flow["failed_load"]
+    assert r["select"] == r["cityId"] == "barcelona_ciutat_vella"
+    assert "okunamadı" in r["banner"]
+    assert r["cached"] is False  # the failed request is not cached, so a retry can succeed

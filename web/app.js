@@ -82,7 +82,7 @@ async function getJSON(path) {
     state.cache.set(path, fetch(`${DATA}/${path}`).then(r => {
       if (!r.ok) throw new Error(`${path}: HTTP ${r.status}`);
       return r.json();
-    }));
+    }).catch(err => { state.cache.delete(path); throw err; })); // a failed request can be retried
   }
   return state.cache.get(path);
 }
@@ -1852,6 +1852,7 @@ function updateKindBanner(page) {
     banner.textContent = "";
     return;
   }
+  banner.className = "banner";
   const isSyn = state.city && state.city.kind === "SYNTHETIC";
   const parts = [];
   if (isSyn) parts.push("SENTETİK GÖSTERİM: bu şehir ve sayıları sentetik test verisidir; gerçek sonuç değildir.");
@@ -1929,14 +1930,28 @@ async function loadCityView(cityId) {
 
 async function selectCity(cityId, { preserveSelection = false } = {}) {
   const myCitySeq = ++state.citySeq;
+  let cityDoc;
+  try {
+    cityDoc = await loadCityView(cityId);
+  } catch (err) {
+    if (myCitySeq !== state.citySeq) return;
+    // K1: a failed load never leaves another city's result under the new name. The selector goes back
+    // to the city that is still on screen and a visible notice says what failed.
+    const sel = $("#city-select");
+    if (sel) sel.value = state.cityId || "";
+    const banner = $("#kind-banner");
+    const name = (state.index?.cities || []).find(c => c.city_id === cityId)?.name || cityId;
+    if (banner) { banner.hidden = false; banner.className = "banner load-error"; banner.textContent = `${name} verisi okunamadı (${err.message}). ${state.cityId ? "Ekrandaki sonuç önceki şehre ait; seçici geri alındı." : ""}`; }
+    if (!state.cityId) { const page = $("#page"); if (page) page.innerHTML = `<div class="missing">${esc(name)} verisi okunamadı: ${esc(err.message)}.</div>`; }
+    return;
+  }
+  if (myCitySeq !== state.citySeq) return;
   cleanupMaps();
   if (!preserveSelection) {
     state.sel.case = null;
     state.sel.variant = null;
     state.sel.focus = null;
   }
-  const cityDoc = await loadCityView(cityId);
-  if (myCitySeq !== state.citySeq) return;
   // Atlasova has no OSM basemap: its full street grid (same file the presentation page uses) is drawn under every map.
   state.streets = cityId === "atlasova" ? await getJSON("site/atlasova_map.json").catch(() => null) : null;
   if (myCitySeq !== state.citySeq) return;

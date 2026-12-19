@@ -200,3 +200,5 @@ ul.tight { margin: .3rem 0; padding-left: 1.2rem; }
   #print-root table { width: 100%; border-collapse: collapse; page-break-inside: avoid; }
   #print-root td, #print-root th { border: 1px solid #999; padding: 3px 5px; }
 }
+
+.banner.load-error { background: #fde8e8; color: #7a1010; border-color: #d99; }

@@ -18,7 +18,8 @@ const document = { querySelector: s => el(s), querySelectorAll: () => [], body: 
 const location = { hash: "#sicak", href: "http://x/panel.html?city=barcelona_ciutat_vella&case=registry&budget=5&threshold=5#sicak", pathname: "/panel.html", search: "" };
 const ctx = { document, location, window: {}, console, URL, Intl, Promise, Math, JSON, Number, String, Set, Map, Object, Array,
   history: { replaceState(_, __, url) { location.href = String(url); } }, setTimeout,
-  fetch: async p => { const f = path.join(WEB, p); return fs.existsSync(f) ? { ok: true, json: async () => JSON.parse(fs.readFileSync(f, "utf8")) } : { ok: false, status: 404 }; } };
+  fetch: async p => { if (ctx.__failPath && p.endsWith(ctx.__failPath)) { ctx.__failPath = null; return { ok: false, status: 500 }; }
+    const f = path.join(WEB, p); return fs.existsSync(f) ? { ok: true, json: async () => JSON.parse(fs.readFileSync(f, "utf8")) } : { ok: false, status: 404 }; } };
 ctx.window = ctx; vm.createContext(ctx);
 let src = fs.readFileSync(path.join(WEB, "app.js"), "utf8").replace(/\ninit\(\);\s*$/, "\n");
 src += `
@@ -35,6 +36,12 @@ globalThis.__flow = async () => {
   const budget = document.querySelector("#reg-budget"), weight = document.querySelector("#reg-weight");
   for (const b of ["3", "5", "0", "5"]) { budget.value = b; budget.fire("change"); out.push(snap("budget " + b)); }
   weight.value = "heat_weighted"; weight.fire("change"); out.push(snap("heat"));
+  // K1: a failed city load keeps selector and state on the city that is on screen.
+  globalThis.__failPath = "manisa_center/city.json";
+  const sel = document.querySelector("#city-select"); sel.value = "manisa_center";
+  await selectCity("manisa_center");
+  out.push({ label: "failed_load", select: sel.value, cityId: state.cityId, banner: document.querySelector("#kind-banner").textContent,
+             cached: state.cache.has("manisa_center/city.json") });
   return out;
 };`;
 vm.runInContext(src, ctx);

@@ -110,23 +110,32 @@ async function main() {
   assert((await ev('document.querySelector("#reg-budget").value')) === "3");
   ok("C09 back from method page keeps budget 3");
 
-  // D03: rapid city switch and a failed request never show another city's result.
+  // D03: a failed request (fresh page, nothing cached) and a rapid city switch never show another city's result.
   await send("Page.navigate", { url: base + "/panel.html?city=barcelona_ciutat_vella&case=registry&budget=5&threshold=5#sicak" });
   await wait('!!document.querySelector("#reg-kpis .card")', "panel reload");
+  // K1: a failed city load must not show the previous city's result under the new name.
+  failNext = "manisa_center/city.json";
+  await ev(`(()=>{const s=document.querySelector("#city-select");s.value="manisa_center";s.dispatchEvent(new Event("change"));return true})()`);
+  await sleep(2500);
+  assert(failNext === null, "the injected failure was not triggered");
+  const afterFail = { select: await ev('document.querySelector("#city-select").value'),
+    urlCity: await ev('new URL(location.href).searchParams.get("city")'), banner: await text("#kind-banner"),
+    bcnKpis: await ev('!!document.querySelector("#reg-kpis .card")') };
+  assert.strictEqual(afterFail.select, afterFail.urlCity, JSON.stringify(afterFail));
+  if (afterFail.bcnKpis) assert.strictEqual(afterFail.select, "barcelona_ciutat_vella", JSON.stringify(afterFail));
+  assert(afterFail.banner.includes("okunamadı"), JSON.stringify(afterFail));
+  await ev(`(()=>{const s=document.querySelector("#city-select");s.value="manisa_center";s.dispatchEvent(new Event("change"));return true})()`);
+  await wait('new URL(location.href).searchParams.get("city") === "manisa_center"', "Manisa after retry");
+  assert(!(await ev('!!document.querySelector("#reg-kpis .card")')), "Barcelona KPIs still shown for Manisa");
+  await ev(`(()=>{const s=document.querySelector("#city-select");s.value="barcelona_ciutat_vella";s.dispatchEvent(new Event("change"));return true})()`);
+  await wait('!!document.querySelector("#reg-kpis .card")', "panel after failed request");
+  ok("D03/K1 failed request keeps selector, URL and screen on one city; retry loads Manisa", JSON.stringify(afterFail));
   await ev(`(()=>{const s=document.querySelector("#city-select");for(const c of ["manisa_center","valencia_south","barcelona_ciutat_vella"]){s.value=c;s.dispatchEvent(new Event("change"));}return true})()`);
   await wait('!!document.querySelector("#reg-kpis .card")', "panel after rapid switch");
   await sleep(1500);
   assert((await ev('new URL(location.href).searchParams.get("city")')) === "barcelona_ciutat_vella");
   assert((await text("#reg-kpis")).includes("Başlangıç"));
   ok("D03 rapid city switch ends on Barcelona result");
-  failNext = "manisa_center/city.json";
-  await ev(`(()=>{const s=document.querySelector("#city-select");s.value="manisa_center";s.dispatchEvent(new Event("change"));return true})()`);
-  await sleep(1500);
-  const afterFail = await text("#page");
-  assert(!afterFail.includes("Ciutat Vella") || afterFail.includes("okunamadı") || afterFail.includes("Manisa"), "stale Barcelona result after failed Manisa request");
-  await ev(`(()=>{const s=document.querySelector("#city-select");s.value="barcelona_ciutat_vella";s.dispatchEvent(new Event("change"));return true})()`);
-  await wait('!!document.querySelector("#reg-kpis .card")', "panel after failed request");
-  ok("D03 failed request then switch back shows Barcelona", afterFail.slice(0, 120).replace(/\s+/g, " "));
   await shot("panel_sicak_1280x800.png");
 
   // D04: 390 px layout, keyboard focus, no horizontal overflow.
