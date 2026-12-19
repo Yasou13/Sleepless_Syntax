@@ -14,9 +14,13 @@ Afet/iklim senaryolarında temel hizmet erişimini analiz eden ve sabit bütçey
 | Veri girişi, gerçek veri koşusu, TimesFM | `docs/VERI_GIRISI.md`, `docs/GERCEK_VERI_KOSUSU.md`, `docs/TIMESFM.md` | — |
 | Son rapor ve kabul tablosu | `reports/FINAL_REPORT.md` | — |
 
-`web/public/data/` içindeki hazır export yalnız **SYNTHETIC** şehirleri içerir (`synthetic_grid`,
-`tiny_city`); site bunları mor "sentetik gösterim" bandıyla gösterir. Gerçek şehirler için
-`docs/GERCEK_VERI_KOSUSU.md`.
+`web/public/data/` içindeki hazır export'lar:
+- **SYNTHETIC** demolar (`synthetic_grid`, `tiny_city`): site bunları mor "sentetik gösterim" bandıyla gösterir.
+- **`valencia_south`**: bu repoda yerelde üretilmiş gerçek veri export'u. 2025 WorldPop nüfus tahmini, OSM anlık
+  görüntüsü ve 2024 CEMS sel ürünüyle kurulmuş **retrospektif senaryodur**; olay anındaki gerçek erişim kaybının
+  ölçümü değildir. Ham raster ve graf dosyaları repoda yoktur. Sayılar ve süreler:
+  [`reports/VALENCIA_GERCEK_KOSU.md`](reports/VALENCIA_GERCEK_KOSU.md); yeniden üretmek için
+  `docs/GERCEK_VERI_KOSUSU.md`.
 
 ## Hızlı başlangıç (tüm proje)
 
