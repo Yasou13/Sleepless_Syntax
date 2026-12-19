@@ -139,7 +139,16 @@ def build(cfg: dict[str, Any], *, with_flood: bool = True, qc: dict[str, Any] | 
     def step(name: str, t0: float, **info: Any) -> None:
         qc["steps"][name] = {"seconds": round(time.time() - t0, 2), "max_rss_mb": _rss_mb(), **info}
 
-    core_ll = core_polygon(cfg)
+    from resilience.sources.urban_heat_grid import inspect_heat_grid
+
+    core_ll = core_polygon(cfg) if cfg.get("core_bbox") is not None else None
+    grid_path = Path(paths.get("inputs_dir") or Path(cfg.get("_root", ".")) / "data" / "inputs" / cfg["city_id"]) / "urban_heat_grid.geojson"
+    grid_report = inspect_heat_grid(grid_path, core_aoi=core_ll)
+    if cfg.get("_root") and grid_path.is_relative_to(Path(cfg["_root"])):
+        grid_report["expected_path"] = grid_path.relative_to(cfg["_root"]).as_posix()
+    qc["steps"]["urban_heat_grid"] = grid_report
+    if core_ll is None:
+        core_ll = core_polygon(cfg)
     core_m = to_metric(core_ll, mcrs)
     buf_m, buf_ll = buffered_polygons(cfg)
 

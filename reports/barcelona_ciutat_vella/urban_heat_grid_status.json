@@ -1,0 +1,15 @@
+{
+  "schema_version": "2",
+  "generated_at": "2026-12-19T12:08:04Z",
+  "city_id": "barcelona_ciutat_vella",
+  "kind": "SCENARIO",
+  "source_kinds": [],
+  "status": "MISSING",
+  "expected_paths": {
+    "lst": "data/raw/barcelona_ciutat_vella/lst_c.tif",
+    "ndvi": "data/raw/barcelona_ciutat_vella/ndvi.tif"
+  },
+  "expected_output": "data/inputs/barcelona_ciutat_vella/urban_heat_grid.geojson",
+  "warnings": [],
+  "reason": "Yerel raster girdisi eksik: data/raw/barcelona_ciutat_vella/lst_c.tif, data/raw/barcelona_ciutat_vella/ndvi.tif"
+}

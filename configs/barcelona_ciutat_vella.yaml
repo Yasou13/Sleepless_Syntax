@@ -14,6 +14,17 @@ timezone: Europe/Madrid
 web:
   heat_context_only: false
   population_cell_m: 100
+urban_heat_grid:
+  cell_size_m: 100
+  min_valid_fraction: 0.7
+  weights:
+    w_lst: 0.4
+    w_ndvi: 0.3
+    w_pop: 0.3
+  weights_assumed: true
+  lst_file: lst_c.tif
+  ndvi_file: ndvi.tif
+  population_file: null
 service_threshold_min: 30
 data_years_note: WorldPop 2025 model nüfusu; 2026-12-19 OSM anlık kesiti; 2025 El
   Raval gözlemleri ayrı retrospektif bağlamdır.
