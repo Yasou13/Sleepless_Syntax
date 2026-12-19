@@ -1,0 +1,429 @@
+{
+  "schema_version": "1",
+  "generated_at": "2026-12-19T09:39:35+00:00",
+  "kind": "FORECAST",
+  "source_kinds": [
+    "FORECAST",
+    "MODEL_ESTIMATE"
+  ],
+  "series_type": "rainfall",
+  "series_file": "data/inputs/manisa_center/rainfall_monthly.csv",
+  "period": [
+    "1991-01",
+    "2026-11"
+  ],
+  "months": 431,
+  "units": "mm/month",
+  "spi": {
+    "latest_month": "2026-11",
+    "spi_3": 0.54,
+    "spi_6": 0.395,
+    "category_3": "normal veya nemli"
+  },
+  "alarm_status": {
+    "status": "missing_evidence",
+    "level": "alarm",
+    "threshold_pct": 30.0,
+    "month": null,
+    "months": null,
+    "label": "Alarm zamanı hesaplanamadı",
+    "text": "Alarm zamanı hesaplanamadı (baraj doluluk verisi yok)"
+  },
+  "timesfm_ran": false,
+  "backtest_horizon_months": 3,
+  "holdout_months": 36,
+  "backtest": {
+    "kind": "FORECAST",
+    "rows": [
+      {
+        "model": "climatology",
+        "model_version": "1",
+        "origins": 34,
+        "holdout": 36,
+        "horizon": 3,
+        "freq": "M",
+        "mae": 29.5392,
+        "smape_pct": 72.6961,
+        "threshold": null,
+        "events": null,
+        "hit_rate": null,
+        "false_alarm_ratio": null
+      },
+      {
+        "model": "seasonal_naive",
+        "model_version": "1",
+        "origins": 34,
+        "holdout": 36,
+        "horizon": 3,
+        "freq": "M",
+        "mae": 42.5422,
+        "smape_pct": 101.5451,
+        "threshold": null,
+        "events": null,
+        "hit_rate": null,
+        "false_alarm_ratio": null
+      },
+      {
+        "model": "persistence_seasonal",
+        "model_version": "1",
+        "origins": 34,
+        "holdout": 36,
+        "horizon": 3,
+        "freq": "M",
+        "mae": 47.2168,
+        "smape_pct": 106.4804,
+        "threshold": null,
+        "events": null,
+        "hit_rate": null,
+        "false_alarm_ratio": null
+      },
+      {
+        "model": "holt_winters_damped",
+        "model_version": "1",
+        "origins": 34,
+        "holdout": 36,
+        "horizon": 3,
+        "freq": "M",
+        "mae": 37.0671,
+        "smape_pct": 96.7129,
+        "threshold": null,
+        "events": null,
+        "hit_rate": null,
+        "false_alarm_ratio": null
+      }
+    ],
+    "unavailable": [],
+    "best_by_mae": "climatology",
+    "verdict": "TimesFM bu ortamda çalıştırılmadı; tablo yalnız baseline yöntemleri içerir.",
+    "settings": {
+      "holdout": 36,
+      "horizon": 3
+    }
+  },
+  "forecast": {
+    "kind": "FORECAST",
+    "model": "climatology",
+    "model_version": "1",
+    "timesfm_ran": false,
+    "freq": "M",
+    "horizon": 12,
+    "history_start": "1991-01-01",
+    "history_end": "2026-11-01",
+    "history_length": 431,
+    "dates": [
+      "2026-12",
+      "2027-01",
+      "2027-02",
+      "2027-03",
+      "2027-04",
+      "2027-05",
+      "2027-06",
+      "2027-07",
+      "2027-08",
+      "2027-09",
+      "2027-10",
+      "2027-11"
+    ],
+    "point": [
+      105.7771,
+      107.125,
+      97.3917,
+      78.8889,
+      63.4111,
+      41.4806,
+      18.8972,
+      4.1667,
+      4.6528,
+      21.3,
+      55.3778,
+      90.8222
+    ],
+    "quantiles": {
+      "0.1": [
+        24.48,
+        46.25,
+        21.55,
+        39.95,
+        30.6,
+        13.95,
+        1.3,
+        0.25,
+        0.2,
+        1.4,
+        6.65,
+        37.85
+      ],
+      "0.5": [
+        101.2,
+        105.25,
+        80.45,
+        82.75,
+        62.8,
+        33.9,
+        13.1,
+        2.0,
+        2.45,
+        19.15,
+        39.1,
+        84.2
+      ],
+      "0.9": [
+        176.12,
+        188.1,
+        208.65,
+        117.95,
+        110.55,
+        80.4,
+        51.5,
+        10.8,
+        11.55,
+        45.2,
+        129.15,
+        143.65
+      ]
+    },
+    "notes": []
+  },
+  "recent_rows": [
+    {
+      "month": "2021-12",
+      "precip_mm": 154.3
+    },
+    {
+      "month": "2022-01",
+      "precip_mm": 45.8
+    },
+    {
+      "month": "2022-02",
+      "precip_mm": 78.7
+    },
+    {
+      "month": "2022-03",
+      "precip_mm": 35.5
+    },
+    {
+      "month": "2022-04",
+      "precip_mm": 29.2
+    },
+    {
+      "month": "2022-05",
+      "precip_mm": 17.7
+    },
+    {
+      "month": "2022-06",
+      "precip_mm": 21.8
+    },
+    {
+      "month": "2022-07",
+      "precip_mm": 1.4
+    },
+    {
+      "month": "2022-08",
+      "precip_mm": 26.0
+    },
+    {
+      "month": "2022-09",
+      "precip_mm": 7.6
+    },
+    {
+      "month": "2022-10",
+      "precip_mm": 4.0
+    },
+    {
+      "month": "2022-11",
+      "precip_mm": 44.7
+    },
+    {
+      "month": "2022-12",
+      "precip_mm": 37.2
+    },
+    {
+      "month": "2023-01",
+      "precip_mm": 113.1
+    },
+    {
+      "month": "2023-02",
+      "precip_mm": 8.3
+    },
+    {
+      "month": "2023-03",
+      "precip_mm": 83.2
+    },
+    {
+      "month": "2023-04",
+      "precip_mm": 100.8
+    },
+    {
+      "month": "2023-05",
+      "precip_mm": 98.9
+    },
+    {
+      "month": "2023-06",
+      "precip_mm": 99.6
+    },
+    {
+      "month": "2023-07",
+      "precip_mm": 1.1
+    },
+    {
+      "month": "2023-08",
+      "precip_mm": 3.0
+    },
+    {
+      "month": "2023-09",
+      "precip_mm": 25.0
+    },
+    {
+      "month": "2023-10",
+      "precip_mm": 9.0
+    },
+    {
+      "month": "2023-11",
+      "precip_mm": 197.8
+    },
+    {
+      "month": "2023-12",
+      "precip_mm": 112.8
+    },
+    {
+      "month": "2024-01",
+      "precip_mm": 101.9
+    },
+    {
+      "month": "2024-02",
+      "precip_mm": 36.8
+    },
+    {
+      "month": "2024-03",
+      "precip_mm": 46.8
+    },
+    {
+      "month": "2024-04",
+      "precip_mm": 42.0
+    },
+    {
+      "month": "2024-05",
+      "precip_mm": 31.7
+    },
+    {
+      "month": "2024-06",
+      "precip_mm": 1.5
+    },
+    {
+      "month": "2024-07",
+      "precip_mm": 17.7
+    },
+    {
+      "month": "2024-08",
+      "precip_mm": 12.0
+    },
+    {
+      "month": "2024-09",
+      "precip_mm": 26.2
+    },
+    {
+      "month": "2024-10",
+      "precip_mm": 2.3
+    },
+    {
+      "month": "2024-11",
+      "precip_mm": 71.0
+    },
+    {
+      "month": "2024-12",
+      "precip_mm": 217.7
+    },
+    {
+      "month": "2025-01",
+      "precip_mm": 113.5
+    },
+    {
+      "month": "2025-02",
+      "precip_mm": 37.6
+    },
+    {
+      "month": "2025-03",
+      "precip_mm": 15.7
+    },
+    {
+      "month": "2025-04",
+      "precip_mm": 60.5
+    },
+    {
+      "month": "2025-05",
+      "precip_mm": 27.6
+    },
+    {
+      "month": "2025-06",
+      "precip_mm": 0.1
+    },
+    {
+      "month": "2025-07",
+      "precip_mm": 0.0
+    },
+    {
+      "month": "2025-08",
+      "precip_mm": 0.3
+    },
+    {
+      "month": "2025-09",
+      "precip_mm": 10.1
+    },
+    {
+      "month": "2025-10",
+      "precip_mm": 92.7
+    },
+    {
+      "month": "2025-11",
+      "precip_mm": 48.5
+    },
+    {
+      "month": "2025-12",
+      "precip_mm": 25.5
+    },
+    {
+      "month": "2026-01",
+      "precip_mm": 139.6
+    },
+    {
+      "month": "2026-02",
+      "precip_mm": 235.2
+    },
+    {
+      "month": "2026-03",
+      "precip_mm": 103.6
+    },
+    {
+      "month": "2026-04",
+      "precip_mm": 113.2
+    },
+    {
+      "month": "2026-05",
+      "precip_mm": 51.8
+    },
+    {
+      "month": "2026-06",
+      "precip_mm": 12.2
+    },
+    {
+      "month": "2026-07",
+      "precip_mm": 4.9
+    },
+    {
+      "month": "2026-08",
+      "precip_mm": 1.6
+    },
+    {
+      "month": "2026-09",
+      "precip_mm": 21.3
+    },
+    {
+      "month": "2026-10",
+      "precip_mm": 80.6
+    },
+    {
+      "month": "2026-11",
+      "precip_mm": 94.7
+    }
+  ]
+}

@@ -195,13 +195,16 @@ def build_manisa(gen: str) -> dict[str, Any]:
 
 
 def build_cape_town(gen: str, probes: dict[str, Any]) -> dict[str, Any]:
-    fc36 = read_json(ROOT / "reports" / "cape_town" / "series_forecast.json")
+    tfm_path = ROOT / "reports" / "cape_town" / "series_forecast_timesfm.json"
+    tfm_doc = read_json(tfm_path) if tfm_path.exists() else None
+    use_tfm = bool(tfm_doc and tfm_doc.get("timesfm_ran") is True and len((tfm_doc.get("backtest") or {}).get("rows", [])) >= 2)
+    fc36 = tfm_doc if use_tfm else read_json(ROOT / "reports" / "cape_town" / "series_forecast.json")
     fc108 = read_json(ROOT / "reports" / "cape_town" / "series_forecast_drought_holdout.json")
     pr = probes.get("cape_town_storage", {})
     rows_tbl = []
-    # Only baseline rows (timesfm_ran is False -> NO TimesFM row!)
+    # Show TimesFM row ONLY when timesfm_ran is True AND same-horizon baseline comparison exists
     for r in fc36["backtest"]["rows"]:
-        if r["model"] == "timesfm" and not fc36["timesfm_ran"]:
+        if r["model"] == "timesfm" and not use_tfm:
             continue
         r108 = next((x for x in fc108["backtest"]["rows"] if x["model"] == r["model"]), None)
         hit = f"%{r108['hit_rate'] * 100:.1f}" if r108 and r108["hit_rate"] is not None else "—"
@@ -212,6 +215,7 @@ def build_cape_town(gen: str, probes: dict[str, Any]) -> dict[str, Any]:
         ])
     best36 = min(fc36["backtest"]["rows"], key=lambda x: x["mae"])
     best108 = min(fc108["backtest"]["rows"], key=lambda x: x["mae"])
+    table_header0 = "Model (TimesFM + baseline)" if use_tfm else "Baseline model (TimesFM yok)"
     return {
         **_meta(gen, "FORECAST", ["OBSERVED", "FORECAST"], series="data/inputs/cape_town/reservoir_levels.csv"),
         "city_id": "cape_town",
@@ -242,7 +246,7 @@ def build_cape_town(gen: str, probes: dict[str, Any]) -> dict[str, Any]:
                 {"label": "12 ay alarm durumu", "value": fc36["alarm_status"]["label"], "note": fc36["alarm_status"]["text"]},
             ],
             "table": {
-                "headers": ["Baseline model (TimesFM yok)", "MAE (36 ay)", "sMAPE (36 ay)", "MAE (108 ay)", "Alarm yakalama (108 ay)", "Yanlış alarm (108 ay)"],
+                "headers": [table_header0, "MAE (36 ay)", "sMAPE (36 ay)", "MAE (108 ay)", "Alarm yakalama (108 ay)", "Yanlış alarm (108 ay)"],
                 "rows": rows_tbl,
             },
             "missing_for_next_step": [

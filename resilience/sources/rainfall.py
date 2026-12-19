@@ -85,7 +85,10 @@ def _rows(path: Path) -> list[dict[str, str]]:
 
 
 def _kind(source: str) -> str:
-    return source if source in SOURCE_KINDS else "OBSERVED"
+    for k in ("SYNTHETIC", "MODEL_ESTIMATE", "FORECAST", "SCENARIO", "OBSERVED"):
+        if k in source:
+            return k
+    return "OBSERVED"
 
 
 def load_rainfall_csv(path: str | Path) -> dict[str, Any]:
