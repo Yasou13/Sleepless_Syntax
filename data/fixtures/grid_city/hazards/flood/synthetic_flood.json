@@ -1,0 +1,2764 @@
+{
+  "schema_version": "2",
+  "city_id": "synthetic_grid",
+  "scenario_id": "synthetic_flood",
+  "hazard_type": "flood",
+  "kind": "SCENARIO",
+  "network": "drive",
+  "severity": "medium",
+  "valid_time": null,
+  "assumptions": [
+    "SYNTHETIC: nehir kıyısı ve sanayi köşesi sel bölgeleri üretildi.",
+    "Köprüler kapatılmaz, yavaşlatılır (durum belirsiz).",
+    "Maliyet segment başına 1-3 birim, sentetik."
+  ],
+  "source_refs": [
+    {
+      "id": "synthetic_grid_generator",
+      "kind": "SYNTHETIC",
+      "url": null
+    }
+  ],
+  "edge_impacts": [
+    {
+      "u": "n8_10",
+      "v": "n8_11",
+      "key": "0",
+      "physical_segment_id": "h8_10",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n8_10",
+      "v": "n9_10",
+      "key": "0",
+      "physical_segment_id": "v8_10",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n8_11",
+      "v": "n8_10",
+      "key": "0",
+      "physical_segment_id": "h8_10",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n8_11",
+      "v": "n9_11",
+      "key": "0",
+      "physical_segment_id": "v8_11",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n8_12",
+      "v": "n9_12",
+      "key": "0",
+      "physical_segment_id": "v8_12",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n9_10",
+      "v": "n8_10",
+      "key": "0",
+      "physical_segment_id": "v8_10",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n9_10",
+      "v": "n9_11",
+      "key": "0",
+      "physical_segment_id": "h9_10",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n9_10",
+      "v": "n10_10",
+      "key": "0",
+      "physical_segment_id": "v9_10",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n9_11",
+      "v": "n8_11",
+      "key": "0",
+      "physical_segment_id": "v8_11",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n9_11",
+      "v": "n9_10",
+      "key": "0",
+      "physical_segment_id": "h9_10",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n9_11",
+      "v": "n9_12",
+      "key": "0",
+      "physical_segment_id": "h9_11",
+      "status": "slow",
+      "multiplier": 3.0,
+      "reopen_cost_units": 3.0,
+      "reason": "bridge_or_tunnel_uncertain"
+    },
+    {
+      "u": "n9_11",
+      "v": "n10_11",
+      "key": "0",
+      "physical_segment_id": "v9_11",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n9_12",
+      "v": "n8_12",
+      "key": "0",
+      "physical_segment_id": "v8_12",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n9_12",
+      "v": "n9_11",
+      "key": "0",
+      "physical_segment_id": "h9_11",
+      "status": "slow",
+      "multiplier": 3.0,
+      "reopen_cost_units": 3.0,
+      "reason": "bridge_or_tunnel_uncertain"
+    },
+    {
+      "u": "n9_12",
+      "v": "n10_12",
+      "key": "0",
+      "physical_segment_id": "v9_12",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n10_10",
+      "v": "n9_10",
+      "key": "0",
+      "physical_segment_id": "v9_10",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n10_10",
+      "v": "n10_11",
+      "key": "0",
+      "physical_segment_id": "h10_10",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n10_10",
+      "v": "n11_10",
+      "key": "0",
+      "physical_segment_id": "v10_10",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n10_11",
+      "v": "n9_11",
+      "key": "0",
+      "physical_segment_id": "v9_11",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n10_11",
+      "v": "n10_10",
+      "key": "0",
+      "physical_segment_id": "h10_10",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n10_11",
+      "v": "n11_11",
+      "key": "0",
+      "physical_segment_id": "v10_11",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n10_12",
+      "v": "n9_12",
+      "key": "0",
+      "physical_segment_id": "v9_12",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n10_12",
+      "v": "n11_12",
+      "key": "0",
+      "physical_segment_id": "v10_12",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n11_10",
+      "v": "n10_10",
+      "key": "0",
+      "physical_segment_id": "v10_10",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n11_10",
+      "v": "n11_11",
+      "key": "0",
+      "physical_segment_id": "h11_10",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n11_10",
+      "v": "n12_10",
+      "key": "0",
+      "physical_segment_id": "v11_10",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n11_11",
+      "v": "n10_11",
+      "key": "0",
+      "physical_segment_id": "v10_11",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n11_11",
+      "v": "n11_10",
+      "key": "0",
+      "physical_segment_id": "h11_10",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n11_11",
+      "v": "n12_11",
+      "key": "0",
+      "physical_segment_id": "v11_11",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n11_12",
+      "v": "n10_12",
+      "key": "0",
+      "physical_segment_id": "v10_12",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n11_12",
+      "v": "n12_12",
+      "key": "0",
+      "physical_segment_id": "v11_12",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n12_10",
+      "v": "n11_10",
+      "key": "0",
+      "physical_segment_id": "v11_10",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n12_10",
+      "v": "n12_11",
+      "key": "0",
+      "physical_segment_id": "h12_10",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n12_10",
+      "v": "n13_10",
+      "key": "0",
+      "physical_segment_id": "v12_10",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n12_11",
+      "v": "n11_11",
+      "key": "0",
+      "physical_segment_id": "v11_11",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n12_11",
+      "v": "n12_10",
+      "key": "0",
+      "physical_segment_id": "h12_10",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n12_11",
+      "v": "n13_11",
+      "key": "0",
+      "physical_segment_id": "v12_11",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n12_12",
+      "v": "n11_12",
+      "key": "0",
+      "physical_segment_id": "v11_12",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n12_12",
+      "v": "n13_12",
+      "key": "0",
+      "physical_segment_id": "v12_12",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n13_10",
+      "v": "n12_10",
+      "key": "0",
+      "physical_segment_id": "v12_10",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n13_10",
+      "v": "n13_11",
+      "key": "0",
+      "physical_segment_id": "h13_10",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n13_10",
+      "v": "n14_10",
+      "key": "0",
+      "physical_segment_id": "v13_10",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n13_11",
+      "v": "n12_11",
+      "key": "0",
+      "physical_segment_id": "v12_11",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n13_11",
+      "v": "n13_10",
+      "key": "0",
+      "physical_segment_id": "h13_10",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n13_11",
+      "v": "n13_12",
+      "key": "0",
+      "physical_segment_id": "h13_11",
+      "status": "slow",
+      "multiplier": 3.0,
+      "reopen_cost_units": 1.0,
+      "reason": "bridge_or_tunnel_uncertain"
+    },
+    {
+      "u": "n13_11",
+      "v": "n14_11",
+      "key": "0",
+      "physical_segment_id": "v13_11",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n13_12",
+      "v": "n12_12",
+      "key": "0",
+      "physical_segment_id": "v12_12",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n13_12",
+      "v": "n13_11",
+      "key": "0",
+      "physical_segment_id": "h13_11",
+      "status": "slow",
+      "multiplier": 3.0,
+      "reopen_cost_units": 1.0,
+      "reason": "bridge_or_tunnel_uncertain"
+    },
+    {
+      "u": "n13_12",
+      "v": "n14_12",
+      "key": "0",
+      "physical_segment_id": "v13_12",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n14_10",
+      "v": "n13_10",
+      "key": "0",
+      "physical_segment_id": "v13_10",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n14_10",
+      "v": "n14_11",
+      "key": "0",
+      "physical_segment_id": "h14_10",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n14_10",
+      "v": "n15_10",
+      "key": "0",
+      "physical_segment_id": "v14_10",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n14_11",
+      "v": "n13_11",
+      "key": "0",
+      "physical_segment_id": "v13_11",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n14_11",
+      "v": "n14_10",
+      "key": "0",
+      "physical_segment_id": "h14_10",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n14_11",
+      "v": "n15_11",
+      "key": "0",
+      "physical_segment_id": "v14_11",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n14_12",
+      "v": "n13_12",
+      "key": "0",
+      "physical_segment_id": "v13_12",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n14_12",
+      "v": "n15_12",
+      "key": "0",
+      "physical_segment_id": "v14_12",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n15_10",
+      "v": "n14_10",
+      "key": "0",
+      "physical_segment_id": "v14_10",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n15_10",
+      "v": "n15_11",
+      "key": "0",
+      "physical_segment_id": "h15_10",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n15_10",
+      "v": "n16_10",
+      "key": "0",
+      "physical_segment_id": "v15_10",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n15_11",
+      "v": "n14_11",
+      "key": "0",
+      "physical_segment_id": "v14_11",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n15_11",
+      "v": "n15_10",
+      "key": "0",
+      "physical_segment_id": "h15_10",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n15_11",
+      "v": "n16_11",
+      "key": "0",
+      "physical_segment_id": "v15_11",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n15_12",
+      "v": "n14_12",
+      "key": "0",
+      "physical_segment_id": "v14_12",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n15_12",
+      "v": "n16_12",
+      "key": "0",
+      "physical_segment_id": "v15_12",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n16_10",
+      "v": "n15_10",
+      "key": "0",
+      "physical_segment_id": "v15_10",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n16_10",
+      "v": "n16_11",
+      "key": "0",
+      "physical_segment_id": "h16_10",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n16_10",
+      "v": "n17_10",
+      "key": "0",
+      "physical_segment_id": "v16_10",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n16_11",
+      "v": "n15_11",
+      "key": "0",
+      "physical_segment_id": "v15_11",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n16_11",
+      "v": "n16_10",
+      "key": "0",
+      "physical_segment_id": "h16_10",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n16_11",
+      "v": "n17_11",
+      "key": "0",
+      "physical_segment_id": "v16_11",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n16_12",
+      "v": "n15_12",
+      "key": "0",
+      "physical_segment_id": "v15_12",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n16_12",
+      "v": "n17_12",
+      "key": "0",
+      "physical_segment_id": "v16_12",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n17_10",
+      "v": "n16_10",
+      "key": "0",
+      "physical_segment_id": "v16_10",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n17_11",
+      "v": "n16_11",
+      "key": "0",
+      "physical_segment_id": "v16_11",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n17_12",
+      "v": "n16_12",
+      "key": "0",
+      "physical_segment_id": "v16_12",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n18_19",
+      "v": "n18_20",
+      "key": "0",
+      "physical_segment_id": "h18_19",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n18_19",
+      "v": "n19_19",
+      "key": "0",
+      "physical_segment_id": "v18_19",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n18_19",
+      "v": "n19_19",
+      "key": "1",
+      "physical_segment_id": "v18_19",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n18_19",
+      "v": "n19_19",
+      "key": "2",
+      "physical_segment_id": "v18_19",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n18_20",
+      "v": "n18_19",
+      "key": "0",
+      "physical_segment_id": "h18_19",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n18_20",
+      "v": "n18_21",
+      "key": "0",
+      "physical_segment_id": "h18_20",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n18_20",
+      "v": "n19_20",
+      "key": "0",
+      "physical_segment_id": "v18_20",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n18_20",
+      "v": "n19_20",
+      "key": "1",
+      "physical_segment_id": "v18_20",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n18_20",
+      "v": "n19_20",
+      "key": "2",
+      "physical_segment_id": "v18_20",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n18_21",
+      "v": "n18_20",
+      "key": "0",
+      "physical_segment_id": "h18_20",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n18_21",
+      "v": "n18_22",
+      "key": "0",
+      "physical_segment_id": "h18_21",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n18_21",
+      "v": "n19_21",
+      "key": "0",
+      "physical_segment_id": "v18_21",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n18_21",
+      "v": "n19_21",
+      "key": "1",
+      "physical_segment_id": "v18_21",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n18_21",
+      "v": "n19_21",
+      "key": "2",
+      "physical_segment_id": "v18_21",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n18_22",
+      "v": "n18_21",
+      "key": "0",
+      "physical_segment_id": "h18_21",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n18_22",
+      "v": "n18_23",
+      "key": "0",
+      "physical_segment_id": "h18_22",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n18_22",
+      "v": "n19_22",
+      "key": "0",
+      "physical_segment_id": "v18_22",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n18_22",
+      "v": "n19_22",
+      "key": "1",
+      "physical_segment_id": "v18_22",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n18_22",
+      "v": "n19_22",
+      "key": "2",
+      "physical_segment_id": "v18_22",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n18_23",
+      "v": "n18_22",
+      "key": "0",
+      "physical_segment_id": "h18_22",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n18_23",
+      "v": "n19_23",
+      "key": "0",
+      "physical_segment_id": "v18_23",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n18_23",
+      "v": "n19_23",
+      "key": "1",
+      "physical_segment_id": "v18_23",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n18_23",
+      "v": "n19_23",
+      "key": "2",
+      "physical_segment_id": "v18_23",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n19_19",
+      "v": "n18_19",
+      "key": "0",
+      "physical_segment_id": "v18_19",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n19_19",
+      "v": "n18_19",
+      "key": "1",
+      "physical_segment_id": "v18_19",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n19_19",
+      "v": "n18_19",
+      "key": "2",
+      "physical_segment_id": "v18_19",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n19_19",
+      "v": "n19_20",
+      "key": "0",
+      "physical_segment_id": "h19_19",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n19_19",
+      "v": "n20_19",
+      "key": "0",
+      "physical_segment_id": "v19_19",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n19_19",
+      "v": "n20_19",
+      "key": "1",
+      "physical_segment_id": "v19_19",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n19_19",
+      "v": "n20_19",
+      "key": "2",
+      "physical_segment_id": "v19_19",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n19_20",
+      "v": "n18_20",
+      "key": "0",
+      "physical_segment_id": "v18_20",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n19_20",
+      "v": "n18_20",
+      "key": "1",
+      "physical_segment_id": "v18_20",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n19_20",
+      "v": "n18_20",
+      "key": "2",
+      "physical_segment_id": "v18_20",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n19_20",
+      "v": "n19_19",
+      "key": "0",
+      "physical_segment_id": "h19_19",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n19_20",
+      "v": "n19_21",
+      "key": "0",
+      "physical_segment_id": "h19_20",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n19_20",
+      "v": "n20_20",
+      "key": "0",
+      "physical_segment_id": "v19_20",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n19_20",
+      "v": "n20_20",
+      "key": "1",
+      "physical_segment_id": "v19_20",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n19_20",
+      "v": "n20_20",
+      "key": "2",
+      "physical_segment_id": "v19_20",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n19_21",
+      "v": "n18_21",
+      "key": "0",
+      "physical_segment_id": "v18_21",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n19_21",
+      "v": "n18_21",
+      "key": "1",
+      "physical_segment_id": "v18_21",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n19_21",
+      "v": "n18_21",
+      "key": "2",
+      "physical_segment_id": "v18_21",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n19_21",
+      "v": "n19_20",
+      "key": "0",
+      "physical_segment_id": "h19_20",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n19_21",
+      "v": "n19_22",
+      "key": "0",
+      "physical_segment_id": "h19_21",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n19_21",
+      "v": "n20_21",
+      "key": "0",
+      "physical_segment_id": "v19_21",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n19_21",
+      "v": "n20_21",
+      "key": "1",
+      "physical_segment_id": "v19_21",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n19_21",
+      "v": "n20_21",
+      "key": "2",
+      "physical_segment_id": "v19_21",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n19_22",
+      "v": "n18_22",
+      "key": "0",
+      "physical_segment_id": "v18_22",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n19_22",
+      "v": "n18_22",
+      "key": "1",
+      "physical_segment_id": "v18_22",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n19_22",
+      "v": "n18_22",
+      "key": "2",
+      "physical_segment_id": "v18_22",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n19_22",
+      "v": "n19_21",
+      "key": "0",
+      "physical_segment_id": "h19_21",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n19_22",
+      "v": "n19_23",
+      "key": "0",
+      "physical_segment_id": "h19_22",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n19_22",
+      "v": "n20_22",
+      "key": "0",
+      "physical_segment_id": "v19_22",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n19_22",
+      "v": "n20_22",
+      "key": "1",
+      "physical_segment_id": "v19_22",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n19_22",
+      "v": "n20_22",
+      "key": "2",
+      "physical_segment_id": "v19_22",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n19_23",
+      "v": "n18_23",
+      "key": "0",
+      "physical_segment_id": "v18_23",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n19_23",
+      "v": "n18_23",
+      "key": "1",
+      "physical_segment_id": "v18_23",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n19_23",
+      "v": "n18_23",
+      "key": "2",
+      "physical_segment_id": "v18_23",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n19_23",
+      "v": "n19_22",
+      "key": "0",
+      "physical_segment_id": "h19_22",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n19_23",
+      "v": "n20_23",
+      "key": "0",
+      "physical_segment_id": "v19_23",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n19_23",
+      "v": "n20_23",
+      "key": "1",
+      "physical_segment_id": "v19_23",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n19_23",
+      "v": "n20_23",
+      "key": "2",
+      "physical_segment_id": "v19_23",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n20_19",
+      "v": "n19_19",
+      "key": "0",
+      "physical_segment_id": "v19_19",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n20_19",
+      "v": "n19_19",
+      "key": "1",
+      "physical_segment_id": "v19_19",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n20_19",
+      "v": "n19_19",
+      "key": "2",
+      "physical_segment_id": "v19_19",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n20_19",
+      "v": "n20_20",
+      "key": "0",
+      "physical_segment_id": "h20_19",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n20_19",
+      "v": "n21_19",
+      "key": "0",
+      "physical_segment_id": "v20_19",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n20_19",
+      "v": "n21_19",
+      "key": "1",
+      "physical_segment_id": "v20_19",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n20_19",
+      "v": "n21_19",
+      "key": "2",
+      "physical_segment_id": "v20_19",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n20_20",
+      "v": "n19_20",
+      "key": "0",
+      "physical_segment_id": "v19_20",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n20_20",
+      "v": "n19_20",
+      "key": "1",
+      "physical_segment_id": "v19_20",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n20_20",
+      "v": "n19_20",
+      "key": "2",
+      "physical_segment_id": "v19_20",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n20_20",
+      "v": "n20_19",
+      "key": "0",
+      "physical_segment_id": "h20_19",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n20_20",
+      "v": "n20_21",
+      "key": "0",
+      "physical_segment_id": "h20_20",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n20_20",
+      "v": "n21_20",
+      "key": "0",
+      "physical_segment_id": "v20_20",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n20_20",
+      "v": "n21_20",
+      "key": "1",
+      "physical_segment_id": "v20_20",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n20_20",
+      "v": "n21_20",
+      "key": "2",
+      "physical_segment_id": "v20_20",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n20_21",
+      "v": "n19_21",
+      "key": "0",
+      "physical_segment_id": "v19_21",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n20_21",
+      "v": "n19_21",
+      "key": "1",
+      "physical_segment_id": "v19_21",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n20_21",
+      "v": "n19_21",
+      "key": "2",
+      "physical_segment_id": "v19_21",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n20_21",
+      "v": "n20_20",
+      "key": "0",
+      "physical_segment_id": "h20_20",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n20_21",
+      "v": "n20_22",
+      "key": "0",
+      "physical_segment_id": "h20_21",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n20_21",
+      "v": "n21_21",
+      "key": "0",
+      "physical_segment_id": "v20_21",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n20_21",
+      "v": "n21_21",
+      "key": "1",
+      "physical_segment_id": "v20_21",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n20_21",
+      "v": "n21_21",
+      "key": "2",
+      "physical_segment_id": "v20_21",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n20_22",
+      "v": "n19_22",
+      "key": "0",
+      "physical_segment_id": "v19_22",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n20_22",
+      "v": "n19_22",
+      "key": "1",
+      "physical_segment_id": "v19_22",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n20_22",
+      "v": "n19_22",
+      "key": "2",
+      "physical_segment_id": "v19_22",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n20_22",
+      "v": "n20_21",
+      "key": "0",
+      "physical_segment_id": "h20_21",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n20_22",
+      "v": "n20_23",
+      "key": "0",
+      "physical_segment_id": "h20_22",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n20_22",
+      "v": "n21_22",
+      "key": "0",
+      "physical_segment_id": "v20_22",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n20_22",
+      "v": "n21_22",
+      "key": "1",
+      "physical_segment_id": "v20_22",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n20_22",
+      "v": "n21_22",
+      "key": "2",
+      "physical_segment_id": "v20_22",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n20_23",
+      "v": "n19_23",
+      "key": "0",
+      "physical_segment_id": "v19_23",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n20_23",
+      "v": "n19_23",
+      "key": "1",
+      "physical_segment_id": "v19_23",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n20_23",
+      "v": "n19_23",
+      "key": "2",
+      "physical_segment_id": "v19_23",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n20_23",
+      "v": "n20_22",
+      "key": "0",
+      "physical_segment_id": "h20_22",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n20_23",
+      "v": "n21_23",
+      "key": "0",
+      "physical_segment_id": "v20_23",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n20_23",
+      "v": "n21_23",
+      "key": "1",
+      "physical_segment_id": "v20_23",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n20_23",
+      "v": "n21_23",
+      "key": "2",
+      "physical_segment_id": "v20_23",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n21_19",
+      "v": "n20_19",
+      "key": "0",
+      "physical_segment_id": "v20_19",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n21_19",
+      "v": "n20_19",
+      "key": "1",
+      "physical_segment_id": "v20_19",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n21_19",
+      "v": "n20_19",
+      "key": "2",
+      "physical_segment_id": "v20_19",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n21_19",
+      "v": "n21_20",
+      "key": "0",
+      "physical_segment_id": "h21_19",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n21_19",
+      "v": "n22_19",
+      "key": "0",
+      "physical_segment_id": "v21_19",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n21_19",
+      "v": "n22_19",
+      "key": "1",
+      "physical_segment_id": "v21_19",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n21_19",
+      "v": "n22_19",
+      "key": "2",
+      "physical_segment_id": "v21_19",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n21_20",
+      "v": "n20_20",
+      "key": "0",
+      "physical_segment_id": "v20_20",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n21_20",
+      "v": "n20_20",
+      "key": "1",
+      "physical_segment_id": "v20_20",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n21_20",
+      "v": "n20_20",
+      "key": "2",
+      "physical_segment_id": "v20_20",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n21_20",
+      "v": "n21_19",
+      "key": "0",
+      "physical_segment_id": "h21_19",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n21_20",
+      "v": "n21_21",
+      "key": "0",
+      "physical_segment_id": "h21_20",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n21_20",
+      "v": "n22_20",
+      "key": "0",
+      "physical_segment_id": "v21_20",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n21_20",
+      "v": "n22_20",
+      "key": "1",
+      "physical_segment_id": "v21_20",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n21_20",
+      "v": "n22_20",
+      "key": "2",
+      "physical_segment_id": "v21_20",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n21_21",
+      "v": "n20_21",
+      "key": "0",
+      "physical_segment_id": "v20_21",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n21_21",
+      "v": "n20_21",
+      "key": "1",
+      "physical_segment_id": "v20_21",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n21_21",
+      "v": "n20_21",
+      "key": "2",
+      "physical_segment_id": "v20_21",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n21_21",
+      "v": "n21_20",
+      "key": "0",
+      "physical_segment_id": "h21_20",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n21_21",
+      "v": "n21_22",
+      "key": "0",
+      "physical_segment_id": "h21_21",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n21_21",
+      "v": "n22_21",
+      "key": "0",
+      "physical_segment_id": "v21_21",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n21_21",
+      "v": "n22_21",
+      "key": "1",
+      "physical_segment_id": "v21_21",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n21_21",
+      "v": "n22_21",
+      "key": "2",
+      "physical_segment_id": "v21_21",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n21_22",
+      "v": "n20_22",
+      "key": "0",
+      "physical_segment_id": "v20_22",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n21_22",
+      "v": "n20_22",
+      "key": "1",
+      "physical_segment_id": "v20_22",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n21_22",
+      "v": "n20_22",
+      "key": "2",
+      "physical_segment_id": "v20_22",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n21_22",
+      "v": "n21_21",
+      "key": "0",
+      "physical_segment_id": "h21_21",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n21_22",
+      "v": "n21_23",
+      "key": "0",
+      "physical_segment_id": "h21_22",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n21_22",
+      "v": "n22_22",
+      "key": "0",
+      "physical_segment_id": "v21_22",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n21_22",
+      "v": "n22_22",
+      "key": "1",
+      "physical_segment_id": "v21_22",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n21_22",
+      "v": "n22_22",
+      "key": "2",
+      "physical_segment_id": "v21_22",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n21_23",
+      "v": "n20_23",
+      "key": "0",
+      "physical_segment_id": "v20_23",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n21_23",
+      "v": "n20_23",
+      "key": "1",
+      "physical_segment_id": "v20_23",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n21_23",
+      "v": "n20_23",
+      "key": "2",
+      "physical_segment_id": "v20_23",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n21_23",
+      "v": "n21_22",
+      "key": "0",
+      "physical_segment_id": "h21_22",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n21_23",
+      "v": "n22_23",
+      "key": "0",
+      "physical_segment_id": "v21_23",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n21_23",
+      "v": "n22_23",
+      "key": "1",
+      "physical_segment_id": "v21_23",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n21_23",
+      "v": "n22_23",
+      "key": "2",
+      "physical_segment_id": "v21_23",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n22_19",
+      "v": "n21_19",
+      "key": "0",
+      "physical_segment_id": "v21_19",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n22_19",
+      "v": "n21_19",
+      "key": "1",
+      "physical_segment_id": "v21_19",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n22_19",
+      "v": "n21_19",
+      "key": "2",
+      "physical_segment_id": "v21_19",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n22_19",
+      "v": "n22_20",
+      "key": "0",
+      "physical_segment_id": "h22_19",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n22_19",
+      "v": "n23_19",
+      "key": "0",
+      "physical_segment_id": "v22_19",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n22_19",
+      "v": "n23_19",
+      "key": "1",
+      "physical_segment_id": "v22_19",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n22_19",
+      "v": "n23_19",
+      "key": "2",
+      "physical_segment_id": "v22_19",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n22_20",
+      "v": "n21_20",
+      "key": "0",
+      "physical_segment_id": "v21_20",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n22_20",
+      "v": "n21_20",
+      "key": "1",
+      "physical_segment_id": "v21_20",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n22_20",
+      "v": "n21_20",
+      "key": "2",
+      "physical_segment_id": "v21_20",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n22_20",
+      "v": "n22_19",
+      "key": "0",
+      "physical_segment_id": "h22_19",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n22_20",
+      "v": "n22_21",
+      "key": "0",
+      "physical_segment_id": "h22_20",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n22_20",
+      "v": "n23_20",
+      "key": "0",
+      "physical_segment_id": "v22_20",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n22_20",
+      "v": "n23_20",
+      "key": "1",
+      "physical_segment_id": "v22_20",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n22_20",
+      "v": "n23_20",
+      "key": "2",
+      "physical_segment_id": "v22_20",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n22_21",
+      "v": "n21_21",
+      "key": "0",
+      "physical_segment_id": "v21_21",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n22_21",
+      "v": "n21_21",
+      "key": "1",
+      "physical_segment_id": "v21_21",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n22_21",
+      "v": "n21_21",
+      "key": "2",
+      "physical_segment_id": "v21_21",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n22_21",
+      "v": "n22_20",
+      "key": "0",
+      "physical_segment_id": "h22_20",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n22_21",
+      "v": "n22_22",
+      "key": "0",
+      "physical_segment_id": "h22_21",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n22_21",
+      "v": "n23_21",
+      "key": "0",
+      "physical_segment_id": "v22_21",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n22_21",
+      "v": "n23_21",
+      "key": "1",
+      "physical_segment_id": "v22_21",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n22_21",
+      "v": "n23_21",
+      "key": "2",
+      "physical_segment_id": "v22_21",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n22_22",
+      "v": "n21_22",
+      "key": "0",
+      "physical_segment_id": "v21_22",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n22_22",
+      "v": "n21_22",
+      "key": "1",
+      "physical_segment_id": "v21_22",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n22_22",
+      "v": "n21_22",
+      "key": "2",
+      "physical_segment_id": "v21_22",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n22_22",
+      "v": "n22_21",
+      "key": "0",
+      "physical_segment_id": "h22_21",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n22_22",
+      "v": "n22_23",
+      "key": "0",
+      "physical_segment_id": "h22_22",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n22_22",
+      "v": "n23_22",
+      "key": "0",
+      "physical_segment_id": "v22_22",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n22_22",
+      "v": "n23_22",
+      "key": "1",
+      "physical_segment_id": "v22_22",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n22_22",
+      "v": "n23_22",
+      "key": "2",
+      "physical_segment_id": "v22_22",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n22_23",
+      "v": "n21_23",
+      "key": "0",
+      "physical_segment_id": "v21_23",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n22_23",
+      "v": "n21_23",
+      "key": "1",
+      "physical_segment_id": "v21_23",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n22_23",
+      "v": "n21_23",
+      "key": "2",
+      "physical_segment_id": "v21_23",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n22_23",
+      "v": "n22_22",
+      "key": "0",
+      "physical_segment_id": "h22_22",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n22_23",
+      "v": "n23_23",
+      "key": "0",
+      "physical_segment_id": "v22_23",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n22_23",
+      "v": "n23_23",
+      "key": "1",
+      "physical_segment_id": "v22_23",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n22_23",
+      "v": "n23_23",
+      "key": "2",
+      "physical_segment_id": "v22_23",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n23_19",
+      "v": "n22_19",
+      "key": "0",
+      "physical_segment_id": "v22_19",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n23_19",
+      "v": "n22_19",
+      "key": "1",
+      "physical_segment_id": "v22_19",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n23_19",
+      "v": "n22_19",
+      "key": "2",
+      "physical_segment_id": "v22_19",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n23_19",
+      "v": "n23_20",
+      "key": "0",
+      "physical_segment_id": "h23_19",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n23_20",
+      "v": "n22_20",
+      "key": "0",
+      "physical_segment_id": "v22_20",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n23_20",
+      "v": "n22_20",
+      "key": "1",
+      "physical_segment_id": "v22_20",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n23_20",
+      "v": "n22_20",
+      "key": "2",
+      "physical_segment_id": "v22_20",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n23_20",
+      "v": "n23_19",
+      "key": "0",
+      "physical_segment_id": "h23_19",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n23_20",
+      "v": "n23_21",
+      "key": "0",
+      "physical_segment_id": "h23_20",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n23_21",
+      "v": "n22_21",
+      "key": "0",
+      "physical_segment_id": "v22_21",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n23_21",
+      "v": "n22_21",
+      "key": "1",
+      "physical_segment_id": "v22_21",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n23_21",
+      "v": "n22_21",
+      "key": "2",
+      "physical_segment_id": "v22_21",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n23_21",
+      "v": "n23_20",
+      "key": "0",
+      "physical_segment_id": "h23_20",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 2.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n23_21",
+      "v": "n23_22",
+      "key": "0",
+      "physical_segment_id": "h23_21",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n23_22",
+      "v": "n22_22",
+      "key": "0",
+      "physical_segment_id": "v22_22",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n23_22",
+      "v": "n22_22",
+      "key": "1",
+      "physical_segment_id": "v22_22",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n23_22",
+      "v": "n22_22",
+      "key": "2",
+      "physical_segment_id": "v22_22",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n23_22",
+      "v": "n23_21",
+      "key": "0",
+      "physical_segment_id": "h23_21",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 3.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n23_22",
+      "v": "n23_23",
+      "key": "0",
+      "physical_segment_id": "h23_22",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n23_23",
+      "v": "n22_23",
+      "key": "0",
+      "physical_segment_id": "v22_23",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n23_23",
+      "v": "n22_23",
+      "key": "1",
+      "physical_segment_id": "v22_23",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n23_23",
+      "v": "n22_23",
+      "key": "2",
+      "physical_segment_id": "v22_23",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC flood zone"
+    },
+    {
+      "u": "n23_23",
+      "v": "n23_22",
+      "key": "0",
+      "physical_segment_id": "h23_22",
+      "status": "closed",
+      "multiplier": null,
+      "reopen_cost_units": 1.0,
+      "reason": "SYNTHETIC flood zone"
+    }
+  ]
+}

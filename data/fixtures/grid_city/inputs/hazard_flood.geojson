@@ -1,0 +1,76 @@
+{
+  "type": "FeatureCollection",
+  "kind": "SYNTHETIC",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "kind": "SCENARIO",
+        "zone": "river_banks",
+        "source": "SYNTHETIC"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              0.025,
+              0.02
+            ],
+            [
+              0.03,
+              0.02
+            ],
+            [
+              0.03,
+              0.04
+            ],
+            [
+              0.025,
+              0.04
+            ],
+            [
+              0.025,
+              0.02
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kind": "SCENARIO",
+        "zone": "industrial",
+        "source": "SYNTHETIC"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              0.0475,
+              0.045
+            ],
+            [
+              0.0575,
+              0.045
+            ],
+            [
+              0.0575,
+              0.0575
+            ],
+            [
+              0.0475,
+              0.0575
+            ],
+            [
+              0.0475,
+              0.045
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

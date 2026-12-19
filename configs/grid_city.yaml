@@ -1,0 +1,17 @@
+# SYNTHETIC grid şehir (gerçek yer değildir). Testler ve offline demo için.
+# Üret: python scripts/make_grid_city.py
+city_id: synthetic_grid
+name: "Sentetik Grid Şehir (SYNTHETIC)"
+kind: SYNTHETIC
+core_bbox: [0.0025, 0.0025, 0.055, 0.055]
+metric_crs: "EPSG:3857"
+export_crs: "EPSG:4326"
+country: "N/A"
+paths:
+  processed_dir: data/fixtures/grid_city
+  inputs_dir: data/fixtures/grid_city/inputs
+  reports_dir: reports/scenarios/synthetic_grid
+plan_grid:
+  budgets: [0, 1, 3, 5, 10]
+  thresholds_min: [5, 10, 15]
+  flood_grouping: road

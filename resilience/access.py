@@ -125,6 +125,8 @@ def calculate_access(city, graph, service_type, threshold_s) -> dict:
         facility_type, node_field = "hospital", "drive_node_id"
     elif service_type in {"cooling", "cooling_existing"}:
         facility_type, node_field = "cooling_existing", "walk_node_id"
+    elif service_type in {"water", "water_point_existing"}:
+        facility_type, node_field = "water_point_existing", "walk_node_id"
     else:
         raise ValueError(f"Unsupported service type: {service_type}")
 
