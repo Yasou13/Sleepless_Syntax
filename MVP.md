@@ -1,8 +1,8 @@
-# MVP — Resilience Atlas: ne yapmaya çalışıyoruz?
+# MVP — Resilience Atlas: ne yapıyoruz, finalde ne olacak?
 
-> Bu dosya projede çalışan **her insan ve her ajan** için yön belgesidir. Kod yazmadan önce oku.
-> Ayrıntılı rol kuralları rol dosyalarındadır (AGENTS-01/02/03); çelişki olursa veri sözleşmesi v2 ve
-> rol dosyası önceliklidir, bu dosya "neyi neden yaptığımızı" anlatır.
+> Bu dosya projede çalışan **her insan ve her ajan** için ana yön belgesidir. Kod yazmadan önce baştan sona oku.
+> Rol ve veri kuralları: `AGENTS.md`, `AGENTS-01-GEO-FLOOD.md`, `AGENTS-02-CLIMATE-UI.md`, `AGENTS-03-OPTIMIZATION.md`.
+> Çelişki olursa: veri sözleşmesi v2 (`resilience/schema.py`) > bu dosya > rol dosyaları.
 >
 > **Teslim:** Pazar 20 Aralık 2026, 12:00 (Europe/Istanbul). **Kod dondurma:** Pazar 09:00.
 
@@ -10,221 +10,301 @@
 
 ## 1. Tek cümlede amaç
 
-**Bir şehrin afet ve iklim senaryolarında temel hizmetlere (hastane, serinleme, su) kimin ulaşamadığını
-ölçen ve sınırlı bütçeyle hangi müdahalenin hangi sırayla yapılması gerektiğini gösteren bir yol
-haritası çıkaran karar destek aracı.**
+**Bir şehrin afet ve iklim senaryolarında temel hizmetlere (hastane, serinleme, su) kimin ulaşamayacağını
+ölçen ve sınırlı bütçeyle hangi müdahalenin hangi sırayla yapılması gerektiğini gösteren bir "şehir
+eylem planı" (yol haritası) çıkaran karar destek aracı.**
 
-Şehir değişince yalnız veri değişir; motor aynı kalır.
+Şehir değişince yalnız veri değişir; motor aynı kalır. Verisi az olan şehirde de çalışır, eksik olanı
+açıkça söyler.
 
 ### Yapar
-- Senaryo kurar: geçmiş olay (2024 València seli), modellenmiş tehlike (deprem senaryosu), tahmine dayalı risk (kuraklık, sıcak).
+- Senaryo kurar: geçmiş olay (2024 València seli), parametrik senaryo (deprem), tahmine dayalı risk (kuraklık, sıcak).
 - Erişim kaybını ölçer: "selden sonra X kişi 30 dakikada hastaneye ulaşamıyor".
-- **Yol haritası** üretir: bütçe adım adım harcanır; her adımda ne yapıldığı ve kaç kişinin erişim kazandığı listelenir.
+- **Yol haritası** üretir: bütçe adım adım harcanır; her adımda ne yapıldığı, maliyeti ve kaç kişinin erişim kazandığı.
 - Kendi yöntemini adil baseline'larla (rastgele 10 seed, en ucuz önce) **aynı bütçe** altında kıyaslar.
+- Yavaş afetlerde (kuraklık, su) **Google TimesFM** ile zaman serisi tahmini yapar ve tahmini basit yöntemlerle sınar.
 
 ### Yapmaz (keskin çizgi)
 - Depremi **tahmin etmez**; "olursa" senaryosu kurar.
 - "Kurtarılan kişi / önlenen ölüm / hizmet garantisi" iddia etmez. Doğru ifade: *"senaryoda ek erişim kazanan tahmini nüfus"*.
+- Yağış veya baraj tahmini ≠ su kesintisi. Afet alanı ≠ yol kapanması. Hava tahmini ≠ mahalle termometresi.
+- Etiketli veri olmadan model eğitmez. Tahmin için hazır, eğitim gerektirmeyen model (TimesFM) kullanılır.
 - Gerçek zamanlı navigasyon veya acil durum yönlendirmesi değildir.
-- Etiketli veri olmadan "kendi AI modelimizi eğittik" demez. Tahmin için **hazır, eğitim gerektirmeyen** model (TimesFM) kullanılır ve sınanır.
 
 ---
 
-## 2. Hibrit yapı: iki tür tehlike, tek karar motoru
+## 2. Finalde elimizde ne olacak (teslim edilecek ürün)
 
-| | **Ani afet** (sel, deprem) | **Yavaş afet** (kuraklık, sıcak hava) |
+### 2.1 Web sitesi (jürinin göreceği ana ürün)
+Statik bir web sitesi (`web/`). Python sunucusu gerektirmez; önceden hesaplanmış JSON/GeoJSON çıktılarını
+okur. Türkçe arayüz, harita tabanlı.
+
+Şehir seçici: **València** · **Manisa** (+ `new_city` akışıyla eklenen her şehir).
+
+| Sayfa / sekme | Tür | Ne gösterir |
 |---|---|---|
-| Önceden bilinir mi? | Hayır | Kısmen (haftalar–aylar önce sinyal) |
+| **Genel bakış** | — | Harita: nüfus yoğunluğu, hastaneler, yol ağı, aday tesisler. Özet sayılar. Modül hazırlık durumu (hangi tehlike bu şehirde çalışıyor, hangisi eksik veri yüzünden kapalı). |
+| **Sel** | Ani afet · sonrası | Su basan alan + kapanan/yavaşlayan yollar. Önce/sonra erişim. **Onarım yol haritası** (adım adım). Baseline kıyası. Bütçe ve eşik seçimi (önceden hesaplanmış seçenekler). |
+| **Deprem** | Ani afet · sonrası | Senaryo seçimi (büyüklük, merkez). Hasar olasılığı yüksek köprü/tüneller. Çok senaryolu (Monte Carlo) **sağlam onarım sırası**. |
+| **Sıcak hava** | Yavaş afet · öncesi | Sıcaklık tahmini/arşiv, serinleme merkezine yürüyerek ulaşamayanlar, **merkez yerleşim planı**. |
+| **Kuraklık ve su** | Yavaş afet · öncesi | Yağış ve **baraj doluluk** serisi + TimesFM tahmini (belirsizlik bandı) + sınama tablosu. Su alarm seviyesine kalan tahmini süre. **Su dağıtım noktası planı**. |
+| **Şehir eylem planı** | Hepsinin özeti | Tek sayfa: **Önceden hazırlık** (su noktaları, serinleme merkezleri; ne zamana kadar) + **Afet sonrası müdahale** (yol/köprü onarım sırası) + her adımın etkisi ve maliyeti. Projenin ana çıktısı. |
+| **Kaynaklar ve sınırlar** | — | Her verinin kaynağı, türü (OBSERVED/MODEL_ESTIMATE/FORECAST/SCENARIO/SYNTHETIC), tarihi, lisansı, sınırları. |
+
+### 2.2 Analiz paneli (Streamlit, `app.py`)
+Ekip içi analiz ve canlı hesaplama için kalır (bütçe slider'ı gerçek `plan()` çalıştırır). Web sitesiyle
+aynı çıktı sözleşmesini kullanır.
+
+### 2.3 Diğer teslimler
+- **Web export sözleşmesi** (§6): web sitesinin ve ileride yapılacak her arayüzün okuyacağı JSON şemaları.
+- **Veri girişi rehberi** `docs/VERI_GIRISI.md`: hangi veriyi nereden, hangi formatta, hangi klasöre koyacağımız.
+- **Gerçek veri koşu listesi** `docs/GERCEK_VERI_KOSUSU.md`: bulut ajanının erişemediği veriyi yerelde indirip tüm çıktıları üretmek için adım adım komutlar.
+- Benchmark tablosu (50 / 500 / 5 000 / 50 000 düğüm), testler, raporlar (`reports/memberN/`), çalışan README komutları.
+- 2 dakikalık demo senaryosu (§10).
+
+---
+
+## 3. Hibrit yapı: iki tür tehlike, tek karar motoru
+
+| | **Ani afet** (sel, deprem) | **Yavaş afet** (kuraklık/su, sıcak) |
+|---|---|---|
+| Önceden bilinir mi? | Hayır | Kısmen (haftalar–aylar önce) |
 | Soru | "Olursa ne olur, **sonra** ne yapmalı?" | "Ne zaman, ne şiddette gelir, **önceden** nasıl hazırlanmalı?" |
-| Tehlikeyi kim üretir | **Bizim senaryo motorumuz** (gözlenen olay haritası veya varsayımsal senaryo) | **Tahmin modeli:** Google TimesFM (uzun vadeli seri), Open-Meteo (kısa vadeli hava) |
-| Etki | Yollar kapanır/yavaşlar, köprüler hasar görür | Belli bölgelerde ihtiyaç artar (serinleme, su) |
-| Karar | Hangi yol/köprü önce açılmalı (**restorasyon**) | Hangi noktaya merkez/dağıtım noktası kurulmalı (**yerleşim**) |
-| Algoritma (Kişi 3) | Greedy restorasyon + baseline + küçük örnekte exhaustive | Maximum coverage greedy + baseline |
+| Tehlikeyi üreten | Bizim senaryo motoru (gözlenen olay haritası veya parametrik senaryo) | Tahmin: **Google TimesFM** (aylık seri), Open-Meteo (kısa vadeli hava) |
+| Etki | Yollar kapanır/yavaşlar, köprüler hasar görür | Bölgelerde ihtiyaç artar (serinleme, su) |
+| Karar | Hangi yol/köprü önce açılmalı (**restorasyon**) | Nereye merkez/dağıtım noktası (**yerleşim**) |
+| Algoritma | Greedy restorasyon + baseline + küçük örnekte exhaustive | Maximum coverage greedy + baseline |
 
-### Neden tek motor yeter?
-Tüm tehlikeler iki **senaryo ailesine** iner:
+### Neden tek motor yeter: iki senaryo ailesi
+1. **Ağ bozulması** (`edge_impacts[]`): sel, deprem. Flood JSON formatı; deprem `hazard_type: "earthquake"`.
+2. **İhtiyaç/kapsama** (`demand_weights[]` + `candidate_facility_ids[]`): sıcak, kuraklık/su. Heat JSON formatı; kuraklık `hazard_type: "drought"`.
 
-1. **Ağ bozulması senaryosu** (`edge_impacts[]`): sel, deprem. Sözleşme v2'deki flood JSON formatı.
-   Deprem de aynı formatta üretilir (`hazard_type: "earthquake"`). Kişi 3'ün `plan()`'ı değişmeden çalışır.
-2. **İhtiyaç/kapsama senaryosu** (`demand_weights[]` + `candidate_facility_ids[]`): sıcak, kuraklık.
-   Sözleşme v2'deki heat JSON formatı. Kuraklık aynı formatta üretilir (`hazard_type: "drought"`,
-   adaylar su dağıtım noktaları). Kişi 3'ün maximum coverage'ı değişmeden çalışır.
+> Yeni tehlike = onu bu iki formattan birine çeviren bir **adaptör**. Karar motoruna dokunulmaz.
+> `plan()` `hazard_type`'a göre ilgili aileye yönlendirir; yeni tür eklemek için yalnız dispatch genişler.
 
-> Yeni bir tehlike eklemek = o tehlikeyi bu iki formattan birine çeviren bir **adaptör** yazmak.
-> Karar motoruna dokunulmaz. "İlerde başka şeyler ekleriz" fikrinin teknik karşılığı budur.
+### Katmanlar
+```
+[1] Şehir verisi     nüfus, yol ağları, tesisler                     resilience/sources, geo
+[2] Tehlike          sel (CEMS)  deprem (parametrik)                 resilience/hazards
+                     sıcak (Open-Meteo)  kuraklık/su (TimesFM)       resilience/forecast, hazards
+[3] Senaryo JSON     ağ bozulması | ihtiyaç/kapsama                  sözleşme v2 + hazard_type genişlemesi
+[4] Karar motoru     erişim, greedy, baseline, yol haritası          resilience/access, optimize, evaluate
+[5] Eylem planı      tüm senaryoların birleşik yol haritası          resilience/action_plan.py
+[6] Çıktı            web export (JSON/GeoJSON) · Streamlit paneli    scripts/export_web.py, web/, app.py
+```
 
 ---
 
-## 3. Katmanlar ve sahipler
+## 4. Mevcut durum (19 Aralık 04:15, `integration` branch'i)
 
-```
-[1] Şehir verisi        nüfus, yol ağları, tesisler           Kişi 1   (València HAZIR)
-        │
-[2] Tehlike             sel (CEMS)        deprem senaryosu     Kişi 1
-                        sıcak (Open-Meteo) kuraklık (TimesFM)   Kişi 2
-        │
-[3] Senaryo JSON        ağ bozulması  |  ihtiyaç/kapsama       sözleşme v2 (+ hazard_type genişlemesi)
-        │
-[4] Karar motoru        erişim, greedy, baseline, yol haritası Kişi 3
-        │
-[5] Arayüz              harita, kontroller, KPI, yol haritası  Kişi 2 (app.py) + Kişi 3 (results helper) + Kişi 1 (map_data)
-```
+| Parça | Durum |
+|---|---|
+| Sözleşme v2, `load_city`, tiny_city fixture | ✅ |
+| València paketi üretimi (`fetch_data` + `build_city`), gerçek veriyle doğrulandı | ✅ (veri gitignored; bu makinede üretildi) |
+| Sel senaryosu CEMS EMSR773 **AOI03 Horta Sud** GRA v2, low/medium/high | ✅ |
+| `map_layers(city, scenario)` | ✅ (arayüzde henüz kullanılmıyor) |
+| Erişim, sel restorasyon planı, ısı max coverage, baseline, sensitivity, equity, benchmark, CLI | ✅ (Kişi 3) |
+| Isı senaryosu, Open-Meteo istemcisi, resmî iklim sığınakları, Streamlit paneli | ✅ (Kişi 2) |
+| Panelde sel sekmesi gerçek `plan()`'a bağlı; fixture modu `RESILIENCE_DATA_MODE=fixture` | ✅ |
+| Ortak entegrasyon testi `tests/test_plan_integration.py`; 222 test geçiyor | ✅ |
+| **Zayıf nokta:** València medium selde 82 192 kişi erişim kaybediyor, plan yalnız +73 kişi geri kazandırıyor | ❌ Faz 1 |
+| Panelde ısı planı ve harita | ❌ Faz 1–2 |
+| Kuraklık/su, TimesFM, deprem, Manisa, eylem planı, web export, web sitesi, yeni şehir akışı | ❌ Faz 3–8 |
 
-Standart çağrı zinciri:
-`load_city(config) → build_*_scenario(city, ...) → plan(city, scenario, budget, threshold, method, seed) → render`
+València gerçek sayıları: core nüfus 712 273 (WorldPop 2025); drive 19 058 düğüm / 36 360 edge; walk
+78 922 / 240 914; 32 hastane; 183 serinleme adayı (hypothetical). Ayrıntı: `reports/member1/evidence.md`.
 
----
-
-## 4. Mevcut durum (19 Aralık 03:45)
-
-| Parça | Durum | Nerede |
-|---|---|---|
-| Sözleşme v2, `load_city`, tiny_city fixture | ✅ | `main` |
-| València şehir paketi üretimi (fetch + build) | ✅ kod `main`'de, gerçek sonuçlar `feature/valencia-data` | `data/processed/valencia_south/` (gitignored, komutla üretilir) |
-| Sel senaryosu (CEMS EMSR773 **AOI03 Horta Sud** GRA v2; low/medium/high) | ✅ | `feature/valencia-data` |
-| Harita katmanları `map_layers(city, scenario)` | ✅ | `main` |
-| Erişim + optimizasyon + baseline + benchmark | ⏳ Kişi 3'ten gelecek | `feature/decision-optimizer` |
-| Isı senaryosu + dashboard | ⏳ Kişi 2'den gelecek | `feature/climate-dashboard` |
-| Kuraklık (TimesFM) | ❌ yeni | — |
-| Deprem senaryosu | ❌ yeni | — |
-| İkinci şehir | ❌ yeni | — |
-
-València gerçek sayıları: core nüfus 712 273 (WorldPop 2025, MODEL_ESTIMATE); drive 19 058 düğüm /
-36 360 edge; walk 78 922 / 240 914; 32 hastane; 183 serinleme adayı (hypothetical); medium sel
-senaryosunda 2 357 kapalı + 429 yavaş segment. Ayrıntı: `reports/member1/evidence.md`.
+**Önemli:** `data/raw/` ve `data/processed/` git'te yok. Bulut ortamı veri sitelerine erişemeyebilir
+(ilk denemede WorldPop/OSM/Copernicus 403 verdi). Bu yüzden §8'deki çalışma modeli geçerlidir.
 
 ---
 
-## 5. Kişi 2 ve 3'ün kodu geldikten sonra yapılacaklar
+## 5. Veri stratejisi: her şehirde València kadar veri yok
 
-**İlke:** Gelen kod hatalı olabilir; düzeltiriz. Ama düzeltirken **sözleşmeyi değil kodu** düzeltiriz.
-Sözleşme değişikliği gerekiyorsa üç kişinin onayıyla yapılır ve bu dosyaya yazılır.
-
-### Faz 0 — Entegrasyon (kritik yol · Kişi 2 ve 3 gelir gelmez)
-1. `integration` branch'i aç (`main`'den). Merge sırası: Kişi 1 (`feature/valencia-data`) → Kişi 3 → Kişi 2.
-2. Tek `requirements`/`pyproject` birleştir; Python 3.12 venv'de `pytest -q` tamamı geçsin.
-3. Stub/fixture adaptörlerini kapat: Kişi 2 ve 3'ün kodu gerçek `resilience.sources.city.load_city` ve `resilience.schema` nesnelerini kullansın. Başka rolün import yolunu taklit eden stub kalmasın.
-4. **Ortak entegrasyon testi** `tests/test_plan_integration.py`:
-   - tiny_city: toplam 360, mapped 350, unmapped 10; 300 sn'de erişen 250; sel sonrası 170; bütçe 1 → seçilen `BC`, erişen 250.
-   - Nüfus korunumu: `total = accessible + inaccessible_mapped + unmapped`.
-   - Bütçe aşımı yok; aynı seed aynı sonuç; JSON'da NaN/Infinity yok.
-5. Bilinen sözleşme noktaları (Kişi 1 kararları, kontrol edilecek):
-   - `snap_status = {"drive": ..., "walk": ...}`; `too_far` nüfus **unmapped** sayılır, inaccessible değil.
-   - Flood JSON'da `network: "drive"`.
-   - `reopen_cost_units` her yön kaydında tekrarlanır; maliyet **segment başına bir kez** (`FloodScenario.segment_costs()`).
-6. **Çıkış kriteri:** `streamlit run app.py` tiny_city ile açılıyor, bütçe slider'ı değişince gerçek `plan()` çağrılıyor.
-
-### Faz 1 — València sel demosu, uçtan uca (kritik yol · Faz 0 biter bitmez)
-1. València paketiyle `plan()`: before / disrupted / after; T = 15/30/60 dk; bütçe 1/3/5/10.
-2. **Yol haritası çıktısı** (PlanResult'a opsiyonel alan önerisi, ekip onayıyla):
-   `steps[]: {order, intervention_id, cost_units, gain_pop_est, cumulative_pop_est, cumulative_cost}`.
-   Greedy seçim sırası = öncelik sırası. Arayüzde tablo + kümülatif kazanç grafiği.
-3. Baseline kıyası aynı aday havuzu, maliyet, başlangıç grafı, T ve nüfusla: greedy vs random (10 seed, ortalama + aralık) vs cheapest. Kazanmıyorsak bunu da yaz.
-4. Performans: València drive grafında `plan()` süresi; gerekirse aday shortlist (kayıtlı, tüm yöntemlerde aynı).
-5. Benchmark: 50 / 500 / 5 000 / 50 000 düğüm, donanım + süre + RAM.
-6. **Çıkış kriteri:** Paiporta hikâyesi ekranda 2 dakikada anlatılabiliyor (bkz. §8).
-
-### Faz 2 — Sıcak hava ve serinleme (Faz 0'dan sonra, Faz 1 ile paralel)
-1. Kişi 2'nin heat senaryosu (2025-07-01–07 yaz replay, eşik 32 °C kullanıcı parametresi) + resmî iklim sığınakları (`climate_facilities.geojson`) + OSM adayları; bellekte birleştir, dedup.
-2. Kişi 3 maximum coverage, walk ağı; ağırlıklı ve ağırlıksız kapsama ayrı gösterilir.
-3. **Çıkış kriteri:** Isı sekmesi gerçek planla çalışıyor; ağırlıklı kapsamanın kişi sayısı olmadığı ekranda yazıyor.
-
-### Faz 3 — Kuraklık: TimesFM ile tahmin + hazırlık planı (tahmin kısmı hemen başlar)
-**Sahibi önerisi:** Kişi 2 (tahmin), Kişi 3 (yerleşim — mevcut max coverage), Kişi 1 (su noktası adayları + veri).
-
-1. **Model:** Google TimesFM (`google-research/timesfm`). İlk adımda "3.0" sürümünün varlığı, lisansı ve CPU'da çalışıp çalışmadığı doğrulanır; yoksa en güncel yayınlanmış sürüm. Sürüm ve checkpoint adı manifest'e yazılır.
-2. **Veri (şehirden bağımsız, ücretsiz):** aylık yağış serisi — CHIRPS (1981–bugün, ~5 km) veya Open-Meteo Historical (ERA5). Şehrin AOI'si için alan ortalaması. Kaynak, çözünürlük, dönem manifest'te.
-3. **Gösterge:** SPI-3 / SPI-6 (standartlaştırılmış yağış indeksi) — açıklanabilir, literatürde standart.
-4. **Tahmin:** TimesFM ile 6–12 ay ileri aylık yağış (nokta + kantiller) → tahmini SPI.
-5. **Sınama (zorunlu):** son 3 yılı sakla; TimesFM'i iki basit tahminle kıyasla: (a) klimatoloji (ayın uzun dönem ortalaması), (b) mevsimsel naive (geçen yılın aynı ayı). Metrik: MAE ve kuraklık ayını yakalama oranı. **TimesFM kazanmazsa bunu açıkça yaz.**
-6. **Etki → senaryo:** tahmini SPI eşiği aşarsa (ör. SPI ≤ −1.0, kullanıcı parametresi) ihtiyaç ağırlığı üret → `drought` senaryo JSON'u (heat formatı: `demand_weights[]`, `candidate_facility_ids[]`). Adaylar: su dağıtım noktası olabilecek kamu tesisleri (OSM `amenity=drinking_water`, okul, spor salonu, belediye binası; hypothetical).
-7. Kişi 3 max coverage → "kuraklık gelmeden önce şu N noktaya su dağıtımı hazırla" yol haritası.
-8. **Keskin çizgi:** Yağış tahmini ≠ su kesintisi. Su şebekesi/baraj verisi yoksa etki **proxy**'dir ve öyle etiketlenir (`kind: "FORECAST"` tahmin, `kind: "SCENARIO"` etki). "X litre su gerekir" gibi uydurma ihtiyaç yok.
-9. **Çıkış kriteri:** Arayüzde tahmin grafiği (gözlem + tahmin + belirsizlik bandı), sınama tablosu ve yerleşim planı.
-
-### Faz 4 — Deprem senaryosu + ikinci şehir (veri ve adaptör hemen başlar)
-**Sahibi önerisi:** Kişi 1.
-
-1. **Deprem tahmin edilmez.** Senaryo: "M büyüklüğünde, şu merkezde deprem olursa".
-2. Yer sarsıntısı: basit, açıklanabilir yaklaşım — merkezden uzaklığa göre PGA (yer ivmesi) azalımı (yayımlanmış bir GMPE veya USGS ShakeMap senaryo ürünü varsa o). Geçmiş depremler ve tehlike haritası (USGS ComCat, ESHM20; Türkiye için AFAD) yalnız **gerçekçi senaryo seçimi** için.
-3. Hasar: OSM `bridge=*` ve `tunnel=*` edge'leri + PGA → hasar olasılığı (HAZUS tipi kırılganlık eğrisi; parametreler varsayım, kaynağıyla). Seed'li Monte Carlo: N tekrar → her segment için kapanma olasılığı. Çıktı **flood ile aynı** `edge_impacts[]` formatı, `hazard_type: "earthquake"`.
-4. Karar: aynı restorasyon motoru. Monte Carlo sayesinde "**çoğu senaryoda** işe yarayan" sağlam plan (opsiyonel: N senaryo ortalaması üzerinden greedy).
-5. **İkinci şehir önerisi: Manisa.** Hem deprem bölgesi hem rol dosyalarındaki "Türkiye/Manisa yerel kanıt" şartı hem de ölçeklenebilirlik kanıtı. Aynı `fetch_data`/`build_city` komutları, yeni config `configs/manisa_center.yaml` (AOI ekip kararıyla). WorldPop Turkey + OSM. Sel ürünü yoksa yalnız deprem senaryosu.
-6. **Çıkış kriteri:** Manisa paketi `load_city` + `validate_city` geçiyor; deprem senaryosu `validate_flood` uyumlu doğrulamadan geçiyor; arayüzde şehir seçimi çalışıyor.
-
-### Faz 5 — Son cila ve sunum (tüm şeritler bitince; en geç Pazar 09:00 dondurma)
-- 09:00 **kod dondurma**. Sonrası yalnız hata düzeltme.
-- Temiz makinede README komutlarıyla sıfırdan kurulum provası (offline fixture modu dahil).
-- Demo provası (2 dakika, §8), yedek: önceden kaydedilmiş PlanResult JSON'larıyla çalışan offline mod.
-- Raporlar: her rolün `reports/memberN/` dosyaları + kabul kriterleri tablosu (MET / PARTIAL / NOT MET).
-
----
-
-## 6. Akış: saat yok, bağımlılık var — en hızlı şekilde
-
-**Kural:** Bir işin çıkış kriteri karşılandığı anda sıradaki iş başlar; kimse saati beklemez.
-Bağımlılığı olmayan her iş **şimdi** başlar. Tek sabit nokta: **Pazar 09:00 kod dondurma, 12:00 teslim.**
-
-### Bağımlılık grafiği
-
-```
-                ┌─────────────── Faz 1 València sel demosu ──┐
-Faz 0 ──────────┤                                            ├──► Faz 5 cila + sunum
-(entegrasyon)   └─────────────── Faz 2 sıcak + serinleme ────┤
-                                                             │
-Faz 3a TimesFM tahmin + sınama ── (Faz 0 sonrası) Faz 3b ────┤
-   (bağımsız, hemen)              kuraklık yerleşim planı    │
-                                                             │
-Faz 4a Manisa paketi + deprem ─── (Faz 0 sonrası) Faz 4b ────┘
-   adaptörü (bağımsız, hemen)     deprem restorasyon planı
-```
-
-- **Kritik yol:** Faz 0 → Faz 1 → Faz 5. Bu yol hiç beklemez; tıkanırsa herkes ona yardım eder.
-- **Hemen başlayabilenler** (Kişi 2/3 kodunu beklemez): Faz 3a ve Faz 4a. Sözleşme v2 dosya formatına
-  çıktı üretirler; birleşimde karar motoruna doğrudan takılırlar.
-
-### Paralel şeritler
-
-| Şerit | Şimdi (Faz 0'ı beklemeden) | Faz 0 biter bitmez | Sonra |
+### 5.1 Üç veri katmanı
+| Katman | Nerede bulunur | Örnekler | Bu katmanla ne çalışır |
 |---|---|---|---|
-| **Kişi 1** | Faz 4a: Manisa config + fetch/build; deprem senaryo adaptörü (`edge_impacts[]`, `hazard_type: "earthquake"`) + testleri; su noktası adayları (OSM) | Faz 0'da sözleşme/loader sorunlarını düzelt | Faz 4b deprem planı arayüzde; Manisa şehir seçimi |
-| **Kişi 2** | Faz 3a: TimesFM sürüm/lisans doğrula, yağış serisi (CHIRPS/Open-Meteo), SPI, tahmin + sınama | `app.py`'yi gerçek `plan()`'a bağla | Faz 2 ısı sekmesi → Faz 3b kuraklık sekmesi |
-| **Kişi 3** | Kendi kodunu gerçek València paketiyle dene (`feature/valencia-data`'dan üret) | Faz 1: yol haritası (`steps[]`), baseline kıyası, performans | Benchmark; Faz 2/3b max coverage; Faz 4b sağlam (çok senaryolu) plan |
+| **A · Küresel (her şehir, otomatik)** | Dünya çapında açık API/dosya | WorldPop nüfus, OSM yol + tesis, Open-Meteo (sıcaklık, yağış; ERA5 arşivi), CHIRPS aylık yağış | Erişim analizi, sıcak hava, yağış tabanlı kuraklık, parametrik deprem senaryosu, hipotetik sel |
+| **B · Bölgesel/resmî açık veri (bazı şehirler)** | Ülke/AB kurumları | CEMS/JRC sel haritası, ESHM20/AFAD deprem tehlikesi, resmî iklim sığınakları, baraj doluluk serileri (ör. İspanya MITECO/CHJ, Türkiye DSİ/belediye su idaresi) | Gerçek olay sel senaryosu, gerçekçi deprem senaryo seçimi, baraj tabanlı su planı |
+| **C · Yerel/manuel (kullanıcı yükler)** | Belediye, ekip, saha | Baraj/kaynak listesi, müdahale maliyetleri, tesis kapasiteleri, yerel tehlike poligonları | Daha gerçekçi maliyet/kapasite; eksik B verisinin yerine geçer |
 
-### Önceliklendirme ve kesme kuralları
-1. Öncelik: Faz 0 > 1 > 2 > 3 > 4. Bir iş tıkanırsa **daha düşük öncelikli** işten adam çekilir, tersi değil.
-2. Bir faz uzarsa çıkış kriteri **küçültülür**, önceki fazın çalışan hali bozulmaz.
-   Örnek küçültmeler: deprem → yalnız València'da tek senaryo; Manisa → yalnız paket + erişim, deprem yok;
-   kuraklık → tahmin + sınama grafiği, yerleşim planı yok.
-3. Her çıkış kriteri karşılandığında: testler geçer → commit → kendi branch'ine push → ekibe tek satır
-   "Faz X bitti" mesajı. Birleşim `integration` branch'inde yapılır.
-4. Pazar 09:00'dan sonra yeni özellik yok; yalnız hata düzeltme ve prova.
+### 5.2 Modül hazırlık durumu (readiness)
+Her modül hangi girdilere ihtiyaç duyduğunu bildirir. `scripts/city_readiness.py --city <config>` her şehir
+için her modülü sınıflar ve `reports/readiness/<city_id>.json` yazar:
+- **READY** — gerçek veriyle çalışır.
+- **DEGRADED** — fallback ile çalışır (ör. CEMS yok → hipotetik sel; baraj verisi yok → yalnız yağış tabanlı kuraklık). Arayüzde sarı rozet + neden.
+- **MISSING** — gerekli veri yok; modül kapalı, arayüzde "şu veri gerekli: …" mesajı. **Asla sahte sonuçla doldurulmaz.**
+
+### 5.3 Yeni şehir ekleme akışı
+```bash
+python scripts/new_city.py --city-id izmir_karsiyaka --name "İzmir Karşıyaka" --bbox W S E N --country TUR --metric-crs EPSG:32635
+python scripts/fetch_data.py --city configs/izmir_karsiyaka.yaml        # A katmanı otomatik
+# B/C verisi varsa data/inputs/izmir_karsiyaka/ altına şablonlara göre konur (docs/VERI_GIRISI.md)
+python scripts/build_city.py --city configs/izmir_karsiyaka.yaml
+python scripts/city_readiness.py --city configs/izmir_karsiyaka.yaml
+python scripts/run_scenarios.py --city configs/izmir_karsiyaka.yaml     # tüm READY/DEGRADED modüller
+python scripts/export_web.py --city configs/izmir_karsiyaka.yaml --out web/public/data
+```
+
+### 5.4 Kullanıcı veri girişi (`data/inputs/<city_id>/`)
+Her dosyanın şablonu `data/inputs/_templates/` altında, JSON Schema/CSV başlığıyla ve `docs/VERI_GIRISI.md`'de
+açıklamasıyla bulunur. Dosya yoksa ilgili modül DEGRADED/MISSING olur; dosya geçersizse net hata.
+
+| Dosya | İçerik | Kullanan modül |
+|---|---|---|
+| `reservoirs.csv` | `reservoir_id, name, lon, lat, capacity_hm3, serves_city (bool), source` | Su planı |
+| `reservoir_levels.csv` | `date (YYYY-MM-DD), reservoir_id, fill_pct (0–100) veya volume_hm3, source` (haftalık/aylık) | Su planı, TimesFM |
+| `rainfall_monthly.csv` (ops.) | `month (YYYY-MM), precip_mm, source` — yoksa CHIRPS/Open-Meteo'dan otomatik | Kuraklık |
+| `water_points.geojson` (ops.) | Mevcut/aday su dağıtım noktaları (Point; `facility_id, type, availability, cost_units, capacity`) | Su planı |
+| `hazard_flood.geojson` (ops.) | Yerel sel poligonu (`kind` zorunlu: OBSERVED/SCENARIO) | Sel |
+| `earthquake_scenarios.yaml` (ops.) | Senaryo listesi: `id, magnitude, lon, lat, depth_km, source/gerekçe` | Deprem |
+| `intervention_costs.csv` (ops.) | `intervention_type, unit, cost_units` (yol km, köprü, merkez açma, su noktası) | Tüm planlar |
+| `official_facilities.geojson` (ops.) | Resmî tesisler (sığınak, hastane) | Sıcak, sel |
 
 ---
 
-## 7. Herkesin uyacağı kurallar
+## 6. Web export sözleşmesi (web sitesi bunu okur)
 
-- **Veri dürüstlüğü:** her çıktı `OBSERVED / MODEL_ESTIMATE / FORECAST / SCENARIO / SYNTHETIC` etiketli. İndirilemeyen veri `failed` diye loglanır; sahte veriyle "başarılı" denmez. Gerçek veri yoksa ilgili kriter **NOT MET**.
-- Afet alanı ≠ yol kapanması; yağış tahmini ≠ su kesintisi; hava tahmini ≠ mahalle termometresi.
-- Farklı veri yılları açıkça yazılır (nüfus 2025, OSM güncel, sel 2024): retrospektif senaryo.
-- Sözleşme v2 tek taraflı değişmez; yalnız opsiyonel alan eklenebilir, bu dosyaya ve ilgili rol raporuna yazılır.
-- `data/raw`, `data/cache`, `data/processed` commit edilmez. Anahtarlar `.env`.
-- Her yeni modül: kendi testi + `reports/memberN/assumptions.md` girdisi.
-- Git: herkes kendi branch'inde; aynı branch'e paralel push yok; `main`'e doğrudan push yok; birleşim `integration` üzerinden.
+`python scripts/export_web.py --city <config> --out web/public/data` aşağıdaki yapıyı **deterministik**
+üretir. Her JSON `schema_version`, `generated_at`, `kind`, `source_kinds[]`, `provenance` taşır; NaN/Infinity yok;
+koordinatlar EPSG:4326, 5 ondalık; her dosya ≤ 5 MB (büyük katmanlar sadeleştirilir/aggregate edilir).
+Şemalar `web/schema/*.schema.json` (JSON Schema 2020-12) ve testle doğrulanır.
+
+```
+web/public/data/
+  index.json                                  # şehir listesi, modül readiness, sürüm
+  <city_id>/
+    city.json                                 # özet sayılar, bbox, merkez, kaynaklar, sınırlamalar
+    readiness.json                            # §5.2
+    layers/
+      core.geojson
+      population_grid.geojson                 # ör. 500 m grid'e kütle korunarak toplanmış nüfus
+      facilities.geojson                      # hastane, serinleme (mevcut/aday), su noktası
+      roads_major.geojson                     # sadeleştirilmiş ana yollar (görsel)
+    scenarios/
+      flood/<scenario_id>/
+        hazard.geojson                        # sel alanı + etkilenen segmentler (sadeleştirilmiş)
+        plans.json                            # bütçe {0,1,3,5,10} × eşik {15,30,60 dk} PlanResult özetleri + steps[]
+      earthquake/<scenario_id>/{hazard.geojson, plans.json}
+      heat/<scenario_id>/{forecast.json, plans.json}
+      drought/<scenario_id>/{forecast.json, backtest.json, plans.json}
+    action_plan.json                          # §7 Faz 6 birleşik eylem planı
+```
+
+`plans.json` her bütçe/eşik için: `before/disrupted/after` metrikleri, `comparisons[]` (greedy/random/cheapest),
+`steps[]` (yol haritası), seçilen müdahalelerin geometrisi (harita vurgusu için), uyarılar.
+
+**Yol haritası adımı** (PlanResult'a opsiyonel alan, sözleşme genişlemesi):
+```json
+{"order": 1, "intervention_id": "...", "label": "Avinguda X köprüsü onarımı", "type": "road_segment_group",
+ "cost_units": 2, "gain_pop_est": 12450, "cumulative_pop_est": 12450, "cumulative_cost": 2,
+ "geometry_ref": "scenarios/flood/<id>/hazard.geojson#<feature_id>"}
+```
 
 ---
 
-## 8. Demo hikâyesi (2 dakika)
+## 7. Fazlar (tek ajan sırayla yapar; her faz bitince test → commit → push)
 
-1. **Problem (15 sn):** Ekim 2024, València. Paiporta'da sel. Hastaneye ulaşabilen kim?
-2. **Önce/sonra (30 sn):** Haritada 30 dakika içinde hastaneye ulaşan nüfus: normal gün → sel sonrası. Kaç kişi açıkta kaldı.
-3. **Yol haritası (30 sn):** Bütçe 5 birim. Algoritma sırayla şu segmentleri açıyor; her adımda kazanılan nüfus. Rastgele seçim ve en ucuz önce ile kıyas.
-4. **Önceden hazırlık (30 sn):** Kuraklık sekmesi: TimesFM tahmini ve sınama sonucu → su dağıtım noktaları planı. Sıcak sekmesi: serinleme merkezleri.
-5. **Ölçek (15 sn):** Manisa deprem senaryosu — aynı motor, farklı şehir, farklı tehlike. Benchmark tablosu.
+Öncelik sırası bu listedir. Bir faz tıkanırsa çıkış kriterini küçült, önceki fazların çalışan halini bozma.
+
+### Faz 1 — Sel planını gerçekten işe yarar hale getir + harita
+1. **Etkiye dayalı aday listesi:** orijinal grafta erişimi kaybolan nüfusun hastaneye en kısa yol ağacını (reverse Dijkstra + predecessor) çıkar; kapalı segmentleri bu ağaçta taşıdıkları nüfusa göre sırala. Shortlist bu sıralamayla; politika `shortlist_policy` alanında kayıtlı; tüm yöntemlerde aynı.
+2. **Müdahale gruplama:** aynı OSM yolu/köprüsü üzerindeki bitişik kapalı segmentleri tek müdahale (`road_segment_group`) say; maliyet = segment maliyetleri toplamı. Tekil segment modu da seçilebilir kalır.
+3. **Hız:** Dijkstra'da eşik cutoff'u, değerlendirme önbelleği, gerekirse yalnız etkilenen bölgeyi yeniden hesaplama. Varsayılan `time_budget_s` demo için yeterli olsun (ölç, kaydet).
+4. **`steps[]` yol haritası** PlanResult'a (opsiyonel alan); greedy seçim sırası ve kümülatif kazanç.
+5. Panelde **harita** (`map_layers`): sel alanı, kapalı/yavaş yollar, seçilen müdahaleler, hastaneler.
+6. Testler: sentetik "grid şehir" üretici (benchmark üreticisinden) üzerinde etkiye dayalı shortlist'in eski kuraldan **daha fazla** kazanç bulduğu; gruplama maliyetinin doğru toplandığı; `steps[]` kümülatifinin `after - disrupted`'a eşit olduğu; tiny_city değerleri değişmeden.
+7. **Çıkış:** tiny_city 250→170→250 korunur; sentetik grid şehirde greedy ≥ random ortalaması ve ≥ cheapest; README'de gerçek València koşusu için komut.
+
+### Faz 2 — Sıcak hava planını bağla
+1. Panelde ısı sekmesi gerçek `plan()` (heat) → mevcut merkezlerle erişim, ağırlıklı/ağırlıksız kapsama, merkez yerleşim `steps[]`.
+2. Resmî sığınaklar (`climate_facilities.geojson`) + OSM adayları bellekte birleştirilir (mevcut `city_adapter`).
+3. **Çıkış:** ısı sekmesinde "unknown" kalmaz (veri varsa); ağırlıklı kapsamanın kişi sayısı olmadığı ekranda yazar.
+
+### Faz 3 — Tahmin altyapısı: TimesFM adaptörü + sınama
+1. `resilience/forecast/` paketi, ortak arayüz:
+   `forecast_series(series: list[(date, value)], horizon: int, freq: "M"|"W"|"D", quantiles=(0.1,0.5,0.9)) -> {point[], quantiles{}, model, model_version, kind:"FORECAST"}`.
+2. Uygulamalar: `TimesFMForecaster` (Google TimesFM; `timesfm` Python paketi + Hugging Face checkpoint), `ClimatologyForecaster` (ayın uzun dönem ortalaması), `SeasonalNaiveForecaster` (geçen yılın aynı ayı). Hepsi aynı arayüz.
+3. **TimesFM sürümü:** önce "TimesFM 3.0"ın varlığı/lisansı/CPU desteği doğrulanır; yoksa en güncel yayınlanmış sürüm. Sürüm ve checkpoint adı çıktıya ve manifest'e yazılır. TimesFM kurulamıyor veya ağırlıklar inemiyorsa: kod yine çalışır, `TimesFMForecaster` net hata verir, çıktılar baseline ile üretilir ve **"TimesFM çalıştırılmadı"** diye etiketlenir. Testlerde TimesFM bir mock ile (aynı arayüz) test edilir.
+4. `backtest(series, forecaster, holdout_months=36, horizon)`: kayan başlangıçla geçmişte tahmin; MAE, sMAPE, eşik altı (kuraklık) ayını yakalama oranı (hit rate / false alarm). TimesFM vs iki baseline tablosu. **TimesFM kazanmazsa açıkça yazılır.**
+5. Veri istemcileri: Open-Meteo Historical (ERA5) günlük yağış → aylık toplam; CHIRPS aylık (alan ortalaması) opsiyonel; kullanıcı `rainfall_monthly.csv`. Hepsi `kind`, kaynak, dönem, çözünürlük ile.
+6. **Çıkış:** sentetik mevsimsel seri (açıkça SYNTHETIC) üzerinde backtest tablosu üretilir; Open-Meteo/CHIRPS istemcisi kayıtlı örnek yanıtla (fixture) test edilir.
+
+### Faz 4 — Kuraklık ve su planı (yağış + baraj doluluğu)
+1. **Göstergeler:** SPI-3/SPI-6 (gamma dağılımı, açıklanabilir); baraj doluluk oranı (%) serisi (`reservoir_levels.csv`, şehre hizmet eden barajların kapasite ağırlıklı ortalaması).
+2. **Tahmin:** TimesFM ile 3–12 ay ileri aylık yağış ve doluluk (kantillerle) + baseline'lar.
+3. **Su alarm seviyeleri** (kullanıcı parametresi, resmî eşik değil; ör. normal ≥ %50, dikkat < %50, alarm < %30, acil < %15) ve **seviyeye kalan tahmini süre** (medyan + iyimser/kötümser kantil).
+4. **Etki → senaryo** (`hazard_type: "drought"`, heat formatı): alarm/acil seviyesinde ihtiyaç ağırlıkları (nüfus; varsa yaşlı/hassas oranı proxy'si açıkça etiketli) ve aday su dağıtım noktaları (`water_points.geojson` veya OSM: `amenity=drinking_water`, okul, spor tesisi, belediye binası, cami/kilise avlusu gibi kamuya açık alanlar; hypothetical).
+5. Karar: mevcut max coverage (walk ağı, ör. 10/15 dk yürüme) → **su dağıtım noktası yol haritası** + "en geç ne zamana kadar kurulmalı" (alarm seviyesine kalan süreye göre).
+6. Baraj verisi yoksa: yalnız SPI tabanlı kuraklık (DEGRADED). Yağış da yoksa MISSING.
+7. Keskin çizgi: litre/kişi ihtiyaç, kesinti tarihi veya şebeke arızası uydurulmaz; su şebekesi modeli yoktur.
+8. **Çıkış:** sentetik baraj serisiyle uçtan uca: tahmin → seviye → senaryo → `plan()` → `steps[]`; şema doğrulaması.
+
+### Faz 5 — Deprem senaryosu + Manisa
+1. **Senaryo:** `earthquake_scenarios.yaml` (büyüklük, merkez, derinlik). Gerçekçi senaryo seçimi için geçmiş deprem kataloğu (USGS ComCat; Türkiye için AFAD) ve tehlike haritası (ESHM20) yalnız **referans**; tahmin değil.
+2. **Yer sarsıntısı:** yayımlanmış basit bir GMPE (ör. Boore-Atkinson tipi) ile uzaklığa göre PGA; parametreler ve kaynağı `assumptions`'ta. ShakeMap senaryo ürünü verilirse o kullanılır.
+3. **Hasar:** OSM `bridge=*`/`tunnel=*` edge'leri ve (ops.) diğer yollar için HAZUS tipi kırılganlık eğrisi (PGA → hasar olasılığı). Seed'li Monte Carlo (N tekrar) → segment kapanma olasılığı; her tekrar flood formatında `edge_impacts[]`, `hazard_type: "earthquake"`.
+4. **Karar:** aynı restorasyon motoru; N senaryonun ortalama kazancına göre greedy → **sağlam onarım sırası** (+ tek senaryo modu).
+5. **Manisa:** `configs/manisa_center.yaml` (AOI: Manisa merkez ilçeleri Şehzadeler + Yunusemre çevresi; başlangıç bbox önerisi `[27.33, 38.57, 27.52, 38.67]`, metrik CRS `EPSG:32635`; ekip onaylar). WorldPop Turkey 2025 + OSM. Sel ürünü yoksa sel DEGRADED (hipotetik) veya MISSING.
+6. **Çıkış:** sentetik grafta deprem senaryosu `validate_flood` uyumlu doğrulamadan geçer; Monte Carlo seed determinizmi; Manisa config + readiness raporu üretilebilir (veri olmadan MISSING doğru raporlanır).
+
+### Faz 6 — Şehir eylem planı (birleşik yol haritası)
+1. `resilience/action_plan.py`: bir şehrin tüm READY/DEGRADED senaryo planlarını birleştirir:
+   - **Önceden hazırlık:** kuraklık/su noktaları (son tarih: alarm seviyesine kalan süre), serinleme merkezleri (sıcak sezon öncesi).
+   - **Afet sonrası müdahale:** sel ve deprem onarım sıraları; birden çok senaryoda ortak çıkan müdahaleler "öncelikli" işaretlenir.
+   - Her adım: ne, nerede, maliyet, etkilenen tahmini nüfus, hangi senaryo(lar), veri türü etiketleri.
+2. Bütçe tehlikeler arasında **paylaştırılmaz** (her senaryo kendi bütçesiyle); birleşik toplam ayrıca gösterilir. Ortak bütçe optimizasyonu yapılmadığı açıkça yazılır.
+3. **Çıkış:** tiny_city + sentetik senaryolarla `action_plan.json` şemadan geçer.
+
+### Faz 7 — Web export + web sitesi
+1. `scripts/run_scenarios.py --city <config>`: readiness'a göre tüm senaryoları ve §6'daki bütçe × eşik ızgarasını hesaplar, `reports/scenarios/<city_id>/` altına PlanResult'ları yazar.
+2. `scripts/export_web.py --city <config> --out web/public/data`: §6 yapısı + JSON Schema doğrulaması + boyut kontrolü.
+3. **Web sitesi `web/`:** statik (build adımı gerektirmeyen HTML + JS; harita için MapLibre GL veya Leaflet; açık kaynak altlık harita ve OSM atfı). Sayfalar §2.1. Veri yalnız `web/public/data/`'dan okunur; hardcode sayı yok. Fixture modunda tiny_city ile açılır.
+4. `python -m http.server -d web 8000` ile yerelde açılır. **Deploy yapılmaz** (izin gerekir); deploy talimatı README'de.
+5. **Çıkış:** fixture verisiyle export → web sitesi açılır, tüm sekmeler veri okur; şema testleri geçer; bir headless smoke test (ör. Playwright varsa, yoksa HTML/JSON yapısı testi).
+
+### Faz 8 — Yeni şehir akışı, dokümantasyon, cila
+1. `scripts/new_city.py`, `scripts/city_readiness.py`, `data/inputs/_templates/`.
+2. `docs/VERI_GIRISI.md`: her girdi dosyası (§5.4), nereden bulunur (kaynak adayları + "doğrulanmalı" notu), format, örnek satır, hangi modülü açar.
+3. `docs/GERCEK_VERI_KOSUSU.md`: bu makinede sırayla çalıştırılacak komutlar (València + Manisa: fetch → build → readiness → run_scenarios → export_web → web sitesi), beklenen süreler, kontrol edilecek sayılar, olası hatalar.
+4. `docs/TIMESFM.md`: modelin ne olduğu, sürümü, nasıl kurulduğu, hangi seriye uygulandığı, sınama sonuçlarının nasıl okunacağı, sınırları.
+5. README, raporlar, kabul kriterleri tablosu (MET / PARTIAL / NOT MET), demo senaryosu.
 
 ---
 
-## 9. Sonrası (hackathon dışı)
-Gıda krizi, su şebekesi, tarımsal üretim kaybı, hava kirliliği, zincirleme (çoklu) riskler.
-Hepsi §2'deki iki senaryo ailesinden birine adaptör olarak eklenir; veri birimi/dönem/etiket örtüşmesi
-doğrulanmadan model kurulmaz.
+## 8. Çalışma modeli (bulut ajanı + biz)
+
+- **Ajan kodu, testleri, sentetik veriyi, dokümanları ve web sitesini yazar.** Gerçek şehir verisini
+  indiremeyebilir; bunu sorun saymaz, sentetik/fixture ile her şeyi uçtan uca çalışır halde bırakır.
+- **Mock/sentetik veri serbesttir** ama: `kind: "SYNTHETIC"` etiketli, `data/fixtures/` veya `tests/` altında,
+  gerçek şehir adıyla karıştırılmaz, raporlarda gerçek sonuç gibi sunulmaz.
+- **Biz** `docs/GERCEK_VERI_KOSUSU.md`'yi bu makinede çalıştırırız: gerçek veri → gerçek çıktılar → web sitesi.
+- Gerçek veri koşusunda çıkan hataları düzeltmek için ajan'a dönülür veya yerelde düzeltilir.
+
+---
+
+## 9. Herkesin uyacağı kurallar
+
+- Her çıktı `OBSERVED / MODEL_ESTIMATE / FORECAST / SCENARIO / SYNTHETIC` etiketli. İndirilemeyen veri `failed` loglanır; sahte veriyle "başarılı" denmez; gerçek veri yoksa kriter **NOT MET**.
+- Farklı veri yılları açıkça yazılır: retrospektif senaryo.
+- Sözleşme v2 tek taraflı değişmez; yalnız **opsiyonel** alan eklenebilir (`steps[]`, `hazard_type: earthquake|drought` gibi) ve bu dosyada + `reports/` altında belgelenir. Mevcut testler kırılmaz.
+- `data/raw`, `data/cache`, `data/processed` commit edilmez. Anahtarlar `.env`. Lisans ve atıflar (OSM ODbL, WorldPop CC BY, Copernicus, Open-Meteo CC BY, CHIRPS, TimesFM lisansı) README ve web sitesinde.
+- Her yeni modül: testi + `assumptions` girdisi. Her faz sonunda `pytest -q` tamamı geçer.
+- Git: ajan kendi branch'inde çalışır; `main`'e push, PR açma, merge, force-push yok. Deploy yok.
+
+---
+
+## 10. Demo hikâyesi (2 dakika, web sitesinden)
+
+1. **Problem (15 sn):** Ekim 2024, València. Paiporta'da sel. Hastaneye kim ulaşabiliyor?
+2. **Sel (30 sn):** Harita: su basan alan, kapanan yollar. 30 dakikada hastaneye ulaşan nüfus: önce → sonra. Onarım yol haritası adım adım; rastgele seçim ve en ucuz önce ile kıyas.
+3. **Önceden hazırlık (30 sn):** Kuraklık ve su: baraj doluluğu + TimesFM tahmini, sınama tablosu, "alarm seviyesine ~N ay", su dağıtım noktası planı. Sıcak: serinleme merkezleri.
+4. **Manisa (25 sn):** Aynı motor, farklı şehir, farklı tehlike: deprem senaryosu, sağlam onarım sırası. Readiness: hangi veri var, hangisi eksik.
+5. **Şehir eylem planı (20 sn):** Tek sayfa yol haritası: önce hazırlık, sonra müdahale. Benchmark: büyük şehirde de çalışır.
+
+---
+
+## 11. Sonrası (hackathon dışı)
+Gıda krizi, su şebekesi modeli, tarımsal üretim kaybı, hava kirliliği, zincirleme (çoklu) riskler, tehlikeler
+arası ortak bütçe optimizasyonu. Hepsi §3'teki iki senaryo ailesinden birine adaptör olarak eklenir; veri
+birimi/dönem/etiket örtüşmesi doğrulanmadan model kurulmaz.
