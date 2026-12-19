@@ -1,0 +1,12 @@
+date,reservoir_id,fill_pct,volume_hm3,source,level_m
+2020-01,synthetic_a,70,7,SYNTHETIC monthly,
+2020-02,synthetic_a,50,5,SYNTHETIC monthly,
+2020-04,synthetic_a,30,3,SYNTHETIC monthly,
+2020-01,synthetic_b,80,24,SYNTHETIC monthly,
+2020-02,synthetic_b,,18,SYNTHETIC monthly,
+2020-04,synthetic_b,40,12,SYNTHETIC monthly,
+2020-04,synthetic_c,95,95,SYNTHETIC monthly,
+2020-04,synthetic_d,10,2,SYNTHETIC monthly,
+2020-01-01,synthetic_e,,,SYNTHETIC weekly,10
+2020-01-15,synthetic_e,,,SYNTHETIC weekly,8
+2020-01-22,synthetic_e,,,SYNTHETIC weekly,7

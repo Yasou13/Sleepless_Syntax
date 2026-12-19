@@ -140,6 +140,19 @@ def build(cfg: dict[str, Any], *, with_flood: bool = True, qc: dict[str, Any] | 
         step("earthquake", t0, **{key: earthquake_layer[key] for key in
                                  ("kind", "source_kinds", "status", "real_data_status", "reason", "summary", "provenance")})
 
+    water_data = None
+    if "water" in cfg:
+        from resilience.sources.water_resources import load_water_resources
+
+        t0 = time.time()
+        water_data = load_water_resources(cfg)
+        records.extend(DatasetRecord.from_dict(source) for source in water_data["provenance"])
+        if water_data["reason"]:
+            qc["warnings"].append(f"Su: {water_data['status']} — {water_data['reason']}")
+        step("water", t0, **{key: water_data[key] for key in
+                            ("kind", "source_kinds", "status", "real_data_status", "reason",
+                             "expected_paths", "validation", "city_summary", "provenance")})
+
     # 1) nüfus -------------------------------------------------------------- #
     t0 = time.time()
     found = _population_file(cfg, raw)
@@ -240,6 +253,16 @@ def build(cfg: dict[str, Any], *, with_flood: bool = True, qc: dict[str, Any] | 
             version=utc_now()[:10], units="degrees, km, magnitude", resolution="epicenter points",
             license=earthquake_layer["provenance"]["license"], path=output,
             limitations=earthquake_layer["provenance"]["limitations"]))
+
+    if water_data is not None:
+        rel = "water_resources.json"
+        write_json(water_data, out / rel)
+        qc["steps"]["water"]["data_file"] = rel
+        records.append(dataset_record(
+            rel, kind=water_data["kind"], status="missing" if water_data["status"] == "MISSING" else "derived",
+            version=utc_now()[:10], units="%, hm3, m", resolution="source observation periods",
+            license="türetilmiş; kaynak lisansları geçerli", path=out / rel,
+            limitations=water_data["limitations"]))
 
     # 6) sel ---------------------------------------------------------------- #
     if with_flood and cfg["sources"].get("flood"):

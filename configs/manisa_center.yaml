@@ -49,6 +49,19 @@ sources:
 earthquake:
   magnitude_threshold: 4.0         # betimsel M >= 4.0 olay sayımı; risk eşiği değildir
 
+water:
+  kind: OBSERVED
+  # UTF-8 yerel CSV'ler data/raw/manisa_center/ altında beklenir.
+  resources_path: su_kaynaklari.csv
+  levels_path: baraj_doluluk.csv
+  coordinate_bounds: [26.5, 38.0, 29.5, 39.5]  # WGS84 Gediz çevresi, [west, south, east, north]
+  frequency: auto                 # monthly / weekly / daily olarak da belirtilebilir
+  # Kullanıcı varsayımı; null ise eşik altı dönem sayısı hesaplanmaz.
+  critical_thresholds:
+    fill_pct: null
+    volume_hm3: null
+    level_m: null
+
 # Ortak erişim varsayımları (València ile aynı); yerel ölçüm değildir.
 snap_max_m:
   drive: 500
