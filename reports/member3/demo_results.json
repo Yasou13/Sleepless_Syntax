@@ -1,0 +1,1216 @@
+{
+  "schema_version": "2",
+  "city_id": "tiny_city",
+  "scenario_id": "synthetic_flood",
+  "kind": "SCENARIO",
+  "source_kinds": [
+    "SCENARIO",
+    "SYNTHETIC"
+  ],
+  "service_type": "hospital",
+  "method": "greedy",
+  "status": "complete",
+  "threshold_s": 300.0,
+  "budget_units": 5.0,
+  "spent_units": 1.0,
+  "chosen_ids": [
+    "BC"
+  ],
+  "seed": 42,
+  "before": {
+    "kind": "SCENARIO",
+    "source_kinds": [
+      "SYNTHETIC"
+    ],
+    "service_type": "hospital",
+    "threshold_s": 300.0,
+    "total_pop": 360.0,
+    "mapped_pop": 350.0,
+    "accessible_pop_est": 250.0,
+    "inaccessible_mapped_pop_est": 100.0,
+    "unmapped_pop": 10.0,
+    "unreachable_mapped_pop_est": 0.0,
+    "coverage_all_core": 0.6944444444444444,
+    "coverage_mapped_only": 0.7142857142857143,
+    "travel_time_reachable_s": 129.6,
+    "median_travel_time_reachable_s": 120.0,
+    "weighted_coverage": null,
+    "active_facility_nodes": [
+      "D",
+      "F"
+    ],
+    "cell_access": {
+      "a": {
+        "node_id": "A",
+        "pop_est": 100.0,
+        "travel_time_s": 360.0,
+        "unmapped": false,
+        "unreachable": false,
+        "accessible": false
+      },
+      "b": {
+        "node_id": "B",
+        "pop_est": 80.0,
+        "travel_time_s": 240.0,
+        "unmapped": false,
+        "unreachable": false,
+        "accessible": true
+      },
+      "c": {
+        "node_id": "C",
+        "pop_est": 60.0,
+        "travel_time_s": 120.0,
+        "unmapped": false,
+        "unreachable": false,
+        "accessible": true
+      },
+      "d": {
+        "node_id": "D",
+        "pop_est": 40.0,
+        "travel_time_s": 0.0,
+        "unmapped": false,
+        "unreachable": false,
+        "accessible": true
+      },
+      "e": {
+        "node_id": "E",
+        "pop_est": 50.0,
+        "travel_time_s": 120.0,
+        "unmapped": false,
+        "unreachable": false,
+        "accessible": true
+      },
+      "f": {
+        "node_id": "F",
+        "pop_est": 20.0,
+        "travel_time_s": 0.0,
+        "unmapped": false,
+        "unreachable": false,
+        "accessible": true
+      },
+      "x": {
+        "node_id": null,
+        "pop_est": 10.0,
+        "travel_time_s": null,
+        "unmapped": true,
+        "unreachable": null,
+        "accessible": false
+      }
+    },
+    "units": {
+      "population": "people",
+      "travel_time": "seconds",
+      "coverage": "fraction"
+    },
+    "warnings": [
+      "Some facilities are treated as available by assumption."
+    ]
+  },
+  "disrupted": {
+    "kind": "SCENARIO",
+    "source_kinds": [
+      "SCENARIO",
+      "SYNTHETIC"
+    ],
+    "service_type": "hospital",
+    "threshold_s": 300.0,
+    "total_pop": 360.0,
+    "mapped_pop": 350.0,
+    "accessible_pop_est": 170.0,
+    "inaccessible_mapped_pop_est": 180.0,
+    "unmapped_pop": 10.0,
+    "unreachable_mapped_pop_est": 180.0,
+    "coverage_all_core": 0.4722222222222222,
+    "coverage_mapped_only": 0.4857142857142857,
+    "travel_time_reachable_s": 77.64705882352942,
+    "median_travel_time_reachable_s": 120.0,
+    "weighted_coverage": null,
+    "active_facility_nodes": [
+      "D",
+      "F"
+    ],
+    "cell_access": {
+      "a": {
+        "node_id": "A",
+        "pop_est": 100.0,
+        "travel_time_s": null,
+        "unmapped": false,
+        "unreachable": true,
+        "accessible": false
+      },
+      "b": {
+        "node_id": "B",
+        "pop_est": 80.0,
+        "travel_time_s": null,
+        "unmapped": false,
+        "unreachable": true,
+        "accessible": false
+      },
+      "c": {
+        "node_id": "C",
+        "pop_est": 60.0,
+        "travel_time_s": 120.0,
+        "unmapped": false,
+        "unreachable": false,
+        "accessible": true
+      },
+      "d": {
+        "node_id": "D",
+        "pop_est": 40.0,
+        "travel_time_s": 0.0,
+        "unmapped": false,
+        "unreachable": false,
+        "accessible": true
+      },
+      "e": {
+        "node_id": "E",
+        "pop_est": 50.0,
+        "travel_time_s": 120.0,
+        "unmapped": false,
+        "unreachable": false,
+        "accessible": true
+      },
+      "f": {
+        "node_id": "F",
+        "pop_est": 20.0,
+        "travel_time_s": 0.0,
+        "unmapped": false,
+        "unreachable": false,
+        "accessible": true
+      },
+      "x": {
+        "node_id": null,
+        "pop_est": 10.0,
+        "travel_time_s": null,
+        "unmapped": true,
+        "unreachable": null,
+        "accessible": false
+      }
+    },
+    "units": {
+      "population": "people",
+      "travel_time": "seconds",
+      "coverage": "fraction"
+    },
+    "warnings": [
+      "Some facilities are treated as available by assumption."
+    ]
+  },
+  "after": {
+    "kind": "SCENARIO",
+    "source_kinds": [
+      "SCENARIO",
+      "SYNTHETIC"
+    ],
+    "service_type": "hospital",
+    "threshold_s": 300.0,
+    "total_pop": 360.0,
+    "mapped_pop": 350.0,
+    "accessible_pop_est": 250.0,
+    "inaccessible_mapped_pop_est": 100.0,
+    "unmapped_pop": 10.0,
+    "unreachable_mapped_pop_est": 0.0,
+    "coverage_all_core": 0.6944444444444444,
+    "coverage_mapped_only": 0.7142857142857143,
+    "travel_time_reachable_s": 129.6,
+    "median_travel_time_reachable_s": 120.0,
+    "weighted_coverage": null,
+    "active_facility_nodes": [
+      "D",
+      "F"
+    ],
+    "cell_access": {
+      "a": {
+        "node_id": "A",
+        "pop_est": 100.0,
+        "travel_time_s": 360.0,
+        "unmapped": false,
+        "unreachable": false,
+        "accessible": false
+      },
+      "b": {
+        "node_id": "B",
+        "pop_est": 80.0,
+        "travel_time_s": 240.0,
+        "unmapped": false,
+        "unreachable": false,
+        "accessible": true
+      },
+      "c": {
+        "node_id": "C",
+        "pop_est": 60.0,
+        "travel_time_s": 120.0,
+        "unmapped": false,
+        "unreachable": false,
+        "accessible": true
+      },
+      "d": {
+        "node_id": "D",
+        "pop_est": 40.0,
+        "travel_time_s": 0.0,
+        "unmapped": false,
+        "unreachable": false,
+        "accessible": true
+      },
+      "e": {
+        "node_id": "E",
+        "pop_est": 50.0,
+        "travel_time_s": 120.0,
+        "unmapped": false,
+        "unreachable": false,
+        "accessible": true
+      },
+      "f": {
+        "node_id": "F",
+        "pop_est": 20.0,
+        "travel_time_s": 0.0,
+        "unmapped": false,
+        "unreachable": false,
+        "accessible": true
+      },
+      "x": {
+        "node_id": null,
+        "pop_est": 10.0,
+        "travel_time_s": null,
+        "unmapped": true,
+        "unreachable": null,
+        "accessible": false
+      }
+    },
+    "units": {
+      "population": "people",
+      "travel_time": "seconds",
+      "coverage": "fraction"
+    },
+    "warnings": [
+      "Some facilities are treated as available by assumption."
+    ]
+  },
+  "gain_accessible_pop_est": 80.0,
+  "coverage_gain_pp": 22.22222222222222,
+  "relative_gain_pct": 47.05882352941176,
+  "comparisons": [
+    {
+      "method": "greedy",
+      "status": "complete",
+      "stop_reason": "no_positive_marginal_gain",
+      "chosen_ids": [
+        "BC"
+      ],
+      "spent_units": 1.0,
+      "accessible_pop_est": 250.0,
+      "gain_accessible_pop_est": 80.0,
+      "coverage_gain_pp": 22.22222222222222,
+      "relative_gain_pct": 47.05882352941176,
+      "runtime_s": 0.0007533999742008746
+    },
+    {
+      "method": "random",
+      "status": "complete",
+      "aggregation": "mean_of_10_seeds",
+      "seeds": [
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51
+      ],
+      "completed_runs": 10,
+      "runs": [
+        {
+          "seed": 42,
+          "method": "random",
+          "status": "complete",
+          "stop_reason": null,
+          "chosen_ids": [
+            "BC_ALT",
+            "BC",
+            "CE"
+          ],
+          "spent_units": 3.0,
+          "accessible_pop_est": 250.0,
+          "gain_accessible_pop_est": 80.0,
+          "coverage_gain_pp": 22.22222222222222,
+          "relative_gain_pct": 47.05882352941176,
+          "runtime_s": 0.00016559998039156199
+        },
+        {
+          "seed": 43,
+          "method": "random",
+          "status": "complete",
+          "stop_reason": null,
+          "chosen_ids": [
+            "CE",
+            "BC_ALT",
+            "BC"
+          ],
+          "spent_units": 3.0,
+          "accessible_pop_est": 250.0,
+          "gain_accessible_pop_est": 80.0,
+          "coverage_gain_pp": 22.22222222222222,
+          "relative_gain_pct": 47.05882352941176,
+          "runtime_s": 2.3100001271814108e-05
+        },
+        {
+          "seed": 44,
+          "method": "random",
+          "status": "complete",
+          "stop_reason": null,
+          "chosen_ids": [
+            "CE",
+            "BC",
+            "BC_ALT"
+          ],
+          "spent_units": 3.0,
+          "accessible_pop_est": 250.0,
+          "gain_accessible_pop_est": 80.0,
+          "coverage_gain_pp": 22.22222222222222,
+          "relative_gain_pct": 47.05882352941176,
+          "runtime_s": 1.729995710775256e-05
+        },
+        {
+          "seed": 45,
+          "method": "random",
+          "status": "complete",
+          "stop_reason": null,
+          "chosen_ids": [
+            "BC",
+            "CE",
+            "BC_ALT"
+          ],
+          "spent_units": 3.0,
+          "accessible_pop_est": 250.0,
+          "gain_accessible_pop_est": 80.0,
+          "coverage_gain_pp": 22.22222222222222,
+          "relative_gain_pct": 47.05882352941176,
+          "runtime_s": 1.5099998563528061e-05
+        },
+        {
+          "seed": 46,
+          "method": "random",
+          "status": "complete",
+          "stop_reason": null,
+          "chosen_ids": [
+            "CE",
+            "BC_ALT",
+            "BC"
+          ],
+          "spent_units": 3.0,
+          "accessible_pop_est": 250.0,
+          "gain_accessible_pop_est": 80.0,
+          "coverage_gain_pp": 22.22222222222222,
+          "relative_gain_pct": 47.05882352941176,
+          "runtime_s": 1.4299992471933365e-05
+        },
+        {
+          "seed": 47,
+          "method": "random",
+          "status": "complete",
+          "stop_reason": null,
+          "chosen_ids": [
+            "CE",
+            "BC",
+            "BC_ALT"
+          ],
+          "spent_units": 3.0,
+          "accessible_pop_est": 250.0,
+          "gain_accessible_pop_est": 80.0,
+          "coverage_gain_pp": 22.22222222222222,
+          "relative_gain_pct": 47.05882352941176,
+          "runtime_s": 1.580000389367342e-05
+        },
+        {
+          "seed": 48,
+          "method": "random",
+          "status": "complete",
+          "stop_reason": null,
+          "chosen_ids": [
+            "BC",
+            "BC_ALT",
+            "CE"
+          ],
+          "spent_units": 3.0,
+          "accessible_pop_est": 250.0,
+          "gain_accessible_pop_est": 80.0,
+          "coverage_gain_pp": 22.22222222222222,
+          "relative_gain_pct": 47.05882352941176,
+          "runtime_s": 1.3599987141788006e-05
+        },
+        {
+          "seed": 49,
+          "method": "random",
+          "status": "complete",
+          "stop_reason": null,
+          "chosen_ids": [
+            "CE",
+            "BC_ALT",
+            "BC"
+          ],
+          "spent_units": 3.0,
+          "accessible_pop_est": 250.0,
+          "gain_accessible_pop_est": 80.0,
+          "coverage_gain_pp": 22.22222222222222,
+          "relative_gain_pct": 47.05882352941176,
+          "runtime_s": 1.3299984857439995e-05
+        },
+        {
+          "seed": 50,
+          "method": "random",
+          "status": "complete",
+          "stop_reason": null,
+          "chosen_ids": [
+            "BC",
+            "CE",
+            "BC_ALT"
+          ],
+          "spent_units": 3.0,
+          "accessible_pop_est": 250.0,
+          "gain_accessible_pop_est": 80.0,
+          "coverage_gain_pp": 22.22222222222222,
+          "relative_gain_pct": 47.05882352941176,
+          "runtime_s": 1.3899989426136017e-05
+        },
+        {
+          "seed": 51,
+          "method": "random",
+          "status": "complete",
+          "stop_reason": null,
+          "chosen_ids": [
+            "BC_ALT",
+            "CE",
+            "BC"
+          ],
+          "spent_units": 3.0,
+          "accessible_pop_est": 250.0,
+          "gain_accessible_pop_est": 80.0,
+          "coverage_gain_pp": 22.22222222222222,
+          "relative_gain_pct": 47.05882352941176,
+          "runtime_s": 1.3499986380338669e-05
+        }
+      ],
+      "chosen_ids": null,
+      "runtime_s": 0.0003638999769464135,
+      "accessible_pop_est": 250.0,
+      "spent_units": 3.0,
+      "gain_accessible_pop_est": 80.0,
+      "coverage_gain_pp": 22.22222222222222,
+      "relative_gain_pct": 47.05882352941176,
+      "mean_gain_accessible_pop_est": 80.0,
+      "min_gain_accessible_pop_est": 80.0,
+      "max_gain_accessible_pop_est": 80.0
+    },
+    {
+      "method": "cheapest",
+      "status": "complete",
+      "stop_reason": null,
+      "chosen_ids": [
+        "BC",
+        "BC_ALT",
+        "CE"
+      ],
+      "spent_units": 3.0,
+      "accessible_pop_est": 250.0,
+      "gain_accessible_pop_est": 80.0,
+      "coverage_gain_pp": 22.22222222222222,
+      "relative_gain_pct": 47.05882352941176,
+      "runtime_s": 1.2499978765845299e-05
+    },
+    {
+      "method": "exhaustive",
+      "status": "complete",
+      "stop_reason": null,
+      "chosen_ids": [
+        "BC"
+      ],
+      "spent_units": 1.0,
+      "accessible_pop_est": 250.0,
+      "gain_accessible_pop_est": 80.0,
+      "coverage_gain_pp": 22.22222222222222,
+      "relative_gain_pct": 47.05882352941176,
+      "runtime_s": 0.0002688000095076859
+    }
+  ],
+  "greedy_gap": 0.0,
+  "candidate_ids": [
+    "BC",
+    "BC_ALT",
+    "CE"
+  ],
+  "candidate_count": 3,
+  "total_candidate_count": 3,
+  "candidate_limit": 32,
+  "candidate_costs": {
+    "BC": 1.0,
+    "BC_ALT": 1.0,
+    "CE": 1.0
+  },
+  "shortlist_policy": "descending_original_directed_edge_count_then_id",
+  "cache": {
+    "scope": "shared_plan_comparisons",
+    "hits": 16,
+    "evaluations": 7,
+    "cached_subsets": 8
+  },
+  "time_budget_s_per_method": 10.0,
+  "units": {
+    "population": "people",
+    "travel_time": "seconds",
+    "cost": "scenario_units",
+    "coverage": "fraction",
+    "coverage_gain_pp": "percentage_points",
+    "relative_gain_pct": "percent",
+    "greedy_gap": "fraction"
+  },
+  "runtime_s": 0.002356500015594065,
+  "warnings": [
+    "Greedy stopped at zero marginal gain; combined restorations can still improve access.",
+    "Some facilities are treated as available by assumption."
+  ],
+  "result_label": "senaryoda ek erişim kazanan tahmini nüfus",
+  "requested_city": "configs\\valencia_south.yaml",
+  "data_mode": "fixture",
+  "real_data_status": "NOT MET",
+  "fallback_reason": "Şehir paketi eksik: data\\processed\\valencia_south (manifest.json, core.geojson, drive.graphml, walk.graphml, demand.geojson, facilities.geojson)",
+  "scenario_source": "SYNTHETIC tiny_city v2",
+  "scenario_assumptions": [
+    "SYNTHETIC fixture, temsili zaman ve yol kapanma senaryosu"
+  ],
+  "stage_comparison": [
+    {
+      "stage": "before",
+      "kind": "SCENARIO",
+      "source_kinds": [
+        "SYNTHETIC"
+      ],
+      "total_pop": 360.0,
+      "mapped_pop": 350.0,
+      "accessible_pop_est": 250.0,
+      "inaccessible_mapped_pop_est": 100.0,
+      "unmapped_pop": 10.0,
+      "coverage_all_core": 0.6944444444444444,
+      "coverage_mapped_only": 0.7142857142857143,
+      "weighted_coverage": null,
+      "threshold_s": 300.0,
+      "travel_time_reachable_s": 129.6,
+      "median_travel_time_reachable_s": 120.0,
+      "spent_units": 0
+    },
+    {
+      "stage": "disrupted",
+      "kind": "SCENARIO",
+      "source_kinds": [
+        "SCENARIO",
+        "SYNTHETIC"
+      ],
+      "total_pop": 360.0,
+      "mapped_pop": 350.0,
+      "accessible_pop_est": 170.0,
+      "inaccessible_mapped_pop_est": 180.0,
+      "unmapped_pop": 10.0,
+      "coverage_all_core": 0.4722222222222222,
+      "coverage_mapped_only": 0.4857142857142857,
+      "weighted_coverage": null,
+      "threshold_s": 300.0,
+      "travel_time_reachable_s": 77.64705882352942,
+      "median_travel_time_reachable_s": 120.0,
+      "spent_units": 0
+    },
+    {
+      "stage": "restored",
+      "kind": "SCENARIO",
+      "source_kinds": [
+        "SCENARIO",
+        "SYNTHETIC"
+      ],
+      "total_pop": 360.0,
+      "mapped_pop": 350.0,
+      "accessible_pop_est": 250.0,
+      "inaccessible_mapped_pop_est": 100.0,
+      "unmapped_pop": 10.0,
+      "coverage_all_core": 0.6944444444444444,
+      "coverage_mapped_only": 0.7142857142857143,
+      "weighted_coverage": null,
+      "threshold_s": 300.0,
+      "travel_time_reachable_s": 129.6,
+      "median_travel_time_reachable_s": 120.0,
+      "spent_units": 1.0
+    }
+  ],
+  "sensitivity": {
+    "kind": "SCENARIO",
+    "source_kinds": [
+      "SCENARIO",
+      "SYNTHETIC"
+    ],
+    "design": "one_factor_at_a_time",
+    "method": "greedy",
+    "seed": 42,
+    "reference": {
+      "dimension": "reference",
+      "value": null,
+      "kind": "SCENARIO",
+      "source_kinds": [
+        "SCENARIO",
+        "SYNTHETIC"
+      ],
+      "scenario_id": "synthetic_flood",
+      "population_factor": 1.0,
+      "threshold_s": 300.0,
+      "budget_units": 5.0,
+      "spent_units": 1.0,
+      "chosen_ids": [
+        "BC"
+      ],
+      "status": "complete",
+      "candidate_ids": [
+        "BC",
+        "BC_ALT",
+        "CE"
+      ],
+      "candidate_limit": 32,
+      "time_budget_s_per_method": 10.0,
+      "total_pop": 360.0,
+      "before_accessible_pop_est": 250.0,
+      "disrupted_accessible_pop_est": 170.0,
+      "restored_accessible_pop_est": 250.0,
+      "gain_accessible_pop_est": 80.0,
+      "coverage_all_core": 0.6944444444444444,
+      "coverage_gain_pp": 22.22222222222222,
+      "relative_gain_pct": 47.05882352941176,
+      "runtime_s": 0.002356500015594065,
+      "warnings": [
+        "Greedy stopped at zero marginal gain; combined restorations can still improve access.",
+        "Some facilities are treated as available by assumption."
+      ]
+    },
+    "population_assumption": "±%20 nüfus değişimi varsayımsaldır. Resmî hata payı değildir.",
+    "impact_assumption": "Girdide etkilenmiş olarak işaretli kenarlarda düşük=1,5×, orta=3× seyahat süresi, yüksek=kapanma. Varsayımsal kurallar. Restorasyon adayları kapanmış fiziksel segmentlerden oluşur.",
+    "rows": [
+      {
+        "dimension": "threshold_min",
+        "value": 15,
+        "kind": "SCENARIO",
+        "source_kinds": [
+          "SCENARIO",
+          "SYNTHETIC"
+        ],
+        "scenario_id": "synthetic_flood",
+        "population_factor": 1.0,
+        "threshold_s": 900.0,
+        "budget_units": 5.0,
+        "spent_units": 1.0,
+        "chosen_ids": [
+          "BC"
+        ],
+        "status": "complete",
+        "candidate_ids": [
+          "BC",
+          "BC_ALT",
+          "CE"
+        ],
+        "candidate_limit": 32,
+        "time_budget_s_per_method": 10.0,
+        "total_pop": 360.0,
+        "before_accessible_pop_est": 350.0,
+        "disrupted_accessible_pop_est": 170.0,
+        "restored_accessible_pop_est": 350.0,
+        "gain_accessible_pop_est": 180.0,
+        "coverage_all_core": 0.9722222222222222,
+        "coverage_gain_pp": 50.0,
+        "relative_gain_pct": 105.88235294117648,
+        "runtime_s": 0.0018535999697633088,
+        "warnings": [
+          "Greedy stopped at zero marginal gain; combined restorations can still improve access.",
+          "Some facilities are treated as available by assumption."
+        ]
+      },
+      {
+        "dimension": "threshold_min",
+        "value": 30,
+        "kind": "SCENARIO",
+        "source_kinds": [
+          "SCENARIO",
+          "SYNTHETIC"
+        ],
+        "scenario_id": "synthetic_flood",
+        "population_factor": 1.0,
+        "threshold_s": 1800.0,
+        "budget_units": 5.0,
+        "spent_units": 1.0,
+        "chosen_ids": [
+          "BC"
+        ],
+        "status": "complete",
+        "candidate_ids": [
+          "BC",
+          "BC_ALT",
+          "CE"
+        ],
+        "candidate_limit": 32,
+        "time_budget_s_per_method": 10.0,
+        "total_pop": 360.0,
+        "before_accessible_pop_est": 350.0,
+        "disrupted_accessible_pop_est": 170.0,
+        "restored_accessible_pop_est": 350.0,
+        "gain_accessible_pop_est": 180.0,
+        "coverage_all_core": 0.9722222222222222,
+        "coverage_gain_pp": 50.0,
+        "relative_gain_pct": 105.88235294117648,
+        "runtime_s": 0.0016799000441096723,
+        "warnings": [
+          "Greedy stopped at zero marginal gain; combined restorations can still improve access.",
+          "Some facilities are treated as available by assumption."
+        ]
+      },
+      {
+        "dimension": "threshold_min",
+        "value": 60,
+        "kind": "SCENARIO",
+        "source_kinds": [
+          "SCENARIO",
+          "SYNTHETIC"
+        ],
+        "scenario_id": "synthetic_flood",
+        "population_factor": 1.0,
+        "threshold_s": 3600.0,
+        "budget_units": 5.0,
+        "spent_units": 1.0,
+        "chosen_ids": [
+          "BC"
+        ],
+        "status": "complete",
+        "candidate_ids": [
+          "BC",
+          "BC_ALT",
+          "CE"
+        ],
+        "candidate_limit": 32,
+        "time_budget_s_per_method": 10.0,
+        "total_pop": 360.0,
+        "before_accessible_pop_est": 350.0,
+        "disrupted_accessible_pop_est": 170.0,
+        "restored_accessible_pop_est": 350.0,
+        "gain_accessible_pop_est": 180.0,
+        "coverage_all_core": 0.9722222222222222,
+        "coverage_gain_pp": 50.0,
+        "relative_gain_pct": 105.88235294117648,
+        "runtime_s": 0.0016616000211797655,
+        "warnings": [
+          "Greedy stopped at zero marginal gain; combined restorations can still improve access.",
+          "Some facilities are treated as available by assumption."
+        ]
+      },
+      {
+        "dimension": "budget_units",
+        "value": 1,
+        "kind": "SCENARIO",
+        "source_kinds": [
+          "SCENARIO",
+          "SYNTHETIC"
+        ],
+        "scenario_id": "synthetic_flood",
+        "population_factor": 1.0,
+        "threshold_s": 300.0,
+        "budget_units": 1.0,
+        "spent_units": 1.0,
+        "chosen_ids": [
+          "BC"
+        ],
+        "status": "complete",
+        "candidate_ids": [
+          "BC",
+          "BC_ALT",
+          "CE"
+        ],
+        "candidate_limit": 32,
+        "time_budget_s_per_method": 10.0,
+        "total_pop": 360.0,
+        "before_accessible_pop_est": 250.0,
+        "disrupted_accessible_pop_est": 170.0,
+        "restored_accessible_pop_est": 250.0,
+        "gain_accessible_pop_est": 80.0,
+        "coverage_all_core": 0.6944444444444444,
+        "coverage_gain_pp": 22.22222222222222,
+        "relative_gain_pct": 47.05882352941176,
+        "runtime_s": 0.0010464999941177666,
+        "warnings": [
+          "Some facilities are treated as available by assumption."
+        ]
+      },
+      {
+        "dimension": "budget_units",
+        "value": 3,
+        "kind": "SCENARIO",
+        "source_kinds": [
+          "SCENARIO",
+          "SYNTHETIC"
+        ],
+        "scenario_id": "synthetic_flood",
+        "population_factor": 1.0,
+        "threshold_s": 300.0,
+        "budget_units": 3.0,
+        "spent_units": 1.0,
+        "chosen_ids": [
+          "BC"
+        ],
+        "status": "complete",
+        "candidate_ids": [
+          "BC",
+          "BC_ALT",
+          "CE"
+        ],
+        "candidate_limit": 32,
+        "time_budget_s_per_method": 10.0,
+        "total_pop": 360.0,
+        "before_accessible_pop_est": 250.0,
+        "disrupted_accessible_pop_est": 170.0,
+        "restored_accessible_pop_est": 250.0,
+        "gain_accessible_pop_est": 80.0,
+        "coverage_all_core": 0.6944444444444444,
+        "coverage_gain_pp": 22.22222222222222,
+        "relative_gain_pct": 47.05882352941176,
+        "runtime_s": 0.001821999961975962,
+        "warnings": [
+          "Greedy stopped at zero marginal gain; combined restorations can still improve access.",
+          "Some facilities are treated as available by assumption."
+        ]
+      },
+      {
+        "dimension": "budget_units",
+        "value": 5,
+        "kind": "SCENARIO",
+        "source_kinds": [
+          "SCENARIO",
+          "SYNTHETIC"
+        ],
+        "scenario_id": "synthetic_flood",
+        "population_factor": 1.0,
+        "threshold_s": 300.0,
+        "budget_units": 5.0,
+        "spent_units": 1.0,
+        "chosen_ids": [
+          "BC"
+        ],
+        "status": "complete",
+        "candidate_ids": [
+          "BC",
+          "BC_ALT",
+          "CE"
+        ],
+        "candidate_limit": 32,
+        "time_budget_s_per_method": 10.0,
+        "total_pop": 360.0,
+        "before_accessible_pop_est": 250.0,
+        "disrupted_accessible_pop_est": 170.0,
+        "restored_accessible_pop_est": 250.0,
+        "gain_accessible_pop_est": 80.0,
+        "coverage_all_core": 0.6944444444444444,
+        "coverage_gain_pp": 22.22222222222222,
+        "relative_gain_pct": 47.05882352941176,
+        "runtime_s": 0.002356500015594065,
+        "warnings": [
+          "Greedy stopped at zero marginal gain; combined restorations can still improve access.",
+          "Some facilities are treated as available by assumption."
+        ]
+      },
+      {
+        "dimension": "impact_level",
+        "value": "low",
+        "kind": "SCENARIO",
+        "source_kinds": [
+          "SCENARIO",
+          "SYNTHETIC"
+        ],
+        "scenario_id": "synthetic_flood__sensitivity_low",
+        "population_factor": 1.0,
+        "threshold_s": 300.0,
+        "budget_units": 5.0,
+        "spent_units": 0.0,
+        "chosen_ids": [],
+        "status": "complete",
+        "candidate_ids": [],
+        "candidate_limit": 32,
+        "time_budget_s_per_method": 10.0,
+        "total_pop": 360.0,
+        "before_accessible_pop_est": 250.0,
+        "disrupted_accessible_pop_est": 250.0,
+        "restored_accessible_pop_est": 250.0,
+        "gain_accessible_pop_est": 0.0,
+        "coverage_all_core": 0.6944444444444444,
+        "coverage_gain_pp": 0.0,
+        "relative_gain_pct": 0.0,
+        "runtime_s": 0.0005078999674879014,
+        "warnings": [
+          "Some facilities are treated as available by assumption."
+        ]
+      },
+      {
+        "dimension": "impact_level",
+        "value": "medium",
+        "kind": "SCENARIO",
+        "source_kinds": [
+          "SCENARIO",
+          "SYNTHETIC"
+        ],
+        "scenario_id": "synthetic_flood__sensitivity_medium",
+        "population_factor": 1.0,
+        "threshold_s": 300.0,
+        "budget_units": 5.0,
+        "spent_units": 0.0,
+        "chosen_ids": [],
+        "status": "complete",
+        "candidate_ids": [],
+        "candidate_limit": 32,
+        "time_budget_s_per_method": 10.0,
+        "total_pop": 360.0,
+        "before_accessible_pop_est": 250.0,
+        "disrupted_accessible_pop_est": 170.0,
+        "restored_accessible_pop_est": 170.0,
+        "gain_accessible_pop_est": 0.0,
+        "coverage_all_core": 0.4722222222222222,
+        "coverage_gain_pp": 0.0,
+        "relative_gain_pct": 0.0,
+        "runtime_s": 0.0004985000123269856,
+        "warnings": [
+          "Some facilities are treated as available by assumption."
+        ]
+      },
+      {
+        "dimension": "impact_level",
+        "value": "high",
+        "kind": "SCENARIO",
+        "source_kinds": [
+          "SCENARIO",
+          "SYNTHETIC"
+        ],
+        "scenario_id": "synthetic_flood__sensitivity_high",
+        "population_factor": 1.0,
+        "threshold_s": 300.0,
+        "budget_units": 5.0,
+        "spent_units": 1.0,
+        "chosen_ids": [
+          "BC"
+        ],
+        "status": "complete",
+        "candidate_ids": [
+          "BC",
+          "BC_ALT",
+          "CE"
+        ],
+        "candidate_limit": 32,
+        "time_budget_s_per_method": 10.0,
+        "total_pop": 360.0,
+        "before_accessible_pop_est": 250.0,
+        "disrupted_accessible_pop_est": 170.0,
+        "restored_accessible_pop_est": 250.0,
+        "gain_accessible_pop_est": 80.0,
+        "coverage_all_core": 0.6944444444444444,
+        "coverage_gain_pp": 22.22222222222222,
+        "relative_gain_pct": 47.05882352941176,
+        "runtime_s": 0.00164020003285259,
+        "warnings": [
+          "Greedy stopped at zero marginal gain; combined restorations can still improve access.",
+          "Some facilities are treated as available by assumption."
+        ]
+      },
+      {
+        "dimension": "population_factor",
+        "value": 0.8,
+        "kind": "SCENARIO",
+        "source_kinds": [
+          "SCENARIO",
+          "SYNTHETIC"
+        ],
+        "scenario_id": "synthetic_flood",
+        "population_factor": 0.8,
+        "threshold_s": 300.0,
+        "budget_units": 5.0,
+        "spent_units": 1.0,
+        "chosen_ids": [
+          "BC"
+        ],
+        "status": "complete",
+        "candidate_ids": [
+          "BC",
+          "BC_ALT",
+          "CE"
+        ],
+        "candidate_limit": 32,
+        "time_budget_s_per_method": 10.0,
+        "total_pop": 288.0,
+        "before_accessible_pop_est": 200.0,
+        "disrupted_accessible_pop_est": 136.0,
+        "restored_accessible_pop_est": 200.0,
+        "gain_accessible_pop_est": 64.0,
+        "coverage_all_core": 0.6944444444444444,
+        "coverage_gain_pp": 22.22222222222222,
+        "relative_gain_pct": 47.05882352941176,
+        "runtime_s": 0.0016937999753281474,
+        "warnings": [
+          "Greedy stopped at zero marginal gain; combined restorations can still improve access.",
+          "Some facilities are treated as available by assumption."
+        ]
+      },
+      {
+        "dimension": "population_factor",
+        "value": 1.2,
+        "kind": "SCENARIO",
+        "source_kinds": [
+          "SCENARIO",
+          "SYNTHETIC"
+        ],
+        "scenario_id": "synthetic_flood",
+        "population_factor": 1.2,
+        "threshold_s": 300.0,
+        "budget_units": 5.0,
+        "spent_units": 1.0,
+        "chosen_ids": [
+          "BC"
+        ],
+        "status": "complete",
+        "candidate_ids": [
+          "BC",
+          "BC_ALT",
+          "CE"
+        ],
+        "candidate_limit": 32,
+        "time_budget_s_per_method": 10.0,
+        "total_pop": 432.0,
+        "before_accessible_pop_est": 300.0,
+        "disrupted_accessible_pop_est": 204.0,
+        "restored_accessible_pop_est": 300.0,
+        "gain_accessible_pop_est": 96.0,
+        "coverage_all_core": 0.6944444444444444,
+        "coverage_gain_pp": 22.22222222222222,
+        "relative_gain_pct": 47.05882352941176,
+        "runtime_s": 0.0017237000283785164,
+        "warnings": [
+          "Greedy stopped at zero marginal gain; combined restorations can still improve access.",
+          "Some facilities are treated as available by assumption."
+        ]
+      }
+    ],
+    "ranges": {
+      "threshold_min": {
+        "min_gain_accessible_pop_est": 180.0,
+        "max_gain_accessible_pop_est": 180.0,
+        "complete_runs": 3
+      },
+      "budget_units": {
+        "min_gain_accessible_pop_est": 80.0,
+        "max_gain_accessible_pop_est": 80.0,
+        "complete_runs": 3
+      },
+      "impact_level": {
+        "min_gain_accessible_pop_est": 0.0,
+        "max_gain_accessible_pop_est": 80.0,
+        "complete_runs": 3
+      },
+      "population_factor": {
+        "min_gain_accessible_pop_est": 64.0,
+        "max_gain_accessible_pop_est": 96.0,
+        "complete_runs": 2
+      }
+    }
+  },
+  "equity": {
+    "kind": "SCENARIO",
+    "source_kinds": [
+      "SCENARIO",
+      "SYNTHETIC"
+    ],
+    "label": "erişim açısından dezavantajlı bölge",
+    "region_basis": "SYNTHETIC demo bölge ayrımı, boylam -0.395",
+    "coverage_basis": "core_population_including_unmapped",
+    "units": "fraction",
+    "stages": {
+      "before": {
+        "status": "complete",
+        "regions": [
+          {
+            "region_id": "east_demo",
+            "total_pop": 170.0,
+            "accessible_pop_est": 170.0,
+            "unmapped_pop": 0.0,
+            "coverage_all_core": 1.0
+          },
+          {
+            "region_id": "west_demo",
+            "total_pop": 190.0,
+            "accessible_pop_est": 80.0,
+            "unmapped_pop": 10.0,
+            "coverage_all_core": 0.42105263157894735
+          }
+        ],
+        "unassigned_pop": 0.0,
+        "min_coverage": 0.42105263157894735,
+        "max_min_gap": 0.5789473684210527,
+        "max_min_gap_pp": 57.89473684210527,
+        "least_access_regions": [
+          "west_demo"
+        ]
+      },
+      "disrupted": {
+        "status": "complete",
+        "regions": [
+          {
+            "region_id": "east_demo",
+            "total_pop": 170.0,
+            "accessible_pop_est": 170.0,
+            "unmapped_pop": 0.0,
+            "coverage_all_core": 1.0
+          },
+          {
+            "region_id": "west_demo",
+            "total_pop": 190.0,
+            "accessible_pop_est": 0.0,
+            "unmapped_pop": 10.0,
+            "coverage_all_core": 0.0
+          }
+        ],
+        "unassigned_pop": 0.0,
+        "min_coverage": 0.0,
+        "max_min_gap": 1.0,
+        "max_min_gap_pp": 100.0,
+        "least_access_regions": [
+          "west_demo"
+        ]
+      },
+      "restored": {
+        "status": "complete",
+        "regions": [
+          {
+            "region_id": "east_demo",
+            "total_pop": 170.0,
+            "accessible_pop_est": 170.0,
+            "unmapped_pop": 0.0,
+            "coverage_all_core": 1.0
+          },
+          {
+            "region_id": "west_demo",
+            "total_pop": 190.0,
+            "accessible_pop_est": 80.0,
+            "unmapped_pop": 10.0,
+            "coverage_all_core": 0.42105263157894735
+          }
+        ],
+        "unassigned_pop": 0.0,
+        "min_coverage": 0.42105263157894735,
+        "max_min_gap": 0.5789473684210527,
+        "max_min_gap_pp": 57.89473684210527,
+        "least_access_regions": [
+          "west_demo"
+        ]
+      }
+    },
+    "limitations": [
+      "Bölgesi bilinmeyen nüfus ayrı raporlanır. En az iki pozitif nüfuslu bölge fark hesabı için gerekir.",
+      "Gösterge hizmet erişimine dayanır. Sosyoekonomik kırılganlık ölçülmemiştir."
+    ]
+  }
+}
