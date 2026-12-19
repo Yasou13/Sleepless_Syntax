@@ -1,6 +1,6 @@
 {
   "schema_version": "2",
-  "generated_at": "2026-12-19T20:54:12Z",
+  "generated_at": "2026-12-19T22:20:52Z",
   "city_id": "manisa_center",
   "city_name": "Manisa Merkez",
   "kind": "SCENARIO",
@@ -18,7 +18,7 @@
       "web/public/data/manisa_center/layers/population_grid.geojson"
     ]
   },
-  "disclaimer": "SCENARIO: Gerçek zamanlı trafik veya kesin yıkım tahmini değildir; mevcut doğrulanmış yol/köprü ağı topolojisi üzerinde tek tek bağlantı kesintisi (N-1) kırılganlık stres testidir. Sayılar senaryo altında tahmini erişim kaybı ve alternatif rota gecikmesidir.",
+  "disclaimer": "SCENARIO: Gerçek zamanlı trafik veya kesin yıkım tahmini değildir; mevcut doğrulanmış ana yol/köprü ağı (roads_major) topolojisi üzerinde tek tek bağlantı kesintisi (N-1) kırılganlık stres testidir (tali mahalle sokakları alternatif rota olarak dahil değildir). Sayılar senaryo altında tahmini erişim kaybı ve alternatif rota gecikmesidir.",
   "service_type": "hospital",
   "network": "drive",
   "threshold_s": 1800.0,
@@ -79,7 +79,7 @@
       "max_detour_delay_s": null,
       "total_delay_person_min": 0.0,
       "citywide_mean_travel_time_after_s": 153.15,
-      "citywide_mean_delay_s": -4.73,
+      "citywide_mean_delay_s": 0.0,
       "rank": 1
     },
     {
@@ -125,7 +125,7 @@
       "max_detour_delay_s": null,
       "total_delay_person_min": 0.0,
       "citywide_mean_travel_time_after_s": 158.19,
-      "citywide_mean_delay_s": 0.31,
+      "citywide_mean_delay_s": 0.0,
       "rank": 2
     },
     {
@@ -175,7 +175,7 @@
       "max_detour_delay_s": null,
       "total_delay_person_min": 0.0,
       "citywide_mean_travel_time_after_s": 158.64,
-      "citywide_mean_delay_s": 0.77,
+      "citywide_mean_delay_s": 0.0,
       "rank": 3
     },
     {
@@ -221,7 +221,7 @@
       "max_detour_delay_s": null,
       "total_delay_person_min": 0.0,
       "citywide_mean_travel_time_after_s": 158.68,
-      "citywide_mean_delay_s": 0.81,
+      "citywide_mean_delay_s": 0.0,
       "rank": 4
     },
     {
@@ -271,12 +271,12 @@
       "max_detour_delay_s": null,
       "total_delay_person_min": 0.0,
       "citywide_mean_travel_time_after_s": 157.75,
-      "citywide_mean_delay_s": -0.12,
+      "citywide_mean_delay_s": 0.0,
       "rank": 5
     }
   ],
   "limitations": [
-    "SCENARIO: Gerçek zamanlı trafik veya kesin yıkım tahmini değildir; mevcut doğrulanmış yol/köprü ağı topolojisi üzerinde tek tek bağlantı kesintisi (N-1) kırılganlık stres testidir. Sayılar senaryo altında tahmini erişim kaybı ve alternatif rota gecikmesidir.",
+    "SCENARIO: Gerçek zamanlı trafik veya kesin yıkım tahmini değildir; mevcut doğrulanmış ana yol/köprü ağı (roads_major) topolojisi üzerinde tek tek bağlantı kesintisi (N-1) kırılganlık stres testidir (tali mahalle sokakları alternatif rota olarak dahil değildir). Sayılar senaryo altında tahmini erişim kaybı ve alternatif rota gecikmesidir.",
     "Analiz, mevcut repo içindeki dışa aktarılmış ana yol/köprü ağı (roads_major.geojson) ve ızgara nüfus katmanı (population_grid.geojson) üzerinde çalıştırılır; tali mahalle sokakları alternatif rota olarak bu katmanda yer almaz.",
     "Aynı isimli uzun bir koridorda art arda sıralanan kenarlar tekil darboğaz olarak gruplanır (en yüksek etkiyi veren kesim seçilir); böylece ilk 5 liste 5 ayrı kritik bağlantıyı gösterir.",
     "Hastane kapasiteleri bilinmediği için erişim kapasitesiz (uncapacitated) hesaplanır."

@@ -183,11 +183,19 @@ def test_barcelona_b6_manifest_outputs_and_preservation():
     assert len(comp_doc["features"]) == 547
     assert comp_doc["kind"] == "SCENARIO"
 
-    # Preserved single-date 2025-08-15 grid untouched
+    # Preserved single-date 2025-08-15 grid untouched (accept LF/CRLF checkout equivalence)
     single_ref = manifest["preserved_single_date_reference"]
     single_path = ROOT / single_ref["file"]
     assert single_path.is_file()
-    assert sha256_file(single_path) == single_ref["sha256"]
+    raw = single_path.read_bytes()
+    lf = raw.replace(b"\r\n", b"\n")
+    crlf = lf.replace(b"\n", b"\r\n")
+    import hashlib
+    assert single_ref["sha256"] in {
+        sha256_file(single_path),
+        hashlib.sha256(lf).hexdigest(),
+        hashlib.sha256(crlf).hexdigest(),
+    }
 
     # Every included scene has provenance, license, date, cloud %, valid ratio, and SHA-256
     included = [s for s in manifest["scene_inventory"] if s["included_in_composite"]]

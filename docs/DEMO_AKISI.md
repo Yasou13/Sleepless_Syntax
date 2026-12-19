@@ -22,8 +22,8 @@ python scripts/serve.py --port 8080 --preload
 1. **Google TimesFM 2.5+xreg (Manisa Gediz & València Júcar):**
    - Manisa Gediz'de **ERA5 yağış ve ET0 kovaryatlı gerçek `timesfm-2.5-200m-pytorch` koşusunu** göster: 34 kayan başlangıçta **`MAE 5,63 m³/s`** ile hem tek değişkenli TimesFM'i (`7,24`) hem tüm basit taban modelleri (`climatology 5,93`) geçti! 12 aylık öngörüde kış yüksek akış (`Şubat 2027`) ve yaz kuraklık penceresi (`Eylül 2027`) net görünür.
    - `València` sekmesine tıkla: TimesFM+xreg hatayı %49 düşürür (`0,0174` vs `0,0342`), dürüst taban kıyası açıktır; hemen altında **30 gözlenen CHJ Júcar barajı (`%54,4` doluluk)** ve en düşük doluluklu 5 baraj izleme listesi yer alır.
-2. **Barcelona 18 Yıllık Gözlem (6.552 gün):** `≥34,3 °C` yoğun sıcak gün ortalamasının ilk 5 yılda **1,4 gün/yıl**'dan son 5 yılda **4,0 gün/yıl**'a (~3×) çıktığını göster → yaz öncesi Landsat 9 uydu LST/NDVI ile 5 yeni serinleme noktası (`+12.979 kişi`).
-3. **Cape Town 26 Yıllık Baraj & Tasarruf Politikası:** Sürgüyü `%15` talep tasarrufunda göster → kuraklık stresinde **+19,5 puan rezerv koruması**.
+2. **Barcelona 18 Yıllık Gözlem (6.552 gün) & 18 Sahneli Çok Tarihli Uydu:** `≥34,3 °C` yoğun sıcak gün ortalamasının ilk 5 yılda **1,4 gün/yıl**'dan son 5 yılda **4,0 gün/yıl**'a (~3×) çıktığını göster → yaz öncesi 155 belediye kaynaklı resmî serinleme merkezi + 18 sahneli Landsat kalıcı ısı adası (Jaccard kararlılığı) ile 5 yeni serinleme noktası (`+1.976 kişi` · 5 dk yürüme).
+3. **Cape Town 26 Yıllık Baraj & Kademeli Eylem Tetikleyicileri:** Sürgüyü `%15` talep tasarrufunda göster → kuraklık stresinde **+19,5 puan rezerv koruması**; tek tıkla `#kuraklik` panelinde 4 kademeli eylem tetikleyicisini aç.
 
 ### 0:55 – 1:30 · Canlı Hazırlık Stüdyosu (`plan.html`)
 - **Mod 1 · Afet Öncesi Hazırlık (Varsayılan):**

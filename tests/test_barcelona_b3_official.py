@@ -1,4 +1,5 @@
 from collections import Counter
+import hashlib
 import json
 import math
 from pathlib import Path
@@ -12,6 +13,16 @@ from resilience.sources.manifest import sha256_file
 from tests.test_u4_heat_weighting import _make_two_zone_city
 
 REPORTS = Path(__file__).resolve().parents[1] / "reports/barcelona_ciutat_vella"
+
+
+def _sha256_matches_eol(path: Path, expected_hex: str) -> bool:
+    """Match raw file SHA-256 or its LF/CRLF line-ending equivalent across OS checkouts."""
+    if sha256_file(path) == expected_hex:
+        return True
+    raw = path.read_bytes()
+    lf = raw.replace(b"\r\n", b"\n")
+    crlf = lf.replace(b"\n", b"\r\n")
+    return expected_hex in {hashlib.sha256(lf).hexdigest(), hashlib.sha256(crlf).hexdigest()}
 
 
 def test_common_heat_evaluation_is_separate_from_population_and_random_is_complete():
@@ -99,8 +110,8 @@ def test_b3_manifest_hashes_and_legacy_results_are_unchanged():
     for artifact in manifest["outputs"]:
         path = REPORTS / artifact["file"]
         assert path.stat().st_size <= 5_000_000 and sha256_file(path) == artifact["sha256"]
-    assert sha256_file(REPORTS / "b3_access_results.json") == manifest["input_hashes"]["legacy_proxy_sha256"]
-    assert sha256_file(REPORTS / "u4_heat_weighted_results.json") == manifest["input_hashes"]["legacy_u4_sha256"]
+    assert _sha256_matches_eol(REPORTS / "b3_access_results.json", manifest["input_hashes"]["legacy_proxy_sha256"])
+    assert _sha256_matches_eol(REPORTS / "u4_heat_weighted_results.json", manifest["input_hashes"]["legacy_u4_sha256"])
     html = (REPORTS / "b3_access_maps.html").read_text(encoding="utf-8")
     embedded = json.loads(html.split('<script id="data" type="application/json">')[1].split('</script>')[0])
     assert len(embedded["maps"]["official_registry"]) == 648

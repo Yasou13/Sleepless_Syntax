@@ -98,7 +98,7 @@
       <div class="b6-header">
         <div>
           <h3>En Kritik 5 Darboğaz (N-1 Stres Testi)</h3>
-          <p class="small muted">Hastane erişimi (${thr} sürüş) · ${evalCount} aktif bağlantı tek tek devre dışı bırakılarak ölçüldü. Haritada odaklamak için bağlantıya tıklayın.</p>
+          <p class="small muted">Hastane erişimi (${thr} sürüş · ana arter ve köprü ağı) · ${evalCount} aktif bağlantı tek tek devre dışı bırakılarak ölçüldü; tali mahalle sokakları dahil değildir. Haritada odaklamak için bağlantıya tıklayın.</p>
         </div>
         <div class="b6-badges">
           <span class="badge scenario">${kindLabel}</span>

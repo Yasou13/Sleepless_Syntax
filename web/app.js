@@ -1851,9 +1851,18 @@ async function route() {
   const token = ++state.routeSeq;
   cleanupMaps();
   const tab = (location.hash || "#genel").slice(1);
-  const page = PAGES[tab] ? tab : "genel";
+  let page = PAGES[tab] ? tab : "genel";
+  const isDroughtOnly = Boolean(state.city?.drought_only);
+  if (isDroughtOnly && page !== "kuraklik" && page !== "kanit") {
+    page = "kuraklik";
+    if (location.hash !== "#kuraklik") history.replaceState(null, "", `${location.pathname}${location.search}#kuraklik`);
+  }
   updateKindBanner(page);
-  document.querySelectorAll("#tabs a").forEach(a => a.classList.toggle("active", a.dataset.tab === page));
+  document.querySelectorAll("#tabs a").forEach(a => {
+    const t = a.dataset.tab;
+    a.hidden = isDroughtOnly && t !== "kuraklik" && t !== "kanit";
+    a.classList.toggle("active", t === page);
+  });
   const main = $("#page");
   main.innerHTML = '<p class="muted">Yükleniyor…</p>';
   try {
@@ -1914,17 +1923,16 @@ async function init() {
   const rank = c => c.city_id === "atlasova" ? 0 : (c.kind === "SYNTHETIC" ? 2 : 1);
   const cities = [...state.index.cities].sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name, "tr"));
   sel.innerHTML = cities.map(c => `<option value="${esc(c.city_id)}">${esc(c.name)}${c.kind === "SYNTHETIC" && !c.name.includes("sentetik") ? " · sentetik" : ""}</option>`).join("");
+  if (!cities.some(c => c.city_id === "cape_town")) {
+    sel.insertAdjacentHTML("beforeend", '<option value="cape_town">Cape Town · Big-6 Baraj Sistemi</option>');
+  }
   const wanted = new URL(location.href).searchParams.get("city");
   const defaultCity = cities.some(c => c.city_id === "atlasova")
     ? "atlasova"
     : (cities.find(c => !c.context_only) || cities[0]).city_id;
-  if (wanted === "cape_town" && !cities.some(c => c.city_id === "cape_town")) {
-    sel.insertAdjacentHTML("beforeend", '<option value="cape_town">Cape Town · Big-6 Baraj Sistemi</option>');
-    sel.value = "cape_town";
-  } else {
-    sel.value = cities.some(c => c.city_id === wanted) ? wanted : defaultCity;
-  }
+  sel.value = (wanted === "cape_town" || cities.some(c => c.city_id === wanted)) ? wanted : defaultCity;
   if (!location.hash && sel.value === "atlasova") location.hash = "#sel";
+  if (!location.hash && sel.value === "cape_town") location.hash = "#kuraklik";
   renderHeroGuide();
   sel.addEventListener("change", () => selectCity(sel.value));
   window.addEventListener("hashchange", route);
