@@ -103,6 +103,13 @@ def _weighted_travel_times(reachable, accessible_pop):
     return mean, median
 
 
+def _travel_time_weight(graph):
+    """Use the fastest parallel edge while preserving directed topology."""
+    if graph.is_multigraph():
+        return lambda u, v, data: min(float(edge["travel_time_s"]) for edge in data.values())
+    return lambda u, v, data: float(data["travel_time_s"])
+
+
 def calculate_access(city, graph, service_type, threshold_s) -> dict:
     """Return core-population access metrics and per-cell modeled travel times.
 
@@ -128,16 +135,11 @@ def calculate_access(city, graph, service_type, threshold_s) -> dict:
     for u, v, data in graph.edges(data=True):
         _nonnegative(data.get("travel_time_s"), f"travel_time_s on edge {u!r} -> {v!r}")
 
-    def travel_time(u, v, data):
-        if graph.is_multigraph():
-            return min(float(edge["travel_time_s"]) for edge in data.values())
-        return float(data["travel_time_s"])
-
     warnings = set()
     sources = _facility_sources(city, graph, facility_type, node_field, warnings)
     distances = (
         nx.multi_source_dijkstra_path_length(
-            graph.reverse(copy=False), sources, weight=travel_time
+            graph.reverse(copy=False), sources, weight=_travel_time_weight(graph)
         )
         if sources
         else {}
