@@ -1,0 +1,180 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.41,
+          39.44
+        ]
+      },
+      "properties": {
+        "cell_id": "a",
+        "pop_est": 100.0,
+        "in_core": true,
+        "drive_node_id": "A",
+        "walk_node_id": "A",
+        "snap_status": {
+          "drive": "snapped",
+          "walk": "snapped"
+        },
+        "snap_distance_m": {
+          "drive": 0.0,
+          "walk": 0.0
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.4,
+          39.44
+        ]
+      },
+      "properties": {
+        "cell_id": "b",
+        "pop_est": 80.0,
+        "in_core": true,
+        "drive_node_id": "B",
+        "walk_node_id": "B",
+        "snap_status": {
+          "drive": "snapped",
+          "walk": "snapped"
+        },
+        "snap_distance_m": {
+          "drive": 0.0,
+          "walk": 0.0
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.39,
+          39.44
+        ]
+      },
+      "properties": {
+        "cell_id": "c",
+        "pop_est": 60.0,
+        "in_core": true,
+        "drive_node_id": "C",
+        "walk_node_id": "C",
+        "snap_status": {
+          "drive": "snapped",
+          "walk": "snapped"
+        },
+        "snap_distance_m": {
+          "drive": 0.0,
+          "walk": 0.0
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.38,
+          39.44
+        ]
+      },
+      "properties": {
+        "cell_id": "d",
+        "pop_est": 40.0,
+        "in_core": true,
+        "drive_node_id": "D",
+        "walk_node_id": "D",
+        "snap_status": {
+          "drive": "snapped",
+          "walk": "snapped"
+        },
+        "snap_distance_m": {
+          "drive": 0.0,
+          "walk": 0.0
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.39,
+          39.45
+        ]
+      },
+      "properties": {
+        "cell_id": "e",
+        "pop_est": 50.0,
+        "in_core": true,
+        "drive_node_id": "E",
+        "walk_node_id": "E",
+        "snap_status": {
+          "drive": "snapped",
+          "walk": "snapped"
+        },
+        "snap_distance_m": {
+          "drive": 0.0,
+          "walk": 0.0
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.38,
+          39.45
+        ]
+      },
+      "properties": {
+        "cell_id": "f",
+        "pop_est": 20.0,
+        "in_core": true,
+        "drive_node_id": "F",
+        "walk_node_id": "F",
+        "snap_status": {
+          "drive": "snapped",
+          "walk": "snapped"
+        },
+        "snap_distance_m": {
+          "drive": 0.0,
+          "walk": 0.0
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.42,
+          39.43
+        ]
+      },
+      "properties": {
+        "cell_id": "x",
+        "pop_est": 10.0,
+        "in_core": true,
+        "drive_node_id": null,
+        "walk_node_id": null,
+        "snap_status": {
+          "drive": "unmapped",
+          "walk": "unmapped"
+        },
+        "snap_distance_m": {
+          "drive": null,
+          "walk": null
+        }
+      }
+    }
+  ]
+}

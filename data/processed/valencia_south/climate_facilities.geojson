@@ -1,0 +1,64 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "14",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -0.3514583340677054,
+          39.4542325657309
+        ]
+      },
+      "properties": {
+        "facility_id": "14",
+        "type": "cooling_existing",
+        "availability": "unknown",
+        "capacity": null,
+        "cost_units": null,
+        "source": "Generalitat Valenciana — Catálogo de Espacios Climáticos",
+        "kind": "OBSERVED",
+        "municipality_code": "46013",
+        "municipality": "Valencia",
+        "province": "València/Valencia",
+        "name": "Museu de les Ciencies",
+        "typology": "Interior",
+        "ownership": "Pública",
+        "address": "Av. del Professor López Piñero (Historiador de la Medicina) nº 7",
+        "source_schedule": "01/06/2026-19/06/2026\n10:00 -19:00 h\n\n20/06/2026-06/09/2026\n10:00 - 21:00 h\n\n07 /09/2026-30/09/2026\n10:00 - 19:00 h",
+        "operational_state_note": "Registration and published schedule do not establish current seasonal opening."
+      }
+    }
+  ],
+  "metadata": {
+    "provider": "Institut Cartogràfic Valencià / Generalitat Valenciana",
+    "source_url": "https://dadesobertes.gva.es/dataset/catalogo-de-espacios-climaticos-de-la-comunitat-valenciana",
+    "resource_url": "https://terramapas.icv.gva.es/0507_EspaciosClimaticos?request=GetFeature&service=WFS&version=2.0.0&typename=Catalogo&outputformat=csv",
+    "acquired_at": "2026-12-18T23:40:46.570449+00:00",
+    "kind": "OBSERVED",
+    "source_crs": "EPSG:25830",
+    "crs": "EPSG:4326",
+    "core_bbox": {
+      "west": -0.46,
+      "south": 39.39,
+      "east": -0.34,
+      "north": 39.48
+    },
+    "buffer_m": 3000,
+    "buffer_method": "Planar 3000 m buffer around core rectangle in EPSG:25830",
+    "record_count_source": 24,
+    "record_count": 1,
+    "excluded_outside_core_buffer": 23,
+    "invalid_coordinate_count": 0,
+    "missing_fraction": 0.0,
+    "source_csv_sha256": "bf3d6348ce79412b92631c572f11da7f58b7c62ad87656f48a0b3ba59d99a605",
+    "license": "Creative Commons Attribution (CC BY)",
+    "availability": "unknown",
+    "capacity": "unknown",
+    "limitations": [
+      "Official registration is not evidence of current opening or operational availability.",
+      "Public phone and email columns are intentionally omitted from the processed export."
+    ]
+  }
+}

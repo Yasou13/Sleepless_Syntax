@@ -1,4 +1,14 @@
 .venv/
 __pycache__/
-.pytest_cache/
 *.pyc
+.pytest_cache/
+.pytest-tmp/
+.env
+data/raw/
+data/cache/
+data/processed/*
+!data/processed/valencia_south/
+data/processed/valencia_south/*
+!data/processed/valencia_south/climate_facilities.geojson
+cache/
+*.egg-info/

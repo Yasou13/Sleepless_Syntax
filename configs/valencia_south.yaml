@@ -1,0 +1,111 @@
+# València güney pilot şehir paketi (sahibi: kişi 1).
+# Core AOI bir demo dikdörtgenidir, idari sınır değildir. AOI'yi tek taraflı değiştirmeyin.
+city_id: valencia_south
+core_bbox: [-0.46, 39.39, -0.34, 39.48]   # [west, south, east, north], EPSG:4326
+buffer_m: 3000                            # yollar/tesisler buffer içinden de alınır
+metric_crs: "EPSG:25830"                  # ETRS89 / UTM 30N: mesafe, alan, snap, kesişim
+export_crs: "EPSG:4326"
+timezone: Europe/Madrid
+
+paths:
+  raw_dir: data/raw/valencia_south
+  cache_dir: data/cache
+  processed_dir: data/processed/valencia_south
+  reports_dir: reports/member1
+
+http:
+  timeout_s: 120
+  retries: 3
+  backoff_s: 2.0
+
+sources:
+  population:
+    id: worldpop_esp_2025_100m_constrained
+    url: https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2025/ESP/v1/100m/constrained/esp_pop_2025_CN_100m_R2025A_v1.tif
+    catalog_url: https://hub.worldpop.org/geodata/summary?id=75487
+    version: "R2025A v1 alpha, year 2025"
+    units: "persons per pixel"
+    resolution: "100 m (3 arc-second)"
+    kind: MODEL_ESTIMATE
+    license: "CC BY 4.0 (WorldPop)"
+    year: 2025
+    # Doğrulanmış bir 1 km / GHSL dosya URL'si elde olmadığı için boş bırakıldı.
+    # Doldurulursa fetch_data.py sırayla dener; kaynak etiketi bu listeden gelir.
+    fallbacks: []
+  osm:
+    id: osm_osmnx
+    overpass_url: https://overpass-api.de/api
+    version: "OSM snapshot at fetch time"
+    kind: OBSERVED
+    license: "ODbL 1.0, © OpenStreetMap contributors"
+    # Fallback: Geofabrik bölge extract'i (PBF). build_city için `osmium` CLI gerekir.
+    geofabrik_url: https://download.geofabrik.de/europe/spain/valencia-latest.osm.pbf
+    geofabrik_page: https://download.geofabrik.de/europe/spain.html
+  flood:
+    # AOI30 "Valencia Sud" (lat 39.27–39.36) core AOI'nin güneyinde kalıyor; buffer'la bile
+    # observedEvent poligonları drive ağıyla örtüşmedi (2026-12-19 ölçümü). AOI03 "Horta Sud"
+    # (bbox -0.639,39.353,-0.362,39.505) Paiporta/Benetússer'i kapsıyor; GRA v2 = gözlenen olay düzeltmesi.
+    id: cems_emsr773_aoi03_gra_v2
+    url: https://rapidmapping.emergency.copernicus.eu/backend/EMSR773/AOI03/GRA_PRODUCT/EMSR773_AOI03_GRA_PRODUCT_v2.zip
+    previous_candidate: https://rapidmapping.emergency.copernicus.eu/backend/EMSR773/AOI30/GRA_PRODUCT/EMSR773_AOI30_GRA_PRODUCT_v1.zip
+    activation_url: https://mapping.emergency.copernicus.eu/activations/EMSR773/
+    archive_index_url: https://ocha-dap.github.io/ds-geospatial-impact-estimates/cems-unosat/cems-flood-archive/
+    version: "EMSR773 AOI03 Horta Sud GRA product v2 (event 2024-10-29; delivered 2024-11-06)"
+    kind: OBSERVED
+    license: "Copernicus EMS; free use with attribution (© European Union, Copernicus Emergency Management Service)"
+    layer_pattern: observedEvent
+
+snap_max_m:
+  drive: 500
+  walk: 300
+
+speeds:
+  # OSMnx add_edge_speeds: maxspeed etiketi varsa o; yoksa bu tablo; tabloda yoksa fallback.
+  drive_kph:
+    motorway: 100
+    motorway_link: 60
+    trunk: 80
+    trunk_link: 50
+    primary: 50
+    primary_link: 40
+    secondary: 40
+    secondary_link: 30
+    tertiary: 30
+    tertiary_link: 30
+    unclassified: 30
+    residential: 25
+    living_street: 10
+    service: 15
+    road: 30
+  drive_fallback_kph: 30
+  walk_kph: 4.5
+
+population:
+  aggregate_factor: 1     # 1 = native 100 m; 2 = 200 m (kütle korunarak toplama)
+
+graph:
+  keep_geometry:
+    drive: true           # sel kesişimi ve harita için gerekli
+    walk: false           # boyutu küçültmek için atılır (kullanan yok)
+
+facilities:
+  dedup_m: 50
+  hospital_tags:
+    amenity: [hospital]
+    healthcare: [hospital]
+  cooling_candidate_tags:
+    amenity: [community_centre, library, townhall, social_centre]
+  cooling_cost_units: 1.0
+
+flood:
+  severities: [low, medium, high]
+  default_severity: medium
+  seed: 42
+  # f = sel poligonu içinde kalan uzunluk / edge uzunluğu. null = o durum yok.
+  thresholds:
+    low:    {slow_f_min: 0.5, closed_f_min: null}
+    medium: {slow_f_min: 0.2, closed_f_min: 0.6}
+    high:   {slow_f_min: 0.0, closed_f_min: 0.3}   # slow için f > 0 yeter
+  slow_multiplier: {base: 1.0, per_f: 2.0}         # multiplier = 1 + 2f
+  # reopen_cost_units = max(min_units, ceil(etkilenen_km * units_per_km))
+  reopen_cost: {min_units: 1.0, units_per_km: 1.0}
