@@ -1,0 +1,618 @@
+"use strict";
+// Resilience Atlas — Canlı Karar ve Stres Testi Stüdyosu (plan.html)
+// Works live against resilience/server.py AND seamlessly offline against public/data/.
+
+(function () {
+  const STUDIO_CITIES = [
+    { id: "atlasova", name: "Atlasova", tag: "Sel · anlık canlı", hazard: "flood" },
+    { id: "valencia_south", name: "València", tag: "Sel · gerçek", hazard: "flood" },
+    { id: "istanbul_kadikoy_uskudar", name: "İstanbul", tag: "Deprem · İBB", hazard: "earthquake" },
+    { id: "manisa_center", name: "Manisa", tag: "Deprem · gerçek", hazard: "earthquake" },
+    { id: "cape_town", name: "Cape Town", tag: "Kuraklık · 26 yıl", hazard: "drought" },
+  ];
+
+  const $ = (sel, root = document) => root.querySelector(sel);
+
+  window.__initResilienceStudio = async function initStudio(atlasBase, atlasBounds) {
+    if (!$("#studio-cities") || !window.ResilienceKit) return;
+    const K = window.ResilienceKit;
+    const params = new URLSearchParams(location.search);
+    const startCity = STUDIO_CITIES.some(c => c.id === params.get("city")) ? params.get("city") : "atlasova";
+    const startMode = params.get("mode") === "crisis" ? "crisis" : "prep";
+
+    const st = {
+      mode: startMode,
+      cityId: startCity,
+      hazard: "flood",
+      caseId: null,
+      budget: 4,
+      threshold: 10,
+      stress: 1.0,
+      protectedSegments: new Set(),
+      disabledHospitals: new Set(),
+      liveResult: null,
+      crewResult: null,
+      cityData: null,
+      map: null,
+      simTimer: 0,
+    };
+
+    const modeBar = $("#studio-mode");
+    function applyModeUI() {
+      const isPrep = st.mode === "prep";
+      if (modeBar) [...modeBar.children].forEach(b => b.setAttribute("aria-checked", String(b.dataset.mode === st.mode)));
+      const t = $("#studio-mode-title"), d = $("#studio-mode-desc");
+      if (t) t.textContent = isPrep ? "Mod 1 · Afet Öncesi Hazırlık & Önleyici Yatırım" : "Mod 2 · Afet Sonrası Acil Yol & Ekip Vardiyası (Opsiyon)";
+      if (d) d.textContent = isPrep
+        ? "Afet vurmadan önce hangi köprü, koridor veya hastane koruması yapılırsa erişim kaybı en çok düşer? Stres çarpanıyla 2× aşırı afeti sınayın."
+        : "Önlemlere rağmen afet gerçekleşirse: sınırlı bütçe ve ekip saatiyle saatlik yol açma / enkaz kaldırma vardiya emrini (PDF · GeoJSON · CSV) üretin.";
+      const rl = $("#lab-result-label"), stitle = $("#lab-steps-title");
+      if (rl) rl.textContent = isPrep ? "Önleyici hazırlıkla korunan tahmini nüfus" : "Afet sonrası onarımla yeniden erişen tahmini nüfus";
+      if (stitle) stitle.textContent = isPrep ? "Afet öncesi öncelikli güçlendirme / koruma yatırımları" : "Afet sonrası acil onarım sırası";
+      const crewBox = $("#studio-crew");
+      if (crewBox && st.crewResult) crewBox.hidden = isPrep;
+    }
+    if (modeBar) {
+      modeBar.onclick = e => {
+        const b = e.target.closest("button");
+        if (!b || b.dataset.mode === st.mode) return;
+        st.mode = b.dataset.mode;
+        applyModeUI();
+      };
+    }
+    applyModeUI();
+
+    const cityBar = $("#studio-cities");
+    cityBar.innerHTML = STUDIO_CITIES.map(c =>
+      `<button type="button" role="radio" aria-checked="${c.id === st.cityId}" data-id="${K.esc(c.id)}">${K.esc(c.name)} <small>${K.esc(c.tag)}</small></button>`
+    ).join("");
+    cityBar.onclick = e => {
+      const b = e.target.closest("button");
+      if (b) selectCity(b.dataset.id);
+    };
+
+    const modeNote = $("#studio-mode-note");
+    if (modeNote) {
+      modeNote.textContent = K.engineState.live
+        ? "Canlı Python karar motoru bağlı · tüm parametreler ve 'Ne Olursa?' değişiklikleri gerçek zamanlı hesaplanır."
+        : "Çevrimdışı ön-hesap modu · canlı 'Ne Olursa?' ve özel bütçe için `python scripts/serve.py` çalıştırın.";
+    }
+
+    function seg(target, items, current, onPick) {
+      if (!target) return;
+      target.innerHTML = items.map(([v, t]) =>
+        `<button type="button" role="radio" aria-checked="${String(v) === String(current)}" data-v="${K.esc(v)}">${K.esc(t)}</button>`
+      ).join("");
+      target.onclick = e => { const b = e.target.closest("button"); if (b) onPick(b.dataset.v); };
+    }
+
+    function stopCrewSim() {
+      if (st.simTimer) clearInterval(st.simTimer);
+      st.simTimer = 0;
+      const p = $("#studio-crew .sim-play");
+      if (p) p.textContent = "Oynat";
+    }
+
+    async function loadCityBundle(cityMeta) {
+      const c = cityMeta.id;
+      const [city, fac, core] = await Promise.all([
+        K.getJSON(`${c}/city.json`),
+        K.getJSON(`${c}/layers/facilities.geojson`),
+        K.getJSON(`${c}/layers/core.geojson`),
+      ]);
+      const pop = c === "atlasova" ? null : await K.getJSON(`${c}/layers/population_grid.geojson`);
+      const roads = c === "atlasova" ? null : await K.getJSON(`${c}/layers/roads_major.geojson`);
+      const cases = (city.scenarios[cityMeta.hazard] || []).slice();
+      if (c === "atlasova") {
+        const ord = ["cok_iyi", "orta", "cok_kotu"];
+        cases.sort((a, b) => ord.indexOf(a.variant) - ord.indexOf(b.variant));
+      }
+      const bounds = c === "atlasova" ? atlasBounds : K.bboxOf(core.features.map(f => f.geometry));
+      return { meta: cityMeta, city, fac, core, pop, roads, cases, bounds, caseCache: new Map() };
+    }
+
+    async function loadCaseData(bundle, caseId) {
+      if (!bundle.caseCache.has(caseId)) {
+        const root = `${bundle.meta.id}/scenarios/${bundle.meta.hazard}/${caseId}`;
+        const [plans, hazard] = await Promise.all([K.getJSON(`${root}/plans.json`), K.getJSON(`${root}/hazard.geojson`)]);
+        bundle.caseCache.set(caseId, { plans, hazard });
+      }
+      return bundle.caseCache.get(caseId);
+    }
+
+    async function selectCity(cityId) {
+      stopCrewSim();
+      st.cityId = cityId;
+      st.liveResult = null;
+      st.crewResult = null;
+      st.protectedSegments.clear();
+      st.disabledHospitals.clear();
+      st.stress = 1.0;
+
+      [...cityBar.children].forEach(b => b.setAttribute("aria-checked", String(b.dataset.id === cityId)));
+      const meta = STUDIO_CITIES.find(c => c.id === cityId) || STUDIO_CITIES[0];
+      st.hazard = meta.hazard;
+
+      const netWrap = $("#studio-network-wrap"), droughtWrap = $("#studio-drought");
+      if (meta.hazard === "drought") {
+        netWrap.hidden = true;
+        await K.renderCapeTownDrought(droughtWrap);
+        return;
+      }
+      droughtWrap.hidden = true;
+      netWrap.hidden = false;
+
+      const bundle = await loadCityBundle(meta);
+      st.cityData = bundle;
+      const defCase = (bundle.city.default_cases || {})[meta.hazard];
+      st.caseId = bundle.cases.some(s => s.scenario_id === defCase) ? defCase : (bundle.cases[0]?.scenario_id || null);
+      st.budget = bundle.city.plan_grid.default_budget;
+      st.threshold = bundle.city.plan_grid.default_threshold_min;
+
+      await loadCaseData(bundle, st.caseId);
+      const { plans } = bundle.caseCache.get(st.caseId);
+      const basePlan = K.pickPlan(plans, st.budget, st.threshold);
+      (basePlan.disabled_facility_ids || []).forEach(id => st.disabledHospitals.add(id));
+
+      setupSlidersAndWhatIf();
+      renderView();
+      await loadAndRenderCrew();
+    }
+
+    function setupSlidersAndWhatIf() {
+      const b = st.cityData;
+      const thrIn = $("#studio-thr"), thrVal = $("#studio-thr-val");
+      const strIn = $("#studio-stress"), strVal = $("#studio-stress-val");
+      thrIn.value = st.threshold;
+      thrVal.textContent = `${K.num(st.threshold)} dk`;
+      strIn.value = st.stress;
+      strVal.textContent = `${K.NUM1.format(st.stress)}×`;
+      thrIn.disabled = !K.engineState.live;
+      strIn.disabled = !K.engineState.live;
+
+      thrIn.oninput = () => { st.threshold = Number(thrIn.value); thrVal.textContent = `${K.num(st.threshold)} dk`; };
+      strIn.oninput = () => { st.stress = Number(strIn.value); strVal.textContent = `${K.NUM1.format(st.stress)}×`; };
+
+      const whatifBox = $("#studio-whatif");
+      if (whatifBox) {
+        whatifBox.hidden = !K.engineState.live;
+        if (K.engineState.live) renderWhatIfChips();
+      }
+      const runBtn = $("#studio-run-live");
+      if (runBtn) runBtn.onclick = runLivePlan;
+      const presetBtn = $("#studio-preset-harden");
+      if (presetBtn) {
+        presetBtn.onclick = () => {
+          const chips = [...$("#whatif-corridors").querySelectorAll("button")];
+          if (!chips.length) return;
+          // If Atlasova serial bottleneck (ATL-S001 + ATL-S002), harden the full bottleneck pair together
+          const toPick = st.cityId === "atlasova" ? chips.slice(0, 2) : chips.slice(0, 1);
+          toPick.forEach(ch => (ch.dataset.segs || "").split(",").filter(Boolean).forEach(id => st.protectedSegments.add(id)));
+          renderWhatIfChips();
+          runLivePlan();
+        };
+      }
+      const resetBtn = $("#studio-reset");
+      if (resetBtn) {
+        resetBtn.onclick = () => {
+          st.liveResult = null;
+          st.protectedSegments.clear();
+          st.disabledHospitals.clear();
+          st.stress = 1.0;
+          st.threshold = b.city.plan_grid.default_threshold_min;
+          st.budget = b.city.plan_grid.default_budget;
+          const { plans } = b.caseCache.get(st.caseId);
+          (K.pickPlan(plans, st.budget, st.threshold).disabled_facility_ids || []).forEach(id => st.disabledHospitals.add(id));
+          setupSlidersAndWhatIf();
+          renderView();
+        };
+      }
+    }
+
+    function renderWhatIfChips() {
+      const b = st.cityData;
+      const { plans } = b.caseCache.get(st.caseId);
+      const corBox = $("#whatif-corridors"), hospBox = $("#whatif-hospitals");
+
+      // Top impacted corridors from scenario plans
+      const seen = new Map();
+      for (const pl of plans.plans || []) {
+        for (const s of pl.steps || []) {
+          if (!seen.has(s.intervention_id)) seen.set(s.intervention_id, s);
+          if (seen.size >= 6) break;
+        }
+        if (seen.size >= 6) break;
+      }
+      corBox.innerHTML = [...seen.values()].map(s => {
+        const segIds = s.segment_ids?.length ? s.segment_ids : [s.intervention_id];
+        const on = segIds.every(id => st.protectedSegments.has(id));
+        return `<button type="button" class="chip-toggle shield" aria-pressed="${on}" data-segs="${K.esc(segIds.join(","))}">${on ? "✓ " : ""}${K.esc(K.stepName(s))}</button>`;
+      }).join("") || `<span class="muted small">Bu senaryoda seçilebilir koridor yok.</span>`;
+      corBox.querySelectorAll("button").forEach(btn => {
+        btn.onclick = () => {
+          const segs = btn.dataset.segs.split(",").filter(Boolean);
+          const allOn = segs.every(id => st.protectedSegments.has(id));
+          segs.forEach(id => allOn ? st.protectedSegments.delete(id) : st.protectedSegments.add(id));
+          renderWhatIfChips();
+        };
+      });
+
+      const hosps = b.fac.features.filter(f => f.properties.type === "hospital").slice(0, 8);
+      hospBox.innerHTML = hosps.map(h => {
+        const id = h.properties.facility_id;
+        const off = st.disabledHospitals.has(id);
+        const nm = h.properties.name || id;
+        return `<button type="button" class="chip-toggle danger" aria-pressed="${off}" data-hid="${K.esc(id)}">${off ? "✕ " : ""}${K.esc(nm)}</button>`;
+      }).join("");
+      hospBox.querySelectorAll("button").forEach(btn => {
+        btn.onclick = () => {
+          const id = btn.dataset.hid;
+          if (st.disabledHospitals.has(id)) st.disabledHospitals.delete(id); else st.disabledHospitals.add(id);
+          renderWhatIfChips();
+          renderView();
+        };
+      });
+    }
+
+    async function runLivePlan() {
+      const btn = $("#studio-run-live"), rt = $("#studio-runtime");
+      if (btn) btn.disabled = true;
+      if (rt) rt.textContent = "Canlı optimizasyon çalışıyor…";
+      try {
+        const res = await fetch("/api/plan/live", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            city_id: st.cityId,
+            hazard: st.hazard,
+            scenario_id: st.caseId,
+            budget: st.budget,
+            threshold_min: st.threshold,
+            stress_multiplier: st.stress,
+            protected_segments: [...st.protectedSegments],
+            disabled_facility_ids: [...st.disabledHospitals],
+          }),
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        st.liveResult = await res.json();
+        if (rt) rt.textContent = `Canlı hesaplandı · ${K.NUM1.format(st.liveResult.runtime_s)} sn`;
+        renderView();
+      } catch (err) {
+        if (rt) rt.textContent = `Hata: ${err.message}`;
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    function renderView() {
+      const b = st.cityData;
+      const { plans, hazard } = b.caseCache.get(st.caseId);
+
+      // Controls
+      seg($("#variant-control"), b.cases.map(c => [c.scenario_id, K.variantName(c.label || c.scenario_id)]), st.caseId, async v => {
+        st.caseId = v; st.liveResult = null; st.protectedSegments.clear(); st.disabledHospitals.clear();
+        await loadCaseData(b, v);
+        const { plans: np } = b.caseCache.get(v);
+        (K.pickPlan(np, st.budget, st.threshold).disabled_facility_ids || []).forEach(id => st.disabledHospitals.add(id));
+        if (K.engineState.live) renderWhatIfChips();
+        renderView();
+      });
+      const budgets = plans.budgets || [0, 2, 4, 6, 8, 10];
+      seg($("#budget-control"), budgets.map(v => [String(v), K.num(v)]), String(st.budget), v => {
+        st.budget = Number(v);
+        if (K.engineState.live && (st.stress > 1 || st.protectedSegments.size || st.liveResult)) {
+          runLivePlan();
+        } else {
+          st.liveResult = null;
+          renderView();
+        }
+      });
+
+      const staticPlan = K.pickPlan(plans, st.budget, st.threshold);
+      const live = st.liveResult;
+      const beforePop = live ? live.before_accessible_pop_est : staticPlan.before.accessible_pop_est;
+      const disruptedPop = live ? live.disrupted_accessible_pop_est : staticPlan.disrupted.accessible_pop_est;
+      const afterPop = live ? live.after_accessible_pop_est : staticPlan.after.accessible_pop_est;
+      const lossPop = Math.max(0, beforePop - disruptedPop);
+      const gainPop = Math.max(0, afterPop - disruptedPop);
+      const unmitDisruptedPop = live && live.unmitigated_disrupted_pop_est != null ? live.unmitigated_disrupted_pop_est : disruptedPop;
+      const unmitLossPop = live && live.unmitigated_loss_pop_est != null ? live.unmitigated_loss_pop_est : lossPop;
+      const mitProtectedPop = live && live.mitigation_protected_pop_est != null ? live.mitigation_protected_pop_est : 0;
+      const hasMitigation = st.protectedSegments.size > 0 && mitProtectedPop > 0;
+      const displayGain = hasMitigation ? (mitProtectedPop + gainPop) : gainPop;
+      const steps = live ? live.steps : staticPlan.steps;
+      const disabled = new Set(live ? live.disabled_facility_ids : [...st.disabledHospitals]);
+
+      const rl = $("#lab-result-label");
+      if (rl) {
+        if (hasMitigation) {
+          rl.textContent = `Önleyici güçlendirmeyle korunan tahmini nüfus (önlemsiz kayıp ${K.num(unmitLossPop)} → kalan risk ${K.num(lossPop)})`;
+        } else {
+          rl.textContent = st.mode === "prep"
+            ? "Önleyici hazırlık / planla korunan tahmini nüfus"
+            : "Afet sonrası onarımla yeniden erişen tahmini nüfus";
+        }
+      }
+
+      const big = $("#lab-gain");
+      K.tween(big, displayGain);
+      big.parentElement.classList.toggle("zero", displayGain <= 0);
+
+      const maxPop = Math.max(1, staticPlan.before.mapped_pop || staticPlan.before.total_pop || beforePop);
+      const rows = hasMitigation
+        ? [
+          ["before", "Normal gün", beforePop],
+          ["disrupted", "Önlemsiz afet", unmitDisruptedPop],
+          ["after", "Önlemle korunan", afterPop],
+        ]
+        : [
+          ["before", "Afet öncesi", beforePop],
+          ["disrupted", st.hazard === "earthquake" ? "Deprem sonrası" : "Sel sonrası", disruptedPop],
+          ["after", "Plan sonrası", afterPop],
+        ];
+      const bars = $("#lab-bars");
+      if (!bars.children.length) {
+        bars.innerHTML = rows.map(([key, t]) => `<div class="bar-row ${key}"><span>${t}</span><b data-k="${key}">0</b><div class="track"><div class="fill"></div></div></div>`).join("");
+      } else {
+        for (const [key, t] of rows) {
+          const sp = bars.querySelector(`.${key} span`);
+          if (sp) sp.textContent = t;
+        }
+      }
+      for (const [key, , v] of rows) {
+        K.tween(bars.querySelector(`b[data-k="${key}"]`), v);
+        bars.querySelector(`.${key} .fill`).style.width = `${Math.min(100, 100 * v / maxPop).toFixed(1)}%`;
+      }
+
+      const list = $("#lab-steps");
+      list.innerHTML = steps.length
+        ? steps.slice(0, 8).map(s => `<li tabindex="0" data-id="${K.esc(s.intervention_id)}"><span>${K.esc(K.stepName(s))}${s.step_group ? ' <em class="muted">· birlikte</em>' : ""}</span><small>${K.NUM1.format(s.cost_units ?? 0)} birim · +${K.num(s.gain_pop_est)}</small></li>`).join("")
+        : hasMitigation
+          ? `<li class="empty" style="color:#1f7a3a;font-weight:500">✓ Afet öncesi güçlendirme erişim kaybını ${K.num(unmitLossPop)} → ${K.num(lossPop)} kişiye düşürdü${lossPop === 0 ? "; afet sonrası acil onarıma gerek kalmadı!" : "."}</li>`
+          : `<li class="empty">${st.budget > 0 ? (lossPop > 0 ? "Bu bütçe, kritik darboğazı açmaya yetmiyor." : "Bu senaryoda erişim kaybı yok, onarım gerekmiyor.") : "Bütçe sıfır, onarım seçilmedi."}</li>`;
+
+      // Methods comparison
+      const names = { greedy: "Önerilen plan", cheapest: "En ucuz önce", random: "Rastgele", exhaustive: "Tam arama" };
+      let compArr = [];
+      if (live && Array.isArray(live.comparisons)) {
+        compArr = live.comparisons.filter(c => names[c.method]);
+      } else if (live && live.comparisons && typeof live.comparisons === "object") {
+        compArr.push({ method: "greedy", gain_accessible_pop_est: gainPop });
+        for (const [m, obj] of Object.entries(live.comparisons)) {
+          if (names[m] && obj) compArr.push({ method: m, gain_accessible_pop_est: obj.gain_accessible_pop_est ?? obj.mean_gain_accessible_pop_est ?? 0, completed_runs: obj.completed_runs });
+        }
+      } else {
+        compArr = (staticPlan.comparisons || []).filter(c => names[c.method]);
+      }
+      const best = Math.max(1, ...compArr.map(c => c.gain_accessible_pop_est || 0));
+      $("#lab-methods").innerHTML = compArr.map(c => {
+        const v = c.gain_accessible_pop_est || 0;
+        const extra = c.method === "random" && c.completed_runs ? ` <small class="muted">(${K.num(c.completed_runs)} deneme)</small>` : "";
+        return `<div class="method ${c.method === "greedy" ? "best" : ""}"><span>${names[c.method]}${extra}</span><div class="track"><div class="fill" style="width:${(100 * v / best).toFixed(1)}%"></div></div><b>+${K.num(v)}</b></div>`;
+      }).join("");
+
+      // Map rendering
+      const map = K.makeMap($("#lab-svg"), b.bounds);
+      st.map = map;
+      if (st.cityId === "atlasova") K.drawAtlasovaBase(map, atlasBase, { labels: false });
+      else K.drawRealBase(map, b.roads, b.pop, b.core);
+
+      const chosen = new Set(steps.map(s => s.intervention_id));
+      const chosenSegs = new Set(steps.flatMap(s => s.segment_ids || [s.intervention_id]));
+      for (const f of hazard.features) {
+        if (f.properties.layer === "flood_extent") map.polygon(f.geometry, "m-flood", "flood");
+        else if (f.properties.status === "closed") {
+          const isFix = chosen.has(f.id) || chosen.has(f.properties.intervention_id) || chosenSegs.has(f.id);
+          const isProt = st.protectedSegments.has(f.id);
+          if (isProt) K.tip(map.line(f.geometry, "m-fix on", "fixes"), "Önceden güçlendirilmiş koridor (açık)");
+          else if (!isFix) K.tip(map.line(f.geometry, "m-closed", "hazard"), `Kapalı yol${f.properties.name ? ": " + f.properties.name : ""}`);
+          else K.tip(map.line(f.geometry, "m-fix on", "fixes"), `Önerilen onarım${f.properties.name ? ": " + f.properties.name : ""}`);
+        } else if (f.properties.layer === "segment") {
+          const p = Number(f.properties.closure_probability) || 0;
+          const isFix = chosen.has(f.id) || chosen.has(f.properties.intervention_id) || chosenSegs.has(f.id);
+          if (isFix) K.tip(map.line(f.geometry, "m-fix on", "fixes"), "Önerilen onarım koridoru");
+          else if (p >= 0.08) for (const path of K.tip(map.line(f.geometry, "m-risk", "hazard"), `Kapanma olasılığı %${Math.round(p * 100)}`)) path.style.opacity = (0.18 + 0.8 * p).toFixed(2);
+        }
+      }
+      // Draw any live step geometries explicitly
+      for (const s of steps) {
+        for (const g of s.geometries || []) map.line(g, "m-fix on", "fixes");
+      }
+
+      const hospitals = b.fac.features.filter(f => f.properties.type === "hospital");
+      for (const h of hospitals) {
+        const hid = h.properties.facility_id;
+        const off = disabled.has(hid);
+        const node = map.site(h.geometry.coordinates, "hospital", {
+          state: (off ? "disabled " : "") + (K.engineState.live ? "clickable-site" : ""),
+          title: `Hastane: ${h.properties.name || hid}${off ? " · devre dışı" : ""}${K.engineState.live ? " (tıklayarak değiştirin)" : ""}`,
+        });
+        if (K.engineState.live) {
+          node.addEventListener("click", () => {
+            if (st.disabledHospitals.has(hid)) st.disabledHospitals.delete(hid);
+            else st.disabledHospitals.add(hid);
+            renderWhatIfChips();
+            runLivePlan();
+          });
+        }
+      }
+
+      list.querySelectorAll("li[data-id]").forEach(li => {
+        const s = steps.find(x => x.intervention_id === li.dataset.id);
+        const feats = s ? K.stepFeatures(hazard, s) : [];
+        const geoms = feats.length ? feats.map(f => f.geometry) : (s?.geometries || []);
+        const go = () => { map.clear("focus"); for (const g of geoms) map.line(g, "m-focus on", "focus"); };
+        li.addEventListener("mouseenter", go);
+        li.addEventListener("click", () => { go(); if (geoms.length) map.fit(geoms, 0.16); });
+      });
+
+      const modeTag = live ? "CANLI" : "ön-hesap";
+      $("#lab-caption").textContent = `${b.meta.name} · ${K.num(st.threshold)} dk · bütçe ${K.num(st.budget)} (${modeTag})`;
+      K.legend($("#lab-legend"), [
+        ["#c9302c", st.hazard === "earthquake" ? "Yüksek kapanma riski" : "Kapalı yol"],
+        ["#1f7a3a", "Önerilen onarım / güçlendirme"],
+        ["#d93a4a", "Hastane", true],
+      ].concat(disabled.size ? [["#9a9a9f", "Devre dışı hastane", true]] : []));
+
+      $("#lab-note").textContent = [
+        `${K.num(st.threshold)} dakikalık araç yolculuğuyla hastaneye erişim.`,
+        st.stress > 1 ? `Stres çarpanı ${K.NUM1.format(st.stress)}× uygulandı.` : "",
+        st.protectedSegments.size ? `${K.num(st.protectedSegments.size)} koridor önceden güçlendirildi.` : "",
+        disabled.size ? `${K.num(disabled.size)} hastane senaryoda hizmet dışı.` : "",
+        "Hastane kapasitesi hesaba katılmaz; sonuçlar karar destek tahmini niteliğindedir.",
+      ].filter(Boolean).join(" ");
+
+      K.renderRoiCard($("#studio-roi"), {
+        cityId: st.cityId,
+        gainPop: displayGain,
+        lossPop: unmitLossPop,
+        spentUnits: (live ? live.spent_units : (staticPlan.spent_units ?? st.budget)) || st.protectedSegments.size,
+        comparisons: compArr,
+        crew: st.mode === "crisis" ? st.crewResult : null,
+      });
+
+      const pLink = $("#panel-link");
+      if (pLink) pLink.href = K.panelUrl({ city: st.cityId, case: st.caseId, budget: st.budget, threshold: st.threshold }) + "#" + (st.hazard === "earthquake" ? "deprem" : "sel");
+    }
+
+    async function loadAndRenderCrew(overrideCrew = null) {
+      const box = $("#studio-crew");
+      if (!box) return;
+      let crew = overrideCrew;
+      if (!crew) {
+        const b = st.cityData;
+        const { plans } = b.caseCache.get(st.caseId);
+        crew = plans.flood_exposure_analysis?.crew_recovery
+          || await K.getJSON(`${st.cityId}/crew_recovery.json`).catch(() => null);
+      }
+      if (!crew || !crew.assignments?.length) { box.hidden = true; return; }
+      st.crewResult = crew;
+      box.hidden = st.mode === "prep";
+      const roles = [...new Set(crew.assignments.map(a => a.crew))].sort((a, b) => a - b);
+      const roleOf = c => crew.assignments.find(a => a.crew === c)?.crew_role || "";
+      const H = crew.shift_hours, W = 1000, rowH = 34, top = 26, left = 228;
+      const x = h => left + (W - left) * h / Math.max(1, H);
+      const bars = crew.assignments.map((a, i) => {
+        const r = roles.indexOf(a.crew);
+        const repair = !/kontrol|doğrulama/i.test(a.crew_role || "");
+        return `<rect class="gantt-bar ${repair ? "repair" : "check"}" data-i="${i}" x="${x(a.start_h).toFixed(1)}" y="${top + r * rowH + 6}" width="${Math.max(2, x(a.finish_h) - x(a.start_h) - 2).toFixed(1)}" height="${rowH - 12}" rx="4"><title>${K.esc(K.stepName(a))} · ${K.NUM1.format(a.start_h)}–${K.NUM1.format(a.finish_h)} saat</title></rect>`;
+      }).join("");
+      const stepTick = H > 12 ? 2 : 1;
+      const tickHours = []; for (let h = 0; h <= H; h += stepTick) tickHours.push(h); if (tickHours[tickHours.length - 1] !== H) tickHours.push(H);
+      const ticks = tickHours.map(h => `<line x1="${x(h)}" x2="${x(h)}" y1="${top - 4}" y2="${top + roles.length * rowH}" class="gantt-grid"/><text x="${x(h)}" y="${top - 10}" text-anchor="${h === H ? "end" : "middle"}">${h === 0 ? "başlangıç" : h + ". saat"}</text>`).join("");
+
+      const liveCtrls = K.engineState.live ? `
+        <div class="crew-live-controls">
+          <label>Ekip sayısı <select id="st-crew-n">${[1, 2, 3, 4, 5, 6].map(n => `<option value="${n}"${n === crew.crew_count ? " selected" : ""}>${n} ekip</option>`).join("")}</select></label>
+          <label>Vardiya <select id="st-crew-h">${[4, 6, 8, 12, 16].map(h => `<option value="${h}"${h === Math.round(crew.shift_hours) ? " selected" : ""}>${h} saat</option>`).join("")}</select></label>
+          <button type="button" class="btn-sm primary" id="st-crew-run">Vardiyayı Canlı Hesapla</button>
+          <span class="muted small" id="st-crew-msg">${crew.mode === "live" ? `Canlı hesaplandı (${K.NUM1.format(crew.runtime_s || 0)} sn)` : ""}</span>
+        </div>` : "";
+
+      box.innerHTML = `
+        <div class="crew-head">
+          <div><p class="eyebrow">Çoklu Ekip Vardiya Planı · ${K.esc(st.cityData.meta.name)}</p>
+            <h3>${K.num(crew.crew_count)} ekip, ${K.num(crew.shift_hours)} saatlik vardiya, ${K.num(crew.work_package_count)} iş.</h3></div>
+        </div>
+        ${liveCtrls}
+        <div class="crew-kpis">
+          <div><b>${K.NUM1.format(crew.spent_crew_hours)}</b><span>ekip-saat (${K.num(crew.budget_crew_hours)} saatten)</span></div>
+          <div><b>${K.NUM1.format(crew.makespan_h)} sa</b><span>vardiya bitişi</span></div>
+          <div><b>+${K.num(crew.reconnected_population_est)}</b><span>yeniden erişen tahmini nüfus</span></div>
+          <div><b>${K.num(crew.reduced_travel_time_person_minutes_est)}</b><span>kişi-dakika tasarruf</span></div>
+        </div>
+        <svg class="gantt" viewBox="0 -8 ${W + 10} ${top + roles.length * rowH + 4}" role="img" aria-label="Ekip vardiya çizelgesi">${ticks}
+          ${roles.map((c, r) => `<text class="gantt-row" x="0" y="${top + r * rowH + rowH / 2 + 4}">Ekip ${c} · ${K.esc(roleOf(c) || "onarım")}</text>`).join("")}
+          ${bars}<line class="gantt-now" x1="${x(0)}" x2="${x(0)}" y1="${top - 4}" y2="${top + roles.length * rowH}"/></svg>
+        <div class="sim">
+          <button type="button" class="sim-play">Oynat</button>
+          <input type="range" class="sim-range" min="0" max="${crew.makespan_h}" step="0.01" value="0" aria-label="Vardiya saati">
+          <span class="sim-out" aria-live="polite"></span>
+        </div>
+        <div class="dispatch-bar">
+          <span class="muted small">Saha operasyon çıktıları (PDF Vardiya Emri · QGIS GeoJSON · Excel CSV)</span>
+          <div class="dispatch-btns">
+            <button type="button" class="btn-sm primary" data-exp="print">Vardiya Emri Yazdır / PDF</button>
+            <button type="button" class="btn-sm" data-exp="geojson">QGIS GeoJSON İndir</button>
+            <button type="button" class="btn-sm" data-exp="csv">Saha Ekibi CSV İndir</button>
+          </div>
+        </div>`;
+
+      const { hazard } = st.cityData.caseCache.get(st.caseId);
+      box.querySelectorAll("[data-exp]").forEach(btn => {
+        btn.onclick = () => {
+          if (btn.dataset.exp === "print") { window.print(); return; }
+          K.downloadDispatch({
+            format: btn.dataset.exp,
+            cityId: st.cityId,
+            hazard: st.hazard,
+            scenarioId: crew.scenario_id || st.caseId,
+            assignments: crew.assignments,
+            steps: st.liveResult?.steps || [],
+            hazardGeoJson: hazard,
+          });
+        };
+      });
+
+      const runCrew = $("#st-crew-run", box);
+      if (runCrew) {
+        runCrew.onclick = async () => {
+          runCrew.disabled = true;
+          const msg = $("#st-crew-msg", box);
+          if (msg) msg.textContent = "Hesaplanıyor…";
+          try {
+            const res = await fetch("/api/crew/live", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                city_id: st.cityId,
+                hazard: st.hazard,
+                scenario_id: st.caseId,
+                crew_count: Number($("#st-crew-n", box).value),
+                shift_hours: Number($("#st-crew-h", box).value),
+                threshold_min: st.threshold,
+                stress_multiplier: st.stress,
+                protected_segments: [...st.protectedSegments],
+                disabled_facility_ids: [...st.disabledHospitals],
+              }),
+            });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const fresh = await res.json();
+            await loadAndRenderCrew(fresh);
+            renderView();
+          } catch (err) {
+            runCrew.disabled = false;
+            if (msg) msg.textContent = `Hata: ${err.message}`;
+          }
+        };
+      }
+
+      const range = $(".sim-range", box), out = $(".sim-out", box), play = $(".sim-play", box), now = $(".gantt-now", box);
+      const showAt = t => {
+        now.setAttribute("x1", x(t)); now.setAttribute("x2", x(t));
+        let snap = { accessible_pop_est: crew.disrupted_accessible_pop_est };
+        for (const s of crew.timeline || []) if (s.time_h <= t + 1e-6) snap = s;
+        out.textContent = `${K.NUM1.format(t)}. saat · eşik içinde erişen ${K.num(snap.accessible_pop_est)}`;
+        box.querySelectorAll(".gantt-bar").forEach(r => {
+          const a = crew.assignments[r.dataset.i];
+          r.classList.toggle("done", a.finish_h <= t);
+          r.classList.toggle("running", a.start_h <= t && t < a.finish_h);
+        });
+      };
+      range.oninput = () => { stopCrewSim(); showAt(Number(range.value)); };
+      play.onclick = () => {
+        if (st.simTimer) { stopCrewSim(); return; }
+        let t = Number(range.value) >= crew.makespan_h ? 0 : Number(range.value);
+        play.textContent = "Durdur";
+        const stepH = Math.max(0.05, crew.makespan_h / 100);
+        st.simTimer = setInterval(() => {
+          t = Math.min(crew.makespan_h, t + stepH); range.value = t; showAt(t);
+          if (t >= crew.makespan_h) stopCrewSim();
+        }, 70);
+      };
+      out.textContent = `Vardiya hazır · başlangıç erişimi ${K.num(crew.disrupted_accessible_pop_est)}`;
+    }
+
+    await selectCity(st.cityId);
+  };
+})();

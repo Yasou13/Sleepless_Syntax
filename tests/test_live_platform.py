@@ -1,0 +1,230 @@
+"""Tests for the upgraded Resilience Atlas Live Platform:
+- economics.py (municipal cost & ROI estimator)
+- crew_recovery.py (unified flood + earthquake multi-crew scheduling)
+- live_telemetry.py (alert evaluation + snapshot integrity)
+- server.py (Starlette ASGI live endpoints: health, plan, crew, drought, dispatch export)
+- generated web assets (platform_summary, Cape Town series, multi-city crew schedules)
+"""
+from __future__ import annotations
+
+import asyncio
+import json
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from resilience.crew_recovery import default_crew_allocation, optimize_scenario_crew_recovery
+from resilience.economics import default_currency_for_city, estimate_plan_economics
+from resilience.live_telemetry import _evaluate_alert, load_telemetry_snapshot
+from resilience.server import app as asgi_app
+from resilience.sources.city import flood_scenario_paths, load_city, load_flood_scenario
+
+ROOT = Path(__file__).resolve().parents[1]
+DATA = ROOT / "web" / "public" / "data"
+
+
+def _asgi_request(method: str, path: str, body: dict[str, Any] | None = None, query: str = "") -> tuple[int, dict[str, str], bytes]:
+    """Invoke the Starlette ASGI app directly without external HTTP client dependencies."""
+    payload = json.dumps(body).encode("utf-8") if body is not None else b""
+    headers = [(b"content-type", b"application/json")] if body is not None else []
+    scope = {
+        "type": "http",
+        "asgi": {"version": "3.0"},
+        "http_version": "1.1",
+        "method": method.upper(),
+        "scheme": "http",
+        "path": path,
+        "raw_path": path.encode("utf-8"),
+        "query_string": query.encode("utf-8"),
+        "headers": headers,
+        "client": ("127.0.0.1", 12345),
+        "server": ("127.0.0.1", 8080),
+    }
+    sent = False
+    status_code = 500
+    resp_headers: dict[str, str] = {}
+    chunks: list[bytes] = []
+
+    async def receive():
+        nonlocal sent
+        if not sent:
+            sent = True
+            return {"type": "http.request", "body": payload, "more_body": False}
+        return {"type": "http.disconnect"}
+
+    async def send(message):
+        nonlocal status_code
+        if message["type"] == "http.response.start":
+            status_code = message["status"]
+            for k, v in message.get("headers") or []:
+                resp_headers[k.decode("latin1").lower()] = v.decode("latin1")
+        elif message["type"] == "http.response.body":
+            chunks.append(message.get("body") or b"")
+
+    asyncio.run(asgi_app(scope, receive, send))
+    return status_code, resp_headers, b"".join(chunks)
+
+
+def test_economics_estimator_and_currencies():
+    assert default_currency_for_city("istanbul_kadikoy_uskudar") == "TRY"
+    assert default_currency_for_city("manisa_center") == "TRY"
+    assert default_currency_for_city("valencia_south") == "EUR"
+
+    ec = estimate_plan_economics(
+        city_id="valencia_south",
+        gain_pop=10000,
+        loss_pop=12500,
+        spent_units=5,
+        step_count=3,
+        comparisons={"random": {"mean_gain_accessible_pop_est": 2500}, "cheapest": {"gain_accessible_pop_est": 1000}},
+    )
+    assert ec["currency"] == "EUR"
+    assert ec["recovery_pct"] == 80.0
+    assert ec["efficiency_vs_random_x"] == 4.0
+    assert ec["estimated_budget_saving_pct"] == 75.0
+    assert ec["cost_per_1000_reconnected"] == 600.0
+
+
+def test_crew_allocation_and_atlasova_crew_recovery():
+    assert default_crew_allocation(1) == {"Damaged": 1, "Possibly damaged": 0}
+    assert default_crew_allocation(3) == {"Damaged": 2, "Possibly damaged": 1}
+    assert default_crew_allocation(4) == {"Damaged": 3, "Possibly damaged": 1}
+
+    city = load_city(ROOT / "configs" / "atlasova.yaml")
+    sc_path = next(p for p in flood_scenario_paths(city) if "orta" in p.stem)
+    sc = load_flood_scenario(sc_path, city)
+    res = optimize_scenario_crew_recovery(city, sc, crew_count=2, shift_hours=8.0, threshold_s=600.0)
+    assert res["work_package_count"] >= 2
+    assert res["reconnected_population_est"] > 0
+    assert res["makespan_h"] <= 8.0
+    assert res["economics"]["estimated_dispatch_cost"] > 0
+
+
+def test_telemetry_alert_evaluation_and_snapshot():
+    cfg = {"rain_warn_mm": 25.0, "heat_warn_c": 34.3}
+    assert _evaluate_alert(cfg, {"forecast_5d_max_daily_rain_mm": 5.0, "forecast_5d_max_temp_c": 22.0}, None)["level"] == "normal"
+    assert _evaluate_alert(cfg, {"forecast_5d_max_daily_rain_mm": 35.0, "forecast_5d_max_temp_c": 22.0}, None)["level"] == "watch"
+    assert _evaluate_alert(cfg, {"forecast_5d_max_daily_rain_mm": 0.0, "forecast_5d_max_temp_c": 37.5}, None)["level"] == "alert"
+    assert _evaluate_alert(cfg, None, {"count_30d_m25": 4, "max_mag_30d": 4.8})["level"] == "alert"
+
+    snap = load_telemetry_snapshot()
+    assert snap is not None and len(snap["cities"]) == 5
+
+
+def test_generated_platform_assets_exist_and_are_valid():
+    summary = json.loads((DATA / "platform_summary.json").read_text(encoding="utf-8"))
+    assert summary["modeled_real_population_est"] > 1_500_000
+    assert summary["modeled_road_nodes"] > 40_000
+    assert summary["greedy_ge_random_rows"] == summary["optimization_rows_checked"] > 200
+
+    ct = json.loads((DATA / "cape_town" / "drought_series.json").read_text(encoding="utf-8"))
+    assert ct["month_count"] >= 300
+    assert len(ct["forecast_12m"]["point"]) == 12
+    assert ct["day_zero_crisis"]["min_fill_pct"] < 25.0
+
+    for cid in ("istanbul_kadikoy_uskudar", "manisa_center", "atlasova"):
+        crew = json.loads((DATA / cid / "crew_recovery.json").read_text(encoding="utf-8"))
+        assert crew["work_package_count"] > 0
+        assert crew["reconnected_population_est"] > 0
+        assert crew["assignments"]
+
+
+def test_live_server_endpoints_end_to_end():
+    code, _, body = _asgi_request("GET", "/api/health")
+    assert code == 200
+    health = json.loads(body)
+    assert health["ok"] is True
+    assert "atlasova" in health["live_cities"]
+
+    code, _, body = _asgi_request("GET", "/api/cities/atlasova/interactive")
+    assert code == 200
+    inter = json.loads(body)
+    assert inter["live_capable"] is True and len(inter["hospitals"]) == 3
+
+    # Live plan on Atlasova baseline vs pre-hardening North Bridge + Approach
+    code, _, body = _asgi_request("POST", "/api/plan/live", {
+        "city_id": "atlasova", "hazard": "flood", "scenario_id": "atlasova_a1_sel_orta",
+        "budget": 4, "threshold_min": 10, "stress_multiplier": 1.0,
+    })
+    assert code == 200
+    p1 = json.loads(body)
+    assert p1["mode"] == "live"
+    assert p1["gain_pop_est"] > 9000
+    assert p1["economics"]["estimated_dispatch_cost"] > 0
+
+    # Pre-hardening ATL-S001 and ATL-S002 drops flood access loss to 0 and reports +10,039 protected!
+    code, _, body = _asgi_request("POST", "/api/plan/live", {
+        "city_id": "atlasova", "hazard": "flood", "scenario_id": "atlasova_a1_sel_orta",
+        "budget": 4, "threshold_min": 10, "protected_segments": ["ATL-S001", "ATL-S002"],
+    })
+    assert code == 200
+    p2 = json.loads(body)
+    assert p2["loss_pop_est"] == 0.0
+    assert p2["unmitigated_loss_pop_est"] > 9000
+    assert p2["mitigation_protected_pop_est"] > 9000
+
+    # Live crew scheduling on Atlasova
+    code, _, body = _asgi_request("POST", "/api/crew/live", {
+        "city_id": "atlasova", "hazard": "flood", "scenario_id": "atlasova_a1_sel_orta",
+        "crew_count": 2, "shift_hours": 8, "threshold_min": 10,
+    })
+    assert code == 200
+    cr = json.loads(body)
+    assert cr["mode"] == "live" and cr["work_package_count"] >= 2
+
+    # Live Cape Town drought policy simulator
+    code, _, body = _asgi_request("POST", "/api/drought/whatif", {
+        "demand_reduction_pct": 20, "rainfall_anomaly_pct": -15, "alarm_threshold_pct": 30,
+    })
+    assert code == 200
+    dr = json.loads(body)
+    assert dr["buffer_gained_pp"] > 0 and len(dr["policy_points"]) == 12
+
+    # Dispatch exports: CSV & GeoJSON
+    code, hdrs, csv_bytes = _asgi_request("POST", "/api/dispatch/export", {
+        "format": "csv", "city_id": "atlasova", "hazard": "flood",
+        "scenario_id": "atlasova_a1_sel_orta", "assignments": cr["assignments"],
+    })
+    assert code == 200 and "text/csv" in hdrs.get("content-type", "")
+    assert "Ekip 1" in csv_bytes.decode("utf-8")
+
+    code, hdrs, gj_bytes = _asgi_request("POST", "/api/dispatch/export", {
+        "format": "geojson", "city_id": "atlasova", "hazard": "flood",
+        "scenario_id": "atlasova_a1_sel_orta", "assignments": cr["assignments"],
+    })
+    assert code == 200 and "geo+json" in hdrs.get("content-type", "")
+    gj = json.loads(gj_bytes)
+    assert gj["type"] == "FeatureCollection" and len(gj["features"]) >= 1
+
+    # Preparedness API & TimesFM 2.5 integration
+    code, _, prep_bytes = _asgi_request("GET", "/api/preparedness")
+    assert code == 200
+    prep = json.loads(prep_bytes)
+    assert prep["timesfm_summary"]["timesfm_ran"] is True
+    assert len(prep["timesfm_summary"]["datasets"]) == 2
+    manisa_tfm = next(d for d in prep["timesfm_summary"]["datasets"] if d["city_id"] == "manisa_center")
+    assert manisa_tfm["backtest_summary"]["beats_best_baseline"] is True
+    assert prep["barcelona_heat_trend"]["record_count"] >= 6000
+    assert prep["jucar_reservoirs"]["reservoir_count"] == 30
+    assert len(prep["city_cards"]) == 5
+
+
+def test_ongoru_page_and_preparedness_brief():
+    import re
+    import shutil
+    import subprocess
+
+    html = (ROOT / "web" / "ongoru.html").read_text(encoding="utf-8")
+    assert 'lang="tr"' in html and 'src="site.js"' in html and 'src="ongoru.js"' in html
+    assert "OpenStreetMap" in html and 'href="panel.html"' in html
+    assert not re.search(r"\d[\d.,]*\s*(kişi|birim|dk)", html), "ongoru.html'de sabit sayı olmamalı"
+
+    brief = json.loads((DATA / "preparedness_brief.json").read_text(encoding="utf-8"))
+    assert brief["timesfm_summary"]["timesfm_ran"] is True
+    assert len(brief["city_cards"]) == 5
+
+    if shutil.which("node"):
+        subprocess.run(["node", "--check", str(ROOT / "web" / "ongoru.js")], check=True)
+        subprocess.run(["node", "--check", str(ROOT / "web" / "studio.js")], check=True)
+

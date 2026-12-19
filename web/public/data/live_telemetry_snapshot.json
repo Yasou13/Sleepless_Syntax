@@ -1,0 +1,130 @@
+{
+  "schema_version": "1",
+  "mode": "live",
+  "fetched_at": "2026-12-19T16:00:12+00:00",
+  "source_kinds": [
+    "OBSERVED",
+    "FORECAST"
+  ],
+  "sources": [
+    "Open-Meteo Weather & 5-Day Forecast API",
+    "USGS ComCat Real-Time Earthquake Catalog (30-day window)"
+  ],
+  "cities": [
+    {
+      "city_id": "valencia_south",
+      "name": "València",
+      "primary_hazard": "flood",
+      "weather": {
+        "observed_at": "2026-12-19T17:00",
+        "temp_c": 20.8,
+        "precip_mm": 0.0,
+        "wind_kmh": 20.8,
+        "forecast_5d_max_temp_c": 21.9,
+        "forecast_5d_max_daily_rain_mm": 0.3,
+        "forecast_5d_total_rain_mm": 0.4,
+        "source": "Open-Meteo (OBSERVED/FORECAST)"
+      },
+      "seismic": null,
+      "alert": {
+        "level": "normal",
+        "label": "Normal takip",
+        "reason": "Kısa vadeli meteorolojik/sismik eşik aşılmadı"
+      }
+    },
+    {
+      "city_id": "istanbul_kadikoy_uskudar",
+      "name": "İstanbul",
+      "primary_hazard": "earthquake",
+      "weather": {
+        "observed_at": "2026-12-19T19:00",
+        "temp_c": 13.6,
+        "precip_mm": 0.0,
+        "wind_kmh": 18.9,
+        "forecast_5d_max_temp_c": 17.3,
+        "forecast_5d_max_daily_rain_mm": 5.2,
+        "forecast_5d_total_rain_mm": 5.4,
+        "source": "Open-Meteo (OBSERVED/FORECAST)"
+      },
+      "seismic": {
+        "count_30d_m25": 0,
+        "max_mag_30d": null,
+        "strongest": null,
+        "source": "USGS ComCat (OBSERVED · 30 gün)"
+      },
+      "alert": {
+        "level": "normal",
+        "label": "Normal takip",
+        "reason": "Kısa vadeli meteorolojik/sismik eşik aşılmadı"
+      }
+    },
+    {
+      "city_id": "manisa_center",
+      "name": "Manisa",
+      "primary_hazard": "earthquake",
+      "weather": {
+        "observed_at": "2026-12-19T19:00",
+        "temp_c": 9.2,
+        "precip_mm": 0.0,
+        "wind_kmh": 5.2,
+        "forecast_5d_max_temp_c": 17.5,
+        "forecast_5d_max_daily_rain_mm": 22.1,
+        "forecast_5d_total_rain_mm": 22.1,
+        "source": "Open-Meteo (OBSERVED/FORECAST)"
+      },
+      "seismic": {
+        "count_30d_m25": 0,
+        "max_mag_30d": null,
+        "strongest": null,
+        "source": "USGS ComCat (OBSERVED · 30 gün)"
+      },
+      "alert": {
+        "level": "normal",
+        "label": "Normal takip",
+        "reason": "Kısa vadeli meteorolojik/sismik eşik aşılmadı"
+      }
+    },
+    {
+      "city_id": "barcelona_ciutat_vella",
+      "name": "Barcelona",
+      "primary_hazard": "heat",
+      "weather": {
+        "observed_at": "2026-12-19T17:00",
+        "temp_c": 16.6,
+        "precip_mm": 0.0,
+        "wind_kmh": 19.6,
+        "forecast_5d_max_temp_c": 17.4,
+        "forecast_5d_max_daily_rain_mm": 1.2,
+        "forecast_5d_total_rain_mm": 1.2,
+        "source": "Open-Meteo (OBSERVED/FORECAST)"
+      },
+      "seismic": null,
+      "alert": {
+        "level": "normal",
+        "label": "Normal takip",
+        "reason": "Kısa vadeli meteorolojik/sismik eşik aşılmadı"
+      }
+    },
+    {
+      "city_id": "cape_town",
+      "name": "Cape Town",
+      "primary_hazard": "drought",
+      "weather": {
+        "observed_at": "2026-12-19T18:00",
+        "temp_c": 28.1,
+        "precip_mm": 0.0,
+        "wind_kmh": 3.1,
+        "forecast_5d_max_temp_c": 31.3,
+        "forecast_5d_max_daily_rain_mm": 6.2,
+        "forecast_5d_total_rain_mm": 7.8,
+        "source": "Open-Meteo (OBSERVED/FORECAST)"
+      },
+      "seismic": null,
+      "alert": {
+        "level": "normal",
+        "label": "Normal takip",
+        "reason": "Kısa vadeli meteorolojik/sismik eşik aşılmadı"
+      }
+    }
+  ]
+}

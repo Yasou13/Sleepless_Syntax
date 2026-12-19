@@ -1,21 +1,24 @@
 # Sleepless_Syntax — Resilience Atlas
 
-Afet/iklim senaryolarında temel hizmet erişimini analiz eden ve sabit bütçeyle müdahale planlayan karar destek prototipi. Operasyonel acil durum navigasyonu değildir. Amaç ve yol haritası: [`MVP.md`](MVP.md); ajan kuralları: [`AGENTS.md`](AGENTS.md); eski rol dosyaları: `docs/archive/`.
+**Afet gelmeden öngör, veriyle önceden hazırlan.** Google TimesFM 2.5 kovaryatlı zaman serisi tahminleri, çok yıllık iklim/baraj/istasyon gözlemleri, uydu yüzey ısısı (Landsat 9), yapı stoğu (İBB 959 mahalle) ve yönlü yol ağlarını birleştirerek belediyeler için **afet öncesi öngörü ve önleyici yatırım hazırlığı** yapan; afet gerçekleşirse **opsiyonel kriz anı yol açma ve çoklu ekip vardiya emri** (PDF · QGIS GeoJSON · CSV) üreten karar destek platformu. Bireysel acil durum navigasyonu değildir.
 
-## Final ürün (hackathon teslimi · `feature/urun-hackathon`)
+## Canlı Ürün ve Hızlı Başlangıç
 
-| Parça | Nerede | Nasıl açılır |
+```bash
+source .venv/bin/activate
+python scripts/serve.py --port 8080 --preload   # Canlı Karar Motoru + Web Platformu -> http://localhost:8080
+# Yalnızca statik / tam çevrimdışı sunum için:
+python -m http.server -d web 8080
+```
+
+| Faz / Parça | Nerede | Öne Çıkan Gerçek Çıktılar |
 |---|---|---|
-| Web sitesi (Ana sayfa, Atlasova, Gerçek şehirler, Planı dene, Yöntem, Hakkında; yakınlaştırılabilir harita, 3B önce/sonra) | `web/*.html`, `web/site.js`, `web/site.css`, `scripts/export_site_map.py` | `python -m http.server -d web 8080` → http://localhost:8080 |
-| Ayrıntılı panel (8 sekme, analist görünümü) | `web/panel.html`, `web/app.js` | aynı sunucu → http://localhost:8080/panel.html |
-| Atlasova sentetik ana demo (A1/A3/A4/A5/A7, 3 varyant, 5 adımlı rehber) | `resilience/atlasova.py`, `scripts/make_atlasova.py` | Site açılışında varsayılan olarak Atlasova → orta sel açılır |
-| Gerçek şehirlerden kanıt (8 şehir kartı) | `web/public/data/evidence/`, `scripts/build_evidence.py` | `#kanit` sekmesi (València, Manisa, Cape Town, Barcelona, İstanbul, Noto, Buffalo, Kahramanmaraş) |
-| Analiz paneli (sel, sıcak, kuraklık/su, deprem) | `app.py` | `streamlit run app.py` (`RESILIENCE_DATA_MODE=fixture` ağsız demo) |
-| Senaryo hesaplama ve seri sınaması | `scripts/run_scenarios.py`, `scripts/forecast_series.py` | `python scripts/run_scenarios.py --city configs/<city>.yaml` |
-| Web export (+ JSON Schema + `geometry_ref` doğrulama) | `scripts/export_web.py`, `web/schema/` | `python scripts/export_web.py --city configs/<city>.yaml --out web/public/data` |
-| 2 dakikalık demo provası ve TimesFM devir paketi | `docs/DEMO_AKISI.md`, `docs/TIMESFM_DEVIR.md` | — |
-| Veri girişi, gerçek veri koşusu, TimesFM | `docs/VERI_GIRISI.md`, `docs/GERCEK_VERI_KOSUSU.md`, `docs/TIMESFM.md` | — |
-| Raporlar ve kabul tablosu | `reports/URUN_HACKATHON_RAPORU.md`, `reports/DUZELTME_RAPORU.md`, `reports/YONTEM_BASARI.md`, `reports/FINAL_REPORT.md` | — |
+| **Faz 1 · Öngörü & Erken Uyarı (TimesFM 2.5)** | `web/ongoru.html`, `web/ongoru.js`, `resilience/preparedness.py`, `web/public/data/climate_packs/` | **Google TimesFM 2.5 (`timesfm-2.5-200m-pytorch`, `timesfm_ran=true`)** ERA5 yağış/ET0 kovaryatlı 12 aylık akış tahmini: Manisa Gediz'de `MAE 5,63 m³/s` ile tek değişkenli TimesFM (`7,24`) ve tüm basit taban modelleri (`5,93`) geçer; València Júcar'da hatayı %49 düşürür (`0,0174` vs `0,0342`) + **30 gözlenen CHJ barajı (%54,4 doluluk)**. **Barcelona El Raval X4** 18 yıllık 6.552 gözlemde `≥34,3 °C` gün sayısı `1,4 → 4,0 gün/yıl` (~3× artış). **Cape Town Big-6** 316 ay gerçek baraj serisi (`%76,2` alarm yakalama). **Canlı Open-Meteo 5g & USGS 30g telemetri.** |
+| **Faz 2 · Afet Öncesi Hazırlık Stüdyosu (Mod 1)** | `web/plan.html`, `web/studio.js`, `resilience/whatif.py`, `resilience/server.py` | 5 şehirde canlı önleyici yatırım ve stres testi (`1× – 2,5×`): afet gelmeden köprü/koridor güçlendirme, hastane taşkın bariyeri/koruması, Cape Town su tasarrufu politikası (`%15` tasarrufla `+19,5 puan` rezerv), Barcelona uydu LST/NDVI serinleme yatırımı (`+12.979` kişi 5 dk erişim). |
+| **Faz 3 (Opsiyon) · Kriz Anı Yol & Ekip Vardiyası (Mod 2)** | `resilience/crew_recovery.py`, `resilience/economics.py`, `web/sehirler.html` | Önlemlere rağmen afet vurursa: València sel (`3×8 sa`, 24 iş, `18.266 kişi-dk`), İstanbul Mw 7,5 (`4×8 sa`, 16 iş, `+20.461 kişi`, `45.527 kişi-dk`), Manisa M6,5 (`3×8 sa`, 15 iş, `+2.493 kişi`, `208.595 kişi-dk`) canlı ekip çizelgeleme, düzenlenebilir maliyetli ROI ve **PDF Vardiya Emri · QGIS GeoJSON · Excel CSV** çıktısı. |
+| **Canlı Karar Sunucusu (API + Web)** | `resilience/server.py`, `scripts/serve.py` | `/api/health`, `/api/live/telemetry`, `/api/preparedness`, `/api/plan/live`, `/api/crew/live`, `/api/drought/whatif`, `/api/dispatch/export` (statik/çevrimdışı modda otomatik yedek). |
+| **Ayrıntılı Analist Paneli (8 Sekme)** | `web/panel.html`, `web/app.js` | Tüm şehirler, iklim veri paketleri & TimesFM 2.5 JSON bağlantıları, yöntem kıyas tabloları (`266/266` satırda önerilen ≥ rastgele) ve 8 şehir kanıt kartı (`http://localhost:8080/panel.html`). |
+| **İklim Paketleri & Varlık Üreticileri** | `scripts/fetch_climate_bundles.py`, `scripts/build_live_assets.py` | ERA5, GloFAS, CHJ baraj, Meteocat X4 + TimesFM 2.5 (`--with-timesfm`), telemetri kaydı, Cape Town serisi, çoklu ekip vardiyaları ve `preparedness_brief.json`. |
 
 `web/public/data/` içindeki hazır export'lar:
 - **SYNTHETIC** demolar (`atlasova`, `synthetic_grid`, `tiny_city`): site bunları mor "SENTETİK GÖSTERİM" bandıyla gösterir (kanıt sekmesinde gizli). Varsayılan açılış **`atlasova`** (A1 orta sel, sentetik maliyet tablosu + daraltılabilir 5 adımlı rehber).
