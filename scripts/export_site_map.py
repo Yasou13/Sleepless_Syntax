@@ -1,8 +1,8 @@
-"""Export the Atlasova street map used by the presentation page (web/sunum.html).
+"""Export the Atlasova street map drawn by the website (web/site.js) and the panel (web/app.js).
 
 Reads only the committed SYNTHETIC fixture (drive graph, districts, reservoirs) and the
-generator's own river/canal constants; writes web/public/data/sunum/atlasova_map.json.
-Run: python scripts/export_sunum_map.py
+generator's own river/canal constants; writes web/public/data/site/atlasova_map.json.
+Run: python scripts/export_site_map.py
 """
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ from resilience.schema import dumps_strict
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURE = ROOT / "data" / "fixtures" / "atlasova"
-OUT = ROOT / "web" / "public" / "data" / "sunum" / "atlasova_map.json"
+OUT = ROOT / "web" / "public" / "data" / "site" / "atlasova_map.json"
 
 
 def build() -> dict:
@@ -53,7 +53,7 @@ def build() -> dict:
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "kind": "SYNTHETIC",
         "source_kinds": ["SYNTHETIC"],
-        "provenance": {"city_id": "atlasova", "generator": "scripts/export_sunum_map.py",
+        "provenance": {"city_id": "atlasova", "generator": "scripts/export_site_map.py",
                        "source": "data/fixtures/atlasova (drive.graphml, inputs/districts.geojson, inputs/reservoirs.csv)"},
         "spacing_deg": SPACING_DEG,
         "roads": roads,

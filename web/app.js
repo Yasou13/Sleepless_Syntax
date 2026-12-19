@@ -1297,7 +1297,7 @@ async function selectCity(cityId, { preserveSelection = false } = {}) {
   const cityDoc = await loadCityView(cityId);
   if (myCitySeq !== state.citySeq) return;
   // Atlasova has no OSM basemap: its full street grid (same file the presentation page uses) is drawn under every map.
-  state.streets = cityId === "atlasova" ? await getJSON("sunum/atlasova_map.json").catch(() => null) : null;
+  state.streets = cityId === "atlasova" ? await getJSON("site/atlasova_map.json").catch(() => null) : null;
   if (myCitySeq !== state.citySeq) return;
   state.cityId = cityId;
   state.city = cityDoc;
