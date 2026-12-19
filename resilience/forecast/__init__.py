@@ -81,6 +81,29 @@ class SeasonalNaiveForecaster:
         return point, qs
 
 
+class PersistenceSeasonalForecaster:
+    """Last value plus the historical mean change over the same lead and season
+    (y_t + mean(y[i+h] - y[i]) for past i at the same seasonal position).
+    Suited to persistent series such as reservoir fill; quantiles from the
+    empirical distribution of those changes."""
+
+    name, version = "persistence_seasonal", "1"
+
+    def predict(self, values, horizon, freq, quantiles):
+        period = PERIOD[freq]
+        n = len(values)
+        last = values[-1]
+        point, qs = [], {q: [] for q in quantiles}
+        for step in range(1, horizon + 1):
+            changes = [values[i + step] - values[i] for i in range((n - 1) % period, n - step, period)]
+            if len(changes) < 2:
+                raise ForecastError("series too short for persistence_seasonal")
+            point.append(last + fmean(changes))
+            for q in quantiles:
+                qs[q].append(last + _quantile(changes, q))
+        return point, qs
+
+
 class TimesFMUnavailable(ForecastError):
     """TimesFM package or checkpoint is not available in this environment."""
 
@@ -272,15 +295,23 @@ def available_forecasters(use_timesfm: bool = True) -> list[Forecaster]:
     out: list[Forecaster] = []
     if use_timesfm:
         out.append(TimesFMForecaster())
-    out += [ClimatologyForecaster(), SeasonalNaiveForecaster()]
+    out += [ClimatologyForecaster(), SeasonalNaiveForecaster(), PersistenceSeasonalForecaster()]
     return out
 
 
+def forecaster_by_name(name: str) -> Forecaster:
+    return {f.name: f for f in available_forecasters(True)}[name]
+
+
 def best_available_forecast(series, horizon: int, freq: str = "M", quantiles=DEFAULT_QUANTILES,
-                            *, use_timesfm: bool = True, **clip: Any) -> dict[str, Any]:
-    """TimesFM if it runs, else climatology; the output says which one ran."""
+                            *, use_timesfm: bool = True, prefer: str | None = None, **clip: Any) -> dict[str, Any]:
+    """TimesFM if it runs (or ``prefer``, e.g. the best model of a backtest),
+    else the next available model; the output says which one ran."""
     notes = []
-    for forecaster in available_forecasters(use_timesfm):
+    candidates = available_forecasters(use_timesfm)
+    if prefer is not None:
+        candidates.sort(key=lambda f: f.name != prefer)
+    for forecaster in candidates:
         try:
             result = forecast_series(series, horizon, freq, quantiles, forecaster, **clip)
         except TimesFMUnavailable as exc:

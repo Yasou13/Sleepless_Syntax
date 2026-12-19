@@ -215,7 +215,7 @@ def reservoir_levels(rain: list[dict[str, Any]], *, seed: int = 13) -> list[dict
     """Monthly fill % per reservoir driven by the SYNTHETIC rainfall (simple bucket)."""
     rng = random.Random(seed)
     rows = []
-    for rid, start, inflow, draw in (("R1", 70.0, 0.11, 6.0), ("R2", 60.0, 0.15, 7.5)):
+    for rid, start, inflow, draw in (("R1", 70.0, 0.11, 4.7), ("R2", 60.0, 0.15, 6.5)):
         level = start
         for row in rain:
             m = int(row["month"][5:7])
