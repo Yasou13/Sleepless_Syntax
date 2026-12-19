@@ -1,0 +1,28 @@
+{
+  "type": "FeatureCollection",
+  "description": "Boş belgeli tesis şablonu; Red de refugios climáticos / 2017_equip_refugi.gpkg için 403 Forbidden bildirildi.",
+  "metadata": {
+    "kind": "SCENARIO",
+    "crs": "EPSG:4326",
+    "status": "MISSING",
+    "required_geometry": "Point",
+    "required_properties": {
+      "facility_id": "Benzersiz belgeli tesis kimliği",
+      "type": "cooling_existing | cooling_candidate",
+      "kind": "OBSERVED (mevcut) | SCENARIO (aday)",
+      "availability": "observed (mevcut) | assumed (aday)",
+      "accessibility": "Kaynakta belirtilen erişilebilirlik açıklaması",
+      "source": "Kamuya açık kaynak URL veya belge künyesi",
+      "source_date": "YYYY-MM-DD"
+    },
+    "optional_properties": {
+      "name": "Tesis adı",
+      "capacity": "Bilinmiyorsa null",
+      "cost_units": "Belgeli senaryo adayı için pozitif değer zorunlu",
+      "active_season": "Kaynakta verilen aktif sezon; bilinmiyorsa null",
+      "days": "Kaynakta verilen günler; bilinmiyorsa null",
+      "hours": "Kaynakta verilen saatler; bilinmiyorsa null"
+    }
+  },
+  "features": []
+}

@@ -20,6 +20,8 @@ import time
 from pathlib import Path
 from typing import Any
 
+import networkx as nx
+
 try:
     import resource
 except ImportError:  # Windows does not provide the POSIX resource module.
@@ -29,7 +31,7 @@ from resilience.geo.graph import graph_stats, prepare_graph
 from resilience.geo.preprocess import (
     buffered_polygons, core_polygon, snap_demand, snap_facilities, to_metric,
 )
-from resilience.schema import CityBundle, ContractError, DatasetRecord, write_json
+from resilience.schema import CityBundle, ContractError, DatasetRecord, read_json, write_json
 from resilience.sources.city import load_city, load_config, load_flood_scenario, save_city
 from resilience.sources.manifest import FetchLog, build_manifest, dataset_record, utc_now
 
@@ -105,16 +107,34 @@ def build(cfg: dict[str, Any], *, with_flood: bool = True, qc: dict[str, Any] | 
     raw, out = Path(paths["raw_dir"]), Path(paths["processed_dir"])
     mcrs = cfg["metric_crs"]
     qc = qc if qc is not None else {}
+    config_path = cfg.get("_config_path")
+    if cfg.get("source_audit") and config_path:
+        config_path = Path(config_path).name
     qc.update({"city_id": cfg["city_id"], "status": "running", "started_utc": utc_now(),
-               "config": cfg.get("_config_path"), "steps": {}, "warnings": []})
+               "config": config_path, "steps": {}, "warnings": []})
     records = []
-    notes = ["Core AOI demo dikdörtgenidir, idari sınır değildir.",
+    synthetic = cfg.get("kind") == "SYNTHETIC"
+    proxy = bool(cfg.get("facilities", {}).get("osm_proxy"))
+    source_boundary = cfg["sources"].get("osm_boundary")
+    boundary_note = ("OSM relation kaynak poligonu; resmî belediye idari sınırı 403 nedeniyle kullanılamadı."
+                     if source_boundary else "Core AOI demo dikdörtgenidir, idari sınır değildir.")
+    notes = [boundary_note,
              f"Buffer {cfg.get('buffer_m')} m: yollar/tesisler buffer içinden de alındı; "
              "metrikler yalnız in_core=true hücreler içindir.",
              cfg.get("data_years_note",
                      "Veri yılları farklı: nüfus 2025 (model), OSM güncel, sel 2024 -> retrospektif senaryo.")]
     if not cfg["sources"].get("flood"):
         qc["warnings"].append("Sel modülü MISSING: config'te sel kaynağı yok.")
+    if cfg.get("source_audit"):
+        from resilience.sources.city_data_status import record_reported_failures, source_records
+
+        log = FetchLog(Path(paths["reports_dir"]) / "fetch_log.json")
+        record_reported_failures(cfg, log)
+        blocked_ids = {r["id"] for r in cfg["source_audit"]["blocked_sources"]}
+        if source_boundary:
+            blocked_ids.add(source_boundary["id"])
+        blocked_ids.update(r["id"] for r in cfg["source_audit"].get("additional_sources", []))
+        records.extend(DatasetRecord.from_dict(r) for r in source_records(cfg, log) if r["id"] in blocked_ids)
 
     def step(name: str, t0: float, **info: Any) -> None:
         qc["steps"][name] = {"seconds": round(time.time() - t0, 2), "max_rss_mb": _rss_mb(), **info}
@@ -165,6 +185,11 @@ def build(cfg: dict[str, Any], *, with_flood: bool = True, qc: dict[str, Any] | 
     agg_sum = float(agg.sum()) if agg.count() else 0.0
     cells = population_cells(agg, tr2, crs, cfg["core_bbox"], row_off=info["row_off"],
                              col_off=info["col_off"], factor=factor)
+    if cfg.get("core_geometry") is not None:
+        from shapely.geometry import Point
+
+        for cell in cells:
+            cell.in_core = bool(core_ll.covers(Point(cell.lon, cell.lat)))
     cell_sum = sum(c.pop_est for c in cells)
     conserved = math.isclose(info["window_sum"], agg_sum, rel_tol=1e-6, abs_tol=1e-3) and \
         math.isclose(agg_sum, cell_sum, rel_tol=1e-9, abs_tol=1e-6)
@@ -185,19 +210,27 @@ def build(cfg: dict[str, Any], *, with_flood: bool = True, qc: dict[str, Any] | 
     osm.configure_osmnx(cfg)
     keep_geom = cfg.get("graph", {}).get("keep_geometry", {"drive": True, "walk": False})
     graphs, graph_src = {}, {}
+    enabled_networks = cfg.get("graph", {}).get("networks", ("drive", "walk"))
     for net in ("drive", "walk"):
         t0 = time.time()
+        if net not in enabled_networks:
+            graphs[net] = nx.MultiDiGraph(crs="EPSG:4326", network_type=net, kind="SYNTHETIC" if synthetic else "SCENARIO",
+                                        status="MISSING", source="Bu ağ yapılandırmada devre dışı.")
+            step(f"graph_{net}", t0, status="MISSING", **graph_stats(graphs[net]))
+            continue
         G_raw, src_path = _raw_graph(cfg, raw, net, buf_ll)
         graphs[net] = prepare_graph(G_raw, net, cfg, city_id=cfg["city_id"],
                                     keep_geometry=bool(keep_geom.get(net, net == "drive")))
+        if synthetic:
+            graphs[net].graph["kind"] = "SYNTHETIC"
         graph_src[net] = src_path
         del G_raw
         step(f"graph_{net}", t0, source=src_path, **graph_stats(graphs[net]),
              speed_assumption=graphs[net].graph["speed_assumption"])
     osm_cfg = cfg["sources"]["osm"]
-    for net in ("drive", "walk"):
+    for net in enabled_networks:
         records.append(dataset_record(
-            f"{osm_cfg['id']}_{net}", kind="OBSERVED", status="downloaded",
+            f"{osm_cfg['id']}_{net}", kind="SYNTHETIC" if synthetic else "OBSERVED", status="downloaded",
             url=osm_cfg.get("overpass_url"), version=osm_cfg.get("version"), units="m, s",
             resolution="vector", license=osm_cfg.get("license"), path=graph_src[net],
             limitations=["Topluluk haritası; eksik/eski olabilir.", graphs[net].graph["speed_assumption"]]))
@@ -205,21 +238,52 @@ def build(cfg: dict[str, Any], *, with_flood: bool = True, qc: dict[str, Any] | 
     # 3) tesisler ----------------------------------------------------------- #
     t0 = time.time()
     pois_path = raw / "osm_pois.geojson"
-    if pois_path.exists():
+    snap_cfg = cfg.get("snap_max_m", {"drive": 500, "walk": 300})
+    if proxy:
+        from resilience.sources.osm_cooling import cooling_proxies, LIMITATION
+
+        dstats = snap_demand(cells, graphs, snap_cfg, mcrs)
+        proxy_path = raw / "osm_cooling_proxy.geojson"
+        facs, fstats = cooling_proxies(proxy_path, core_ll, graphs, cells, cfg)
+        qc["steps"]["osm_proxy_facilities"] = fstats
+        records.append(dataset_record(f"{osm_cfg['id']}_cooling_proxy",
+                                      kind="SYNTHETIC" if synthetic else "OBSERVED",
+                                      status="downloaded" if proxy_path.is_file() else "missing",
+                                      url=osm_cfg["overpass_url"], version=osm_cfg.get("snapshot_date"),
+                                      units="degrees", resolution="vector", license=osm_cfg["license"],
+                                      path=proxy_path, limitations=[LIMITATION]))
+    elif cfg.get("facilities", {}).get("official_only"):
+        from resilience.sources.official_facilities import load_official_facilities
+
+        path = Path(paths["inputs_dir"]) / "official_facilities.geojson"
+        facs, fstats = load_official_facilities(path, graphs=graphs, metric_crs=mcrs,
+                                              snap_max_m=cfg["snap_max_m"], buffered_aoi=buf_ll,
+                                              synthetic=cfg.get("kind") == "SYNTHETIC")
+        qc["steps"]["official_facilities"] = fstats
+        if fstats["reason"]:
+            qc["warnings"].append(f"Tesisler: {fstats['status']} — {fstats['reason']}")
+        for kind in fstats.get("source_kinds", []):
+            records.append(dataset_record(
+                f"official_facilities_{kind.lower()}", kind=kind, status="provided",
+                version=", ".join(sorted({r["source_date"] for r in fstats["records"] if r["kind"] == kind})),
+                units="degrees", resolution="point", path=path,
+                limitations=["Belgeli yerel girdi; kaynaklar ve saatler official_facilities QC kaydında."]))
+    elif pois_path.exists():
         facs, fstats = osm.facilities_from_pois(osm.load_pois(pois_path), cfg, mcrs)
     else:
         facs, fstats = [], {"input_features": 0}
         qc["warnings"].append(f"POI dosyası yok ({pois_path}); tesis listesi boş.")
-    records.append(dataset_record(
-        f"{osm_cfg['id']}_pois", kind="OBSERVED", status="downloaded" if pois_path.exists() else "missing",
-        url=osm_cfg.get("overpass_url"), version=osm_cfg.get("version"), units=None,
-        resolution="vector", license=osm_cfg.get("license"), path=pois_path,
-        limitations=["Hastane availability=assumed (açık/kapasite bilinmiyor).",
-                     "Serinleme adayları hipotetiktir (cost_units varsayım); resmî sığınak değildir."]))
+    if not cfg.get("facilities", {}).get("official_only") and not proxy:
+        records.append(dataset_record(
+            f"{osm_cfg['id']}_pois", kind="OBSERVED", status="downloaded" if pois_path.exists() else "missing",
+            url=osm_cfg.get("overpass_url"), version=osm_cfg.get("version"), units=None,
+            resolution="vector", license=osm_cfg.get("license"), path=pois_path,
+            limitations=["Hastane availability=assumed (açık/kapasite bilinmiyor).",
+                         "Serinleme adayları hipotetiktir (cost_units varsayım); resmî sığınak değildir."]))
 
     # 4) snap --------------------------------------------------------------- #
-    snap_cfg = cfg.get("snap_max_m", {"drive": 500, "walk": 300})
-    dstats = snap_demand(cells, graphs, snap_cfg, mcrs)
+    if not proxy:
+        dstats = snap_demand(cells, graphs, snap_cfg, mcrs)
     fsnap = snap_facilities(facs, graphs, snap_cfg, mcrs)
     for net, s in dstats.items():
         if not s["conserved"]:
@@ -229,15 +293,34 @@ def build(cfg: dict[str, Any], *, with_flood: bool = True, qc: dict[str, Any] | 
 
     # 5) paket -------------------------------------------------------------- #
     t0 = time.time()
+    from shapely.geometry import mapping
+
+    boundary_kind = "SYNTHETIC" if synthetic else "OBSERVED" if source_boundary else "SCENARIO"
     core_fc = {"type": "FeatureCollection", "features": [{
         "type": "Feature",
-        "properties": {"name": f"{cfg['city_id']} core", "kind": "SCENARIO",
-                       "note": "demo AOI rectangle, not an administrative boundary"},
-        "geometry": {"type": "Polygon", "coordinates": [[list(c) for c in core_ll.exterior.coords]]}}]}
-    city = CityBundle(manifest=build_manifest(cfg, records, population_year=pop_src.get("year"), notes=notes),
+        "properties": {"name": f"{cfg['city_id']} core", "kind": boundary_kind,
+                       "note": boundary_note if source_boundary else "demo AOI rectangle, not an administrative boundary",
+                       **({"source_url": source_boundary["url"], "relation_id": source_boundary["relation_id"]} if source_boundary else {})},
+        "geometry": mapping(core_ll)}]}
+    city = CityBundle(manifest=build_manifest(cfg, records, population_year=pop_src.get("year"), notes=notes,
+                                             kind=cfg.get("kind", "SCENARIO")),
                       drive=graphs["drive"], walk=graphs["walk"], demand=cells, facilities=facs,
                       core=core_fc, root=out)
     save_city(city, out)
+    if cfg.get("facilities", {}).get("official_only") or proxy:
+        records_by_id = {r["facility_id"]: r for r in fstats["records"]}
+        facility_path = out / "facilities.geojson"
+        collection = read_json(facility_path)
+        kinds = fstats.get("source_kinds", [])
+        collection["metadata"] = {"kind": "SYNTHETIC" if synthetic else "SCENARIO" if "SCENARIO" in kinds or not kinds else "OBSERVED",
+                                  "source_kinds": kinds, "status": fstats["status"]}
+        for feature in collection["features"]:
+            row = records_by_id[feature["properties"]["facility_id"]]
+            feature["properties"].update({key: row[key] for key in
+                                          ("kind", "accessibility", "source_date", "active_season", "days", "hours",
+                                           "snap", "source_url", "osm_tag", "limitation", "unmet_node_pop_est") if key in row})
+            feature["properties"]["source_kinds"] = [row["kind"]]
+        write_json(collection, facility_path)
     city = load_city(out)
     step("package", t0, out=str(out))
 
@@ -275,13 +358,28 @@ def build(cfg: dict[str, Any], *, with_flood: bool = True, qc: dict[str, Any] | 
                ("demand.geojson", "MODEL_ESTIMATE"), ("facilities.geojson", "OBSERVED")]
     derived += [(str(p.relative_to(out)), "SCENARIO") for p in sorted((out / "hazards").rglob("*.json"))]
     for rel, kind in derived:
-        records.append(dataset_record(rel, kind=kind, status="derived", url=None, version=utc_now()[:10],
+        if rel == "drive.graphml" and "drive" not in enabled_networks:
+            records.append(dataset_record(rel, kind="SYNTHETIC" if synthetic else "SCENARIO", status="missing", path=out / rel,
+                                          limitations=["v2 boş drive grafı; yalnız yaya ağı etkin."]))
+            continue
+        if rel == "facilities.geojson" and (cfg.get("facilities", {}).get("official_only") or proxy):
+            metadata = read_json(out / rel)["metadata"]
+            records.append(dataset_record(rel, kind=metadata["kind"],
+                                          status="derived" if city.facilities else "missing", path=out / rel,
+                                          license=osm_cfg["license"] if proxy else None,
+                                          limitations=["OSM proxy tesisler ve senaryo adayları; resmî sığınak değildir." if proxy else
+                                                       "Belgeli tesisler; ayrıntılar data_status.json raporunda."]))
+            continue
+        if rel == "core.geojson" and source_boundary:
+            kind = boundary_kind
+        records.append(dataset_record(rel, kind="SYNTHETIC" if synthetic else kind, status="derived", url=None, version=utc_now()[:10],
                                       license="türetilmiş; kaynak lisansları geçerli", path=out / rel))
     unm = {net: dstats[net]["pop"]["too_far"] + dstats[net]["pop"]["unmapped"] for net in dstats}
     tot = dstats["drive"]["core_total_pop"]
     notes.append("Ağa bağlanamayan core nüfus oranı: " + ", ".join(
         f"{n} {(unm[n] / tot if tot else 0):.4f}" for n in unm))
-    city.manifest = build_manifest(cfg, records, population_year=pop_src.get("year"), notes=notes)
+    city.manifest = build_manifest(cfg, records, population_year=pop_src.get("year"), notes=notes,
+                                   kind=cfg.get("kind", "SCENARIO"))
     write_json(city.manifest.to_dict(), out / "manifest.json")
     city = load_city(out)
     for p in sorted((out / "hazards" / "flood").glob("*.json")):
@@ -296,6 +394,11 @@ def build(cfg: dict[str, Any], *, with_flood: bool = True, qc: dict[str, Any] | 
                    "cooling_candidates": len(city.facilities_of("cooling_candidate")),
                    "demand_cells": len(city.demand), "core_cells": len(city.core_demand())},
     })
+    if cfg.get("source_audit"):
+        outside = sum(c.pop_est for c in city.demand if not c.in_core)
+        qc["population_scope"] = {"kind": pop_src.get("kind", "MODEL_ESTIMATE"),
+                                  "outside_core_pop": outside, "raster_window_total_pop": cell_sum,
+                                  "networks": {n: city.population_summary(n) for n in enabled_networks}}
     write_reports(cfg, qc, city)
     return qc
 
@@ -364,6 +467,13 @@ def build_floods(cfg: dict[str, Any], city: CityBundle, raw: Path, out: Path, co
 def write_reports(cfg: dict[str, Any], qc: dict[str, Any], city: CityBundle | None) -> None:
     reports = Path(cfg["paths"].get("reports_dir", "reports/member1"))
     reports.mkdir(parents=True, exist_ok=True)
+    if cfg.get("source_audit") and cfg.get("_root"):
+        root = Path(cfg["_root"])
+        for row in qc["steps"].values():
+            for key in ("file", "source", "out"):
+                value = row.get(key)
+                if isinstance(value, str) and Path(value).is_absolute() and Path(value).is_relative_to(root):
+                    row[key] = Path(value).relative_to(root).as_posix()
     write_json(qc, reports / "qc_report.json")
     rss = qc.get("max_rss_mb")
     rss_label = f"{rss} MB" if rss is not None else "unknown"
@@ -396,9 +506,20 @@ def write_reports(cfg: dict[str, Any], qc: dict[str, Any], city: CityBundle | No
     for e in log.entries:
         latest[e["source_id"]] = {k: e[k] for k in ("status", "url", "time_utc", "http_status",
                                                     "bytes", "sha256", "error")}
-    write_json({"build_status": qc["status"],
-                "manifest": city.manifest.to_dict() if city is not None else None,
-                "fetch_latest": latest}, reports / "data_manifest.json")
+    manifest_report = {"build_status": qc["status"],
+                       "manifest": city.manifest.to_dict() if city is not None else None,
+                       "fetch_latest": latest}
+    if cfg.get("source_audit"):
+        from resilience.sources.city_data_status import write_data_status
+
+        status = write_data_status(cfg, log, qc)
+        manifest_report.update({key: status[key] for key in
+                                ("schema_version", "city_id", "generated_at", "kind", "source_kinds",
+                                 "status", "real_data_status", "reason", "coverage_scope", "provenance")})
+        for key in ("official_data_status", "proxy_data_status"):
+            if key in status:
+                manifest_report[key] = status[key]
+    write_json(manifest_report, reports / "data_manifest.json")
 
 
 def main(argv=None) -> int:

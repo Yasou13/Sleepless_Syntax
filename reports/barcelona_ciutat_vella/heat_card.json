@@ -1,0 +1,264 @@
+{
+  "schema_version": "2",
+  "generated_at": "2026-12-19T10:24:35Z",
+  "city_id": "barcelona_ciutat_vella",
+  "kind": "SCENARIO",
+  "source_kinds": [
+    "MODEL_ESTIMATE",
+    "OBSERVED",
+    "SCENARIO"
+  ],
+  "status": "READY",
+  "real_data_status": "UNVERIFIED",
+  "reason": null,
+  "provenance": [
+    {
+      "id": "station_observations",
+      "path": "data/inputs/barcelona_ciutat_vella/el_raval_observations.csv",
+      "kind": "OBSERVED",
+      "url": "https://www.meteo.cat/observacions/xema/dades?codi=X4&dia=2025-08-14T00:00Z",
+      "source_urls": [
+        "https://www.meteo.cat/observacions/xema/dades?codi=X4&dia=2025-08-14T00:00Z",
+        "https://www.meteo.cat/observacions/xema/dades?codi=X4&dia=2025-08-15T00:00Z",
+        "https://www.meteo.cat/observacions/xema/dades?codi=X4&dia=2025-08-16T00:00Z"
+      ],
+      "version": "2025-08-14 / 2025-08-16",
+      "units": "°C",
+      "resolution": "tek istasyon, günlük maksimum",
+      "crs": null,
+      "license": null,
+      "sha256": "06a68c51c277d4371ce5780094b3bdfbd5886c494830058d3cd6cac4b5694b56",
+      "status": "provided",
+      "download_status": "not_attempted",
+      "limitations": [
+        "İnsan tarafından sağlanan istasyon kayıtları; kaynak sayfaları bağımsız doğrulanmadı.",
+        "Günlük maksimum hava sıcaklığı, tek istasyon noktasıdır. Mahallelere dağıtılmaz.",
+        "İstasyon koordinatları doğrulanmadığı için tablo olarak sunulur.",
+        "Kaynak lisansı girdi dosyasında belirtilmemiştir; yeniden kullanım koşulları doğrulanmalı."
+      ]
+    },
+    {
+      "id": "thresholds",
+      "path": "data/inputs/barcelona_ciutat_vella/thresholds_and_context.yaml",
+      "url": "https://www.aspb.cat/wp-content/uploads/2026/02/Mortalitat-atribuible-calor-Barcelona-2025.pdf",
+      "version": "34.3 °C (llindar de calor intensa): 2015-2024 Haziran-Temmuz-Ağustos dönemindeki El Raval günlük maksimum hava sıcaklıklarının 98. yüzdeliği (P98). 36.3 °C (llindar de calor molt intensa): yoğun sıcak eşiğinin 2 °C üstü.",
+      "units": "°C",
+      "resolution": "tek istasyon, günlük maksimum",
+      "crs": null,
+      "kind": "SCENARIO",
+      "license": null,
+      "sha256": "82eb7288d618ac6cc37fac554da348e1f939555020e7d31301626acc5e611770",
+      "status": "provided",
+      "download_status": "not_attempted",
+      "limitations": [
+        "İnsan tarafından sağlanan YAML; kaynak belge ve lisans bağımsız doğrulanmadı.",
+        "Günlük maksimum hava sıcaklığının sunum etiketidir."
+      ]
+    },
+    {
+      "id": "health_context",
+      "path": "data/inputs/barcelona_ciutat_vella/thresholds_and_context.yaml",
+      "url": "https://www.aspb.cat/wp-content/uploads/2026/02/Mortalitat-atribuible-calor-Barcelona-2025.pdf",
+      "version": "Mayıs-Eylül 2025 (POCS dönemi)",
+      "units": "ısıya atfedilebilir ölüm",
+      "resolution": "şehir geneli, dönem toplamı",
+      "crs": null,
+      "kind": "MODEL_ESTIMATE",
+      "license": null,
+      "sha256": "82eb7288d618ac6cc37fac554da348e1f939555020e7d31301626acc5e611770",
+      "status": "provided",
+      "download_status": "not_attempted",
+      "limitations": [
+        "İnsan tarafından sağlanan YAML; kaynak belge ve lisans bağımsız doğrulanmadı.",
+        "Şehir geneli yayımlanmış model tahmini; mahallelere dağıtılmaz.",
+        "Güncel bireysel ölüm olasılığı veya müdahaleyle önlenen ölüm hesabı içermez."
+      ]
+    }
+  ],
+  "validation": {
+    "observations": {
+      "path": "data/inputs/barcelona_ciutat_vella/el_raval_observations.csv",
+      "status": "provided",
+      "reason": null,
+      "sha256": "06a68c51c277d4371ce5780094b3bdfbd5886c494830058d3cd6cac4b5694b56",
+      "rows_read": 3,
+      "valid_rows": 3,
+      "invalid_row_count": 0,
+      "errors": []
+    },
+    "context": {
+      "path": "data/inputs/barcelona_ciutat_vella/thresholds_and_context.yaml",
+      "status": "provided",
+      "sha256": "82eb7288d618ac6cc37fac554da348e1f939555020e7d31301626acc5e611770",
+      "errors": []
+    }
+  },
+  "heat_observation": {
+    "heading": "Isı gözlemi",
+    "title": "El Raval gözlenen günlük maksimum hava sıcaklığı",
+    "kind": "OBSERVED",
+    "source_kinds": [
+      "OBSERVED",
+      "SCENARIO"
+    ],
+    "status": "READY",
+    "reason": null,
+    "station": {
+      "id": "X4",
+      "name": "Barcelona - el Raval",
+      "geometry": null,
+      "location_verified": false,
+      "presentation": "table"
+    },
+    "rows": [
+      {
+        "line": 2,
+        "date": "2025-08-14",
+        "kind": "OBSERVED",
+        "source_kinds": [
+          "OBSERVED"
+        ],
+        "station_id": "X4",
+        "station_name": "Barcelona - el Raval",
+        "variable_name": "Temperatura màxima",
+        "variable_code": null,
+        "value": 35.5,
+        "unit": "°C",
+        "day_definition": "UTC",
+        "sample_count": null,
+        "quality_flag": "passed",
+        "source_url": "https://www.meteo.cat/observacions/xema/dades?codi=X4&dia=2025-08-14T00:00Z",
+        "accessed_at": "2026-12-19",
+        "note": "Saat: 11:57 TU (UTC). variable_code, sample_count ve koordinatlar Meteocat XEMA web gunluk ozetinde yer almiyor.",
+        "classification": {
+          "label": "referans",
+          "kind": "SCENARIO",
+          "source_kinds": [
+            "OBSERVED",
+            "SCENARIO"
+          ]
+        }
+      },
+      {
+        "line": 3,
+        "date": "2025-08-15",
+        "kind": "OBSERVED",
+        "source_kinds": [
+          "OBSERVED"
+        ],
+        "station_id": "X4",
+        "station_name": "Barcelona - el Raval",
+        "variable_name": "Temperatura màxima",
+        "variable_code": null,
+        "value": 31.4,
+        "unit": "°C",
+        "day_definition": "UTC",
+        "sample_count": null,
+        "quality_flag": "passed",
+        "source_url": "https://www.meteo.cat/observacions/xema/dades?codi=X4&dia=2025-08-15T00:00Z",
+        "accessed_at": "2026-12-19",
+        "note": "Saat: 08:19 TU (UTC). variable_code, sample_count ve koordinatlar Meteocat XEMA web gunluk ozetinde yer almiyor.",
+        "classification": {
+          "label": "elverişli",
+          "kind": "SCENARIO",
+          "source_kinds": [
+            "OBSERVED",
+            "SCENARIO"
+          ]
+        }
+      },
+      {
+        "line": 4,
+        "date": "2025-08-16",
+        "kind": "OBSERVED",
+        "source_kinds": [
+          "OBSERVED"
+        ],
+        "station_id": "X4",
+        "station_name": "Barcelona - el Raval",
+        "variable_name": "Temperatura màxima",
+        "variable_code": null,
+        "value": 37.3,
+        "unit": "°C",
+        "day_definition": "UTC",
+        "sample_count": null,
+        "quality_flag": "passed",
+        "source_url": "https://www.meteo.cat/observacions/xema/dades?codi=X4&dia=2025-08-16T00:00Z",
+        "accessed_at": "2026-12-19",
+        "note": "Saat: 09:56 TU (UTC). variable_code, sample_count ve koordinatlar Meteocat XEMA web gunluk ozetinde yer almiyor.",
+        "classification": {
+          "label": "stres",
+          "kind": "SCENARIO",
+          "source_kinds": [
+            "OBSERVED",
+            "SCENARIO"
+          ]
+        }
+      }
+    ],
+    "thresholds": {
+      "kind": "SCENARIO",
+      "source_kinds": [
+        "SCENARIO"
+      ],
+      "unit": "°C",
+      "favorable_max": 34.3,
+      "reference_max": 36.3,
+      "labels": {
+        "favorable": "elverişli",
+        "reference": "referans",
+        "stress": "stres"
+      },
+      "derivation": "34.3 °C (llindar de calor intensa): 2015-2024 Haziran-Temmuz-Ağustos dönemindeki El Raval günlük maksimum hava sıcaklıklarının 98. yüzdeliği (P98). 36.3 °C (llindar de calor molt intensa): yoğun sıcak eşiğinin 2 °C üstü.",
+      "source_url": "https://www.aspb.cat/wp-content/uploads/2026/02/Mortalitat-atribuible-calor-Barcelona-2025.pdf",
+      "source_pages": [
+        8,
+        12,
+        13,
+        14
+      ],
+      "description": "Günlük maksimum hava sıcaklığının sunum etiketidir."
+    },
+    "classification_description": "Günlük maksimum hava sıcaklığının sunum etiketidir.",
+    "limitations": [
+      "Tek istasyon, günlük maksimum hava sıcaklığı; mahallelere dağıtılmaz.",
+      "Sunum sınıfları resmî sıcak dalgası, gece sıcaklığı veya sağlık riski sınıfı üretmez."
+    ]
+  },
+  "cooling_access": {
+    "heading": "Serinlemeye erişim",
+    "status": "MISSING",
+    "reason": "henüz hesaplanmadı",
+    "kind": "SCENARIO",
+    "source_kinds": []
+  },
+  "health_context": {
+    "heading": "Sağlık bağlamı",
+    "status": "READY",
+    "kind": "MODEL_ESTIMATE",
+    "source_kinds": [
+      "MODEL_ESTIMATE"
+    ],
+    "reason": null,
+    "label": "ASPB şehir geneli, yayımlanmış model tahmini",
+    "geographic_scope": "Barcelona şehir geneli",
+    "estimate_value": 370.0,
+    "confidence_interval_95": [
+      189.0,
+      533.0
+    ],
+    "unit": "ısıya atfedilebilir ölüm",
+    "period": "Mayıs-Eylül 2025 (POCS dönemi)",
+    "source_url": "https://www.aspb.cat/wp-content/uploads/2026/02/Mortalitat-atribuible-calor-Barcelona-2025.pdf",
+    "source_pages": [
+      4,
+      19,
+      34
+    ],
+    "note": "ASPB DLNM Poisson regresyon modeli tahmini; mahallelere dağıtılmaz, müdahaleyle önlenen ölüm üretilmez.",
+    "limitations": [
+      "Şehir geneli yayımlanmış model tahmini; mahallelere dağıtılmaz.",
+      "Güncel bireysel ölüm olasılığı veya müdahaleyle önlenen ölüm hesabı içermez."
+    ]
+  }
+}

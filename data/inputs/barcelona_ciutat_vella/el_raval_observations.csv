@@ -1,0 +1,4 @@
+﻿date,station_id,station_name,variable_code,variable_name,value,unit,day_definition,sample_count,quality_flag,source_url,accessed_at,note
+2025-08-14,X4,Barcelona - el Raval,,Temperatura màxima,35.5,°C,UTC,,passed,https://www.meteo.cat/observacions/xema/dades?codi=X4&dia=2025-08-14T00:00Z,2026-12-19,"Saat: 11:57 TU (UTC). variable_code, sample_count ve koordinatlar Meteocat XEMA web gunluk ozetinde yer almiyor."
+2025-08-15,X4,Barcelona - el Raval,,Temperatura màxima,31.4,°C,UTC,,passed,https://www.meteo.cat/observacions/xema/dades?codi=X4&dia=2025-08-15T00:00Z,2026-12-19,"Saat: 08:19 TU (UTC). variable_code, sample_count ve koordinatlar Meteocat XEMA web gunluk ozetinde yer almiyor."
+2025-08-16,X4,Barcelona - el Raval,,Temperatura màxima,37.3,°C,UTC,,passed,https://www.meteo.cat/observacions/xema/dades?codi=X4&dia=2025-08-16T00:00Z,2026-12-19,"Saat: 09:56 TU (UTC). variable_code, sample_count ve koordinatlar Meteocat XEMA web gunluk ozetinde yer almiyor."

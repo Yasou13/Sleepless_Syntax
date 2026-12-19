@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://resilience-atlas.local/schema/heat_context.schema.json",
+  "title": "Station heat context without a spatial city package",
+  "type": "object",
+  "required": ["schema_version", "generated_at", "kind", "source_kinds", "provenance", "city_id", "name",
+    "context_only", "heat_observation", "cooling_access", "health_context", "sources", "limitations", "files"],
+  "properties": {
+    "schema_version": {"type": "string"},
+    "generated_at": {"type": "string", "minLength": 10},
+    "kind": {"const": "SCENARIO"},
+    "source_kinds": {"$ref": "#/$defs/source_kinds"},
+    "provenance": {"type": "object"},
+    "city_id": {"type": "string"},
+    "name": {"type": "string"},
+    "context_only": {"type": "boolean"},
+    "heat_observation": {
+      "type": "object",
+      "required": ["heading", "title", "kind", "status", "source_kinds", "rows", "station", "classification_description", "limitations"],
+      "properties": {
+        "heading": {"const": "Isı gözlemi"},
+        "title": {"type": "string"},
+        "kind": {"const": "OBSERVED"},
+        "status": {"$ref": "#/$defs/status"},
+        "source_kinds": {"$ref": "#/$defs/source_kinds"},
+        "station": {
+          "type": "object",
+          "required": ["geometry", "location_verified", "presentation"],
+          "properties": {
+            "geometry": {"type": "null"},
+            "location_verified": {"const": false},
+            "presentation": {"const": "table"}
+          }
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["date", "value", "unit", "kind", "source_url", "classification"],
+            "properties": {
+              "date": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"},
+              "value": {"type": "number"},
+              "unit": {"const": "°C"},
+              "kind": {"const": "OBSERVED"},
+              "source_url": {"type": "string", "minLength": 1},
+              "classification": {
+                "oneOf": [
+                  {"type": "null"},
+                  {"type": "object", "required": ["kind", "label", "source_kinds"],
+                    "properties": {"kind": {"const": "SCENARIO"}, "label": {"enum": ["elverişli", "referans", "stres"]},
+                      "source_kinds": {"$ref": "#/$defs/source_kinds"}}}
+                ]
+              }
+            }
+          }
+        },
+        "classification_description": {"type": "string"},
+        "limitations": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "cooling_access": {
+      "type": "object",
+      "required": ["heading", "status", "reason", "kind", "source_kinds", "city_data_status", "source_failures"],
+      "additionalProperties": false,
+      "properties": {
+        "heading": {"const": "Serinlemeye erişim"},
+        "status": {"enum": ["MISSING", "DEGRADED"]},
+        "reason": {"type": "string"},
+        "kind": {"const": "SCENARIO"},
+        "source_kinds": {"$ref": "#/$defs/source_kinds"},
+        "city_data_status": {"$ref": "#/$defs/status"},
+        "source_failures": {"type": "array", "items": {"type": "object",
+          "required": ["id", "readiness", "reason", "status", "download_status", "http_status"],
+          "properties": {"readiness": {"const": "MISSING"}}}}
+      }
+    },
+    "health_context": {
+      "type": "object",
+      "required": ["heading", "status", "kind", "source_kinds"],
+      "properties": {
+        "heading": {"const": "Sağlık bağlamı"},
+        "status": {"$ref": "#/$defs/status"},
+        "kind": {"const": "MODEL_ESTIMATE"},
+        "source_kinds": {"$ref": "#/$defs/source_kinds"},
+        "estimate_value": {"type": "number", "minimum": 0},
+        "confidence_interval_95": {"type": ["array", "null"], "minItems": 2, "maxItems": 2, "items": {"type": "number"}},
+        "geographic_scope": {"type": "string"},
+        "period": {"type": "string"},
+        "unit": {"type": "string"}
+      },
+      "if": {"properties": {"status": {"const": "READY"}}},
+      "then": {"required": ["estimate_value", "confidence_interval_95", "label", "geographic_scope", "period", "unit", "source_url", "limitations"]}
+    },
+    "sources": {"type": "array", "items": {"type": "object"}},
+    "limitations": {"type": "array", "items": {"type": "string"}},
+    "files": {"type": "array", "items": {"type": "string"}}
+  },
+  "if": {"properties": {"context_only": {"const": true}}},
+  "then": {"properties": {"cooling_access": {"properties": {"status": {"const": "MISSING"}, "source_kinds": {"const": []}}}}},
+  "$defs": {
+    "status": {"enum": ["READY", "DEGRADED", "MISSING"]},
+    "source_kinds": {"type": "array", "uniqueItems": true, "items": {
+      "enum": ["OBSERVED", "MODEL_ESTIMATE", "FORECAST", "SCENARIO", "SYNTHETIC"]}}
+  }
+}

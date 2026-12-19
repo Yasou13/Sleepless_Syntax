@@ -1,7 +1,7 @@
 # Yöntem Başarısı Raporu (Model İçi Kıyas)
 
 > **Önemli not:** Model içi kıyas: aynı varsayımlar altında yöntemler arası fark. Gerçek olayla dış doğrulama değildir.
-> Üretim zamanı: `2026-12-19T11:30:19+00:00` · Kaynak: `web/public/data/*/scenarios/*/*/plans.json` ve tahmin sınamaları.
+> Üretim zamanı: `2026-12-19T12:03:42+00:00` · Kaynak: `web/public/data/*/scenarios/*/*/plans.json` ve tahmin sınamaları.
 
 ## 1. Optimizasyon Yöntemleri (Şehir × Tehlike, Bütçe > 0)
 
@@ -12,6 +12,7 @@
 | Atlasova prototipi · sentetik | `SYNTHETIC` | Sel | 45 | Erişen nüfus | 45/45 | 45/45 | 18/45 | 2,73× | %54,5 | 45 · %0,0 | 0 |
 | Atlasova prototipi · sentetik | `SYNTHETIC` | Ağaçlandırma / gölgelik | 10 | Ağırlıklı öncelik | 10/10 | 10/10 | 9/10 | 1,21× | — | 10 · %0,0 | 0 |
 | Atlasova prototipi · sentetik | `SYNTHETIC` | Sıcak hava | 10 | Ağırlıklı öncelik | 10/10 | 10/10 | 10/10 | 1,31× | — | 10 · %0,0 | 0 |
+| Barcelona · Ciutat Vella | `SCENARIO` | Sıcak hava | 6 | Erişen nüfus | 6/6 | 6/6 | 6/6 | 2,90× | — | — | 0 |
 | İstanbul · Kadıköy–Üsküdar | `SCENARIO` | Kuraklık / su | 8 | Erişen nüfus | 8/8 | 8/8 | 8/8 | 1,30× | — | — | 0 |
 | İstanbul · Kadıköy–Üsküdar | `SCENARIO` | Deprem | 12 | Erişen nüfus | 12/12 | 12/12 | 12/12 | 3,35× | %5,7 | — | 0 |
 | İstanbul · Kadıköy–Üsküdar | `SCENARIO` | Sıcak hava | 8 | Erişen nüfus | 8/8 | 8/8 | 8/8 | 1,28× | — | — | 0 |

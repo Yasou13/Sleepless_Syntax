@@ -40,6 +40,9 @@ def test_barcelona_and_source_only_cards():
     txt = json.dumps(bcn, ensure_ascii=False)
     assert "31,4 °C" in txt and "35,5 °C" in txt and "37,3 °C" in txt
     assert "403" in txt and "bekleniyor" in txt
+    assert bcn["evidence_level"] == "run_available"
+    assert bcn["module_status"] == "DEGRADED"
+    assert bcn["app_link"]["city_id"] == "barcelona_ciutat_vella"
     ist = json.loads((EV_DIR / "istanbul.json").read_text(encoding="utf-8"))
     assert ist["evidence_level"] == "run_available"
     assert ist["module_status"] == "READY"
