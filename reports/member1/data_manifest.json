@@ -91,7 +91,7 @@
       {
         "id": "core.geojson",
         "url": null,
-        "version": "2026-12-18",
+        "version": "2026-12-19",
         "units": null,
         "resolution": null,
         "kind": "SCENARIO",
@@ -103,7 +103,7 @@
       {
         "id": "drive.graphml",
         "url": null,
-        "version": "2026-12-18",
+        "version": "2026-12-19",
         "units": null,
         "resolution": null,
         "kind": "OBSERVED",
@@ -115,7 +115,7 @@
       {
         "id": "walk.graphml",
         "url": null,
-        "version": "2026-12-18",
+        "version": "2026-12-19",
         "units": null,
         "resolution": null,
         "kind": "OBSERVED",
@@ -127,7 +127,7 @@
       {
         "id": "demand.geojson",
         "url": null,
-        "version": "2026-12-18",
+        "version": "2026-12-19",
         "units": null,
         "resolution": null,
         "kind": "MODEL_ESTIMATE",
@@ -139,48 +139,48 @@
       {
         "id": "facilities.geojson",
         "url": null,
-        "version": "2026-12-18",
+        "version": "2026-12-19",
         "units": null,
         "resolution": null,
         "kind": "OBSERVED",
         "license": "türetilmiş; kaynak lisansları geçerli",
-        "sha256": "7de4338ee8830d5973a5d93614803194188dd240f6d809c35ab43933bf652f0f",
+        "sha256": "544d47ca1ddc89141fc4232aa53662811d586c296f658c02d7711676ea38d890",
         "status": "derived",
         "limitations": []
       },
       {
         "id": "hazards/flood/cems_emsr773_aoi03_gra_v2_high.json",
         "url": null,
-        "version": "2026-12-18",
+        "version": "2026-12-19",
         "units": null,
         "resolution": null,
         "kind": "SCENARIO",
         "license": "türetilmiş; kaynak lisansları geçerli",
-        "sha256": "3abd9b33cc3935dfa2fd98742d1a91d8eb8f0c04af4866fdd708b81f8d031ef4",
+        "sha256": "6be8788f3ad6133bc22c9a757ef2759f1a6833adf77acf0e333d59abc6a907fe",
         "status": "derived",
         "limitations": []
       },
       {
         "id": "hazards/flood/cems_emsr773_aoi03_gra_v2_low.json",
         "url": null,
-        "version": "2026-12-18",
+        "version": "2026-12-19",
         "units": null,
         "resolution": null,
         "kind": "SCENARIO",
         "license": "türetilmiş; kaynak lisansları geçerli",
-        "sha256": "cd9aba45e5904ff348256344915b74e74930379040d0ba98d40b3ba96ad5d97e",
+        "sha256": "ab325a6a7bb413168f7546effd3b5786a6accf76ac03f068392fbabe030f4b6e",
         "status": "derived",
         "limitations": []
       },
       {
         "id": "hazards/flood/cems_emsr773_aoi03_gra_v2_medium.json",
         "url": null,
-        "version": "2026-12-18",
+        "version": "2026-12-19",
         "units": null,
         "resolution": null,
         "kind": "SCENARIO",
         "license": "türetilmiş; kaynak lisansları geçerli",
-        "sha256": "8cb9dd36786836b4e719a9b02243c64f428a10fba13ef8ecf7eff8c67fcd791d",
+        "sha256": "ef6f54c7952d03737efc267304d27df3f3bbb86730e25038694518bf46053860",
         "status": "derived",
         "limitations": []
       }
@@ -197,10 +197,10 @@
   },
   "fetch_latest": {
     "worldpop_esp_2025_100m_constrained": {
-      "status": "downloaded",
+      "status": "cached",
       "url": "https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2025/ESP/v1/100m/constrained/esp_pop_2025_CN_100m_R2025A_v1.tif",
-      "time_utc": "2026-12-18T23:43:06Z",
-      "http_status": 200,
+      "time_utc": "2026-12-19T07:06:59Z",
+      "http_status": null,
       "bytes": 92611639,
       "sha256": "db8bf15bd4de88df1eb36ae442253210705015ff9f515dcbd74ef94f2095a64f",
       "error": null
@@ -215,27 +215,27 @@
       "error": null
     },
     "osm_osmnx_drive": {
-      "status": "downloaded",
+      "status": "cached",
       "url": "https://overpass-api.de/api",
-      "time_utc": "2026-12-18T23:44:51Z",
+      "time_utc": "2026-12-19T07:06:59Z",
       "http_status": null,
       "bytes": 19356097,
       "sha256": "64c2d67e1cb65911defc82221468bee76d64d701365fc363aa448ab433aa60e8",
       "error": null
     },
     "osm_osmnx_walk": {
-      "status": "downloaded",
+      "status": "cached",
       "url": "https://overpass-api.de/api",
-      "time_utc": "2026-12-18T23:46:53Z",
+      "time_utc": "2026-12-19T07:06:59Z",
       "http_status": null,
       "bytes": 100198940,
       "sha256": "160277834966b81334b1f41458c870a3ac958a31d7f8d64b8ab47c700dc7b20d",
       "error": null
     },
     "osm_osmnx_pois": {
-      "status": "downloaded",
+      "status": "cached",
       "url": "https://overpass-api.de/api",
-      "time_utc": "2026-12-18T23:48:05Z",
+      "time_utc": "2026-12-19T07:06:59Z",
       "http_status": null,
       "bytes": 111674,
       "sha256": "1cd8a1b1e0bec41bbc771cf99282db58f29fc101712cc9c840ee3e5b904bc4ef",
@@ -269,10 +269,10 @@
       "error": null
     },
     "cems_emsr773_aoi03_gra_v2": {
-      "status": "downloaded",
+      "status": "cached",
       "url": "https://rapidmapping.emergency.copernicus.eu/backend/EMSR773/AOI03/GRA_PRODUCT/EMSR773_AOI03_GRA_PRODUCT_v2.zip",
-      "time_utc": "2026-12-18T23:50:22Z",
-      "http_status": 200,
+      "time_utc": "2026-12-19T07:06:59Z",
+      "http_status": null,
       "bytes": 70968988,
       "sha256": "8248feef4f0a9938dfaff103a6e3d6960294f4572d193df919eda55ad79880ba",
       "error": null
