@@ -112,6 +112,9 @@ def test_ui_uhi_wording_and_all_barcelona_web_files_strict():
     assert "_resilienceMap.remove()" in block
     assert "num2(s.ndvi_min)" in block and "num2(s.ndvi_max)" in block
     assert "seenLimits" in block
+    assert '°C" : "unknown"} · °C' not in block
+    assert "gölgeleme/serinleme müdahale adayı" in js
+    assert "stepTypeLabel" in js and "stepLabel" in js
 
     for path in list(WEB_CITY.rglob("*.json")) + list(WEB_CITY.rglob("*.geojson")):
         assert path.stat().st_size <= MAX_BYTES, path.name

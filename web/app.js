@@ -10,6 +10,15 @@ const STATUS_TEXT = { READY: "✓ hazır", DEGRADED: "⚠ kısıtlı", MISSING: 
 const MODULE_TEXT = { city: "Şehir verisi", flood: "Sel", earthquake: "Deprem", heat: "Sıcak hava", drought: "Kuraklık ve su",
   greening: "Ağaçlandırma ve gölgelendirme", heat_observation: "Isı gözlemi", health_context: "Sağlık bağlamı" };
 const METHOD_TEXT = { greedy: "Greedy (bizim yöntem)", random: "Rastgele (10 seed ort.)", cheapest: "En ucuz önce", exhaustive: "Tam arama" };
+const isOsmProxy = () => Boolean(state.city && state.city.heat_context_file);
+const stepTypeLabel = (type, proxy = isOsmProxy()) =>
+  (proxy && type === "cooling_center") ? "gölgeleme/serinleme müdahale adayı" : (type || "");
+const stepLabel = (label, type, proxy = isOsmProxy()) => {
+  const text = String(label || "");
+  return (proxy && type === "cooling_center")
+    ? text.replace(/noktasını aç/gi, "gölgeleme/serinleme müdahale adayı")
+    : text;
+};
 const state = { index: null, city: null, cityId: null, cache: new Map(), maps: [] };
 
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -253,7 +262,8 @@ function planView(doc, plan, opts = {}) {
     c.min_gain_accessible_pop_est !== null && c.min_gain_accessible_pop_est !== undefined
       ? `${num(c.min_gain_accessible_pop_est)} – ${num(c.max_gain_accessible_pop_est)}` : "",
     c.spent_units === null || c.spent_units === undefined ? "" : num1(c.spent_units)]);
-  const steps = plan.steps.map(s => [String(s.order), esc(s.label), esc(s.type), num1(s.cost_units), num(s.gain_pop_est),
+  const proxy = doc.access_basis === "osm_proxy" || isOsmProxy();
+  const steps = plan.steps.map(s => [String(s.order), esc(stepLabel(s.label, s.type, proxy)), esc(stepTypeLabel(s.type, proxy)), num1(s.cost_units), num(s.gain_pop_est),
     num(s.cumulative_pop_est), num1(s.cumulative_cost), esc(s.deadline_month || "")]);
   const stepHeaders = ["Sıra", "Müdahale", "Tür", "Maliyet", "Ek erişim (kişi)", "Kümülatif (kişi)", "Kümülatif maliyet"];
   if (doc.hazard === "drought") stepHeaders.push("En geç kurulum ayı");
@@ -296,7 +306,7 @@ async function planSection(root, doc, mapLayersFor, opts = {}) {
       tr.classList.add("clickable");
       const go = () => {
         for (const r of $$(`#${id}-body .steps tbody tr`, root)) r.classList.toggle("active", r === tr);
-        if (handle.focus(step.intervention_id, step.label) && fresh.scrollIntoView) fresh.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        if (handle.focus(step.intervention_id, stepLabel(step.label, step.type, doc.access_basis === "osm_proxy" || isOsmProxy())) && fresh.scrollIntoView) fresh.scrollIntoView({ block: "nearest", behavior: "smooth" });
       };
       tr.addEventListener("click", go);
       tr.addEventListener("keydown", ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); go(); } });
@@ -533,7 +543,7 @@ async function renderUrbanHeatGrid(main, core) {
       <span class="small muted">Kaynak: ${esc(prov.sensor || "Landsat 9 C2 L2")} / Planetary Computer STAC · Sahne: ${esc(prov.scene_id || "unknown")} (${esc(sceneDate)}) · Çözünürlük: ${esc(prov.resolution || "30 m")} · Izgara: ${num(prov.cell_size_m || 100)} m · Bulut: ${esc(cloudLabel)}</span></p>
     <div class="grid">
       ${card("Öncelikli inceleme alanı", `${num(s.ranked_cells)} / ${num(s.cells)} hücre`, "SCENARIO · boyutsuz z-skor")}
-      ${card("Yüzey sıcaklığı (LST)", lstRange, `OBSERVED · medyan ${s.lst_median_c !== null ? num1(s.lst_median_c) + " °C" : "unknown"} · °C`)}
+      ${card("Yüzey sıcaklığı (LST)", lstRange, `OBSERVED · medyan ${s.lst_median_c !== null ? num1(s.lst_median_c) + " °C" : "unknown"}`)}
       ${card("Yeşillik (NDVI)", ndviRange, `OBSERVED · medyan ${s.ndvi_median !== null ? num2(s.ndvi_median) : "unknown"} · −1..1`)}
       ${card("Sahne tarihi", sceneDate, "anlık uydu geçişi · olay günü değil")}
     </div>
@@ -647,7 +657,7 @@ async function pageAction(main) {
   const a = await cityJSON("action_plan.json");
   const section = sec => `<h3>${esc(sec.label)} · ${esc(sec.scenario_id)}</h3>${kindsLine(sec.source_kinds)}
     ${table(["Sıra", "Ne", "Ne zaman", "Maliyet", "Ek erişim (kişi)", "Kümülatif (kişi)", "Senaryolar"], sec.steps.map(s => [
-      String(s.order), `${esc(s.label)} ${s.priority ? '<span class="badge priority">öncelikli</span>' : ""}${s.note ? `<br><span class="small">${esc(s.note)}</span>` : ""}`, esc(s.deadline),
+      String(s.order), `${esc(stepLabel(s.label, s.type))} ${s.priority ? '<span class="badge priority">öncelikli</span>' : ""}${s.note ? `<br><span class="small">${esc(s.note)}</span>` : ""}`, esc(s.deadline),
       num1(s.cost_units), num(s.gain_pop_est), num(s.cumulative_pop_est), esc(s.scenarios.join(", "))]), [3, 4, 5])}`;
   const totals = Object.entries(a.totals.per_hazard).map(([h, t]) => [esc(h), num1(t.budget_units), num1(t.spent_units), num1(t.threshold_s / 60), num(t.gain_pop_est)]);
   main.innerHTML = `<h2>Şehir eylem planı · ${esc(state.city.name)}</h2>${kindsLine(a.source_kinds)}
@@ -657,7 +667,7 @@ async function pageAction(main) {
     <h2>2 · Afet sonrası müdahale</h2>${a.response.length ? a.response.map(section).join("") : '<p class="muted">Müdahale planı yok (modüller eksik).</p>'}
     <h3>Özet</h3>${table(["Tehlike", "Bütçe", "Harcanan", "Eşik (dk)", "Ek erişim (kişi)"], totals, [1, 2, 3, 4])}
     <h3>Müdahale türüne göre maliyet</h3>${table(["Tür", "Adım", "Maliyet (senaryo birimi)"],
-      Object.entries(a.totals.spent_by_type || {}).map(([t, v]) => [esc(t), num(v.steps), num1(v.cost_units)]), [1, 2])}
+      Object.entries(a.totals.spent_by_type || {}).map(([t, v]) => [esc(stepTypeLabel(t)), num(v.steps), num1(v.cost_units)]), [1, 2])}
     ${Object.keys(a.missing_modules).length ? `<h3>Planda olmayan modüller</h3><ul class="tight">${Object.entries(a.missing_modules).map(([k, m]) => `<li>${esc(MODULE_TEXT[k] || k)}: ${badge(m.status)} ${esc(m.reason || "")}</li>`).join("")}</ul>` : ""}
     <h3>Notlar</h3><ul class="tight small">${a.warnings.map(w => `<li>${esc(w)}</li>`).join("")}</ul>`;
 }
