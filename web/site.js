@@ -318,8 +318,7 @@ const engineState = { live: false, checked: false, telemetry: null };
 async function detectLiveEngine() {
   const pill = $("#engine-pill");
   const isStaticHost = location.protocol === "file:" || /(?:github\.io|netlify\.app|vercel\.app|pages\.dev)$/i.test(location.hostname);
-  const cached = (() => { try { return sessionStorage.getItem("resilience_live_engine"); } catch { return null; } })();
-  if (!isStaticHost && cached !== "static") {
+  if (!isStaticHost) {
     try {
       const ctl = new AbortController();
       const timer = setTimeout(() => ctl.abort(), 1600);
@@ -331,12 +330,9 @@ async function detectLiveEngine() {
           engineState.live = true;
           engineState.info = info;
         }
-      } else {
-        try { sessionStorage.setItem("resilience_live_engine", "static"); } catch { /* ignore */ }
       }
     } catch (_) {
       engineState.live = false;
-      try { sessionStorage.setItem("resilience_live_engine", "static"); } catch { /* ignore */ }
     }
   }
   engineState.checked = true;

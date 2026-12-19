@@ -50,7 +50,8 @@ DEFAULT_SPEED_KMH: dict[str, float] = {
 
 N1_DISCLAIMER = (
     "SCENARIO: Gerçek zamanlı trafik veya kesin yıkım tahmini değildir; mevcut doğrulanmış "
-    "yol/köprü ağı topolojisi üzerinde tek tek bağlantı kesintisi (N-1) kırılganlık stres testidir. "
+    "ana yol/köprü ağı (roads_major) topolojisi üzerinde tek tek bağlantı kesintisi (N-1) "
+    "kırılganlık stres testidir (tali mahalle sokakları alternatif rota olarak dahil değildir). "
     "Sayılar senaryo altında tahmini erişim kaybı ve alternatif rota gecikmesidir."
 )
 
@@ -347,6 +348,8 @@ def evaluate_n1_bottlenecks(
 
         n1_acc_pop = 0.0
         n1_reach_tt_sum = 0.0
+        common_reach_pop = 0.0
+        common_delay_person_s = 0.0
         unreachable_pop = 0.0
         affected_nodes = 0
         affected_cells = 0
@@ -361,6 +364,9 @@ def evaluate_n1_bottlenecks(
             if d1 is not None and d1 <= threshold_s:
                 n1_acc_pop += pop
                 n1_reach_tt_sum += pop * float(d1)
+                if d0 is not None and d0 <= threshold_s:
+                    common_reach_pop += pop
+                    common_delay_person_s += pop * max(0.0, float(d1) - float(d0))
             if d0 is None:
                 continue
             if d1 is None:
@@ -383,9 +389,10 @@ def evaluate_n1_bottlenecks(
         mean_detour_s = (delay_person_s / detour_pop) if detour_pop > 0 else None
         max_detour_s = max_delay_s if detour_pop > 0 else None
         after_mean_tt = (n1_reach_tt_sum / n1_acc_pop) if n1_acc_pop > 0 else None
+        # Matched-cohort citywide delay avoids survivor-bias negative deltas when distant cells drop out
         citywide_delay_s = (
-            (after_mean_tt - float(base_mean_tt))
-            if (after_mean_tt is not None and base_mean_tt is not None)
+            (common_delay_person_s / common_reach_pop)
+            if common_reach_pop > 0
             else None
         )
 

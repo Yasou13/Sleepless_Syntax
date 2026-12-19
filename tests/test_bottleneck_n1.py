@@ -77,6 +77,8 @@ def test_n1_bottleneck_unit_cut_and_detour_delay():
     assert math.isclose(top[0]["lost_access_pct"], 500.0 / 900.0 * 100.0, rel_tol=1e-4)
     assert top[0]["affected_node_count"] == 2
     assert math.isclose(top[0]["unreachable_pop_est"], 500.0)
+    # Matched-cohort citywide delay must never be negative due to survivor bias
+    assert top[0]["citywide_mean_delay_s"] is None or top[0]["citywide_mean_delay_s"] >= 0.0
 
     # seg_fast causes 0 lost_access (detour 360s <= 600s), but +300s detour delay for 400 people = 2000 person-min
     fast = next(item for item in top if item["segment_id"] == "seg_fast")
@@ -84,6 +86,7 @@ def test_n1_bottleneck_unit_cut_and_detour_delay():
     assert fast["affected_node_count"] == 1
     assert math.isclose(fast["mean_detour_delay_s"], 300.0)
     assert math.isclose(fast["total_delay_person_min"], 400.0 * 300.0 / 60.0)
+    assert fast["citywide_mean_delay_s"] > 0.0
 
 
 def test_istanbul_and_manisa_n1_exports_and_isolation():
@@ -109,6 +112,7 @@ def test_istanbul_and_manisa_n1_exports_and_isolation():
             assert b["geometry"] is not None
             assert b["lost_access_pop_est"] >= 0
             assert b["affected_node_count"] >= 1
+            assert b["citywide_mean_delay_s"] is None or b["citywide_mean_delay_s"] >= 0.0
 
         city_doc = read_json(cdir / "city.json")
         assert city_doc["bottleneck_n1"] == "bottleneck_n1.json"
