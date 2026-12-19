@@ -190,6 +190,100 @@ class Exporter:
         return {"population_total": total, "population_cells": len(feats), "roads": len(roads),
                 "has_building_exposure": has_bexp}
 
+    def urban_heat_grid(self) -> dict[str, Any] | None:
+        """Export U-1 inspection grid (LST, NDVI, priority_score) when present and READY."""
+        from statistics import median
+
+        from resilience.geo.preprocess import core_polygon
+        from resilience.sources.urban_heat_grid import GRID_FORMAT, inspect_heat_grid
+
+        grid_path = inputs_dir(self.cfg) / "urban_heat_grid.geojson"
+        if not grid_path.is_file():
+            return None
+        doc = read_json(grid_path)
+        meta = doc.get("metadata") or {}
+        if meta.get("format") != GRID_FORMAT:
+            return None
+        report = inspect_heat_grid(grid_path, core_aoi=core_polygon(self.cfg))
+        if report["status"] != "READY":
+            return None
+
+        def opt_round(val, digits):
+            return None if val is None else round(float(val), digits)
+
+        feats = []
+        lsts, ndvis, scores = [], [], []
+        for f in doc["features"]:
+            p = f["properties"]
+            lst_v = opt_round(p.get("lst_c"), 2)
+            ndvi_v = opt_round(p.get("ndvi"), 4)
+            pop_v = opt_round(p.get("population"), 2)
+            prio_v = opt_round(p.get("priority_score"), 4)
+            if lst_v is not None:
+                lsts.append(lst_v)
+            if ndvi_v is not None:
+                ndvis.append(ndvi_v)
+            if prio_v is not None:
+                scores.append(prio_v)
+            feats.append({
+                "type": "Feature",
+                "id": p["cell_id"],
+                "properties": {
+                    "cell_id": p["cell_id"],
+                    "lst_c": lst_v,
+                    "ndvi": ndvi_v,
+                    "population": pop_v,
+                    "priority_score": prio_v,
+                    "rank": p.get("rank"),
+                    "valid_fraction": opt_round(p.get("valid_fraction"), 4),
+                    "flags": list(p.get("flags") or []),
+                    "kind": p.get("kind"),
+                    "priority_kind": p.get("priority_kind"),
+                    "source_kinds": list(p.get("source_kinds") or []),
+                },
+                "geometry": _coords(f["geometry"]),
+            })
+        summary = {
+            "cells": len(feats),
+            "ranked_cells": len(scores),
+            "lst_min_c": min(lsts) if lsts else None,
+            "lst_median_c": round(float(median(lsts)), 2) if lsts else None,
+            "lst_max_c": max(lsts) if lsts else None,
+            "ndvi_min": min(ndvis) if ndvis else None,
+            "ndvi_median": round(float(median(ndvis)), 4) if ndvis else None,
+            "ndvi_max": max(ndvis) if ndvis else None,
+            "priority_min": min(scores) if scores else None,
+            "priority_max": max(scores) if scores else None,
+        }
+        source_kinds = sorted(set(doc.get("source_kinds") or []) | {doc["kind"]})
+        prov = {
+            "format": GRID_FORMAT,
+            "source_url": meta.get("source_url"),
+            "stac_api_url": meta.get("stac_api_url"),
+            "collection": meta.get("collection"),
+            "scene_id": meta.get("scene_id"),
+            "scene_date": meta.get("scene_date"),
+            "sensor": meta.get("sensor"),
+            "resolution": meta.get("resolution"),
+            "cloud_cover_pct": meta.get("cloud_cover_pct"),
+            "cloud_fraction": meta.get("cloud_fraction"),
+            "source_crs": meta.get("source_crs"),
+            "metric_crs": meta.get("metric_crs"),
+            "cell_size_m": meta.get("cell_size_m"),
+            "min_valid_fraction": meta.get("min_valid_fraction"),
+            "license": meta.get("license"),
+            "sha256": report.get("sha256"),
+            "weights": meta.get("weights"),
+            "weights_label": meta.get("weights_label"),
+            "layers": meta.get("layers"),
+            "units": {"lst_c": "°C", "ndvi": "-1..1", "priority_score": "boyutsuz z-skor"},
+            "summary": summary,
+            "limitations": list(meta.get("limitations") or []),
+        }
+        rel = "layers/urban_heat_grid.geojson"
+        self.write(rel, self.fc(feats, doc["kind"], source_kinds, **prov), "geojson")
+        return {"layer": rel, "kind": doc["kind"], "source_kinds": source_kinds, **prov}
+
     # -------------------------------------------------------------- plans
     @staticmethod
     def plan_entry(row: dict[str, Any]) -> dict[str, Any]:
@@ -523,6 +617,7 @@ class Exporter:
         run_summary = read_json(self.src / "run_summary.json") if (self.src / "run_summary.json").exists() else {}
         proxy = bool(self.cfg.get("facilities", {}).get("osm_proxy"))
         stats = self.layers()
+        uhi_grid = self.urban_heat_grid()
         scenarios: dict[str, list] = {"flood": [], "earthquake": [], "heat": [], "drought": [], "greening": []}
         for sid_dir in sorted((self.src / "flood").glob("*/plans.json")):
             scenarios["flood"].append(self.flood(sid_dir.parent.name))
@@ -581,6 +676,7 @@ class Exporter:
                            "intervention_costs": run_summary.get("intervention_costs") or {}},
             "sources": sources,
             **({"heat_context_file": "heat_context.json", "network": "walk"} if proxy else {}),
+            **({"urban_heat_grid_layer": uhi_grid["layer"], "urban_heat_grid_meta": uhi_grid} if uhi_grid else {}),
             "limitations": city.manifest.notes + [
                 "Sonuçlar senaryo altında tahmindir; gerçek olay anındaki erişim kaybı ölçümü değildir.",
                 "Kurtarılan kişi, önlenen ölüm veya hizmet garantisi iddia edilmez."],

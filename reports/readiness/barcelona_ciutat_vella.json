@@ -2,7 +2,7 @@
   "schema_version": "2",
   "city_id": "barcelona_ciutat_vella",
   "name": "Barcelona · Ciutat Vella",
-  "generated_at": "2026-12-19T11:32:53+00:00",
+  "generated_at": "2026-12-19T13:01:04+00:00",
   "kind": "SCENARIO",
   "modules": {
     "city": {
@@ -48,11 +48,32 @@
       ]
     },
     "greening": {
-      "status": "MISSING",
-      "reason": "Isı adası verisi (LST + NDVI) yok.",
-      "needs": [
-        "data/inputs/<city>/urban_heat_grid.geojson"
-      ]
+      "status": "READY",
+      "reason": "Öncelikli inceleme alanı grid katmanı hazır.",
+      "needs": [],
+      "scope": "inspection_only",
+      "data_kinds": [
+        "MODEL_ESTIMATE",
+        "OBSERVED",
+        "SCENARIO"
+      ],
+      "grid": {
+        "status": "READY",
+        "expected_path": "data/inputs/barcelona_ciutat_vella/urban_heat_grid.geojson",
+        "format": "urban_heat_grid_u1",
+        "warnings": [],
+        "sha256": "dc3d22d364f70c488d0b3e9888dc6325bc9ca0ff7e4e791f3faa07ae4db328e3",
+        "reason": null,
+        "kind": "SCENARIO",
+        "source_kinds": [
+          "MODEL_ESTIMATE",
+          "OBSERVED"
+        ],
+        "cells": 547,
+        "ranked_cells": 515,
+        "size_bytes": 729832,
+        "cell_size_m": 100.0
+      }
     },
     "drought": {
       "status": "MISSING",

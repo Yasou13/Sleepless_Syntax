@@ -249,7 +249,8 @@ def run_scenarios(config_path: str | Path, out_root: str | Path | None = None, *
 
     # ---------------- urban heat island score (feeds heat, drought, greening) #
     priority = None
-    if (inp / "urban_heat_grid.geojson").exists():
+    if ((inp / "urban_heat_grid.geojson").exists() and mods["greening"]["status"] != "MISSING"
+            and mods["greening"].get("scope") != "inspection_only"):
         from resilience.sources.thermal import heat_priority, load_heat_grid
         priority = heat_priority(city, load_heat_grid(inp / "urban_heat_grid.geojson", city), cfg.get("uhi"))
         _write(root / "greening" / "heat_priority.json", priority)

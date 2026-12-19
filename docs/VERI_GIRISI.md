@@ -130,6 +130,22 @@ katsayılar config `uhi:` altında `w_heat`, `w_green`, `w_vuln`, `beta_elderly`
 Sentinel‑2 NDVI (ör. Copernicus / USGS EarthExplorer), TÜİK adrese dayalı yaş dağılımı. Yoksa ısı modülü
 DEGRADED (üniform ağırlık), ağaçlandırma MISSING olur.
 
+U-1 grid formatı (`metadata.format: urban_heat_grid_u1`) bağımsız inceleme katmanıdır. Yerel hazırlanmış
+`data/raw/<city>/lst_c.tif` (°C) ve `ndvi.tif` (−1…1) ile isteğe bağlı kişi/piksel nüfus rasterı
+`python scripts/build_urban_heat_grid.py --city configs/<city>.yaml` komutuyla işlenir. Girdiler yoksa
+`reports/<city>/urban_heat_grid_status.json` içinde MISSING ve beklenen yollar belirtilir. Konfigürasyondaki
+`urban_heat_grid` altında `cell_size_m` (100), `min_valid_fraction` (0,7), `weights`
+(`w_lst`, `w_ndvi`, `w_pop`), `weights_assumed`, raster dosya adları ve `metadata`
+(sahne tarihi `scene_date`, `sensor`, `resolution`, `cloud_fraction`, `limitations`) bulunur.
+Girdi maskeleri, ürün ölçek/offset'i, Kelvin dönüşümü ve NDVI hesapları `resilience/sources/urban_heat_grid.py` içindedir.
+
+Hücreler çekirdek AOI'ye kırpılır. Geçerli alan oranı LST/NDVI ayrı ve minimum olarak kaydedilir; eşik
+altında ilgili değer null + flag. Nüfus kişi/piksel alan oranıyla korunarak toplanır. SCENARIO z-skoru
+`w_lst*z(LST) - w_ndvi*z(NDVI) + w_pop*z(nüfus)` ile hesaplanır. Nüfus bütünüyle yoksa terimi tüm
+hücrelerden çıkarılır; eksik bileşenli hücrelerin skoru ve sırası null olur. Geçerli hücreler azalan
+skorla sıralanır. Bu grid READY olduğunda ağaçlandırma hazırlık durumu `inspection_only` kapsamını
+gösterir. Legacy H/G/V/S planı ayrı sözleşmede çalışmaya devam eder.
+
 ### `greening_candidates.geojson` (opsiyonel) — ağaçlandırma / gölgelendirme
 Nokta veya poligon özellikleri: `facility_id`, `intervention` (`tree_corridor` | `shade_structure`),
 `name`, `cost_units`. Yoksa en yüksek öncelikli hücrelerden varsayımsal aday üretilir (DEGRADED).

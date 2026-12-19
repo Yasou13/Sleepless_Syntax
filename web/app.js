@@ -4,6 +4,7 @@
 const DATA = "public/data";
 const nf = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 0 });
 const nf1 = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 1 });
+const nf2 = new Intl.NumberFormat("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const pct = new Intl.NumberFormat("tr-TR", { style: "percent", maximumFractionDigits: 1 });
 const STATUS_TEXT = { READY: "✓ hazır", DEGRADED: "⚠ kısıtlı", MISSING: "✕ veri yok", SOURCE_ONLY: "Kaynak kartı" };
 const MODULE_TEXT = { city: "Şehir verisi", flood: "Sel", earthquake: "Deprem", heat: "Sıcak hava", drought: "Kuraklık ve su",
@@ -11,6 +12,15 @@ const MODULE_TEXT = { city: "Şehir verisi", flood: "Sel", earthquake: "Deprem",
 const METHOD_TEXT = { greedy: "Greedy (bizim yöntem)", random: "Rastgele (10 seed ort.)", cheapest: "En ucuz önce", exhaustive: "Tam arama" };
 const SERVICE_TEXT = { hospital: "Hastane (araç)", cooling: "Serinleme merkezi (yaya)", water: "Su dağıtım noktası (yaya)", greening: "Ağaçlandırma / gölgelik (yaya)" };
 const ALARM_MISSING_TEXT = "Alarm zamanı hesaplanamadı (baraj doluluk verisi yok)";
+const isOsmProxy = () => Boolean(state.city && state.city.heat_context_file);
+const stepTypeLabel = (type, proxy = isOsmProxy()) =>
+  (proxy && type === "cooling_center") ? "gölgeleme/serinleme müdahale adayı" : (type || "");
+const stepLabel = (label, type, proxy = isOsmProxy()) => {
+  const text = String(label || "");
+  return (proxy && type === "cooling_center")
+    ? text.replace(/noktasını aç/gi, "gölgeleme/serinleme müdahale adayı")
+    : text;
+};
 const state = {
   index: null, city: null, cityId: null, cache: new Map(), maps: [], leafletMaps: [],
   citySeq: 0, routeSeq: 0, guideHidden: true, verMismatch: false,
@@ -30,6 +40,7 @@ function esc(v) {
 }
 const num = v => (v === null || v === undefined || Number.isNaN(v)) ? "unknown" : nf.format(v);
 const num1 = v => (v === null || v === undefined) ? "unknown" : nf1.format(v);
+const num2 = v => (v === null || v === undefined || Number.isNaN(v)) ? "unknown" : nf2.format(v);
 const frac = v => (v === null || v === undefined) ? "unknown" : pct.format(v);
 const badge = s => `<span class="badge ${esc(s)}">${esc(STATUS_TEXT[s] || s)}</span>`;
 
@@ -129,6 +140,24 @@ function featureStyle(f, opts) {
   }
   if (p.status === "closed") return STYLE.closed;
   if (p.status === "slow") return STYLE.slow;
+  if (opts.uhiMode) {
+    const v = p[opts.uhiMode];
+    if (v === null || v === undefined) {
+      return { color: "#94a3b8", weight: 0.5, fillColor: "#cbd5e1", fillOpacity: 0.45 };
+    }
+    const st = opts.uhiStats || {};
+    const [lo, hi] = opts.uhiMode === "lst_c" ? [st.lst_min_c, st.lst_max_c]
+      : opts.uhiMode === "ndvi" ? [st.ndvi_min, st.ndvi_max]
+      : [st.priority_min, st.priority_max];
+    const span = (hi !== undefined && lo !== undefined && hi > lo) ? (hi - lo) : 1;
+    const t = Math.max(0, Math.min(1, (v - (lo ?? 0)) / span));
+    if (opts.uhiMode === "ndvi") {
+      const r = Math.round(217 - 196 * t), g = Math.round(160 - 32 * t + 40 * Math.sin(Math.PI * t)), b = Math.round(80 - 19 * t);
+      return { color: "#475569", weight: 0.4, fillColor: `rgb(${r},${Math.min(255, g)},${b})`, fillOpacity: 0.72 };
+    }
+    const r = Math.round(254 - 69 * t), g = Math.round(240 - 212 * t), b = Math.round(138 - 110 * t);
+    return { color: "#475569", weight: 0.4, fillColor: `rgb(${r},${g},${b})`, fillOpacity: 0.72 };
+  }
   if (p.heat_priority !== undefined) {
     const t = p.heat_priority;
     return { stroke: false, fillColor: `rgba(${Math.round(255)},${Math.round(220 - 190 * t)},${Math.round(120 - 110 * t)},0.6)`, fillOpacity: 1 };
@@ -166,7 +195,9 @@ function makeMap(el, layers, bbox) {
   // Returns { focus(key, label), remove() }: zoom to and highlight the features of one plan step.
   state.maps.push(el);
   if (window.L) {
+    if (el._resilienceMap) { el._resilienceMap.remove(); el._resilienceMap = null; }
     const map = L.map(el, { preferCanvas: true });
+    el._resilienceMap = map;
     state.leafletMaps.push(map);
     // Synthetic cities sit at lon/lat ~0 (open sea on OSM tiles): draw them on a plain land background instead.
     if (state.city && state.city.kind === "SYNTHETIC") el.style.background = "#f4f1ea";
@@ -424,9 +455,10 @@ function planView(doc, plan, opts = {}) {
     c.min_gain_accessible_pop_est !== null && c.min_gain_accessible_pop_est !== undefined
       ? `${num(c.min_gain_accessible_pop_est)} – ${num(c.max_gain_accessible_pop_est)}` : "",
     c.spent_units === null || c.spent_units === undefined ? "" : num1(c.spent_units)]);
+  const proxy = doc.access_basis === "osm_proxy" || isOsmProxy();
   const steps = plan.steps.map(s => [String(s.order),
-    `${esc(s.label)}${s.step_group ? ` <span class="badge">${esc(s.step_group)}</span>` : ""}`,
-    esc(s.type), num1(s.cost_units), num(s.gain_pop_est),
+    `${esc(stepLabel(s.label, s.type, proxy))}${s.step_group ? ` <span class="badge">${esc(s.step_group)}</span>` : ""}`,
+    esc(stepTypeLabel(s.type, proxy)), num1(s.cost_units), num(s.gain_pop_est),
     num(s.cumulative_pop_est), num1(s.cumulative_cost), esc(doc.hazard === "drought" ? droughtDeadlineLabel(s, plan) : (s.deadline_month || ""))]);
   const stepHeaders = ["Sıra", "Müdahale", "Tür", "Maliyet", "Ek erişim (kişi)", "Kümülatif (kişi)", "Kümülatif maliyet"];
   if (doc.hazard === "drought") stepHeaders.push("En geç kurulum / alarm durumu");
@@ -490,7 +522,8 @@ async function planSection(root, doc, mapLayersFor, opts = {}) {
       if (tr.classList && tr.classList.add) tr.classList.add("clickable");
       const go = () => {
         for (const r of rows) r.classList.toggle("active", r === tr);
-        const ok = handle.focus(step.intervention_id, step.label);
+        const focusLbl = stepLabel(step.label, step.type, doc.access_basis === "osm_proxy" || isOsmProxy());
+        const ok = handle.focus(step.intervention_id, focusLbl);
         if (ok) {
           if (warnEl) warnEl.hidden = true;
           if (fresh && fresh.scrollIntoView) fresh.scrollIntoView({ block: "nearest", behavior: "smooth" });
@@ -848,6 +881,7 @@ async function pageHeat(main, token = state.routeSeq) {
       ["#13294b", "OSM AOI"], ["#2a9d8f", "Mevcut park/bahçe proxy", 1], ["#e9c46a", "Aday nokta", 1],
       ["#6b3fa0", "Önerilen gölge/ağaçlandırma noktası", 1],
       ...Object.entries(accessLabels).map(([k, label]) => [ACCESS_COLOR[k], label, 1])]) });
+    if (state.city.urban_heat_grid_layer) await renderUrbanHeatGrid(main, core);
     return;
   }
   const readiness = await cityJSON("readiness.json");
@@ -883,6 +917,89 @@ async function pageHeat(main, token = state.routeSeq) {
     return [{ data: hgrid }, { data: { ...gcand, features: gcand.features.map(f => ({ ...f, properties: { ...f.properties,
       type: chosen.has(f.properties.facility_id) ? "cooling_existing" : "cooling_candidate" } })) } }];
   }, { caseLabel: "Isı adası · ağaçlandırma", legend: legend([["rgba(255,60,20,.6)", "Isı önceliği yüksek"], ["rgba(255,210,110,.6)", "Düşük"], ["#2a9d8f", "Planda seçilen alan", 1], ["#e9c46a", "Aday alan", 1]]) });
+}
+
+async function renderUrbanHeatGrid(main, core) {
+  const uhi = await cityJSON(state.city.urban_heat_grid_layer);
+  const prov = uhi.provenance || {};
+  const s = prov.summary || {};
+  const sceneDate = prov.scene_date ? String(prov.scene_date).slice(0, 10) : "unknown";
+  const cloudLabel = prov.cloud_cover_pct !== null && prov.cloud_cover_pct !== undefined ? `%${num1(prov.cloud_cover_pct)}` : "unknown";
+  const lstRange = s.lst_min_c !== null && s.lst_max_c !== null ? `${num1(s.lst_min_c)}–${num1(s.lst_max_c)} °C` : "unknown";
+  const ndviRange = s.ndvi_min !== null && s.ndvi_max !== null ? `${num2(s.ndvi_min)}–${num2(s.ndvi_max)}` : "unknown";
+  const seenLimits = new Set();
+  const safeLimits = (prov.limitations || []).filter(t => {
+    if (/sıcaklık düşüşü|önlenen ölüm|dikim noktası/i.test(t)) return false;
+    const norm = String(t).trim().replace(/[.!?]+$/, "").toLocaleLowerCase("tr-TR");
+    if (!norm || seenLimits.has(norm)) return false;
+    seenLimits.add(norm);
+    return true;
+  });
+  main.insertAdjacentHTML("beforeend", `<section id="uhi-inspection-section">
+    <h3>Öncelikli inceleme alanı (LST &amp; NDVI)</h3>
+    <p>${kindsLine(uhi.source_kinds)} ${badge("READY")}
+      <span class="small muted">Kaynak: ${esc(prov.sensor || "Landsat 9 C2 L2")} / Planetary Computer STAC · Sahne: ${esc(prov.scene_id || "unknown")} (${esc(sceneDate)}) · Çözünürlük: ${esc(prov.resolution || "30 m")} · Izgara: ${num(prov.cell_size_m || 100)} m · Bulut: ${esc(cloudLabel)}</span></p>
+    <div class="grid">
+      ${card("Öncelikli inceleme alanı", `${num(s.ranked_cells)} / ${num(s.cells)} hücre`, "SCENARIO · boyutsuz z-skor")}
+      ${card("Yüzey sıcaklığı (LST)", lstRange, `OBSERVED · medyan ${s.lst_median_c !== null ? num1(s.lst_median_c) + " °C" : "unknown"}`)}
+      ${card("Yeşillik (NDVI)", ndviRange, `OBSERVED · medyan ${s.ndvi_median !== null ? num2(s.ndvi_median) : "unknown"} · −1..1`)}
+      ${card("Sahne tarihi", sceneDate, "anlık uydu geçişi · olay günü değil")}
+    </div>
+    <div class="controls"><label>Harita katmanı <select id="uhi-metric">
+      <option value="priority_score">Öncelikli inceleme alanı skoru (SCENARIO · boyutsuz)</option>
+      <option value="lst_c">Isı dağılımı — LST (°C · OBSERVED)</option>
+      <option value="ndvi">Yeşillik — NDVI (−1..1 · OBSERVED)</option>
+    </select></label></div>
+    <div id="uhi-map" class="map"></div>
+    <div id="uhi-legend"></div>
+    <ul class="tight small">${safeLimits.map(t => `<li>${esc(t)}</li>`).join("")}</ul>
+  </section>`);
+  const host = $("#uhi-map");
+  let uhiGeoLayer = null;
+  if (window.L) {
+    if (host._resilienceMap) { host._resilienceMap.remove(); host._resilienceMap = null; }
+    const map = L.map(host, { preferCanvas: true });
+    host._resilienceMap = map;
+    state.leafletMaps.push(map);
+    state.maps.push(host);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 18, attribution: "© OpenStreetMap contributors (ODbL)" }).addTo(map);
+    if (core) L.geoJSON(core, { style: f => featureStyle(f, {}) }).addTo(map);
+    uhiGeoLayer = L.geoJSON(uhi, {
+      style: f => featureStyle(f, { uhiMode: $("#uhi-metric").value, uhiStats: s }),
+      onEachFeature: (f, l) => l.bindPopup(describe(f.properties)),
+    }).addTo(map);
+    const bbox = state.city.bbox;
+    map.fitBounds([[bbox[1], bbox[0]], [bbox[3], bbox[2]]], { padding: [10, 10] });
+  }
+  const updateLegend = mode => {
+    const items = mode === "lst_c"
+      ? [["#b91c1c", `Yüksek LST (${s.lst_max_c !== null ? num1(s.lst_max_c) : "—"} °C · OBSERVED)`],
+         ["#f97316", "Orta LST (°C)"],
+         ["#fef08a", `Düşük LST (${s.lst_min_c !== null ? num1(s.lst_min_c) : "—"} °C)`],
+         ["#cbd5e1", "Eşik altı / maskeli hücre"]]
+      : mode === "ndvi"
+      ? [["#15803d", `Yüksek NDVI (${s.ndvi_max !== null ? num2(s.ndvi_max) : "—"} · OBSERVED)`],
+         ["#a3e635", "Orta NDVI (−1..1)"],
+         ["#d97706", `Düşük NDVI (${s.ndvi_min !== null ? num2(s.ndvi_min) : "—"})`],
+         ["#cbd5e1", "Eşik altı / maskeli hücre"]]
+      : [["#b91c1c", "Yüksek öncelikli inceleme alanı (SCENARIO · boyutsuz z-skor)"],
+         ["#f97316", "Orta öncelik skoru"],
+         ["#fef08a", "Düşük öncelik skoru"],
+         ["#cbd5e1", "Skor dışı / maskeli hücre"]];
+    $("#uhi-legend").innerHTML = legend([["#13294b", "OSM AOI"], ...items]);
+  };
+  const update = () => {
+    const mode = $("#uhi-metric").value;
+    if (uhiGeoLayer) {
+      uhiGeoLayer.setStyle(f => featureStyle(f, { uhiMode: mode, uhiStats: s }));
+    } else {
+      svgMap(host, [{ data: core }, { data: uhi, uhiMode: mode, uhiStats: s }], state.city.bbox);
+    }
+    updateLegend(mode);
+  };
+  $("#uhi-metric").addEventListener("change", update);
+  update();
 }
 
 async function pageDrought(main, token = state.routeSeq) {
@@ -1052,7 +1169,7 @@ async function pageAction(main, token = state.routeSeq) {
     const resp = respHazards.map(buildSec).filter(Boolean);
     const renderSec = sec => `<h3>${esc(sec.label)} · ${esc(sec.scenario_id)} <span class="small muted">(bütçe ${num1(sec.plan.budget_units)} · eşik ${num1(sec.plan.threshold_min)} dk · toplam erişim ${num(sec.plan.after.accessible_pop_est)} kişi · ek +${num(sec.gain)})</span></h3>${kindsLine(sec.source_kinds)}
       ${table(["Sıra", "Müdahale", "Kimlik", "Ne zaman", "Maliyet", "Ek erişim (kişi)", "Kümülatif (kişi)", "Harita"], sec.steps.map(s => [
-        String(s.order), esc(s.label), `<code>${esc(s.intervention_id)}</code>`, esc(s.deadline),
+        String(s.order), esc(stepLabel(s.label, s.type)), `<code>${esc(s.intervention_id)}</code>`, esc(s.deadline),
         num1(s.cost_units), num(s.gain_pop_est), num(s.cumulative_pop_est),
         `<a href="${s.jumpUrl}">Haritada aç</a>`]), [4, 5, 6])}`;
     const allSecs = [...prep, ...resp];
@@ -1071,7 +1188,7 @@ async function pageAction(main, token = state.routeSeq) {
       <h2>2 · Afet sonrası müdahale</h2>${resp.length ? resp.map(renderSec).join("") : '<p class="muted">Müdahale planı yok (modüller eksik).</p>'}
       <h3>Özet (seçili senaryo / bütçe / eşik)</h3>${table(["Tehlike", "Senaryo", "Bütçe", "Harcanan", "Eşik (dk)", "Plan sonrası erişim", "Ek erişim (kişi)"], totals, [2, 3, 4, 5, 6])}
       <h3>Müdahale türüne göre maliyet</h3>${table(["Tür", "Adım", "Maliyet (senaryo birimi)"],
-        Object.entries(byType).map(([t, v]) => [esc(t), num(v.steps), num1(v.cost_units)]), [1, 2])}
+        Object.entries(byType).map(([t, v]) => [esc(stepTypeLabel(t)), num(v.steps), num1(v.cost_units)]), [1, 2])}
       ${missingEntries.length ? `<h3>Planda olmayan modüller</h3><ul class="tight">${missingEntries.map(([k, m]) => `<li>${esc(MODULE_TEXT[k] || k)}: ${badge(m.status)} ${esc(m.reason || "")}</li>`).join("")}</ul>` : ""}
       <h3>Notlar</h3><ul class="tight small">${a.warnings.map(w => `<li>${esc(w)}</li>`).join("")}</ul>`;
   };

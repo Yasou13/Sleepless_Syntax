@@ -139,7 +139,66 @@ def build(cfg: dict[str, Any], *, with_flood: bool = True, qc: dict[str, Any] | 
     def step(name: str, t0: float, **info: Any) -> None:
         qc["steps"][name] = {"seconds": round(time.time() - t0, 2), "max_rss_mb": _rss_mb(), **info}
 
-    core_ll = core_polygon(cfg)
+    from resilience.sources.urban_heat_grid import inspect_heat_grid
+
+    core_ll = core_polygon(cfg) if cfg.get("core_bbox") is not None else None
+    grid_path = Path(paths.get("inputs_dir") or Path(cfg.get("_root", ".")) / "data" / "inputs" / cfg["city_id"]) / "urban_heat_grid.geojson"
+    grid_report = inspect_heat_grid(grid_path, core_aoi=core_ll)
+    if cfg.get("_root") and grid_path.is_relative_to(Path(cfg["_root"])):
+        grid_report["expected_path"] = grid_path.relative_to(cfg["_root"]).as_posix()
+    if grid_report["status"] == "READY" and grid_report.get("format") == "urban_heat_grid_u1":
+        grid_doc = read_json(grid_path)
+        gmeta = grid_doc.get("metadata") or {}
+        rec_id = "landsat_c2_l2_urban_heat_grid" if gmeta.get("collection") == "landsat-c2-l2" else "urban_heat_grid"
+        rec_kind = "SYNTHETIC" if grid_doc.get("kind") == "SYNTHETIC" else "OBSERVED"
+        scene_id = gmeta.get("scene_id")
+        scene_date = gmeta.get("scene_date")
+        version = f"{scene_id} ({scene_date})" if scene_id and scene_date else scene_date
+        records.append(dataset_record(
+            rec_id,
+            kind=rec_kind,
+            status="downloaded" if gmeta.get("source_url") else "derived",
+            url=gmeta.get("source_url"),
+            version=version,
+            units="°C (LST), dimensionless -1..1 (NDVI)",
+            resolution=gmeta.get("resolution"),
+            license=gmeta.get("license"),
+            path=grid_path,
+            limitations=list(gmeta.get("limitations") or []),
+        ))
+        grid_report["provenance"] = {
+            "id": rec_id,
+            "name": "Landsat Collection 2 Level-2 (Planetary Computer STAC) — LST & NDVI"
+            if gmeta.get("collection") == "landsat-c2-l2" else "Urban heat grid (LST & NDVI)",
+            "url": gmeta.get("source_url"),
+            "catalog_url": gmeta.get("stac_api_url"),
+            "collection": gmeta.get("collection"),
+            "scene_id": scene_id,
+            "scene_date": scene_date,
+            "version": version,
+            "sensor": gmeta.get("sensor"),
+            "units": "°C (LST), dimensionless -1..1 (NDVI)",
+            "resolution": gmeta.get("resolution"),
+            "crs": f"EPSG:4326 (export); {gmeta.get('metric_crs')} (grid)"
+            + (f"; {gmeta.get('source_crs')} (scene)" if gmeta.get("source_crs") else ""),
+            "kind": rec_kind,
+            "output_kind": grid_doc.get("kind"),
+            "source_kinds": grid_doc.get("source_kinds", []),
+            "license": gmeta.get("license"),
+            "sha256": grid_report.get("sha256"),
+            "file": grid_report.get("expected_path"),
+            "cloud_cover_pct": gmeta.get("cloud_cover_pct"),
+            "cloud_fraction": gmeta.get("cloud_fraction"),
+            "status": "downloaded" if gmeta.get("source_url") else "derived",
+            "download_status": "downloaded" if gmeta.get("source_url") else "derived",
+            "http_status": 200 if gmeta.get("source_url") else None,
+            "readiness": "READY",
+            "reason": None,
+            "limitations": list(gmeta.get("limitations") or []),
+        }
+    qc["steps"]["urban_heat_grid"] = grid_report
+    if core_ll is None:
+        core_ll = core_polygon(cfg)
     core_m = to_metric(core_ll, mcrs)
     buf_m, buf_ll = buffered_polygons(cfg)
 

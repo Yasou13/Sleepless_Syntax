@@ -8,6 +8,7 @@
 | B-2: belediye sınırı ve sığınak kataloğu | MISSING / NOT MET | 403 kayıtları [data_status.json](data_status.json), [data_manifest.json](data_manifest.json), [fetch_log.json](fetch_log.json) içinde korunuyor. |
 | B-3: OSM şehir paketi ve serinleme erişim hesabı | DEGRADED / proxy veriyle çalıştı | [qc_report.json](qc_report.json), [b3_access_results.json](b3_access_results.json) |
 | B-4: web export'u | Tam şehir + gözlem ve sağlık bağlamı | [city.json](../../web/public/data/barcelona_ciutat_vella/city.json), [heat_context.json](../../web/public/data/barcelona_ciutat_vella/heat_context.json), [plans.json](../../web/public/data/barcelona_ciutat_vella/scenarios/heat/heat/plans.json) |
+| U-2 / U-3: uydu LST & NDVI öncelikli inceleme alanı ve web export'u | READY (`inspection_only`) | [urban_heat_grid.geojson](../../data/inputs/barcelona_ciutat_vella/urban_heat_grid.geojson), [layers/urban_heat_grid.geojson](../../web/public/data/barcelona_ciutat_vella/layers/urban_heat_grid.geojson), [urban_heat_grid_status.json](urban_heat_grid_status.json) |
 
 ## Kaynaklar ve veri türleri
 
@@ -23,6 +24,7 @@
 | [OSM Overpass](https://overpass-api.de/api) yaya grafı | OSM base 19 Aralık 2026 11:24:06 UTC | OBSERVED / ODbL; 20.871 düğüm, 63.684 yönlü edge (paket) |
 | OSM Overpass park, bahçe ve meydan etiketleri | OSM base 19 Aralık 2026 11:27:06 UTC | OBSERVED / ODbL; 178 ham POI kaydı, kamusal serinleme proxy'si için kullanıldı |
 | OSM meydanlarından aday noktalar | 19 Aralık 2026 aynı ağ kesiti | SCENARIO; 97 belgeli meydan konumu, 1 senaryo birimi/nokta |
+| [Microsoft Planetary Computer STAC — Landsat Collection 2 Level-2](https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LC09_L2SP_197031_20250815_02_T1) (`LC09_L2SP_197031_20250815_02_T1`, Landsat 9 OLI/TIRS) | 2025-08-15 10:30:32 UTC (bulut oranı %0,09) | OBSERVED (LST °C, NDVI −1..1) + MODEL_ESTIMATE (WorldPop 2025) → SCENARIO (öncelikli inceleme alanı); READY (`inspection_only`); USGS Public Domain |
 
 MISSING bir hazır olma durumudur. Verinin beklenen türü ayrıca belirtilmiştir. B-1 manifestinde insan girdilerinin SHA-256 kayıtları, URL'leri, birimleri, çözünürlüğü ve sınırlamaları saklanır. Meteocat ve ASPB kaynak lisansları girdi dosyalarından doğrulanamadı. B-3 manifesti OSM ve WorldPop dosyalarıyla OSMnx ham yanıtlarının URL, tarih/sürüm, birim, CRS, çözünürlük, lisans, SHA-256 ve durumunu içerir. Belediye dosyalarının tam URL, lisans ve içeriği bilinmiyor. Web bağlam export'u üç girdi raporunun SHA-256 değerini kendi provenance alanında taşır.
 
@@ -100,3 +102,15 @@ Resmî belediye AOI ve iklim sığınağı belgeleri erişilebilir olursa OSM pr
 | `python -m pytest -q -o addopts=` | 409 geçti (56,34 s). Git'in özgün LF fixture baytlarını koruyan geçici temiz kopyada UTF-8 ve kısa pytest geçici yoluyla çalıştırıldı. |
 | Strict JSON, şema ve boyut kontrolü | 75 web JSON/GeoJSON dosyası doğrulandı; Barcelona'nın en büyük web dosyası 1.146.410 byte. Altı gerçek kaynak dosyasının SHA-256 değeri eşleşti. |
 | València, Manisa, tiny_city, şema v2 ve mevcut heat.py için Git diff | Değişiklik yok. |
+
+## U-2 ve U-3 — uydu LST/NDVI öncelikli inceleme alanı ve web export'u
+
+- **Kaynak:** Microsoft Planetary Computer STAC (`landsat-c2-l2`), Landsat 9 OLI/TIRS (Collection 2 Level-2), USGS Public Domain.
+- **Sahne kimliği ve tarihi:** `LC09_L2SP_197031_20250815_02_T1`, `2025-08-15T10:30:32Z` (2025-08-15).
+- **Çözünürlük ve pencere:** 30 m ürün çözünürlüğü (Landsat TIRS doğal 100 m çözünürlükten USGS tarafından 30 m'ye yeniden örneklenmiştir); ızgara hücresi 100 m (EPSG:25831 hesap, EPSG:4326 dışa aktarım). Yalnız AOI + 500 m tampon penceresi (`148×181` piksel / tam sahne `7781×7891`) okunmuştur; ham raster/cache saklanmaz.
+- **Bulut oranı ve kalite maskesi:** Sahne bulut oranı **%0,09** (`eo:cloud_cover = 0.09`). Piksel düzeyinde USGS C2 L2 `qa_pixel` bit 0..5 maskesi ve `min_valid_fraction = 0,7` eşiği uygulanmıştır.
+- **Durum ve özet değerler:** `Ağaçlandırma ve gölgelendirme` (`greening`) modülü **`READY`** (`scope: inspection_only`). Toplam **547** çekirdek hücresi, **515** sıralı öncelikli inceleme alanı hücresi. LST (`OBSERVED`): `28,48–44,81 °C` (medyan `41,98 °C`); NDVI (`OBSERVED`): `-0,017–0,709` (medyan `0,156`); WorldPop 2025 nüfus (`MODEL_ESTIMATE`) kütle korunumu doğrulandı (`84.096,16`). Web katmanı `web/public/data/barcelona_ciutat_vella/layers/urban_heat_grid.geojson` (`254.735 byte`, strict JSON, < 5 MB).
+- **Sınırlamalar:**
+  - Yüzey sıcaklığı (LST) hava sıcaklığı değildir; uydu geçiş anındaki (10:30 UTC) anlık yüzey ölçümüdür ve 14–16 Ağustos 2025 olay gününün tamamını temsil etmez.
+  - Hücre seviyesinde mahalle uydurması yapılmaz; öncelik skoru boyutsuz bir senaryodur (`SCENARIO`), sıcaklık düşüşü, önlenen ölüm veya dikim noktası üretilmez.
+  - Önceki B-1 (El Raval gözlem kartı), B-3 (OSM proxy serinleme erişimi) ve ASPB sağlık bağlamı çıktıları korunmuştur.
