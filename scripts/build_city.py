@@ -103,7 +103,7 @@ def build(cfg: dict[str, Any], *, with_flood: bool = True, qc: dict[str, Any] | 
     t_start = time.time()
     paths = cfg["paths"]
     raw, out = Path(paths["raw_dir"]), Path(paths["processed_dir"])
-    mcrs = cfg.get("metric_crs", "EPSG:25830")
+    mcrs = cfg["metric_crs"]
     qc = qc if qc is not None else {}
     qc.update({"city_id": cfg["city_id"], "status": "running", "started_utc": utc_now(),
                "config": cfg.get("_config_path"), "steps": {}, "warnings": []})
@@ -111,7 +111,10 @@ def build(cfg: dict[str, Any], *, with_flood: bool = True, qc: dict[str, Any] | 
     notes = ["Core AOI demo dikdörtgenidir, idari sınır değildir.",
              f"Buffer {cfg.get('buffer_m')} m: yollar/tesisler buffer içinden de alındı; "
              "metrikler yalnız in_core=true hücreler içindir.",
-             "Veri yılları farklı: nüfus 2025 (model), OSM güncel, sel 2024 -> retrospektif senaryo."]
+             cfg.get("data_years_note",
+                     "Veri yılları farklı: nüfus 2025 (model), OSM güncel, sel 2024 -> retrospektif senaryo.")]
+    if not cfg["sources"].get("flood"):
+        qc["warnings"].append("Sel modülü MISSING: config'te sel kaynağı yok.")
 
     def step(name: str, t0: float, **info: Any) -> None:
         qc["steps"][name] = {"seconds": round(time.time() - t0, 2), "max_rss_mb": _rss_mb(), **info}
@@ -209,7 +212,7 @@ def build(cfg: dict[str, Any], *, with_flood: bool = True, qc: dict[str, Any] | 
     step("package", t0, out=str(out))
 
     # 6) sel ---------------------------------------------------------------- #
-    if with_flood:
+    if with_flood and cfg["sources"].get("flood"):
         t0 = time.time()
         flood_info = build_floods(cfg, city, raw, out, core_m, buf_m, records, qc)
         step("flood", t0, **flood_info)
@@ -249,7 +252,7 @@ def build_floods(cfg: dict[str, Any], city: CityBundle, raw: Path, out: Path, co
     from resilience.hazards.flood import build_flood_scenario
     from resilience.sources import flood as fl
 
-    mcrs = cfg.get("metric_crs", "EPSG:25830")
+    mcrs = cfg["metric_crs"]
     fcfg = cfg.get("flood", {})
     src = cfg["sources"]["flood"]
     zip_path = raw / "cems" / Path(src["url"]).name

@@ -66,6 +66,23 @@ layers = map_layers(city, sc)                        # dict[str, GeoJSON Feature
 - Varsayımlar ve kanıt: `reports/member1/assumptions.md`, `reports/member1/evidence.md`.
 - Atıf: yol ağı ve tesisler © OpenStreetMap contributors (ODbL); nüfus WorldPop (CC BY 4.0); sel kapsamı © European Union, Copernicus Emergency Management Service.
 
+### Manisa merkez (ikinci şehir)
+
+`configs/manisa_center.yaml` aynı şehir paketi kodunu kullanır (WGS84 core AOI, 3 km buffer, UTM 35N, 30 dk hizmet eşiği). Gerçek veri koşusu:
+
+```bash
+python scripts/fetch_data.py --city configs/manisa_center.yaml --only population
+python scripts/fetch_data.py --city configs/manisa_center.yaml --only osm
+python scripts/build_city.py --city configs/manisa_center.yaml --no-flood
+```
+
+- Nüfus 2025 WorldPop Türkiye (MODEL_ESTIMATE, [kaynak kataloğu](https://hub.worldpop.org/geodata/summary?id=75775)); yol ağı ve tesisler indirme anındaki OSM (OBSERVED). Veri dosyaları bu görevde indirilmedi; gerçek Manisa paketi **NOT MET**. Sel kaynağı bulunmadığından sel modülü **MISSING**.
+- Ağsız demo, dondurulmuş SYNTHETIC `tiny_city` verisini ve aynı v2 rapor sözleşmesini kullanır.
+
+```bash
+python -m resilience.cli run --city configs/manisa_center.yaml --fixture --budget 1 --output reports/manisa_center/fixture_demo.json
+```
+
 ## Heat scenario and dashboard (member 2)
 
 The project configuration supports Python 3.11–3.13. On Windows, install the project and dashboard extra in a separate environment:
