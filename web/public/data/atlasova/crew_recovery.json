@@ -1,0 +1,202 @@
+{
+  "kind": "MODEL_ESTIMATE",
+  "source_kinds": [
+    "MODEL_ESTIMATE",
+    "OBSERVED",
+    "SCENARIO",
+    "SYNTHETIC"
+  ],
+  "status": "complete",
+  "scenario_id": "atlasova_a1_sel_orta",
+  "objective": "maximize population-weighted hospital-access margin within the configured time threshold",
+  "service_utility_gain_population_seconds": 402642455460.82007,
+  "budget_crew_hours": 16.0,
+  "spent_crew_hours": 2.7264,
+  "crew_count": 2,
+  "shift_hours": 8.0,
+  "crew_allocation": {
+    "Damaged": 1,
+    "Possibly damaged": 1
+  },
+  "destroyed_held_closed_count": 0,
+  "destroyed_policy": "Scenario assumption: Destroyed segments stay closed and are not repair candidates in this shift.",
+  "possibly_damaged_policy": "One assigned crew verifies passability; the class indicates lower interpretation confidence, not confirmed road damage.",
+  "threshold_min": 10.0,
+  "effort_assumptions": {
+    "kind": "SCENARIO",
+    "hours_per_km_by_cems_grade": {
+      "Possibly damaged": 1.0,
+      "Damaged": 4.0,
+      "Destroyed": 12.0,
+      "documented_closure": 4.0
+    },
+    "minimum_hours_per_physical_segment": 0.5,
+    "note": "These are planning assumptions, not observed Valencia repair durations.",
+    "crew_allocation": {
+      "Damaged": 1,
+      "Possibly damaged": 1
+    },
+    "destroyed_remains_closed": true,
+    "possibly_damaged_crew_task": "inspection and passability verification"
+  },
+  "candidate_count_total": 7,
+  "candidate_count_shortlisted": 7,
+  "shortlist_policy": "population_weighted_delay_and_lost_access_with_class_stratified_shortlist",
+  "work_package_count": 3,
+  "before_accessible_pop_est": 33422.0,
+  "disrupted_accessible_pop_est": 23383.0,
+  "after_accessible_pop_est": 33422.0,
+  "reconnected_population_est": 10039.0,
+  "reduced_travel_time_person_minutes_est": 165.5776666666667,
+  "schedule_search": "damage_class_pools_in_selected_priority_order",
+  "schedule_evaluated_orders": 1,
+  "shift_feasible": true,
+  "jobs_pruned_to_fit_shift": [],
+  "makespan_h": 2.2264,
+  "person_hours_without_30min_access_est": 22350.829599999997,
+  "priority_baseline_person_hours_est": 22350.829599999997,
+  "person_hours_reduced_vs_priority_est": 0.0,
+  "assignments": [
+    {
+      "task_id": "ATL-S001",
+      "crew": 1,
+      "crew_role": "onarım",
+      "start_h": 0.0,
+      "finish_h": 1.1132,
+      "label": "Kuzey Köprüsü onarımı"
+    },
+    {
+      "task_id": "ATL-S002",
+      "crew": 1,
+      "crew_role": "onarım",
+      "start_h": 1.1132,
+      "finish_h": 2.2264,
+      "label": "Nehir Ovası Yaklaşım Yolu onarımı"
+    },
+    {
+      "task_id": "ATL-S003",
+      "crew": 2,
+      "crew_role": "saha kontrolü / geçiş doğrulaması",
+      "start_h": 0.0,
+      "finish_h": 0.5,
+      "label": "Güney Köprüsü onarımı"
+    }
+  ],
+  "timeline": [
+    {
+      "time_h": 0.5,
+      "completed_task_ids": [
+        "ATL-S003"
+      ],
+      "accessible_pop_est": 23383.0,
+      "unserved_pop_est": 10039.0
+    },
+    {
+      "time_h": 1.1132,
+      "completed_task_ids": [
+        "ATL-S001",
+        "ATL-S003"
+      ],
+      "accessible_pop_est": 23383.0,
+      "unserved_pop_est": 10039.0
+    },
+    {
+      "time_h": 2.2264,
+      "completed_task_ids": [
+        "ATL-S001",
+        "ATL-S002",
+        "ATL-S003"
+      ],
+      "accessible_pop_est": 33422.0,
+      "unserved_pop_est": 0.0
+    }
+  ],
+  "selected_steps": [
+    {
+      "intervention_id": "ATL-S001",
+      "label": "Kuzey Köprüsü onarımı",
+      "crew_role": "onarım",
+      "segment_ids": [
+        "ATL-S001"
+      ],
+      "status_before_repair": [
+        "closed"
+      ],
+      "damage_classes": [
+        "Damaged"
+      ],
+      "effort_crew_hours": 1.1132,
+      "length_proxy_units": 3.0,
+      "delay_priority_person_seconds": 0.0
+    },
+    {
+      "intervention_id": "ATL-S002",
+      "label": "Nehir Ovası Yaklaşım Yolu onarımı",
+      "crew_role": "onarım",
+      "segment_ids": [
+        "ATL-S002"
+      ],
+      "status_before_repair": [
+        "closed"
+      ],
+      "damage_classes": [
+        "Damaged"
+      ],
+      "effort_crew_hours": 1.1132,
+      "length_proxy_units": 1.0,
+      "delay_priority_person_seconds": 0.0
+    },
+    {
+      "intervention_id": "ATL-S003",
+      "label": "Güney Köprüsü onarımı",
+      "crew_role": "saha kontrolü / geçiş doğrulaması",
+      "segment_ids": [
+        "ATL-S003"
+      ],
+      "status_before_repair": [
+        "slow"
+      ],
+      "damage_classes": [
+        "Possibly damaged"
+      ],
+      "effort_crew_hours": 0.5,
+      "length_proxy_units": 3.0,
+      "delay_priority_person_seconds": 6132.24
+    }
+  ],
+  "team_travel_included": false,
+  "warnings": [
+    "Crew hours and work rates are scenario assumptions.",
+    "Travel time from a depot to work sites is not included.",
+    "Destroyed segments remain closed by scenario policy; imagery damage grade alone does not confirm road passability.",
+    "Possibly damaged is a lower-confidence interpretation class; assigned work represents inspection and verification.",
+    "Road work selection uses a damage-class-stratified heuristic shortlist; no global optimality claim."
+  ],
+  "hazard_type": "flood",
+  "economics": {
+    "kind": "PLANNING_ASSUMPTION",
+    "currency": "EUR",
+    "symbol": "€",
+    "cost_basis": "crew_shift_hours",
+    "rates": {
+      "repair_crew_hour": 185.0,
+      "inspection_crew_hour": 95.0,
+      "mobilization_per_job": 240.0,
+      "budget_unit_cost": 1200.0
+    },
+    "repair_crew_hours": 2.23,
+    "inspection_crew_hours": 0.5,
+    "estimated_dispatch_cost": 1179.0,
+    "reconnected_pop_est": 10039.0,
+    "recovery_pct": 100.0,
+    "cost_per_1000_reconnected": 117.5,
+    "person_minutes_saved_est": 165.6,
+    "hours_to_80pct_recovery": 2.23,
+    "efficiency_vs_random_x": null,
+    "efficiency_vs_cheapest_x": null,
+    "estimated_budget_saving_pct": null,
+    "note": "Birim ekip-saat ve mobilizasyon tarifeleri belediye planlama varsayımıdır; kurum tarifesine göre düzenlenebilir. Fiziksel erişim ve süre tasarrufu doğrudan ağ modelinden gelir."
+  },
+  "city_id": "atlasova",
+  "generated_at": "2026-12-19T16:00:29+00:00"
+}

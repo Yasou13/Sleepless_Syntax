@@ -1,0 +1,114 @@
+{
+  "schema_version": "1",
+  "acquired_at": "2026-12-19T16:09:16.092590+00:00",
+  "datasets": [
+    {
+      "id": "valencia_jucar_reservoir_weekly",
+      "status": "available",
+      "kind": "OBSERVED",
+      "sha256": "c846809e09faf84f19a668902700bec64a72ea0a346e11632850b50ad8097692",
+      "record_count": 30,
+      "period": [
+        "2026-12-14",
+        "2026-12-14"
+      ],
+      "source": "Confederacion Hidrografica del Jucar, weekly reservoir bulletin",
+      "url": "https://www.chj.es/es-es/medioambiente/estadoembalses/Paginas/Estadoembalses.aspx",
+      "license": "CHJ links reuse terms to datos.gob.es legal notice; verify attribution for redistribution",
+      "reused": true
+    },
+    {
+      "id": "valencia_jucar_era5",
+      "status": "available",
+      "kind": "MODEL_ESTIMATE",
+      "sha256": "c458e6772d4bb986ad1bc2d0e0b1f59bcc453ee9524eba9e8e52950b9a540fa5",
+      "record_count": 6562,
+      "period": [
+        "2009-01-01",
+        "2026-12-19"
+      ],
+      "source": "Open-Meteo Historical Weather API / ERA5 reanalysis",
+      "url": "https://archive-api.open-meteo.com/v1/archive",
+      "license": "CC BY 4.0; ERA5 Copernicus Climate Change Service",
+      "reused": true
+    },
+    {
+      "id": "manisa_gediz_era5",
+      "status": "available",
+      "kind": "MODEL_ESTIMATE",
+      "sha256": "f4b97cfb3d49dd9589f359272a24155809e0da3f4dbdc8d0e3acf9ae16acd364",
+      "record_count": 6562,
+      "period": [
+        "2009-01-01",
+        "2026-12-19"
+      ],
+      "source": "Open-Meteo Historical Weather API / ERA5 reanalysis",
+      "url": "https://archive-api.open-meteo.com/v1/archive",
+      "license": "CC BY 4.0; ERA5 Copernicus Climate Change Service",
+      "reused": true
+    },
+    {
+      "id": "valencia_jucar_glofas",
+      "status": "available",
+      "kind": "MODEL_ESTIMATE",
+      "sha256": "a194d70c9914ed53ac935c8f0c3a32923ae5fdc78eb590c8edfa7d337ef8d357",
+      "record_count": 6562,
+      "period": [
+        "2009-01-01",
+        "2026-12-19"
+      ],
+      "source": "Open-Meteo Flood API / GloFAS",
+      "url": "https://flood-api.open-meteo.com/v1/flood",
+      "license": "Open-Meteo CC BY 4.0; GloFAS/Copernicus attribution applies",
+      "reused": true
+    },
+    {
+      "id": "manisa_gediz_glofas",
+      "status": "available",
+      "kind": "MODEL_ESTIMATE",
+      "sha256": "ccc79289e2eee9a298f7fe542aa734961fb88469c3e3b6ce0eaf539f8bc36814",
+      "record_count": 6562,
+      "period": [
+        "2009-01-01",
+        "2026-12-19"
+      ],
+      "source": "Open-Meteo Flood API / GloFAS",
+      "url": "https://flood-api.open-meteo.com/v1/flood",
+      "license": "Open-Meteo CC BY 4.0; GloFAS/Copernicus attribution applies",
+      "reused": true
+    },
+    {
+      "id": "barcelona_x4_tmax",
+      "status": "available",
+      "kind": "OBSERVED",
+      "sha256": "4424f16d1b2775880b32c6eb6af19774f7e7913e6d492fa552ec8d4e44b25e6c",
+      "record_count": 6552,
+      "period": [
+        "2009-01-01",
+        "2026-12-17"
+      ],
+      "source": "Servei Meteorològic de Catalunya (Meteocat), XEMA daily open dataset 7bvh-jvq2",
+      "url": "https://analisi.transparenciacatalunya.cat/Medi-Ambient/Dades-meteorol-giques-di-ries-de-la-XEMA/7bvh-jvq2",
+      "license": "Catalunya open data terms (SEE_TERMS_OF_USE)",
+      "reused": true
+    }
+  ],
+  "analysis": [
+    {
+      "id": "valencia_timesfm_covariate_handoff",
+      "status": "available",
+      "kind": "FORECAST",
+      "path": "valencia_timesfm_covariate_handoff.json",
+      "history_count": 215,
+      "reason": null
+    },
+    {
+      "id": "manisa_timesfm_covariate_handoff",
+      "status": "available",
+      "kind": "FORECAST",
+      "path": "manisa_timesfm_covariate_handoff.json",
+      "history_count": 215,
+      "reason": null
+    }
+  ]
+}

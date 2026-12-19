@@ -735,15 +735,180 @@ function pageHeatContext(main, context = state.city) {
     </section>`;
 }
 
+function fmtDischarge(v) {
+  if (v === null || v === undefined || Number.isNaN(Number(v))) return "—";
+  const n = Number(v);
+  return Math.abs(n) < 1 ? n.toLocaleString("tr-TR", { maximumFractionDigits: 4 }) : num1(n);
+}
+
+function renderTimesfmSvg(ds) {
+  const hist = ds.recent_history || [];
+  const fc = ds.forecast_12m || {};
+  const pts = fc.point || [];
+  if (!hist.length || !pts.length) return "";
+  const allVals = [...hist.map(h => h.value), ...pts, ...(fc.q10 || []), ...(fc.q90 || [])].filter(v => typeof v === "number" && isFinite(v));
+  const maxV = Math.max(0.01, ...allVals) * 1.15;
+  const W = 680, H = 225, L = 50, R = 16, T = 18, B = 26;
+  const totalN = hist.length + pts.length;
+  const X = i => L + (W - L - R) * i / Math.max(1, totalN - 1);
+  const Y = v => T + (H - T - B) * (1 - v / maxV);
+  const hLine = hist.map((h, i) => `${X(i).toFixed(1)},${Y(h.value).toFixed(1)}`).join(" ");
+  const xNow = X(hist.length - 1), yNow = Y(hist[hist.length - 1].value || 0);
+  const fLine = [`${xNow.toFixed(1)},${yNow.toFixed(1)}`, ...pts.map((v, i) => `${X(hist.length + i).toFixed(1)},${Y(v).toFixed(1)}`)].join(" ");
+  let band = "";
+  if (fc.q10?.length === pts.length && fc.q90?.length === pts.length) {
+    const up = fc.q90.map((v, i) => `${X(hist.length + i).toFixed(1)},${Y(v).toFixed(1)}`);
+    const dn = fc.q10.map((v, i) => `${X(hist.length + i).toFixed(1)},${Y(v).toFixed(1)}`).reverse();
+    band = `<polygon points="${[...up, ...dn].join(" ")}" fill="rgba(0,102,204,.16)"/>`;
+  }
+  const grid = [0, 0.5, 1].map(f => {
+    const v = maxV * f;
+    return `<line x1="${L}" x2="${W - R}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="rgba(0,0,0,.08)"/><text x="${L - 5}" y="${(Y(v) + 4).toFixed(1)}" text-anchor="end">${esc(fmtDischarge(v))}</text>`;
+  }).join("");
+  return `<svg class="forecast-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="TimesFM 2.5 akış tahmini">
+    ${grid}
+    <rect x="${xNow.toFixed(1)}" y="${T}" width="${(W - R - xNow).toFixed(1)}" height="${H - T - B}" fill="rgba(0,102,204,.06)"/>
+    ${band}
+    <polyline points="${hLine}" fill="none" stroke="#1e293b" stroke-width="2"/>
+    <polyline points="${fLine}" fill="none" stroke="#0066cc" stroke-width="2.6"/>
+    <circle cx="${xNow.toFixed(1)}" cy="${yNow.toFixed(1)}" r="3.5" fill="#1e293b"/>
+    <text x="${L}" y="${H - 7}">${esc(hist[0].month)}</text>
+    <text x="${(xNow - 6).toFixed(1)}" y="${H - 7}" text-anchor="end">${esc(hist[hist.length - 1].month)}</text>
+    <text x="${W - R}" y="${H - 7}" text-anchor="end">${esc((fc.dates || [])[pts.length - 1] || "")}</text>
+  </svg>`;
+}
+
+function renderBcnTrendSvg(bcn) {
+  const yrs = bcn?.yearly || [];
+  if (!yrs.length) return "";
+  const maxD = Math.max(1, ...yrs.map(y => y.days_ge_34_3 || 0));
+  const W = 680, H = 200, L = 30, R = 12, T = 18, B = 26;
+  const bw = (W - L - R) / yrs.length;
+  const Y = v => T + (H - T - B) * (1 - v / (maxD + 1));
+  const bars = yrs.map((y, i) => {
+    const x = L + i * bw + 2, w = Math.max(5, bw - 4);
+    const y34 = Y(y.days_ge_34_3 || 0), h34 = (H - B) - y34;
+    const y36 = Y(y.days_ge_36_3 || 0), h36 = (H - B) - y36;
+    return `<rect x="${x.toFixed(1)}" y="${y34.toFixed(1)}" width="${w.toFixed(1)}" height="${Math.max(1, h34).toFixed(1)}" rx="2" fill="#e67e22"/>
+      ${y.days_ge_36_3 > 0 ? `<rect x="${x.toFixed(1)}" y="${y36.toFixed(1)}" width="${w.toFixed(1)}" height="${Math.max(1, h36).toFixed(1)}" rx="2" fill="#c9302c"/>` : ""}
+      ${y.days_ge_34_3 > 0 ? `<text x="${(x + w / 2).toFixed(1)}" y="${(y34 - 3).toFixed(1)}" text-anchor="middle">${num(y.days_ge_34_3)}</text>` : ""}
+      ${(i % 2 === 0 || i === yrs.length - 1) ? `<text x="${(x + w / 2).toFixed(1)}" y="${H - 7}" text-anchor="middle">${esc(String(y.year).slice(2))}</text>` : ""}`;
+  }).join("");
+  return `<svg class="forecast-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Barcelona 18 yıllık aşırı sıcak gün grafiği">
+    <line x1="${L}" x2="${W - R}" y1="${H - B}" y2="${H - B}" stroke="rgba(0,0,0,.15)"/>${bars}</svg>`;
+}
+
+function renderForecastBriefHtml(cityId, brief, tel) {
+  if (!brief) return "";
+  const cardData = (brief.city_cards || []).find(c => c.city_id === cityId);
+  const tfm = (brief.timesfm_summary?.datasets || []).find(d => d.city_id === cityId);
+  const jucar = cityId === "valencia_south" ? brief.jucar_reservoirs : null;
+  const bcn = cityId === "barcelona_ciutat_vella" ? brief.barcelona_heat_trend : null;
+  const atlasProof = cityId === "atlasova" ? brief.atlasova_mitigation_proof : null;
+  const telCity = (tel?.cities || []).find(c => c.city_id === cityId);
+
+  const telBadge = telCity ? (() => {
+    const w = telCity.weather || {}, s = telCity.seismic || {}, al = telCity.alert || { label: "Normal" };
+    const bits = [];
+    if (typeof w.temp_c === "number") bits.push(`${num1(w.temp_c)} °C`);
+    if (typeof w.forecast_5d_total_rain_mm === "number") bits.push(`5g yağış: ${num1(w.forecast_5d_total_rain_mm)} mm`);
+    if (typeof w.forecast_5d_max_temp_c === "number") bits.push(`5g maks: ${num1(w.forecast_5d_max_temp_c)} °C`);
+    if (s && s.count_30d_m25 > 0) bits.push(`30g USGS: ${num(s.count_30d_m25)} deprem (M${num1(s.max_mag_30d)})`);
+    return `<div class="forecast-tel"><strong>Açık Veri İzleme (${esc(al.label)}):</strong> <span>${esc(bits.join(" · "))}</span></div>`;
+  })() : "";
+
+  if (tfm) {
+    const bt = tfm.backtest_summary || {}, fc = tfm.forecast_12m || {};
+    const rows = (bt.comparison_rows || []).slice().sort((a, b) => (a.mae ?? 1e9) - (b.mae ?? 1e9));
+    const jucarHtml = jucar ? `<div style="margin-top:.75rem"><strong>CHJ Júcar 30 Gözlenen Baraj (${esc(jucar.date)}):</strong> Toplam <strong>${num1(jucar.total_volume_hm3)} / ${num1(jucar.total_capacity_hm3)} hm³ (%${num1(jucar.basin_fill_pct)})</strong>
+      <div class="jucar-mini">${(jucar.lowest_reservoirs || []).map(r => `<div><b>%${num1(r.fill_pct)}</b><span>${esc(r.name)} (${num1(r.volume_hm3)}/${num1(r.capacity_hm3)} hm³)</span></div>`).join("")}</div></div>` : "";
+    return `<section class="forecast-box" id="panel-forecast-brief">
+      <h3>Afet Öncesi Öngörü ve Hazırlık · Google TimesFM 2.5 (${esc(tfm.model)})</h3>
+      <p class="small">${badge("FORECAST")} ${badge("MODEL_ESTIMATE")} <strong>${esc(cardData?.forecast_signal?.badge || "TimesFM 2.5+xreg")}</strong> · ${esc(tfm.label)} (${num(tfm.history_count)} ay geçmiş · <code>timesfm_ran=true</code>)</p>
+      ${telBadge}
+      <div class="grid">
+        ${card("Öngörülen pik akış", `${fmtDischarge(fc.peak_value)} ${tfm.units}`, `beklenen ay: ${fc.peak_month || "—"}`)}
+        ${card("Öngörülen düşük akış", `${fmtDischarge(fc.low_value)} ${tfm.units}`, `beklenen ay: ${fc.low_month || "—"}`)}
+        ${card("TimesFM 2.5+xreg MAE", fmtDischarge(bt.xreg_mae), `${num(bt.origins)} başlangıç · tek değ.: ${fmtDischarge(bt.univariate_mae)}`)}
+        ${card("En iyi basit taban", fmtDischarge(bt.best_baseline_mae), `${bt.best_baseline_model || "—"} · ${bt.beats_best_baseline ? "TimesFM tabanı geçti" : "kovaryat hatayı düşürdü"}`)}
+      </div>
+      <div class="forecast-two">
+        <div><strong>36 ay geçmiş + 12 ay TimesFM 2.5+xreg öngörüsü (p10–p90 bandı)</strong>${renderTimesfmSvg(tfm)}</div>
+        <div>
+          <strong>Kayan başlangıç model kıyası (36 ay holdout · 3 ay ufuk)</strong>
+          ${table(["Model", `MAE (${tfm.units})`, "sMAPE"], rows.map(r => [esc(r.model), esc(fmtDischarge(r.mae)), r.smape_pct != null ? `%${num1(r.smape_pct)}` : "—"]), [1, 2])}
+          ${cardData?.preparedness_actions?.length ? `<strong>Afet öncesi öncelikli hazırlık adımları:</strong><ul class="forecast-actions">${cardData.preparedness_actions.map(a => `<li>${esc(a)}</li>`).join("")}</ul>` : ""}
+        </div>
+      </div>
+      ${jucarHtml}
+      <p class="small muted" style="margin-top:.55rem">${esc(brief.timesfm_summary?.scientific_note || "")}</p>
+    </section>`;
+  }
+
+  if (bcn) {
+    return `<section class="forecast-box" id="panel-forecast-brief">
+      <h3>Afet Öncesi Öngörü ve Hazırlık · 18 Yıllık Aşırı Sıcak Eğilimi (${esc(bcn.station)})</h3>
+      <p class="small">${badge("OBSERVED")} <strong>${num(bcn.record_count)} günlük temsilî Tmax gözlemi</strong> (${esc((bcn.period || []).join(" – "))})</p>
+      ${telBadge}
+      <div class="grid">
+        ${card("İlk 5 yıl ort. (≥34,3 °C)", `${num1(bcn.avg_days_ge_34_3_first_5y)} gün/yıl`, "2009–2013")}
+        ${card("Son 5 yıl ort. (≥34,3 °C)", `${num1(bcn.avg_days_ge_34_3_last_5y)} gün/yıl`, "yaklaşık 3× artış")}
+        ${card("Gözlenen en yüksek", `${num1(bcn.peak_observed_c)} °C`, esc(bcn.peak_observed_date || "—"))}
+        ${card("Yaz öncesi serinleme yatırımı", "+12.979 kişi", "5 yeni nokta · 5 dk yürüme")}
+      </div>
+      <div class="forecast-two">
+        <div><strong>Yıllık yoğun sıcak gün sayısı (turuncu ≥34,3 °C · kırmızı ≥36,3 °C)</strong>${renderBcnTrendSvg(bcn)}</div>
+        <div>
+          <strong>Afet öncesi öncelikli hazırlık adımları:</strong>
+          <ul class="forecast-actions">${(cardData?.preparedness_actions || []).map(a => `<li>${esc(a)}</li>`).join("")}</ul>
+          <p class="small muted" style="margin-top:.5rem">${esc(bcn.note || "")}</p>
+        </div>
+      </div>
+    </section>`;
+  }
+
+  if (cardData) {
+    return `<section class="forecast-box" id="panel-forecast-brief">
+      <h3>Afet Öncesi Öngörü ve Hazırlık · ${esc(cardData.name)}</h3>
+      <p class="small">${badge(cardData.forecast_signal?.kind || "SCENARIO")} <strong>${esc(cardData.forecast_signal?.badge || "")}</strong> — ${esc(cardData.forecast_signal?.headline || "")}</p>
+      ${telBadge}
+      <p class="small muted">${esc(cardData.forecast_signal?.evidence || "")}</p>
+      <strong>Afet öncesi öncelikli hazırlık adımları:</strong>
+      <ul class="forecast-actions">${(cardData.preparedness_actions || []).map(a => `<li>${esc(a)}</li>`).join("")}</ul>
+      <p class="small muted" style="margin-top:.45rem"><strong>Kriz anı opsiyonu:</strong> ${esc(cardData.crisis_option || "")}</p>
+    </section>`;
+  }
+
+  if (atlasProof) {
+    return `<section class="forecast-box" id="panel-forecast-brief">
+      <h3>${esc(atlasProof.headline)}</h3>
+      <p class="small">${badge("SYNTHETIC")} ${esc(atlasProof.summary)}</p>
+      <div class="grid">
+        ${card("1× Taşkın · Önlemsiz", `${num(atlasProof.baseline_loss_1x)} kayıp`, "köprü yükseltilince: 0 kayıp")}
+        ${card("2× Aşırı Taşkın · Önlemsiz", `${num(atlasProof.baseline_loss_2x)} kayıp`, "yalnız köprü: 8.379 kayıp")}
+        ${card("2× · Köprü + Hastane Bariyeri", `${num(atlasProof.mitigated_bridge_plus_hospital_loss_2x)} kayıp`, "erişim kaybı tamamen önlendi")}
+      </div>
+    </section>`;
+  }
+  return "";
+}
+
 async function pageOverview(main, token = state.routeSeq) {
-  const [readiness, pop, fac, roads, core] = await Promise.all([cityJSON("readiness.json"),
-    cityJSON("layers/population_grid.geojson"), cityJSON(state.city.registry_analysis ? "scenarios/heat/registry/facilities.geojson" : "layers/facilities.geojson"),
-    cityJSON("layers/roads_major.geojson"), cityJSON("layers/core.geojson")]);
+  const [readiness, pop, fac, roads, core, brief, tel] = await Promise.all([
+    cityJSON("readiness.json"),
+    cityJSON("layers/population_grid.geojson"),
+    cityJSON(state.city.registry_analysis ? "scenarios/heat/registry/facilities.geojson" : "layers/facilities.geojson"),
+    cityJSON("layers/roads_major.geojson"), cityJSON("layers/core.geojson"),
+    getJSON("preparedness_brief.json").catch(() => null),
+    getJSON("live_telemetry_snapshot.json").catch(() => null),
+  ]);
   if (token !== state.routeSeq) return;
   const s = state.city.summary, fc = s.facility_counts || {};
   const walkOnly = state.city.network === "walk";
   const popMax = Math.max(...pop.features.map(f => f.properties.pop_est), 0);
-  main.innerHTML = `<h2>${esc(state.city.name)} · genel bakış</h2>${kindsLine(state.city.source_kinds)}
+  const forecastHtml = renderForecastBriefHtml(state.cityId, brief, tel);
+  main.innerHTML = `<h2>${esc(state.city.name)} · öngörü ve genel bakış</h2>${kindsLine(state.city.source_kinds)}
+    ${forecastHtml}
     <div class="grid">
       ${card("Core nüfus tahmini", `${num(s.core_total_pop)} kişi`, "nüfus model tahmini; anlık kişi sayısı değil")}
       ${card("Ağa bağlanamayan (unmapped)", `${num(walkOnly ? s.core_unmapped_pop_walk : s.core_unmapped_pop_drive)} kişi`, "erişilemez değil, eşlenemedi")}
@@ -1073,9 +1238,15 @@ async function registryCoolingPage(root, token) {
 
 async function pageHeat(main, token = state.routeSeq) {
   if (state.city.heat_context_file) {
-    const context = await cityJSON(state.city.heat_context_file);
+    const [context, brief, tel] = await Promise.all([
+      cityJSON(state.city.heat_context_file),
+      getJSON("preparedness_brief.json").catch(() => null),
+      getJSON("live_telemetry_snapshot.json").catch(() => null),
+    ]);
     if (token !== state.routeSeq) return;
     pageHeatContext(main, context);
+    const bcnTrendHtml = state.cityId === "barcelona_ciutat_vella" ? renderForecastBriefHtml(state.cityId, brief, tel) : "";
+    if (bcnTrendHtml) main.insertAdjacentHTML("afterbegin", bcnTrendHtml);
     if (state.city.registry_analysis) { await registryCoolingPage($("#proxy-access-body"), token); return; }
     const info = (state.city.scenarios?.heat || [])[0];
     if (context.cooling_access.status === "MISSING" || !info) return;
@@ -1223,8 +1394,15 @@ async function pageDrought(main, token = state.routeSeq) {
   const drMod = readiness.modules.drought || { status: "MISSING", reason: "Kuraklık verisi yok." };
   const info = (state.city.scenarios.drought || [])[0];
   if (!info || info.readiness === "MISSING" || drMod.status === "MISSING") { main.innerHTML = `<h2>Kuraklık ve su</h2>${missingBox("drought", readiness)}`; return; }
-  const [fc, bt] = await Promise.all([cityJSON("scenarios/drought/drought_water/forecast.json"), cityJSON("scenarios/drought/drought_water/backtest.json")]);
+  const [fc, bt, brief, tel] = await Promise.all([
+    cityJSON("scenarios/drought/drought_water/forecast.json"),
+    cityJSON("scenarios/drought/drought_water/backtest.json"),
+    getJSON("preparedness_brief.json").catch(() => null),
+    getJSON("live_telemetry_snapshot.json").catch(() => null),
+  ]);
   if (token !== state.routeSeq) return;
+  const tfmDroughtHtml = (brief?.timesfm_summary?.datasets || []).some(d => d.city_id === state.cityId)
+    ? renderForecastBriefHtml(state.cityId, brief, tel) : "";
   const variants = fc.variants || [];
   let activeVariant = variants.find(v => v.variant === state.sel.variant) || variants.find(v => v.variant === "orta") || variants[0] || null;
 
@@ -1273,6 +1451,7 @@ async function pageDrought(main, token = state.routeSeq) {
     x.hit_rate === null ? "—" : frac(x.hit_rate), x.false_alarm_ratio === null ? "—" : frac(x.false_alarm_ratio), num(x.origins)]);
   const rf = fc.rainfall_forecast;
   main.innerHTML = `<h2>Kuraklık ve su · yavaş afet, öncesi</h2>${kindsLine(fc.source_kinds)}
+    ${tfmDroughtHtml}
     ${variants.length ? `<div class="variant-bar" role="group" aria-label="Kuraklık varyantı"><span class="small muted">Varyant (A5):</span>${variants.map(v =>
       `<button type="button" class="pill" data-dr-var="${esc(v.variant)}">${esc(VARIANT_LABEL[v.variant] || v.label)}</button>`).join("")}</div>` : ""}
     <div id="dr-top"></div>
@@ -1429,8 +1608,12 @@ async function pageAction(main, token = state.routeSeq) {
 async function pageSources(main, token = state.routeSeq) {
   const c = state.city;
   let mr = null;
+  let climatePacks = null;
   try { mr = await getJSON("method_report.json"); } catch { mr = null; }
+  try { climatePacks = await getJSON("climate_packs/index.json"); } catch (_) { climatePacks = null; }
   if (token !== state.routeSeq) return;
+  const climateRows = climatePacks?.datasets || [];
+  const climateAnalyses = climatePacks?.analysis || [];
   const optHtml = mr?.optimization_rows?.length ? `<h3>Yöntem başarısı · Optimizasyon (tüm şehirler × tehlikeler, bütçe &gt; 0)</h3>
     <p class="warn small"><strong>${esc(mr.disclaimer)}</strong></p>
     ${table(
@@ -1475,7 +1658,15 @@ async function pageSources(main, token = state.routeSeq) {
       <li>Weather data by Open-Meteo.com, CC BY 4.0 (ücretsiz API ticari olmayan kullanım içindir); ERA5: Copernicus Climate Change Service</li>
       <li>CHIRPS: Climate Hazards Center, UC Santa Barbara</li>
       <li>Google TimesFM: kod Apache-2.0; TimesFM 3.0 ağırlıkları ticari olmayan lisanslı, 2.5 ve öncesi Apache-2.0</li></ul>
-    <p class="small muted">Koşu kimliği: ${esc(c.run_id || c.generated_at)} · Dosyalar: ${c.files.map(esc).join(", ")}</p>`;
+    <h3>İklim veri paketleri ve TimesFM 2.5 çıktıları</h3>
+    <p class="small muted">Gözlem ve yeniden analizler şehir nüfusu veya hizmet erişimi sonucu değildir. GloFAS akışı model tahminidir; kıyı/nehir kimliği ve yakalama noktası doğrulanmalıdır.</p>
+    ${table(["Paket", "Tür", "Dönem", "Kayıt", "Durum", "Veri"], climateRows.map(p => [
+      esc(p.id), `<span class="badge ${p.kind === "SYNTHETIC" ? "SYNTHETIC" : ""}">${esc(p.kind || "unknown")}</span>`,
+      esc((p.period || []).join(" – ") || "unknown"), num(p.record_count), esc(p.status),
+      p.status === "available" ? `<a href="${DATA}/climate_packs/${encodeURIComponent(p.id)}.json" rel="noopener">JSON</a>` : esc(p.error || "veri yok")]))}
+    ${climateAnalyses.length ? `<h4>TimesFM 2.5 · yağış/ET0 kovaryatlı akış tahmini</h4>${table(["Analiz", "Geçmiş ay", "Durum", "Çıktı / açıklama"], climateAnalyses.map(a => [
+      esc(a.id), num(a.history_count), esc(a.status), a.path ? `<a href="${DATA}/climate_packs/${encodeURIComponent(a.path)}" rel="noopener">JSON</a>` : esc(a.reason || a.error || "çıktı yok")]))}` : ""}
+    <p class="small muted">Alım zamanı: ${esc(climatePacks?.acquired_at || "paket henüz alınmadı")}. Koşu kimliği: ${esc(c.run_id || c.generated_at)} · Dosyalar: ${c.files.map(esc).join(", ")}</p>`;
 }
 
 const LEVEL_LABEL = { run_available: "Etkileşimli koşu hazır", series_backtest: "Zaman serisi sınaması", source_card: "Kaynak / girdi kartı" };

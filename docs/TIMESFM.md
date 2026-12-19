@@ -17,13 +17,11 @@ plan, sınamada en iyi çıkan modelle yapılır.
 | Çıktı | medyan tahmin + 9 desil (0.1 … 0.9) |
 | API (paket README'si) | `from timesfm3 import TimesFM3Evaluator, ModelConfig` → `predict_batch([seri], horizon=h, return_quantiles=True, use_symmetric_averaging=False)` |
 
-> **Bu bulut ortamında TimesFM çalıştırılmadı.** Hugging Face erişimi proxy tarafından engellendi
-> (403, `logs/access_check_2026-12-19.json`), ağırlıklar inemedi; paket de kurulmadı. Kod adaptörü
-> yazıldı ve aynı arayüzlü bir **mock** ile test edildi. Tüm SYNTHETIC çıktılar baseline modellerle
-> üretildi ve "TimesFM bu ortamda çalıştırılmadı" diye etiketlendi. CPU'da çalışma (`device="cpu"`)
-> README'de örneklenmiyor (örnek `cuda`); ilk koşuda doğrulayın.
+> TimesFM 2.5 checkpoint'i Windows Python 3.12'de CPU ile çalıştırıldı. València ve Manisa için gerçek
+> 12 aylık `FORECAST` çıktıları ve rolling-origin backtest JSON'ları üretildi. Bu, GPU yolunu doğrulamaz;
+> XReg için upstream kaynak sürümü ve CPU uyumlu bağımlılık seti kullanıldı.
 
-## Kurulum (ekip makinesinde)
+## Kurulum (TimesFM 3.0 tek değişkenli API)
 ```bash
 source .venv/bin/activate
 uv pip install --python .venv/bin/python 'timesfm[torch]'     # veya: pip install 'timesfm[torch]'
@@ -82,3 +80,36 @@ ortamda ağırlık inemediği için **doğrulanmadı**, ilk koşuda kontrol edin
 - Alarm seviyeleri (`%50 / %30 / %15`) kullanıcı parametresidir, resmî eşik değildir.
 - Kısa seri (< ~3 yıl) sınamayı imkânsız kılar; uzun ve kesintisiz seri gerekir.
 - TimesFM'in bu serilerde baseline'ı geçip geçmediği **ancak gerçek veriyle** söylenebilir.
+
+## TimesFM 2.5 + yağış/ET0 kovaryatları (iklim devir paketi)
+
+TimesFM 3.0 için mevcut adapter tek değişkenli `predict_batch` yolundadır. Exogenous covariate API'si
+TimesFM 2.5 `forecast_with_covariates()` yolunda kullanılır; bu akış için 2.5 checkpoint seçilir (ağırlık
+lisansı Apache-2.0) ve xreg eklentisi gerekir:
+
+Verified Windows CPU setup (Python 3.12; creates an ignored local environment):
+
+```powershell
+py -3.12 -m venv .venv-timesfm-windows
+.\.venv-timesfm-windows\Scripts\python.exe -m pip install --upgrade pip
+.\.venv-timesfm-windows\Scripts\python.exe -m pip install "torch>=2.0.0" --index-url https://download.pytorch.org/whl/cpu
+.\.venv-timesfm-windows\Scripts\python.exe -m pip install -e ".[timesfm]"
+$env:HF_HOME = (Join-Path (Get-Location) ".venv-timesfm-windows\hf-cache")
+.\.venv-timesfm-windows\Scripts\python.exe scripts\fetch_climate_bundles.py --start 2009-01-01 --end 2026-12-19 --with-timesfm --reuse-existing
+```
+
+Use the pinned upstream source commit because its `xreg` extra installs CPU JAX; the PyPI extra resolved to a CUDA JAX plugin that has no Windows wheel in the earlier attempt. First model use downloads the Apache-2.0 TimesFM 2.5 weights from Hugging Face. No HF token is needed for the public checkpoint. A successful run writes `readiness=READY` and `timesfm_ran=true`; `readiness=MISSING` remains baseline-only and must not be presented as a TimesFM result.
+
+Tek komut ERA5 ve GloFAS paketlerini indirir, her ay için GloFAS günlük debi ortalamasını ERA5 aylık yağış
+toplamı ve FAO referans ET0 toplamıyla hizalar, tam ay olmayan uç ayları atar; univariate TimesFM ve
+TimesFM+xreg'i aynı kayan başlangıçlı sınamada kıyaslar ve 12 aylık xreg tahminini statik site JSON'una
+yazar. Rolling-origin sınamasında gelecek yağış/ET0, her başlangıç noktasına kadar olan seriden takvim ayı
+ortalamasıyla kurulur; ileri tarihli gerçekleşen kovaryat sızıntısı yapılmaz. Final 12 aylık dönemde de bu
+aynı ay ortalaması **SCENARIO** girdisidir, hava tahmini değildir. Negatif debi tahminleri ve kantilleri
+fiziksel alt sınır 0 m³/s'ye kesilir.
+
+Çıktılar: `web/public/data/climate_packs/{valencia,manisa}_timesfm_covariate_handoff.json` ve
+`logs/climate_packs_status.json`. `readiness=MISSING` ve `model_status` görünürse gerçek TimesFM modeli
+çalışmamıştır; aynı JSON yalnız hizalanmış eğitim girdisi ve baseline sınamalarını içerebilir. Tam model
+sonucu için `readiness=READY` ve `timesfm_ran=true` şarttır. Flow hedefi GloFAS model tahminidir; bu,
+nehir ölçüm istasyonu, Valencia şehir su temini veya su kesintisi tahmini yerine geçmez.

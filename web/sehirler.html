@@ -4,29 +4,34 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Gerçek şehirler — Resilience Atlas</title>
-  <meta name="description" content="València seli, Manisa ve İstanbul deprem senaryoları gerçek haritada.">
+  <meta name="description" content="València seli, İstanbul ve Manisa depremi, Barcelona uydu ısısı ve Cape Town kuraklık serisi gerçek verilerle.">
   <link rel="stylesheet" href="site.css">
 </head>
 <body data-page="sehirler">
   <header class="bar">
     <a class="bar-brand" href="index.html">Resilience Atlas</a>
+    <span class="engine-pill" id="engine-pill" title="Sunucu bağlantısı kontrol ediliyor"><i></i><span>Hazırlanıyor</span></span>
     <button class="bar-menu" type="button" aria-expanded="false" aria-controls="site-nav">Menü</button>
     <nav id="site-nav" aria-label="Site">
-      <a href="atlasova.html">Atlasova</a>
+      <a href="ongoru.html">Öngörü &amp; Hazırlık</a>
+      <a href="plan.html">Hazırlık Stüdyosu</a>
       <a href="sehirler.html" aria-current="page">Gerçek şehirler</a>
-      <a href="plan.html">Planı dene</a>
+      <a href="atlasova.html">Atlasova</a>
       <a href="yontem.html">Yöntem</a>
-      <a href="hakkinda.html">Hakkında</a>
+      <a href="hakkinda.html">Ürün</a>
       <a class="bar-cta" id="panel-link" href="panel.html">Panel</a>
     </nav>
   </header>
 
+  <aside class="telemetry-bar" id="telemetry-strip" aria-label="Canlı açık veri izleme" hidden></aside>
+
   <main>
     <section class="page-head">
-      <p class="eyebrow">Gerçek veri</p>
+      <p class="eyebrow">Gerçek veri · Beş şehir</p>
       <h1>Gerçek şehirler</h1>
-      <p class="lead">Atlasova'daki adımlar gerçek yol ağı, gerçek nüfus tahmini ve gerçek olay verisiyle de çalışıyor. Şehri seçin, olaydan önceyi ve sonrayı karşılaştırın. València'da ekiplerin vardiya planını adım adım oynatabilirsiniz. Haritayı yakınlaştırdıkça daha çok yol ve ad görünür.</p>
+      <p class="lead">Aynı optimizasyon ve vardiya motoru beş gerçek şehirde çalışıyor: València seli, İstanbul ve Manisa depremi, Barcelona uydu ısı adası ve Cape Town baraj serisi. Şehri seçin, olay öncesi/sonrası ve 3B görünümü kıyaslayın, ekip vardiyasını oynatıp saha emrini indirin.</p>
     </section>
+
     <section class="real" id="gercek">
       <div class="real-controls">
         <div class="segmented" id="real-cities" role="radiogroup" aria-label="Şehir"></div>
@@ -40,12 +45,13 @@
           <button type="button" role="radio" aria-checked="false" data-v="3d">3B</button>
         </div>
       </div>
-      <div class="real-controls real-options">
+      <div class="real-controls real-options" id="real-options-row">
         <div class="opt"><span>Senaryo</span><div class="segmented" id="real-case" role="radiogroup" aria-label="Senaryo"></div></div>
         <div class="opt"><span>Süre eşiği</span><div class="segmented" id="real-threshold" role="radiogroup" aria-label="Süre eşiği"></div></div>
         <div class="opt"><span>Bütçe</span><div class="segmented" id="real-budget" role="radiogroup" aria-label="Bütçe"></div></div>
       </div>
-      <div class="real-grid">
+
+      <div class="real-grid" id="real-map-grid">
         <figure class="map-frame real-frame" id="real-frame">
           <svg id="real-svg" role="img" aria-label="Seçili şehrin haritası"></svg>
           <canvas id="real-3d" aria-label="Seçili şehrin şematik 3B görünümü"></canvas>
@@ -55,28 +61,27 @@
         </figure>
         <div class="real-text" id="real-text" aria-live="polite"></div>
       </div>
+
+      <div class="drought-panel" id="real-drought" hidden></div>
       <div class="crew" id="real-crew" hidden></div>
     </section>
 
-    <!-- 6 · Gerçek şehirler -->
     <section id="kanit" class="evidence">
       <div class="section-head">
         <p class="eyebrow">Gerçek şehirlerden kanıt</p>
-        <h2>Aynı yöntem, gerçek veriyle.</h2>
-        <p class="lead">Atlasova'da gördüğünüz her adımın gerçek bir şehirde karşılığı var. Bazılarında hesap tamamlandı,
-          bazılarında yalnızca veri kaynağı hazır. Her kart hangisi olduğunu açıkça söyler.</p>
+        <h2>Sekiz şehirde şeffaf veri envanteri.</h2>
+        <p class="lead">Her kart hangi verinin doğrulandığını, hangi modülün hazır ya da sınırlı olduğunu açıkça gösterir. Eksik veri uydurulmaz.</p>
       </div>
       <div class="cards" id="evidence-cards"></div>
     </section>
-
   </main>
 
   <footer class="foot">
     <div class="foot-grid">
-      <div><strong>Resilience Atlas</strong><p>Afet ve iklim senaryolarında temel hizmet erişimi için karar destek prototipi. Acil durum navigasyonu değildir.</p></div>
-      <div><strong>Site</strong><p><a href="index.html">Ana sayfa</a> · <a href="atlasova.html">Atlasova</a> · <a href="sehirler.html">Gerçek şehirler</a> · <a href="plan.html">Planı dene</a> · <a href="yontem.html">Yöntem</a> · <a href="hakkinda.html">Hakkında</a> · <a href="panel.html">Panel</a></p></div>
-      <div><strong>Veri</strong><p>Sayılar yalnızca <code>public/data/</code> altındaki hesap çıktılarından okunur. Atlasova ve sayıları sentetiktir.
-        Gerçek şehirler: © OpenStreetMap contributors (ODbL), WorldPop (CC BY 4.0), Copernicus EMS ve kartlarda belirtilen diğer kaynaklar.</p></div>
+      <div><strong>Resilience Atlas</strong><p>Afet ve iklim senaryolarında temel hizmet erişimi için açık veri tabanlı karar destek platformu. Acil durum navigasyonu değildir.</p></div>
+      <div><strong>Site</strong><p><a href="index.html">Ana sayfa</a> · <a href="atlasova.html">Atlasova</a> · <a href="sehirler.html">Gerçek şehirler</a> · <a href="plan.html">Canlı Stüdyo</a> · <a href="yontem.html">Yöntem</a> · <a href="hakkinda.html">Ürün &amp; Hakkında</a> · <a href="panel.html">Panel</a></p></div>
+      <div><strong>Veri</strong><p>Sayılar yalnızca <code>public/data/</code> altındaki hesap çıktılarından ve canlı motordan okunur. Atlasova sentetiktir.
+        Gerçek şehirler: © OpenStreetMap contributors (ODbL), WorldPop (CC BY 4.0), Copernicus EMS, İBB Açık Veri, Landsat 9, Open-Meteo, USGS ve kartlarda belirtilen kaynaklar.</p></div>
     </div>
   </footer>
 

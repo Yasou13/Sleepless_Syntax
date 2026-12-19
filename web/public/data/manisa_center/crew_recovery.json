@@ -1,0 +1,700 @@
+{
+  "kind": "MODEL_ESTIMATE",
+  "source_kinds": [
+    "MODEL_ESTIMATE",
+    "OBSERVED",
+    "SCENARIO"
+  ],
+  "status": "complete",
+  "scenario_id": "manisa_m65_manisa_fayi",
+  "objective": "maximize population-weighted hospital-access margin within the configured time threshold",
+  "service_utility_gain_population_seconds": 3153160675652.875,
+  "budget_crew_hours": 24.0,
+  "spent_crew_hours": 21.7622488,
+  "crew_count": 3,
+  "shift_hours": 8.0,
+  "crew_allocation": {
+    "Damaged": 2,
+    "Possibly damaged": 1
+  },
+  "destroyed_held_closed_count": 0,
+  "destroyed_policy": "Scenario assumption: Destroyed segments stay closed and are not repair candidates in this shift.",
+  "possibly_damaged_policy": "One assigned crew verifies passability; the class indicates lower interpretation confidence, not confirmed road damage.",
+  "threshold_min": 30.0,
+  "effort_assumptions": {
+    "kind": "SCENARIO",
+    "hours_per_km_by_cems_grade": {
+      "Possibly damaged": 1.2,
+      "Damaged": 4.5,
+      "Destroyed": 12.0,
+      "documented_closure": 4.5
+    },
+    "minimum_hours_per_physical_segment": 0.5,
+    "note": "These are planning assumptions, not observed Valencia repair durations.",
+    "crew_allocation": {
+      "Damaged": 2,
+      "Possibly damaged": 1
+    },
+    "destroyed_remains_closed": true,
+    "possibly_damaged_crew_task": "inspection and passability verification"
+  },
+  "candidate_count_total": 824,
+  "candidate_count_shortlisted": 28,
+  "shortlist_policy": "population_weighted_delay_and_lost_access_with_class_stratified_shortlist",
+  "work_package_count": 15,
+  "before_accessible_pop_est": 350553.0230538652,
+  "disrupted_accessible_pop_est": 348051.3183914935,
+  "after_accessible_pop_est": 350544.60834286665,
+  "reconnected_population_est": 2493.2899513731245,
+  "reduced_travel_time_person_minutes_est": 208594.52880925758,
+  "schedule_search": "damage_class_pools_in_selected_priority_order",
+  "schedule_evaluated_orders": 1,
+  "shift_feasible": true,
+  "jobs_pruned_to_fit_shift": [],
+  "makespan_h": 7.9623095,
+  "person_hours_without_30min_access_est": 10422.512942027626,
+  "priority_baseline_person_hours_est": 10422.512942027626,
+  "person_hours_reduced_vs_priority_est": 0.0,
+  "assignments": [
+    {
+      "task_id": "1159611617+1159611619+84594970+850818865:12431210934-1872287938:85c1ce6a",
+      "crew": 1,
+      "crew_role": "enkaz kaldırma / yol açma",
+      "start_h": 0.0,
+      "finish_h": 4.443462,
+      "label": "Manisa-Balıkesir yolu;Manisa-Bursa yolu onarımı"
+    },
+    {
+      "task_id": "697327946+697327947+697327948:6549322974-6549322984:3ad65718",
+      "crew": 2,
+      "crew_role": "enkaz kaldırma / yol açma",
+      "start_h": 0.0,
+      "finish_h": 2.4951014999999996,
+      "label": "Yol segmenti 697327946+697327947+697327948:6549322974-6549322984:3ad65718 onarımı"
+    },
+    {
+      "task_id": "295024997+295025006+295025016+66677076:2711204306-806515204:0d6bf39e",
+      "crew": 2,
+      "crew_role": "enkaz kaldırma / yol açma",
+      "start_h": 2.4951014999999996,
+      "finish_h": 7.8797925,
+      "label": "Manisa Çevre Otoyolu;Manisa Çevre Yolu onarımı"
+    },
+    {
+      "task_id": "1396699386+176751221+176751222:1872475853-5471750370:1cbd2cb0",
+      "crew": 1,
+      "crew_role": "enkaz kaldırma / yol açma",
+      "start_h": 4.443462,
+      "finish_h": 6.3470205,
+      "label": "Manisa-Bursa yolu onarımı"
+    },
+    {
+      "task_id": "1418444271:2251437114-2251437116:e4dddca2",
+      "crew": 1,
+      "crew_role": "enkaz kaldırma / yol açma",
+      "start_h": 6.3470205,
+      "finish_h": 6.8470205,
+      "label": "Menemen Caddesi onarımı"
+    },
+    {
+      "task_id": "1340615200+176767387+176767413:2270273617-2354600310:a180b163",
+      "crew": 1,
+      "crew_role": "enkaz kaldırma / yol açma",
+      "start_h": 6.8470205,
+      "finish_h": 7.9623095,
+      "label": "354. Sokak onarımı"
+    },
+    {
+      "task_id": "176751234:1872287916-2249874219:95a99d5c",
+      "crew": 3,
+      "crew_role": "köprü / geçiş kontrolü",
+      "start_h": 0.0,
+      "finish_h": 1.0093847999999999,
+      "label": "Yol segmenti 176751234:1872287916-2249874219:95a99d5c onarımı"
+    },
+    {
+      "task_id": "1411235672+553830940+553830944:2257794909-3043395210:39f03071",
+      "crew": 3,
+      "crew_role": "köprü / geçiş kontrolü",
+      "start_h": 1.0093847999999999,
+      "finish_h": 2.4201467999999995,
+      "label": "Menemen Caddesi onarımı"
+    },
+    {
+      "task_id": "1050893554:1528458357-168054406:b91ed671",
+      "crew": 3,
+      "crew_role": "köprü / geçiş kontrolü",
+      "start_h": 2.4201467999999995,
+      "finish_h": 2.9201467999999995,
+      "label": "Mimar Sinan Bulvarı onarımı"
+    },
+    {
+      "task_id": "139418721:2343013230-2343013238:cc6af629",
+      "crew": 3,
+      "crew_role": "köprü / geçiş kontrolü",
+      "start_h": 2.9201467999999995,
+      "finish_h": 3.4201467999999995,
+      "label": "Bahri Sarıtepe Caddesi onarımı"
+    },
+    {
+      "task_id": "215518629:2249782980-2249782983:81d58cb0",
+      "crew": 3,
+      "crew_role": "köprü / geçiş kontrolü",
+      "start_h": 3.4201467999999995,
+      "finish_h": 3.9201467999999995,
+      "label": "Yol segmenti 215518629:2249782980-2249782983:81d58cb0 onarımı"
+    },
+    {
+      "task_id": "1050892413:2257978717-2257978723:d2e5ccf8",
+      "crew": 3,
+      "crew_role": "köprü / geçiş kontrolü",
+      "start_h": 3.9201467999999995,
+      "finish_h": 4.4201467999999995,
+      "label": "Celal Bayar Ünv. onarımı"
+    },
+    {
+      "task_id": "176751261:1872287921-1872287930:1a68d19f",
+      "crew": 3,
+      "crew_role": "köprü / geçiş kontrolü",
+      "start_h": 4.4201467999999995,
+      "finish_h": 4.9201467999999995,
+      "label": "Yol segmenti 176751261:1872287921-1872287930:1a68d19f onarımı"
+    },
+    {
+      "task_id": "1340615228:2257961716-9659376495:95f7643f",
+      "crew": 3,
+      "crew_role": "köprü / geçiş kontrolü",
+      "start_h": 4.9201467999999995,
+      "finish_h": 5.4201467999999995,
+      "label": "Bahri Sarıtepe Caddesi onarımı"
+    },
+    {
+      "task_id": "215518629:2249782983-2249782985:44ed82bf",
+      "crew": 3,
+      "crew_role": "köprü / geçiş kontrolü",
+      "start_h": 5.4201467999999995,
+      "finish_h": 5.9201467999999995,
+      "label": "Yol segmenti 215518629:2249782983-2249782985:44ed82bf onarımı"
+    }
+  ],
+  "timeline": [
+    {
+      "time_h": 1.0093847999999999,
+      "completed_task_ids": [
+        "176751234:1872287916-2249874219:95a99d5c"
+      ],
+      "accessible_pop_est": 348151.8283340726,
+      "unserved_pop_est": 2401.1947197925765
+    },
+    {
+      "time_h": 2.4201467999999995,
+      "completed_task_ids": [
+        "1411235672+553830940+553830944:2257794909-3043395210:39f03071",
+        "176751234:1872287916-2249874219:95a99d5c"
+      ],
+      "accessible_pop_est": 348151.8283340726,
+      "unserved_pop_est": 2401.1947197925765
+    },
+    {
+      "time_h": 2.4951014999999996,
+      "completed_task_ids": [
+        "1411235672+553830940+553830944:2257794909-3043395210:39f03071",
+        "176751234:1872287916-2249874219:95a99d5c",
+        "697327946+697327947+697327948:6549322974-6549322984:3ad65718"
+      ],
+      "accessible_pop_est": 348520.2597252324,
+      "unserved_pop_est": 2032.7633286328055
+    },
+    {
+      "time_h": 2.9201467999999995,
+      "completed_task_ids": [
+        "1050893554:1528458357-168054406:b91ed671",
+        "1411235672+553830940+553830944:2257794909-3043395210:39f03071",
+        "176751234:1872287916-2249874219:95a99d5c",
+        "697327946+697327947+697327948:6549322974-6549322984:3ad65718"
+      ],
+      "accessible_pop_est": 348520.2597252324,
+      "unserved_pop_est": 2032.7633286328055
+    },
+    {
+      "time_h": 3.4201467999999995,
+      "completed_task_ids": [
+        "1050893554:1528458357-168054406:b91ed671",
+        "139418721:2343013230-2343013238:cc6af629",
+        "1411235672+553830940+553830944:2257794909-3043395210:39f03071",
+        "176751234:1872287916-2249874219:95a99d5c",
+        "697327946+697327947+697327948:6549322974-6549322984:3ad65718"
+      ],
+      "accessible_pop_est": 348520.2597252324,
+      "unserved_pop_est": 2032.7633286328055
+    },
+    {
+      "time_h": 3.9201467999999995,
+      "completed_task_ids": [
+        "1050893554:1528458357-168054406:b91ed671",
+        "139418721:2343013230-2343013238:cc6af629",
+        "1411235672+553830940+553830944:2257794909-3043395210:39f03071",
+        "176751234:1872287916-2249874219:95a99d5c",
+        "215518629:2249782980-2249782983:81d58cb0",
+        "697327946+697327947+697327948:6549322974-6549322984:3ad65718"
+      ],
+      "accessible_pop_est": 348520.2597252324,
+      "unserved_pop_est": 2032.7633286328055
+    },
+    {
+      "time_h": 4.4201467999999995,
+      "completed_task_ids": [
+        "1050892413:2257978717-2257978723:d2e5ccf8",
+        "1050893554:1528458357-168054406:b91ed671",
+        "139418721:2343013230-2343013238:cc6af629",
+        "1411235672+553830940+553830944:2257794909-3043395210:39f03071",
+        "176751234:1872287916-2249874219:95a99d5c",
+        "215518629:2249782980-2249782983:81d58cb0",
+        "697327946+697327947+697327948:6549322974-6549322984:3ad65718"
+      ],
+      "accessible_pop_est": 348520.2597252324,
+      "unserved_pop_est": 2032.7633286328055
+    },
+    {
+      "time_h": 4.443462,
+      "completed_task_ids": [
+        "1050892413:2257978717-2257978723:d2e5ccf8",
+        "1050893554:1528458357-168054406:b91ed671",
+        "1159611617+1159611619+84594970+850818865:12431210934-1872287938:85c1ce6a",
+        "139418721:2343013230-2343013238:cc6af629",
+        "1411235672+553830940+553830944:2257794909-3043395210:39f03071",
+        "176751234:1872287916-2249874219:95a99d5c",
+        "215518629:2249782980-2249782983:81d58cb0",
+        "697327946+697327947+697327948:6549322974-6549322984:3ad65718"
+      ],
+      "accessible_pop_est": 350439.0868759558,
+      "unserved_pop_est": 113.93617790937424
+    },
+    {
+      "time_h": 4.9201467999999995,
+      "completed_task_ids": [
+        "1050892413:2257978717-2257978723:d2e5ccf8",
+        "1050893554:1528458357-168054406:b91ed671",
+        "1159611617+1159611619+84594970+850818865:12431210934-1872287938:85c1ce6a",
+        "139418721:2343013230-2343013238:cc6af629",
+        "1411235672+553830940+553830944:2257794909-3043395210:39f03071",
+        "176751234:1872287916-2249874219:95a99d5c",
+        "176751261:1872287921-1872287930:1a68d19f",
+        "215518629:2249782980-2249782983:81d58cb0",
+        "697327946+697327947+697327948:6549322974-6549322984:3ad65718"
+      ],
+      "accessible_pop_est": 350439.0868759558,
+      "unserved_pop_est": 113.93617790937424
+    },
+    {
+      "time_h": 5.4201467999999995,
+      "completed_task_ids": [
+        "1050892413:2257978717-2257978723:d2e5ccf8",
+        "1050893554:1528458357-168054406:b91ed671",
+        "1159611617+1159611619+84594970+850818865:12431210934-1872287938:85c1ce6a",
+        "1340615228:2257961716-9659376495:95f7643f",
+        "139418721:2343013230-2343013238:cc6af629",
+        "1411235672+553830940+553830944:2257794909-3043395210:39f03071",
+        "176751234:1872287916-2249874219:95a99d5c",
+        "176751261:1872287921-1872287930:1a68d19f",
+        "215518629:2249782980-2249782983:81d58cb0",
+        "697327946+697327947+697327948:6549322974-6549322984:3ad65718"
+      ],
+      "accessible_pop_est": 350439.0868759558,
+      "unserved_pop_est": 113.93617790937424
+    },
+    {
+      "time_h": 5.9201467999999995,
+      "completed_task_ids": [
+        "1050892413:2257978717-2257978723:d2e5ccf8",
+        "1050893554:1528458357-168054406:b91ed671",
+        "1159611617+1159611619+84594970+850818865:12431210934-1872287938:85c1ce6a",
+        "1340615228:2257961716-9659376495:95f7643f",
+        "139418721:2343013230-2343013238:cc6af629",
+        "1411235672+553830940+553830944:2257794909-3043395210:39f03071",
+        "176751234:1872287916-2249874219:95a99d5c",
+        "176751261:1872287921-1872287930:1a68d19f",
+        "215518629:2249782980-2249782983:81d58cb0",
+        "215518629:2249782983-2249782985:44ed82bf",
+        "697327946+697327947+697327948:6549322974-6549322984:3ad65718"
+      ],
+      "accessible_pop_est": 350439.0868759558,
+      "unserved_pop_est": 113.93617790937424
+    },
+    {
+      "time_h": 6.3470205,
+      "completed_task_ids": [
+        "1050892413:2257978717-2257978723:d2e5ccf8",
+        "1050893554:1528458357-168054406:b91ed671",
+        "1159611617+1159611619+84594970+850818865:12431210934-1872287938:85c1ce6a",
+        "1340615228:2257961716-9659376495:95f7643f",
+        "139418721:2343013230-2343013238:cc6af629",
+        "1396699386+176751221+176751222:1872475853-5471750370:1cbd2cb0",
+        "1411235672+553830940+553830944:2257794909-3043395210:39f03071",
+        "176751234:1872287916-2249874219:95a99d5c",
+        "176751261:1872287921-1872287930:1a68d19f",
+        "215518629:2249782980-2249782983:81d58cb0",
+        "215518629:2249782983-2249782985:44ed82bf",
+        "697327946+697327947+697327948:6549322974-6549322984:3ad65718"
+      ],
+      "accessible_pop_est": 350454.05146865104,
+      "unserved_pop_est": 98.97158521413803
+    },
+    {
+      "time_h": 6.8470205,
+      "completed_task_ids": [
+        "1050892413:2257978717-2257978723:d2e5ccf8",
+        "1050893554:1528458357-168054406:b91ed671",
+        "1159611617+1159611619+84594970+850818865:12431210934-1872287938:85c1ce6a",
+        "1340615228:2257961716-9659376495:95f7643f",
+        "139418721:2343013230-2343013238:cc6af629",
+        "1396699386+176751221+176751222:1872475853-5471750370:1cbd2cb0",
+        "1411235672+553830940+553830944:2257794909-3043395210:39f03071",
+        "1418444271:2251437114-2251437116:e4dddca2",
+        "176751234:1872287916-2249874219:95a99d5c",
+        "176751261:1872287921-1872287930:1a68d19f",
+        "215518629:2249782980-2249782983:81d58cb0",
+        "215518629:2249782983-2249782985:44ed82bf",
+        "697327946+697327947+697327948:6549322974-6549322984:3ad65718"
+      ],
+      "accessible_pop_est": 350454.05146865104,
+      "unserved_pop_est": 98.97158521413803
+    },
+    {
+      "time_h": 7.8797925,
+      "completed_task_ids": [
+        "1050892413:2257978717-2257978723:d2e5ccf8",
+        "1050893554:1528458357-168054406:b91ed671",
+        "1159611617+1159611619+84594970+850818865:12431210934-1872287938:85c1ce6a",
+        "1340615228:2257961716-9659376495:95f7643f",
+        "139418721:2343013230-2343013238:cc6af629",
+        "1396699386+176751221+176751222:1872475853-5471750370:1cbd2cb0",
+        "1411235672+553830940+553830944:2257794909-3043395210:39f03071",
+        "1418444271:2251437114-2251437116:e4dddca2",
+        "176751234:1872287916-2249874219:95a99d5c",
+        "176751261:1872287921-1872287930:1a68d19f",
+        "215518629:2249782980-2249782983:81d58cb0",
+        "215518629:2249782983-2249782985:44ed82bf",
+        "295024997+295025006+295025016+66677076:2711204306-806515204:0d6bf39e",
+        "697327946+697327947+697327948:6549322974-6549322984:3ad65718"
+      ],
+      "accessible_pop_est": 350544.60834286665,
+      "unserved_pop_est": 8.414710998535156
+    },
+    {
+      "time_h": 7.9623095,
+      "completed_task_ids": [
+        "1050892413:2257978717-2257978723:d2e5ccf8",
+        "1050893554:1528458357-168054406:b91ed671",
+        "1159611617+1159611619+84594970+850818865:12431210934-1872287938:85c1ce6a",
+        "1340615200+176767387+176767413:2270273617-2354600310:a180b163",
+        "1340615228:2257961716-9659376495:95f7643f",
+        "139418721:2343013230-2343013238:cc6af629",
+        "1396699386+176751221+176751222:1872475853-5471750370:1cbd2cb0",
+        "1411235672+553830940+553830944:2257794909-3043395210:39f03071",
+        "1418444271:2251437114-2251437116:e4dddca2",
+        "176751234:1872287916-2249874219:95a99d5c",
+        "176751261:1872287921-1872287930:1a68d19f",
+        "215518629:2249782980-2249782983:81d58cb0",
+        "215518629:2249782983-2249782985:44ed82bf",
+        "295024997+295025006+295025016+66677076:2711204306-806515204:0d6bf39e",
+        "697327946+697327947+697327948:6549322974-6549322984:3ad65718"
+      ],
+      "accessible_pop_est": 350544.60834286665,
+      "unserved_pop_est": 8.414710998535156
+    }
+  ],
+  "selected_steps": [
+    {
+      "intervention_id": "1159611617+1159611619+84594970+850818865:12431210934-1872287938:85c1ce6a",
+      "label": "Manisa-Balıkesir yolu;Manisa-Bursa yolu onarımı",
+      "crew_role": "enkaz kaldırma / yol açma",
+      "segment_ids": [
+        "1159611617+1159611619+84594970+850818865:12431210934-1872287938:85c1ce6a"
+      ],
+      "status_before_repair": [
+        "closed"
+      ],
+      "damage_classes": [
+        "Damaged"
+      ],
+      "effort_crew_hours": 4.443462,
+      "length_proxy_units": 0.987,
+      "delay_priority_person_seconds": 0.0
+    },
+    {
+      "intervention_id": "697327946+697327947+697327948:6549322974-6549322984:3ad65718",
+      "label": "Yol segmenti 697327946+697327947+697327948:6549322974-6549322984:3ad65718 onarımı",
+      "crew_role": "enkaz kaldırma / yol açma",
+      "segment_ids": [
+        "697327946+697327947+697327948:6549322974-6549322984:3ad65718"
+      ],
+      "status_before_repair": [
+        "closed"
+      ],
+      "damage_classes": [
+        "Damaged"
+      ],
+      "effort_crew_hours": 2.4951014999999996,
+      "length_proxy_units": 0.554,
+      "delay_priority_person_seconds": 0.0
+    },
+    {
+      "intervention_id": "295024997+295025006+295025016+66677076:2711204306-806515204:0d6bf39e",
+      "label": "Manisa Çevre Otoyolu;Manisa Çevre Yolu onarımı",
+      "crew_role": "enkaz kaldırma / yol açma",
+      "segment_ids": [
+        "295024997+295025006+295025016+66677076:2711204306-806515204:0d6bf39e"
+      ],
+      "status_before_repair": [
+        "closed"
+      ],
+      "damage_classes": [
+        "Damaged"
+      ],
+      "effort_crew_hours": 5.384691,
+      "length_proxy_units": 1.197,
+      "delay_priority_person_seconds": 0.0
+    },
+    {
+      "intervention_id": "1396699386+176751221+176751222:1872475853-5471750370:1cbd2cb0",
+      "label": "Manisa-Bursa yolu onarımı",
+      "crew_role": "enkaz kaldırma / yol açma",
+      "segment_ids": [
+        "1396699386+176751221+176751222:1872475853-5471750370:1cbd2cb0"
+      ],
+      "status_before_repair": [
+        "closed"
+      ],
+      "damage_classes": [
+        "Damaged"
+      ],
+      "effort_crew_hours": 1.9035585,
+      "length_proxy_units": 0.5,
+      "delay_priority_person_seconds": 0.0
+    },
+    {
+      "intervention_id": "1418444271:2251437114-2251437116:e4dddca2",
+      "label": "Menemen Caddesi onarımı",
+      "crew_role": "enkaz kaldırma / yol açma",
+      "segment_ids": [
+        "1418444271:2251437114-2251437116:e4dddca2"
+      ],
+      "status_before_repair": [
+        "closed"
+      ],
+      "damage_classes": [
+        "Damaged"
+      ],
+      "effort_crew_hours": 0.5,
+      "length_proxy_units": 0.5,
+      "delay_priority_person_seconds": 0.0
+    },
+    {
+      "intervention_id": "1340615200+176767387+176767413:2270273617-2354600310:a180b163",
+      "label": "354. Sokak onarımı",
+      "crew_role": "enkaz kaldırma / yol açma",
+      "segment_ids": [
+        "1340615200+176767387+176767413:2270273617-2354600310:a180b163"
+      ],
+      "status_before_repair": [
+        "closed"
+      ],
+      "damage_classes": [
+        "Damaged"
+      ],
+      "effort_crew_hours": 1.115289,
+      "length_proxy_units": 0.5,
+      "delay_priority_person_seconds": 0.0
+    },
+    {
+      "intervention_id": "176751234:1872287916-2249874219:95a99d5c",
+      "label": "Yol segmenti 176751234:1872287916-2249874219:95a99d5c onarımı",
+      "crew_role": "köprü / geçiş kontrolü",
+      "segment_ids": [
+        "176751234:1872287916-2249874219:95a99d5c"
+      ],
+      "status_before_repair": [
+        "slow"
+      ],
+      "damage_classes": [
+        "Possibly damaged"
+      ],
+      "effort_crew_hours": 1.0093847999999999,
+      "length_proxy_units": 0.841,
+      "delay_priority_person_seconds": 274000.1825538748
+    },
+    {
+      "intervention_id": "1411235672+553830940+553830944:2257794909-3043395210:39f03071",
+      "label": "Menemen Caddesi onarımı",
+      "crew_role": "köprü / geçiş kontrolü",
+      "segment_ids": [
+        "1411235672+553830940+553830944:2257794909-3043395210:39f03071"
+      ],
+      "status_before_repair": [
+        "slow"
+      ],
+      "damage_classes": [
+        "Possibly damaged"
+      ],
+      "effort_crew_hours": 1.4107619999999998,
+      "length_proxy_units": 1.176,
+      "delay_priority_person_seconds": 3259904.46001419
+    },
+    {
+      "intervention_id": "1050893554:1528458357-168054406:b91ed671",
+      "label": "Mimar Sinan Bulvarı onarımı",
+      "crew_role": "köprü / geçiş kontrolü",
+      "segment_ids": [
+        "1050893554:1528458357-168054406:b91ed671"
+      ],
+      "status_before_repair": [
+        "slow"
+      ],
+      "damage_classes": [
+        "Possibly damaged"
+      ],
+      "effort_crew_hours": 0.5,
+      "length_proxy_units": 0.5,
+      "delay_priority_person_seconds": 1202280.9196572453
+    },
+    {
+      "intervention_id": "139418721:2343013230-2343013238:cc6af629",
+      "label": "Bahri Sarıtepe Caddesi onarımı",
+      "crew_role": "köprü / geçiş kontrolü",
+      "segment_ids": [
+        "139418721:2343013230-2343013238:cc6af629"
+      ],
+      "status_before_repair": [
+        "slow"
+      ],
+      "damage_classes": [
+        "Possibly damaged"
+      ],
+      "effort_crew_hours": 0.5,
+      "length_proxy_units": 0.5,
+      "delay_priority_person_seconds": 1063144.5919494566
+    },
+    {
+      "intervention_id": "215518629:2249782980-2249782983:81d58cb0",
+      "label": "Yol segmenti 215518629:2249782980-2249782983:81d58cb0 onarımı",
+      "crew_role": "köprü / geçiş kontrolü",
+      "segment_ids": [
+        "215518629:2249782980-2249782983:81d58cb0"
+      ],
+      "status_before_repair": [
+        "slow"
+      ],
+      "damage_classes": [
+        "Possibly damaged"
+      ],
+      "effort_crew_hours": 0.5,
+      "length_proxy_units": 0.5,
+      "delay_priority_person_seconds": 663564.1131184412
+    },
+    {
+      "intervention_id": "1050892413:2257978717-2257978723:d2e5ccf8",
+      "label": "Celal Bayar Ünv. onarımı",
+      "crew_role": "köprü / geçiş kontrolü",
+      "segment_ids": [
+        "1050892413:2257978717-2257978723:d2e5ccf8"
+      ],
+      "status_before_repair": [
+        "slow"
+      ],
+      "damage_classes": [
+        "Possibly damaged"
+      ],
+      "effort_crew_hours": 0.5,
+      "length_proxy_units": 0.5,
+      "delay_priority_person_seconds": 2397956.5066744797
+    },
+    {
+      "intervention_id": "176751261:1872287921-1872287930:1a68d19f",
+      "label": "Yol segmenti 176751261:1872287921-1872287930:1a68d19f onarımı",
+      "crew_role": "köprü / geçiş kontrolü",
+      "segment_ids": [
+        "176751261:1872287921-1872287930:1a68d19f"
+      ],
+      "status_before_repair": [
+        "slow"
+      ],
+      "damage_classes": [
+        "Possibly damaged"
+      ],
+      "effort_crew_hours": 0.5,
+      "length_proxy_units": 0.5,
+      "delay_priority_person_seconds": 1594.8169728941916
+    },
+    {
+      "intervention_id": "1340615228:2257961716-9659376495:95f7643f",
+      "label": "Bahri Sarıtepe Caddesi onarımı",
+      "crew_role": "köprü / geçiş kontrolü",
+      "segment_ids": [
+        "1340615228:2257961716-9659376495:95f7643f"
+      ],
+      "status_before_repair": [
+        "slow"
+      ],
+      "damage_classes": [
+        "Possibly damaged"
+      ],
+      "effort_crew_hours": 0.5,
+      "length_proxy_units": 0.5,
+      "delay_priority_person_seconds": 1134507.4194947123
+    },
+    {
+      "intervention_id": "215518629:2249782983-2249782985:44ed82bf",
+      "label": "Yol segmenti 215518629:2249782983-2249782985:44ed82bf onarımı",
+      "crew_role": "köprü / geçiş kontrolü",
+      "segment_ids": [
+        "215518629:2249782983-2249782985:44ed82bf"
+      ],
+      "status_before_repair": [
+        "slow"
+      ],
+      "damage_classes": [
+        "Possibly damaged"
+      ],
+      "effort_crew_hours": 0.5,
+      "length_proxy_units": 0.5,
+      "delay_priority_person_seconds": 0.0
+    }
+  ],
+  "team_travel_included": false,
+  "warnings": [
+    "Crew hours and work rates are scenario assumptions.",
+    "Travel time from a depot to work sites is not included.",
+    "Destroyed segments remain closed by scenario policy; imagery damage grade alone does not confirm road passability.",
+    "Possibly damaged is a lower-confidence interpretation class; assigned work represents inspection and verification.",
+    "Road work selection uses a damage-class-stratified heuristic shortlist; no global optimality claim."
+  ],
+  "hazard_type": "earthquake",
+  "role_note": "Deprem senaryosunda yüksek kapanma olasılıklı (≥%35) kesimler enkaz kaldırma/yol açma ekiplerine, orta riskli kesimler köprü/geçiş kontrol ekiplerine atanır.",
+  "economics": {
+    "kind": "PLANNING_ASSUMPTION",
+    "currency": "TRY",
+    "symbol": "₺",
+    "cost_basis": "crew_shift_hours",
+    "rates": {
+      "repair_crew_hour": 6800.0,
+      "inspection_crew_hour": 3500.0,
+      "mobilization_per_job": 8500.0,
+      "budget_unit_cost": 42000.0
+    },
+    "repair_crew_hours": 15.84,
+    "inspection_crew_hours": 5.92,
+    "estimated_dispatch_cost": 255947.0,
+    "reconnected_pop_est": 2493.3,
+    "recovery_pct": 99.7,
+    "cost_per_1000_reconnected": 102654.2,
+    "person_minutes_saved_est": 208594.5,
+    "hours_to_80pct_recovery": 4.44,
+    "efficiency_vs_random_x": null,
+    "efficiency_vs_cheapest_x": null,
+    "estimated_budget_saving_pct": null,
+    "note": "Birim ekip-saat ve mobilizasyon tarifeleri belediye planlama varsayımıdır; kurum tarifesine göre düzenlenebilir. Fiziksel erişim ve süre tasarrufu doğrudan ağ modelinden gelir."
+  },
+  "city_id": "manisa_center",
+  "generated_at": "2026-12-19T16:00:29+00:00"
+}

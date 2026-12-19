@@ -404,3 +404,169 @@ def optimize_crew_recovery(city, scenario, *, crew_count: int, shift_hours: floa
                      "Possibly damaged is a lower-confidence interpretation class; assigned work represents inspection and verification.",
                      "Road work selection uses a damage-class-stratified heuristic shortlist; no global optimality claim."],
     }
+
+
+def default_crew_allocation(crew_count: int, *, has_possibly_damaged: bool = True) -> dict[str, int]:
+    """Split ``crew_count`` between repair/debris crews and field-verification crews."""
+    if isinstance(crew_count, bool) or not isinstance(crew_count, int) or crew_count < 1:
+        raise ValueError("crew_count must be a positive integer")
+    if crew_count == 1 or not has_possibly_damaged:
+        return {"Damaged": crew_count, "Possibly damaged": 0}
+    inspect = max(1, round(crew_count / 3))
+    repair = crew_count - inspect
+    if repair < 1:
+        repair, inspect = 1, crew_count - 1
+    return {"Damaged": repair, "Possibly damaged": inspect}
+
+
+def optimize_scenario_crew_recovery(
+    city,
+    scenario: dict[str, Any],
+    *,
+    crew_count: int = 3,
+    shift_hours: float = 8.0,
+    threshold_s: float = 1800.0,
+    hazard_type: str | None = None,
+    min_task_hours: float = 0.5,
+    max_candidates: int = 30,
+    time_budget_s: float = 15.0,
+    currency: str | None = None,
+    repair_crew_hour_cost: float | None = None,
+    inspection_crew_hour_cost: float | None = None,
+) -> dict[str, Any]:
+    """Unified multi-crew shift scheduler for flood AND earthquake scenarios.
+
+    - If ``scenario`` already carries CEMS ``road_evidence`` (e.g. València),
+      delegates directly to ``optimize_crew_recovery`` with dynamic crew split.
+    - If ``scenario`` is a flood scenario without ``road_evidence`` (e.g. Atlasova),
+      classifies ``closed`` segments as ``Damaged`` and ``slow`` as ``Possibly damaged``.
+    - If ``scenario`` is an earthquake scenario (``segment_probabilities`` or
+      ``edge_impacts`` with ``hazard_type == 'earthquake'``), derives an explicit
+      deterministic high-risk corridor scenario (expected debris/bridge closures)
+      and schedules debris-clearance + bridge-inspection crews.
+    """
+    from dataclasses import asdict, is_dataclass
+    from resilience.economics import estimate_plan_economics
+
+    hz = str(hazard_type or _field(scenario, "hazard_type") or "flood").lower()
+    sc = asdict(scenario) if is_dataclass(scenario) else dict(scenario)
+    road_evidence = list(_field(sc, "road_evidence", []) or [])
+    impacts = list(_field(sc, "edge_impacts", []) or [])
+
+    if not impacts and sc.get("segment_probabilities"):
+        # Build deterministic scenario from earthquake segment probabilities.
+        edges_by_seg: dict[str, list[tuple[Any, Any, Any, dict[str, Any]]]] = {}
+        for u, v, k, data in _field(city, "drive").edges(keys=True, data=True):
+            seg = str(data.get("physical_segment_id") or "")
+            if seg:
+                edges_by_seg.setdefault(seg, []).append((u, v, k, data))
+        derived_impacts = []
+        derived_evidence = []
+        for seg_id, probs in sorted(sc["segment_probabilities"].items()):
+            p_closed = float(probs.get("closed", 0.0))
+            p_slow = float(probs.get("slow", 0.0))
+            if p_closed >= 0.35:
+                for u, v, k, data in edges_by_seg.get(str(seg_id), []):
+                    derived_impacts.append({
+                        "u": u, "v": v, "key": k,
+                        "physical_segment_id": str(seg_id),
+                        "status": "closed",
+                        "multiplier": None,
+                        "reopen_cost_units": round(max(0.5, float(data.get("length_m") or 150.0) / 1000.0), 3),
+                        "reason": f"Deprem kapanma olasılığı %{round(p_closed * 100)} (enkaz/köprü)",
+                    })
+                derived_evidence.append({
+                    "physical_segment_id": str(seg_id),
+                    "damage_class": "Damaged",
+                })
+            elif p_closed + p_slow >= 0.20:
+                for u, v, k, data in edges_by_seg.get(str(seg_id), []):
+                    derived_impacts.append({
+                        "u": u, "v": v, "key": k,
+                        "physical_segment_id": str(seg_id),
+                        "status": "slow",
+                        "multiplier": 2.5,
+                        "reopen_cost_units": round(max(0.5, float(data.get("length_m") or 150.0) / 1000.0), 3),
+                        "reason": f"Deprem yavaşlama/kontrol riski %{round((p_closed + p_slow) * 100)}",
+                    })
+                derived_evidence.append({
+                    "physical_segment_id": str(seg_id),
+                    "damage_class": "Possibly damaged",
+                })
+        sc["edge_impacts"] = derived_impacts
+        road_evidence = derived_evidence
+        sc["road_evidence"] = road_evidence
+    elif not road_evidence and impacts:
+        for imp in impacts:
+            seg = str(_field(imp, "physical_segment_id"))
+            st = str(_field(imp, "status"))
+            road_evidence.append({
+                "physical_segment_id": seg,
+                "damage_class": "Damaged" if st == "closed" else "Possibly damaged",
+            })
+        sc["road_evidence"] = road_evidence
+
+    grades_present = {row.get("damage_class") for row in road_evidence}
+    has_damaged = "Damaged" in grades_present
+    has_possibly = "Possibly damaged" in grades_present
+    if has_damaged and has_possibly:
+        allocation = default_crew_allocation(crew_count, has_possibly_damaged=True)
+    elif has_damaged:
+        allocation = {"Damaged": crew_count, "Possibly damaged": 0}
+    else:
+        allocation = {"Damaged": 0, "Possibly damaged": crew_count}
+
+    rates = (
+        {"Possibly damaged": 1.2, "Damaged": 4.5, "Destroyed": 12.0, "documented_closure": 4.5}
+        if hz == "earthquake"
+        else dict(DEFAULT_HOURS_PER_KM)
+    )
+
+    result = optimize_crew_recovery(
+        city,
+        sc,
+        crew_count=crew_count,
+        shift_hours=shift_hours,
+        threshold_s=threshold_s,
+        hours_per_km=rates,
+        crew_allocation=allocation,
+        min_task_hours=min_task_hours,
+        max_candidates=max_candidates,
+        time_budget_s=time_budget_s,
+    )
+
+    # Relabel crew roles clearly for earthquake debris clearance vs flood repair.
+    if hz == "earthquake":
+        for row in result.get("assignments", []):
+            if row.get("crew_role") == "onarım":
+                row["crew_role"] = "enkaz kaldırma / yol açma"
+            elif "kontrol" in str(row.get("crew_role", "")):
+                row["crew_role"] = "köprü / geçiş kontrolü"
+        for step in result.get("selected_steps", []):
+            if step.get("crew_role") == "onarım":
+                step["crew_role"] = "enkaz kaldırma / yol açma"
+            elif "kontrol" in str(step.get("crew_role", "")):
+                step["crew_role"] = "köprü / geçiş kontrolü"
+        result["hazard_type"] = "earthquake"
+        result["role_note"] = (
+            "Deprem senaryosunda yüksek kapanma olasılıklı (≥%35) kesimler enkaz kaldırma/yol açma ekiplerine, "
+            "orta riskli kesimler köprü/geçiş kontrol ekiplerine atanır."
+        )
+    else:
+        result["hazard_type"] = hz
+
+    city_id = str(_field(city, "city_id") or "")
+    loss = max(0.0, float(result.get("before_accessible_pop_est") or 0.0) - float(result.get("disrupted_accessible_pop_est") or 0.0))
+    result["economics"] = estimate_plan_economics(
+        city_id=city_id,
+        gain_pop=float(result.get("reconnected_population_est") or 0.0),
+        loss_pop=loss,
+        spent_units=float(result.get("spent_crew_hours") or 0.0),
+        step_count=len(result.get("assignments") or []),
+        crew_recovery=result,
+        currency=currency,
+        repair_crew_hour_cost=repair_crew_hour_cost,
+        inspection_crew_hour_cost=inspection_crew_hour_cost,
+    )
+    return result
+
