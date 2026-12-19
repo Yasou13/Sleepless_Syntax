@@ -20,13 +20,13 @@ Resmi Generalitat kataloğu CSV'si başarıyla indirildi: kaynak 24 kayıt, sabi
 - Dashboard: `.venv\Scripts\python.exe -m streamlit run app.py`
 - Test: `.venv\Scripts\python.exe -m pytest -q tests/test_weather.py tests/test_climate_facilities.py tests/test_heat.py tests/test_app_smoke.py` — **26 passed**.
 - `README.md` documents environment setup, dashboard, tests and data refresh commands. `.gitignore` keeps raw CSV private to the checkout and permits the small AOI-filtered climate GeoJSON export.
-- Combined project suite on this Windows/Python 3.13 workspace: **89 passed, 4 failed, 2 errors**. Main-branch failures include the POSIX-only `resource` import in person 1's city builder and a tiny-fixture hash mismatch. These files are outside this role and unchanged; the project's `pyproject.toml` currently targets Python 3.11–3.12.
+- Combined project suite after Windows portability and fixture newline fixes: **96 passed** using Python 3.13, `PYTHONPATH` set to the repository root, and `.pytest-tmp` as pytest's base directory. The project metadata targets Python 3.11–3.12; Python 3.12 is not installed in this workspace.
 - Veriyi yeniden edin: `.venv\Scripts\python.exe scripts/acquire_climate_sources.py` (ağ erişimi gerekir).
 
 ## Entegrasyon sınırı
 
-Bu çalışma ağacında kişi 1'in city bundle/OSM grafı ve kişi 3'ün erişim/optimizer modülü yok. Bu yüzden resmi nokta harita/yaya ağına bağlanmadı, before/scenario/plan nüfus metrikleri üretilmedi ve bu değerler `unknown` gösteriliyor. Fixture planı València sonucu değildir.
+Kişi 1'in şehir paketi kodu ve config'i ana dala entegre; ancak bu checkout'ta ham/işlenmiş València şehir verisi henüz indirilip üretilmedi. Kişi 3'ün erişim/optimizer modülü de henüz yok. Bu yüzden resmi nokta gerçek yaya grafına bağlanmadı, before/scenario/plan nüfus metrikleri üretilmedi ve bu değerler `unknown` gösteriliyor. Fixture planı València sonucu değildir.
 
 ## Git
 
-`feature/climate-dashboard` dalı `origin/main` tabanından açıldı. GitHub'daki dal oluşturma ve push durumu commit sonrasında ayrıca doğrulanacaktır. Ownership kontrolü yalnız komut bazında `safe.directory` parametresiyle geçildi; global Git ayarı değiştirilmedi.
+`feature/climate-dashboard` dalı `origin/main` tabanında ve GitHub'da yayınlanmış durumda. Son değişikliklerin commit/push bilgisi Git geçmişinden doğrulanır. Ownership kontrolü yalnız komut bazında `safe.directory` parametresiyle geçildi; global Git ayarı değiştirilmedi.

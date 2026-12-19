@@ -62,7 +62,7 @@ def read_json(path: str | Path) -> Any:
 
 
 def write_json(obj: Any, path: str | Path) -> None:
-    Path(path).write_text(dumps_strict(obj) + "\n", encoding="utf-8")
+    Path(path).write_text(dumps_strict(obj) + "\n", encoding="utf-8", newline="\n")
 
 
 def _is_number(x: Any) -> bool:

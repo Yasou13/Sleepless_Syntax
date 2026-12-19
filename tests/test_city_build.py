@@ -25,6 +25,11 @@ def built(tmp_path):
     return cfg, qc, load_city(cfg["paths"]["processed_dir"])
 
 
+@pytest.mark.skipif(sys.platform != "win32", reason="Exercises the Windows memory counter path")
+def test_build_memory_counter_is_available_on_windows():
+    assert load_build_module()._rss_mb() > 0
+
+
 def test_build_produces_valid_package(built):
     cfg, qc, city = built
     assert qc["status"] == "ok" and city.city_id == "synthetic_test"
