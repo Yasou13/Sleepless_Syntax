@@ -209,7 +209,7 @@ def build(cfg: dict[str, Any], *, with_flood: bool = True, qc: dict[str, Any] | 
     step("package", t0, out=str(out))
 
     # 6) sel ---------------------------------------------------------------- #
-    if with_flood:
+    if with_flood and (cfg.get("sources") or {}).get("flood"):  # no flood source (e.g. Manisa) -> skip
         t0 = time.time()
         flood_info = build_floods(cfg, city, raw, out, core_m, buf_m, records, qc)
         step("flood", t0, **flood_info)
