@@ -22,6 +22,8 @@
     "scenarios/heat/heat/access.geojson",
     "scenarios/heat/heat/plans.json",
     "scenarios/heat/registry/facilities.geojson",
+    "scenarios/heat/registry/multidate_composite.geojson",
+    "scenarios/heat/registry/multidate_summary.json",
     "scenarios/heat/registry/official.geojson",
     "scenarios/heat/registry/plans.json",
     "scenarios/heat/registry/priority.geojson",
@@ -685,6 +687,24 @@
       "source_kinds": [
         "OBSERVED"
       ]
+    },
+    {
+      "id": "landsat_c2_l2_multidate_2025_summer",
+      "name": "Landsat 8/9 C2 L2 Çok Tarihli Yaz 2025 Kompoziti (Planetary Computer STAC)",
+      "url": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2",
+      "version": "2025-06-01/2025-09-30 (18 uygun sahne)",
+      "units": "°C (LST medyan/std/IQR), boyutsuz (NDVI medyan)",
+      "resolution": "30 m (Landsat TIRS 100 m -> 30 m), 100 m ortak ızgara",
+      "crs": "EPSG:4326 (export); EPSG:25831 (grid)",
+      "kind": "OBSERVED",
+      "license": "Public Domain / USGS Landsat Data Policy (STAC collection license: proprietary; https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits)",
+      "sha256": "0293221d852a3362e568dc77a2913d35ffe28b18f89b8c41e85d4b75fdf1cdcc",
+      "status": "downloaded",
+      "limitations": [
+        "Sonuçlar kapasitesiz (uncapacitated) ve yaya ağına dayalı retrospektif senaryo tahminleridir.",
+        "Landsat 8/9 LST, uydu geçiş saatindeki (yaklaşık 10:30 UTC) yüzey sıcaklığıdır; mahalle hava sıcaklığı veya gece ısı stresi ölçümü değildir.",
+        "2025 WorldPop nüfusu, 2025 yaz Landsat sahneleri ve 2026 OSM/belediye tesis kayıtları farklı tarihlerdedir."
+      ]
     }
   ],
   "summary": {
@@ -794,5 +814,7 @@
     "official": 155,
     "osm_proxy": 73,
     "candidate": 97
-  }
+  },
+  "multidate_heat_analysis": "scenarios/heat/registry/multidate_summary.json",
+  "multidate_heat_layer": "scenarios/heat/registry/multidate_composite.geojson"
 }
