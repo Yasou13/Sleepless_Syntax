@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import csv
 import io
+import hashlib
 import json
 import math
 import time
@@ -45,6 +46,12 @@ LIVE_CITY_CONFIGS: dict[str, Path] = {
     "istanbul_kadikoy_uskudar": ROOT / "configs" / "istanbul_kadikoy_uskudar.yaml",
 }
 
+LIVE_HAZARDS: dict[str, list[str]] = {
+    "atlasova": ["flood"],
+    "valencia_south": ["flood"],
+    "manisa_center": ["earthquake"],
+    "istanbul_kadikoy_uskudar": ["earthquake"],
+}
 _CITY_CACHE: dict[str, Any] = {}
 _SCENARIO_CACHE: dict[tuple[str, str, str], dict[str, Any]] = {}
 _STARTED_AT = time.time()
@@ -52,6 +59,22 @@ _STARTED_AT = time.time()
 
 DRILL_DRAFT_NOTE = "TATBIKAT TASLAGI - is emri degildir. Depodan is yerine intikal suresi modelde yok; is sureleri varsayimdir; sahaya gondermeden once yetkili saha dogrulamasi gerekir."
 _PACKAGE_FILES = ("manifest.json", "core.geojson", "drive.graphml", "walk.graphml", "demand.geojson", "facilities.geojson")
+
+
+def _live_identity(city, scenario: dict[str, Any], res: dict[str, Any], budget: float, threshold_min: float) -> dict[str, Any]:
+    """E01: method, data version, seed, threshold, budget and candidate/cost identity of a live result."""
+    from resilience.plan import result_identity
+    manifest = Path(getattr(city, "root", "") or "") / "manifest.json"
+    h = hashlib.sha256(manifest.read_bytes() if manifest.is_file() else b"")
+    h.update(json.dumps(scenario.get("edge_impacts") or [], sort_keys=True, default=str).encode())
+    h.update(json.dumps(sorted(scenario.get("disabled_facility_ids") or []), default=str).encode())
+    return result_identity(method="greedy", data_version=h.hexdigest(), seed=int(res.get("seed", 42)),
+                           threshold_s=threshold_min * 60.0, budget_units=budget,
+                           candidate_costs=res.get("candidate_costs") or {})
+
+
+def _bad_param(message: str) -> JSONResponse:
+    return JSONResponse({"error": message, "code": "bad_parameter"}, status_code=400)
 
 
 def city_package_ready(city_id: str) -> bool:
@@ -180,7 +203,13 @@ def _load_base_scenario(city, city_id: str, hazard: str, scenario_id: str | None
         paths = flood_scenario_paths(city)
         if not paths:
             raise KeyError(f"{city_id} için sel senaryosu yok")
-        chosen = next((p for p in paths if p.stem == scenario_id), paths[0])
+        # H04: an unknown scenario id is an error, never a silent fallback to the first file.
+        if scenario_id:
+            chosen = next((p for p in paths if p.stem == scenario_id), None)
+            if chosen is None:
+                raise LookupError(f"Bilinmeyen senaryo: {scenario_id}")
+        else:
+            chosen = paths[0]
         key = (city_id, "flood", chosen.stem)
         if key not in _SCENARIO_CACHE:
             from dataclasses import asdict, is_dataclass
@@ -194,6 +223,10 @@ def _load_base_scenario(city, city_id: str, hazard: str, scenario_id: str | None
             eq_id = (city_meta.get("default_cases") or {}).get("earthquake")
             if not eq_id:
                 eq_id = city_meta["scenarios"]["earthquake"][0]["scenario_id"]
+        known = {s.get("scenario_id") for s in (json.loads((DATA_DIR / city_id / "city.json").read_text(encoding="utf-8"))
+                                                .get("scenarios") or {}).get("earthquake") or []}
+        if known and eq_id not in known:
+            raise LookupError(f"Bilinmeyen senaryo: {eq_id}")
         return _build_earthquake_deterministic_scenario(city, city_id, eq_id)
     raise ValueError(f"Canlı ağ optimizasyonu için desteklenmeyen tehlike: {hazard}")
 
@@ -262,6 +295,9 @@ async def api_health(request: Request) -> JSONResponse:
         "uptime_s": round(time.time() - _STARTED_AT, 1),
         "live_cities": sorted(c for c in LIVE_CITY_CONFIGS if city_package_ready(c)),
         "missing_package_cities": sorted(c for c in LIVE_CITY_CONFIGS if not city_package_ready(c)),
+        # H04: capability per city, so the UI can tell "no package" from "hazard not supported".
+        "cities": {c: {"package_ready": city_package_ready(c), "live_hazards": LIVE_HAZARDS.get(c, [])}
+                   for c in sorted(LIVE_CITY_CONFIGS)},
         "loaded_cities": sorted(_CITY_CACHE.keys()),
         "capabilities": [
             "live_network_optimization",
@@ -356,9 +392,15 @@ async def api_plan_live(request: Request) -> JSONResponse:
     city_id = str(body.get("city_id") or "atlasova")
     hazard = str(body.get("hazard") or "flood").lower()
     scenario_id = body.get("scenario_id")
-    budget = float(body.get("budget", 4.0))
-    threshold_min = float(body.get("threshold_min", 15.0))
-    stress_multiplier = float(body.get("stress_multiplier", 1.0))
+    try:
+        budget = float(body.get("budget", 4.0))
+        threshold_min = float(body.get("threshold_min", 15.0))
+        stress_multiplier = float(body.get("stress_multiplier", 1.0))
+    except (TypeError, ValueError):
+        return _bad_param("budget, threshold_min ve stress_multiplier sayı olmalıdır")
+    if city_id not in LIVE_CITY_CONFIGS:
+        return JSONResponse({"error": f"Canlı motor bu şehri desteklemiyor: {city_id}", "code": "unsupported_city"},
+                            status_code=404)
     protected_segments = [str(x) for x in (body.get("protected_segments") or [])]
     disabled_facility_ids = body.get("disabled_facility_ids")
     extra_closed_segments = [str(x) for x in (body.get("extra_closed_segments") or [])]
@@ -367,18 +409,22 @@ async def api_plan_live(request: Request) -> JSONResponse:
     repair_crew_hour_cost = body.get("repair_crew_hour_cost")
 
     if budget < 0 or budget > 50:
-        return JSONResponse({"error": "Bütçe 0 ile 50 arasında olmalıdır"}, status_code=400)
+        return _bad_param("Bütçe 0 ile 50 arasında olmalıdır")
     if threshold_min < 3 or threshold_min > 90:
-        return JSONResponse({"error": "Erişim eşiği 3 ile 90 dakika arasında olmalıdır"}, status_code=400)
+        return _bad_param("Erişim eşiği 3 ile 90 dakika arasında olmalıdır")
 
     if city_id in LIVE_CITY_CONFIGS and not city_package_ready(city_id):
         return JSONResponse({"error": "Şehir paketi yok; hazır plan kullanılmalı.", "code": "package_missing",
                              "city_id": city_id}, status_code=409)
+    if hazard not in LIVE_HAZARDS.get(city_id, []):
+        return _bad_param(f"{city_id} için canlı hesap desteklenmeyen tehlike: {hazard}")
     try:
         city = _get_city(city_id)
         base_sc = _load_base_scenario(city, city_id, hazard, scenario_id)
-    except Exception as exc:
-        return JSONResponse({"error": str(exc)}, status_code=404)
+    except LookupError as exc:
+        return JSONResponse({"error": str(exc).strip("'\""), "code": "unknown_scenario"}, status_code=404)
+    except ValueError as exc:
+        return _bad_param(str(exc))
 
     sc = _apply_custom_overrides(
         city,
@@ -506,6 +552,7 @@ async def api_plan_live(request: Request) -> JSONResponse:
             "gain_pop_est": round(gain_pop, 1),
         },
         "comparisons": res.get("comparisons") or {},
+        "identity": _live_identity(city, sc, res, budget, threshold_min),
         "economics": econ,
         "assumptions": sc.get("assumptions") or [],
         "runtime_s": round(time.perf_counter() - t0, 3),

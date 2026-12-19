@@ -265,3 +265,36 @@ def test_b10_missing_city_package_has_no_live_ops():
         code, _, body = _asgi_request("POST", "/api/plan/live", {"city_id": cid, "hazard": "earthquake", "budget": 5,
                                                                  "threshold_min": 30})
         assert code == 409 and json.loads(body)["code"] == "package_missing"
+
+
+def test_h04_health_and_distinct_errors():
+    """H04: per-city capability; unknown scenario, bad parameters and missing package are different errors."""
+    code, _, body = _asgi_request("GET", "/api/health")
+    caps = json.loads(body)["cities"]
+    assert caps["atlasova"] == {"package_ready": True, "live_hazards": ["flood"]}
+    code, _, body = _asgi_request("POST", "/api/plan/live", {"city_id": "atlasova", "hazard": "flood",
+                                                             "scenario_id": "no_such_case", "budget": 2, "threshold_min": 10})
+    assert code == 404 and json.loads(body)["code"] == "unknown_scenario"
+    code, _, body = _asgi_request("POST", "/api/plan/live", {"city_id": "atlasova", "budget": "abc"})
+    assert code == 400 and json.loads(body)["code"] == "bad_parameter"
+    code, _, body = _asgi_request("POST", "/api/plan/live", {"city_id": "atlasova", "hazard": "heat", "budget": 2,
+                                                             "threshold_min": 10})
+    assert code == 400 and json.loads(body)["code"] == "bad_parameter"
+    code, _, body = _asgi_request("POST", "/api/plan/live", {"city_id": "nowhere", "budget": 2, "threshold_min": 10})
+    assert code == 404 and json.loads(body)["code"] == "unsupported_city"
+
+
+def test_e01_same_identity_same_numbers():
+    """E01: same method, data version, seed, threshold, budget and candidates -> numbers match within tolerance."""
+    from resilience.plan import IDENTITY_TOLERANCE_POP
+    req = {"city_id": "atlasova", "hazard": "flood", "scenario_id": "atlasova_a1_sel_orta", "budget": 2, "threshold_min": 10}
+    runs = []
+    for _ in range(2):
+        code, _, body = _asgi_request("POST", "/api/plan/live", req)
+        assert code == 200
+        runs.append(json.loads(body))
+    a, b = runs
+    assert a["identity"]["identity_sha256"] == b["identity"]["identity_sha256"]
+    assert abs(a["after_accessible_pop_est"] - b["after_accessible_pop_est"]) <= IDENTITY_TOLERANCE_POP
+    code, _, body = _asgi_request("POST", "/api/plan/live", {**req, "budget": 4})
+    assert json.loads(body)["identity"]["identity_sha256"] != a["identity"]["identity_sha256"]

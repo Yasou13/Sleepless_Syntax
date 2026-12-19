@@ -58,3 +58,20 @@ def plan(city, scenario, budget_units, threshold_s, method="greedy", seed=42, *,
         raise ValueError("Only SCENARIO flood/earthquake/heat/drought planning is supported")
     return _plan_network(city, scenario, city_id, scenario_id, budget_units, threshold_s, method, seed,
                          max_candidates, time_budget_s, started, shortlist, grouping, hazard_type)
+
+
+def result_identity(*, method: str, data_version: str, seed: int, threshold_s: float, budget_units: float,
+                    candidate_costs: dict) -> dict:
+    """E01: identity of a plan computation. Two results with the same identity must match within
+    ``IDENTITY_TOLERANCE_POP`` people; a different identity means the numbers are not comparable."""
+    import hashlib
+    import json
+
+    cand = json.dumps(sorted((str(k), float(v)) for k, v in (candidate_costs or {}).items()), separators=(",", ":"))
+    fields = {"method": method, "data_version": data_version, "seed": int(seed), "threshold_s": float(threshold_s),
+              "budget_units": float(budget_units), "candidates_sha256": hashlib.sha256(cand.encode()).hexdigest()}
+    fields["identity_sha256"] = hashlib.sha256(json.dumps(fields, sort_keys=True).encode()).hexdigest()
+    return fields
+
+
+IDENTITY_TOLERANCE_POP = 0.5
