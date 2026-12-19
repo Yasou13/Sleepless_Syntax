@@ -114,19 +114,93 @@ def classify_level(fill_pct: float, levels=DEFAULT_LEVELS) -> str:
     return current
 
 
-def time_to_level(forecast: dict[str, Any], threshold: float) -> dict[str, Any]:
+ALARM_MISSING_TEXT = "Alarm zamanı hesaplanamadı (baraj doluluk verisi yok)"
+DROUGHT_RAIN_ONLY_REASON = "Sınırlı analiz (yalnız yağış): baraj doluluk verisi yok; yalnız SPI tabanlı kuraklık gösterilir."
+
+
+def time_to_level(forecast: dict[str, Any], threshold: float, *,
+                  current_fill_pct: float | None = None, current_month: str | None = None) -> dict[str, Any]:
     """Months until the forecast first drops below ``threshold`` per quantile.
 
     q0.1 = pessimistic, q0.5 = median, q0.9 = optimistic. None = not within horizon.
+    Also tags explicit status: already_exceeded | date_computed | not_crossed_in_horizon.
     """
-    out = {}
+    out: dict[str, Any] = {}
     for label, key in (("pessimistic", "0.1"), ("median", "0.5"), ("optimistic", "0.9")):
         series = forecast["quantiles"].get(key)
         hit = next((i for i, v in enumerate(series or []) if v < threshold), None)
         out[label] = None if hit is None else {"months": hit + 1, "month": forecast["dates"][hit]}
     out["threshold_pct"] = threshold
     out["horizon_months"] = forecast["horizon"]
+    if current_fill_pct is not None and current_fill_pct < threshold:
+        out["status"] = "already_exceeded"
+        out["status_text"] = (
+            f"Eşik zaten aşıldı (güncel doluluk %{current_fill_pct:.1f} < %{threshold:g}"
+            + (f"; {current_month}" if current_month else "") + ")"
+        )
+    elif out["pessimistic"] is not None:
+        out["status"] = "date_computed"
+        out["status_text"] = (
+            f"Kötümser (q0.1) tahmin {out['pessimistic']['months']} ay içinde "
+            f"({out['pessimistic']['month']}) %{threshold:g} eşiğinin altına iniyor"
+        )
+    else:
+        out["status"] = "not_crossed_in_horizon"
+        out["status_text"] = f"Hesaplandı: {forecast['horizon']} aylık tahmin ufkunda %{threshold:g} eşiği geçilmiyor"
     return out
+
+
+def alarm_status_summary(status: dict[str, Any] | None, level: str = "alarm") -> dict[str, Any]:
+    """Explicit 4-state alarm summary:
+    missing_evidence | already_exceeded | date_computed | not_crossed_in_horizon.
+    """
+    default_th = dict(DEFAULT_LEVELS).get(level, 30.0)
+    if not status or not status.get("reservoir") or not status.get("time_to_levels"):
+        return {
+            "status": "missing_evidence",
+            "level": level,
+            "threshold_pct": default_th,
+            "month": None,
+            "months": None,
+            "label": "Alarm zamanı hesaplanamadı",
+            "text": ALARM_MISSING_TEXT,
+        }
+    info = (status.get("time_to_levels") or {}).get(level) or {}
+    th = info.get("threshold_pct", default_th)
+    current = status.get("current_fill_pct")
+    cur_month = status.get("current_month")
+    if current is not None and current < th:
+        return {
+            "status": "already_exceeded",
+            "level": level,
+            "threshold_pct": th,
+            "month": cur_month,
+            "months": 0,
+            "label": "Eşik zaten aşıldı",
+            "text": (f"Eşik zaten aşıldı (güncel doluluk %{current:.1f} < %{th:g}"
+                     + (f"; {cur_month}" if cur_month else "") + ")"),
+        }
+    pess = info.get("pessimistic")
+    if pess is not None:
+        return {
+            "status": "date_computed",
+            "level": level,
+            "threshold_pct": th,
+            "month": pess["month"],
+            "months": pess["months"],
+            "label": f"Tahmini alarm: {pess['month']}",
+            "text": f"Kötümser (q0.1) tahmin {pess['months']} ay içinde ({pess['month']}) '{level}' (%{th:g}) eşiğine iniyor",
+        }
+    horizon = info.get("horizon_months", 12)
+    return {
+        "status": "not_crossed_in_horizon",
+        "level": level,
+        "threshold_pct": th,
+        "month": None,
+        "months": None,
+        "label": "Ufukta eşik geçilmedi",
+        "text": f"Hesaplandı: {horizon} aylık tahmin ufkunda '{level}' (%{th:g}) eşiği geçilmiyor",
+    }
 
 
 def _series(rows, key):
@@ -138,7 +212,9 @@ def drought_status(rainfall: dict[str, Any] | None, levels: dict[str, Any] | Non
     """Indicators, forecasts and backtests. Readiness: READY (rain + reservoir),
     DEGRADED (rain only, SPI-based), MISSING (no rainfall)."""
     if rainfall is None or not rainfall.get("rows"):
-        return {"readiness": "MISSING", "reason": "Yağış serisi yok (rainfall_monthly.csv veya Open-Meteo/CHIRPS)."}
+        out = {"readiness": "MISSING", "reason": "Yağış serisi yok (rainfall_monthly.csv veya Open-Meteo/CHIRPS)."}
+        out["alarm_status"] = alarm_status_summary(out)
+        return out
     rain_rows = rainfall["rows"]
     spi3, spi6 = spi(rain_rows, 3), spi(rain_rows, 6)
     try:
@@ -151,7 +227,7 @@ def drought_status(rainfall: dict[str, Any] | None, levels: dict[str, Any] | Non
                                       prefer=rain_bt.get("best_by_mae"), clip_min=0)
     status: dict[str, Any] = {
         "readiness": "READY" if levels else "DEGRADED",
-        "reason": None if levels else "Baraj doluluk verisi yok; yalnız SPI tabanlı kuraklık gösterilir.",
+        "reason": None if levels else DROUGHT_RAIN_ONLY_REASON,
         "kind": "FORECAST", "source_kinds": sorted({rainfall["kind"], "FORECAST"} |
                                                    ({levels["kind"]} if levels else set())),
         "rainfall": {"source": rainfall.get("source"), "kind": rainfall["kind"], "period": rainfall["period"],
@@ -165,9 +241,11 @@ def drought_status(rainfall: dict[str, Any] | None, levels: dict[str, Any] | Non
     }
     status["rainfall_backtest"] = rain_bt
     if not levels:
+        status["alarm_status"] = alarm_status_summary(status)
         return status
     fill_rows = levels["rows"]
     current = fill_rows[-1]["fill_pct"]
+    cur_month = fill_rows[-1]["month"]
     alarm_threshold = dict(alarm_levels).get("alarm", alarm_levels[-1][1])
     try:
         fill_bt = compare_forecasters(_series(fill_rows, "fill_pct"), available_forecasters(use_timesfm),
@@ -180,11 +258,13 @@ def drought_status(rainfall: dict[str, Any] | None, levels: dict[str, Any] | Non
         "reservoir": {"source": levels.get("source"), "kind": levels["kind"], "period": levels["period"],
                       "reservoir_ids": levels["reservoir_ids"], "total_capacity_hm3": levels["total_capacity_hm3"],
                       "units": levels["units"], "rows": fill_rows[-60:]},
-        "current_fill_pct": current, "current_month": fill_rows[-1]["month"],
+        "current_fill_pct": current, "current_month": cur_month,
         "current_level": classify_level(current, alarm_levels),
         "fill_forecast": fill_fc, "fill_backtest": fill_bt,
-        "time_to_levels": {name: time_to_level(fill_fc, below) for name, below in alarm_levels},
+        "time_to_levels": {name: time_to_level(fill_fc, below, current_fill_pct=current, current_month=cur_month)
+                           for name, below in alarm_levels},
     })
+    status["alarm_status"] = alarm_status_summary(status)
     return status
 
 
@@ -229,16 +309,18 @@ def build_drought_scenario(city_id: str, status: dict[str, Any], demand_ids: lis
 
 
 def attach_deadlines(result: dict[str, Any], status: dict[str, Any], *, level: str = "alarm") -> dict[str, Any]:
-    """Add the 'set up before' month to each step: when the pessimistic forecast
-    first reaches ``level``. None when not reached within the horizon."""
-    info = (status.get("time_to_levels") or {}).get(level, {})
-    reached = (info or {}).get("pessimistic")
-    deadline = reached["month"] if reached else None
+    """Add the 'set up before' month and explicit 4-state alarm status to each step.
+
+    States: missing_evidence | already_exceeded | date_computed | not_crossed_in_horizon.
+    """
+    alarm = alarm_status_summary(status, level)
+    deadline = alarm["month"] if alarm["status"] in ("date_computed", "already_exceeded") else None
     for step in result.get("steps", []):
         step["deadline_month"] = deadline
-        step["deadline_basis"] = (f"kötümser (q0.1) tahminin '{level}' seviyesine indiği ay" if deadline
-                                  else f"'{level}' seviyesi tahmin ufkunda görülmüyor")
+        step["deadline_status"] = alarm["status"]
+        step["deadline_basis"] = alarm["text"]
     result["drought_deadline_month"] = deadline
+    result["drought_alarm_status"] = alarm
     return result
 
 

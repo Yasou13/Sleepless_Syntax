@@ -269,11 +269,23 @@ def merge_official_facilities(city: CityBundle, path: str | Path, metric_crs: st
     return replace(city, facilities=[f for f in city.facilities if f.facility_id not in ids] + official)
 
 
+def merge_water_points(city: CityBundle, path: str | Path, metric_crs: str = "EPSG:3857",
+                       snap_max_m: float = 300.0) -> CityBundle:
+    """Adds data/inputs/<city>/water_points.geojson to the bundle so plans and web export
+    share the exact same facility IDs and geometries (e.g. mns_wp01 Ulupark)."""
+    from dataclasses import replace
+    pts = load_point_facilities(path, city, allowed=("water_point_candidate", "water_point_existing"),
+                                default_type="water_point_candidate", metric_crs=metric_crs,
+                                snap_max_m=snap_max_m, label="wp")
+    ids = {f.facility_id for f in pts}
+    return replace(city, facilities=[f for f in city.facilities if f.facility_id not in ids] + pts)
+
+
 def load_city(path: str | Path, validate: bool = True) -> CityBundle:
     """Şehir paketini yükler ve (varsayılan) sözleşmeye göre doğrular.
 
-    Config ile çağrılırsa ve inputs dizininde official_facilities.geojson varsa
-    resmî tesisler pakete eklenir (tüm şehirler için)."""
+    Config ile çağrılırsa ve inputs dizininde official_facilities.geojson veya
+    water_points.geojson varsa resmî/manuel tesisler pakete eklenir."""
     root = resolve_city_dir(path)
     need = ["manifest.json", "core.geojson", "drive.graphml", "walk.graphml",
             "demand.geojson", "facilities.geojson"]
@@ -292,9 +304,11 @@ def load_city(path: str | Path, validate: bool = True) -> CityBundle:
     if Path(path).suffix in (".yaml", ".yml"):
         cfg = load_config(path)
         inp = Path(cfg["paths"].get("inputs_dir") or Path(cfg["_root"]) / "data" / "inputs" / cfg["city_id"])
+        mcrs = cfg.get("metric_crs", "EPSG:3857")
         if (inp / "official_facilities.geojson").exists():
-            city = merge_official_facilities(city, inp / "official_facilities.geojson",
-                                             cfg.get("metric_crs", "EPSG:3857"))
+            city = merge_official_facilities(city, inp / "official_facilities.geojson", mcrs)
+        if (inp / "water_points.geojson").exists():
+            city = merge_water_points(city, inp / "water_points.geojson", mcrs)
     if validate:
         validate_city(city)
     return city

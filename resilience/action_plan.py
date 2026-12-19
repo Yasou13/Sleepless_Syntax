@@ -12,6 +12,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from resilience.hazards.drought import ALARM_MISSING_TEXT, alarm_status_summary
+
 SCHEMA_VERSION = "2"
 PREPAREDNESS = ("drought", "heat", "greening")
 RESPONSE = ("flood", "earthquake")
@@ -35,6 +37,8 @@ def build_action_plan(city_id: str, plans: dict[str, dict[str, Any]], *, readine
 
     sections: dict[str, list[dict[str, Any]]] = {"preparedness": [], "response": []}
     totals, kinds, warnings = {}, set(), set()
+    alarm_summary = (drought_status.get("alarm_status") if isinstance(drought_status, dict)
+                     and drought_status.get("alarm_status") else alarm_status_summary(drought_status))
     for group, hazards in (("preparedness", PREPAREDNESS), ("response", RESPONSE)):
         for hazard in hazards:
             result = plans.get(hazard)
@@ -45,12 +49,23 @@ def build_action_plan(city_id: str, plans: dict[str, dict[str, Any]], *, readine
             for step in result.get("steps", []):
                 shared = sorted({h for seg in _segment_ids(step) for h in response_segments.get(seg, set())})
                 deadline = step.get("deadline_month")
+                dstatus = step.get("deadline_status") or (result.get("drought_alarm_status") or {}).get("status")
                 if hazard == "heat":
                     deadline_text = "sıcak sezon öncesi (tarih kullanıcı tarafından belirlenir)"
                 elif hazard == "greening":
                     deadline_text = "dikim/kurulum sezonu (tarih kullanıcı tarafından belirlenir)"
                 elif hazard == "drought":
-                    deadline_text = deadline or "alarm seviyesi tahmin ufkunda görülmüyor"
+                    st = dstatus or alarm_summary["status"]
+                    if st == "missing_evidence":
+                        deadline_text = ALARM_MISSING_TEXT
+                    elif st == "already_exceeded":
+                        deadline_text = step.get("deadline_basis") or f"Eşik zaten aşıldı ({deadline or 'güncel'})"
+                    elif st == "date_computed" and deadline:
+                        deadline_text = deadline
+                    elif st == "not_crossed_in_horizon":
+                        deadline_text = step.get("deadline_basis") or "Hesaplandı: tahmin ufkunda alarm eşiği geçilmiyor"
+                    else:
+                        deadline_text = deadline or ALARM_MISSING_TEXT
                 else:
                     deadline_text = "afet sonrası, sıra numarasına göre"
                 steps.append({
@@ -58,7 +73,8 @@ def build_action_plan(city_id: str, plans: dict[str, dict[str, Any]], *, readine
                     "type": step["type"], "cost_units": step["cost_units"],
                     "gain_pop_est": step["gain_pop_est"], "cumulative_pop_est": step["cumulative_pop_est"],
                     "cumulative_cost": step["cumulative_cost"], "geometry_ref": step.get("geometry_ref"),
-                    "deadline": deadline_text, "scenarios": shared or [hazard],
+                    "deadline": deadline_text, "deadline_status": dstatus if hazard == "drought" else None,
+                    "scenarios": shared or [hazard],
                     "priority": group == "response" and len(shared) > 1,
                     "note": step.get("note"),
                 })
@@ -98,5 +114,7 @@ def build_action_plan(city_id: str, plans: dict[str, dict[str, Any]], *, readine
                    "combined_note": "Maliyetler müdahale türüne göre ayrı gösterilir; farklı tür birimleri tek bir "
                                     "toplamda birleştirilmez. Tehlikeler arası bütçe paylaşımı yapılmadı."},
         "water_alarm_deadline": deadline,
+        "water_alarm_status": alarm_summary["status"],
+        "water_alarm_status_text": alarm_summary["text"],
         "warnings": sorted(warnings),
     }

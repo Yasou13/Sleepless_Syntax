@@ -86,6 +86,68 @@ def _headline(rows, grid, threshold_list):
     return rows[-1] if rows else None
 
 
+def _default_case(cfg: dict[str, Any], hazard: str) -> str | None:
+    top = (cfg.get("default_cases") or {}).get(hazard)
+    if top:
+        return str(top)
+    sec = cfg.get(hazard)
+    if isinstance(sec, dict) and sec.get("default_case"):
+        return str(sec["default_case"])
+    return None
+
+
+def _reconcile_readiness(readiness: dict[str, Any], *, flood_scenarios: list[str],
+                         eq_scenarios: list[str], heat_ran: bool, heat_note: str | None,
+                         drought_status: dict[str, Any] | None, drought_has_plans: bool,
+                         drought_has_reservoirs: bool, drought_has_water_candidates: bool,
+                         greening_ran: bool, greening_candidates_source: str | None) -> dict[str, Any]:
+    """Single source of truth for readiness after run_scenarios completes."""
+    import copy
+    out = copy.deepcopy(readiness)
+    mods = out["modules"]
+    if mods["flood"]["status"] in {"READY", "DEGRADED"} and not flood_scenarios:
+        mods["flood"] = {"status": "MISSING", "reason": "Çalıştırılabilir sel senaryosu üretilmedi.",
+                         "needs": ["sel senaryosu"]}
+    elif flood_scenarios:
+        mods["flood"]["scenarios"] = flood_scenarios
+    if mods["earthquake"]["status"] in {"READY", "DEGRADED"} and not eq_scenarios:
+        mods["earthquake"] = {"status": "MISSING", "reason": "Çalıştırılabilir deprem senaryosu üretilmedi.",
+                              "needs": ["earthquake_scenarios.yaml"]}
+    elif eq_scenarios:
+        mods["earthquake"]["scenarios"] = eq_scenarios
+    if not heat_ran and mods["heat"]["status"] in {"READY", "DEGRADED"}:
+        mods["heat"] = {"status": "MISSING", "reason": heat_note or "Hava tahmini alınamadı; ısı planı çalıştırılmadı.",
+                        "needs": ["Open-Meteo erişimi veya heat.forecast_file"]}
+    if drought_status is not None:
+        dr_status = drought_status.get("readiness", "MISSING")
+        dr_reason = drought_status.get("reason")
+        needs: list[str] = []
+        if dr_status == "MISSING":
+            needs = ["data/inputs/<city>/rainfall_monthly.csv veya Open-Meteo erişimi"]
+        elif not drought_has_reservoirs:
+            dr_status = "DEGRADED"
+            needs = ["reservoirs.csv", "reservoir_levels.csv"]
+            if not drought_has_water_candidates:
+                needs.append("water_points.geojson")
+        elif not drought_has_water_candidates:
+            dr_status = "DEGRADED"
+            dr_reason = "Su dağıtım noktası adayı yok; plan hesaplanmaz."
+            needs = ["water_points.geojson"]
+        mods["drought"] = {
+            "status": dr_status,
+            "reason": dr_reason,
+            "needs": needs,
+            "data_kinds": drought_status.get("source_kinds", []),
+            "water_candidates": drought_has_water_candidates,
+            "has_plans": drought_has_plans,
+            "alarm_status": (drought_status.get("alarm_status") or {}).get("status"),
+        }
+    if greening_ran:
+        is_deg = bool(greening_candidates_source and "DEGRADED" in greening_candidates_source)
+        mods["greening"]["status"] = "DEGRADED" if is_deg else "READY"
+    return out
+
+
 def run_scenarios(config_path: str | Path, out_root: str | Path | None = None, *, use_timesfm: bool = True,
                   log=print) -> dict[str, Any]:
     from resilience.optimize import plan
@@ -97,18 +159,23 @@ def run_scenarios(config_path: str | Path, out_root: str | Path | None = None, *
     if fcfg.get("timesfm_allow_noncommercial"):
         os.environ["RESILIENCE_TIMESFM_ALLOW_NONCOMMERCIAL"] = "1"
     city = load_city(config_path)
-    readiness = city_readiness(config_path, city)
+    preflight = city_readiness(config_path, city)
     root = Path(out_root or Path(cfg["_root"]) / "reports" / "scenarios") / city.city_id
     grid = plan_grid(cfg)
     budgets, thresholds = grid["budgets"], grid["thresholds_min"]
     summary: dict[str, Any] = {"city_id": city.city_id, "started_at": datetime.now(timezone.utc).isoformat(),
-                               "grid": grid, "modules": {}, "use_timesfm": use_timesfm}
-    _write(root / "readiness.json", readiness)
+                               "grid": grid, "modules": {}, "use_timesfm": use_timesfm,
+                               "preflight_readiness": preflight["modules"]}
     headline: dict[str, dict[str, Any]] = {}
-    mods = readiness["modules"]
+    mods = preflight["modules"]
     inp = inputs_dir(cfg)
     costs = load_intervention_costs(inp / "intervention_costs.csv")
     summary["intervention_costs"] = costs
+    flood_done: list[str] = []
+    eq_done: list[str] = []
+    heat_ran, heat_note = False, None
+    drought_has_plans, drought_has_reservoirs, drought_has_water_candidates = False, False, False
+    greening_ran, greening_source = False, None
 
     # ---------------- flood ------------------------------------------------ #
     if mods["flood"]["status"] in {"READY", "DEGRADED"}:
@@ -124,14 +191,21 @@ def run_scenarios(config_path: str | Path, out_root: str | Path | None = None, *
             from resilience.hazards.flood import build_flood_scenario
             scenarios = [build_flood_scenario(city, inp / "hazard_flood.geojson", "medium",
                                               metric_crs=cfg.get("metric_crs"), scenario_id="local_hazard_flood")]
+        default_fl = _default_case(cfg, "flood")
         for sc in scenarios:
             rows = _run_grid(lambda b, t, sc=sc: plan(city, sc, b, t, grouping=grid.get("flood_grouping", "road"),
                                                       time_budget_s=float(grid.get("time_budget_s", 10.0))),
                              budgets, thresholds)
             _write(root / "flood" / sc["scenario_id"] / "plans.json", rows)
             _write(root / "flood" / sc["scenario_id"] / "scenario.json", sc)
-            headline.setdefault("flood", _headline(rows, grid, thresholds))
-        summary["modules"]["flood"] = {"scenarios": [s["scenario_id"] for s in scenarios],
+            hl = _headline(rows, grid, thresholds)
+            if default_fl and sc["scenario_id"] == default_fl:
+                headline["flood"] = hl
+            else:
+                headline.setdefault("flood", hl)
+            flood_done.append(sc["scenario_id"])
+        summary["modules"]["flood"] = {"scenarios": flood_done,
+                                       "default_case": headline["flood"]["scenario_id"] if "flood" in headline else None,
                                        "seconds": round(perf_counter() - t0, 2)}
         log(f"[run] flood: {len(scenarios)} senaryo, {summary['modules']['flood']['seconds']} s")
 
@@ -141,7 +215,7 @@ def run_scenarios(config_path: str | Path, out_root: str | Path | None = None, *
         t0 = perf_counter()
         ecfg = cfg.get("earthquake") or {}
         eq_threshold = [grid["default_threshold_min"]]
-        done = []
+        default_eq = _default_case(cfg, "earthquake")
         for eq in load_scenarios(inp / "earthquake_scenarios.yaml"):
             sim = simulate(city, eq, realizations=int(ecfg.get("realizations", 30)), seed=int(ecfg.get("seed", 42)),
                            bridge_cost=costs.get("bridge", float(ecfg.get("bridge_cost_units", 5.0))),
@@ -153,11 +227,18 @@ def run_scenarios(config_path: str | Path, out_root: str | Path | None = None, *
             _write(root / "earthquake" / eq["id"] / "plans.json", rows)
             _write(root / "earthquake" / eq["id"] / "simulation.json",
                    {k: v for k, v in sim.items() if k != "scenarios"})
-            headline.setdefault("earthquake", _headline(rows, grid, eq_threshold))
-            done.append(eq["id"])
-        summary["modules"]["earthquake"] = {"scenarios": done, "thresholds_min": eq_threshold,
-                                            "seconds": round(perf_counter() - t0, 2)}
-        log(f"[run] earthquake: {len(done)} senaryo, {summary['modules']['earthquake']['seconds']} s")
+            hl = _headline(rows, grid, eq_threshold)
+            if default_eq and eq["id"] == default_eq:
+                headline["earthquake"] = hl
+            else:
+                headline.setdefault("earthquake", hl)
+            eq_done.append(eq["id"])
+        summary["modules"]["earthquake"] = {
+            "scenarios": eq_done, "thresholds_min": eq_threshold,
+            "default_case": headline["earthquake"]["scenario_id"] if "earthquake" in headline else None,
+            "seconds": round(perf_counter() - t0, 2),
+        }
+        log(f"[run] earthquake: {len(eq_done)} senaryo, {summary['modules']['earthquake']['seconds']} s")
 
     # ---------------- urban heat island score (feeds heat, drought, greening) #
     priority = None
@@ -183,10 +264,12 @@ def run_scenarios(config_path: str | Path, out_root: str | Path | None = None, *
                 forecast = fetch_forecast(lat, lon, days=7, timezone_name=cfg.get("timezone", "UTC"))
             except WeatherDataError as exc:
                 note = f"Open-Meteo erişilemedi: {exc}"
+        heat_note = note
         if forecast is None:
             summary["modules"]["heat"] = {"skipped": note}
             log(f"[run] heat: atlandı ({note})")
         else:
+            heat_ran = True
             h_thresholds = hcfg.get("thresholds_min", [10, 15])
             scenario = build_heat_scenario({"city_id": city.city_id, "kind": city.manifest.kind}, forecast,
                                            threshold_c=float(hcfg.get("threshold_c", 32)),
@@ -227,22 +310,28 @@ def run_scenarios(config_path: str | Path, out_root: str | Path | None = None, *
         levels = None
         if rain is not None and (inp / "reservoirs.csv").exists() and (inp / "reservoir_levels.csv").exists():
             levels = load_reservoir_levels(inp / "reservoir_levels.csv", load_reservoirs(inp / "reservoirs.csv"))
+        drought_has_reservoirs = levels is not None
         status = drought_status(rain, levels, use_timesfm=use_timesfm,
                                 horizon=int((cfg.get("drought") or {}).get("horizon_months", 12)))
         if rain_note:
             status["reason"] = rain_note
         _write(root / "drought" / "drought_water" / "status.json", status)
-        candidates = [f for f in city.facilities if f.type == "water_point_candidate"]
+        existing_ids = {f.facility_id for f in city.facilities}
         extra = []
         if (inp / "water_points.geojson").exists():
-            extra = load_water_points(inp / "water_points.geojson", city, metric_crs=cfg.get("metric_crs", "EPSG:3857"))
-            for f in extra:
-                if f.type == "water_point_candidate" and f.cost_units is None and "water_point" in costs:
-                    f.cost_units = costs["water_point"]
-        if status["readiness"] != "MISSING" and (candidates or extra):
-            from dataclasses import replace
-            plan_city = replace(city, facilities=list(city.facilities) + extra) if extra else city
-            ids = [f.facility_id for f in candidates + extra if f.type == "water_point_candidate"]
+            loaded = load_water_points(inp / "water_points.geojson", city, metric_crs=cfg.get("metric_crs", "EPSG:3857"))
+            extra = [f for f in loaded if f.facility_id not in existing_ids]
+        from dataclasses import replace
+        all_facs = list(city.facilities) + extra
+        if "water_point" in costs:
+            all_facs = [replace(f, cost_units=costs["water_point"])
+                        if f.type == "water_point_candidate" and f.cost_units is None else f
+                        for f in all_facs]
+        candidates = [f for f in all_facs if f.type == "water_point_candidate"]
+        drought_has_water_candidates = bool(candidates)
+        if status["readiness"] != "MISSING" and candidates:
+            plan_city = replace(city, facilities=all_facs)
+            ids = [f.facility_id for f in candidates]
             scenario = build_drought_scenario(city.city_id, status, [c.cell_id for c in city.core_demand()], ids,
                                               vulnerability={k: v["V"] for k, v in priority["cells"].items()}
                                               if priority else None)
@@ -251,7 +340,9 @@ def run_scenarios(config_path: str | Path, out_root: str | Path | None = None, *
                              d_thresholds)
             _write(root / "drought" / "drought_water" / "plans.json", rows)
             headline["drought"] = _headline(rows, grid, d_thresholds)
+            drought_has_plans = True
         summary["modules"]["drought"] = {"readiness": status["readiness"], "reason": status.get("reason"),
+                                         "alarm_status": (status.get("alarm_status") or {}).get("status"),
                                          "seconds": round(perf_counter() - t0, 2)}
         log(f"[run] drought: {status['readiness']}, {summary['modules']['drought']['seconds']} s")
 
@@ -284,14 +375,33 @@ def run_scenarios(config_path: str | Path, out_root: str | Path | None = None, *
                  "snapped_walk": f.walk_node_id is not None, "source": f.source, **gextra.get(f.facility_id, {})}
                 for f in gfacs])
         headline["greening"] = _headline(rows, grid, g_thresholds)
+        greening_ran, greening_source = True, gsource
         summary["modules"]["greening"] = {"candidates": gsource, "drought_conflict": conflict,
                                           "seconds": round(perf_counter() - t0, 2)}
         log(f"[run] greening: {gsource}, kuraklık çatışması={conflict}")
+
+    # Reconcile readiness once from actual verified run outcomes (single source of truth).
+    readiness = _reconcile_readiness(
+        preflight,
+        flood_scenarios=flood_done,
+        eq_scenarios=eq_done,
+        heat_ran=heat_ran,
+        heat_note=heat_note,
+        drought_status=status,
+        drought_has_plans=drought_has_plans,
+        drought_has_reservoirs=drought_has_reservoirs,
+        drought_has_water_candidates=drought_has_water_candidates,
+        greening_ran=greening_ran,
+        greening_candidates_source=greening_source,
+    )
+    _write(root / "readiness.json", readiness)
 
     generated_at = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
     action = build_action_plan(city.city_id, {k: v for k, v in headline.items() if v}, readiness=readiness,
                                generated_at=generated_at, drought_status=status)
     _write(root / "action_plan.json", action)
+    summary["readiness"] = {k: v["status"] for k, v in readiness["modules"].items()}
+    summary["default_cases"] = {k: v["scenario_id"] for k, v in headline.items() if v}
     summary["finished_at"] = datetime.now(timezone.utc).isoformat()
     _write(root / "run_summary.json", summary)
     return summary

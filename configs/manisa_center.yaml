@@ -107,6 +107,7 @@ plan_grid:
   time_budget_s: 30        # sel planı: yöntem başına arama süresi sınırı (sn)
 
 earthquake:
+  default_case: manisa_m65_manisa_fayi
   magnitude_threshold: 4.0  # katalog: betimsel M >= 4.0 olay sayımı; risk eşiği değildir
   realizations: 10        # ilk gerçek koşu için; süre uygunsa 30+
   seed: 42
