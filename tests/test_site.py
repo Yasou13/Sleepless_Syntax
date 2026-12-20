@@ -111,5 +111,5 @@ def test_c01_c03_home_opens_with_the_decision_question_and_slim_nav():
     for name in PAGES + ["ongoru.html"]:
         nav = re.search(r'<nav id="site-nav".*?</nav>', (WEB / name).read_text(encoding="utf-8"), re.S).group(0)
         labels = re.findall(r">([^<]+)</a>", nav)
-        assert labels[:4] == ["Şehirler", "Planlama", "Öngörü", "Yöntem"], name
+        assert labels[:5] == ["Atlasova", "Şehirler", "Planlama", "Öngörü", "Yöntem"], name
         assert "Ürün" not in labels  # product info lives in the footer

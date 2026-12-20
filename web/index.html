@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Resilience Atlas — Beş serinleme noktasını nereye kuralım?</title>
+  <title>Resilience Atlas — Önce nereye müdahale etmeli?</title>
   <meta name="description" content="Google TimesFM 2.5, çok yıllık iklim ve baraj serileri, uydu ısı/hasar katmanları ve yapı stoğuyla afet öncesi riski öngören, afet öncesi hazırlık sırasını kıyaslayan ve olay sonrası yol/ekip tatbikat taslağı sunan belediye karar destek aracı.">
   <link rel="stylesheet" href="site.css">
 </head>
@@ -13,22 +13,62 @@
     <span class="engine-pill" id="engine-pill" title="Sunucu bağlantısı kontrol ediliyor"><i></i><span>Hazırlanıyor</span></span>
     <button class="bar-menu" type="button" aria-expanded="false" aria-controls="site-nav">Menü</button>
     <nav id="site-nav" aria-label="Site">
+      <a href="atlasova.html">Atlasova</a>
       <a href="sehirler.html">Şehirler</a>
       <a href="panel.html?city=barcelona_ciutat_vella&amp;case=registry&amp;budget=5&amp;threshold=5#sicak">Planlama</a>
       <a href="ongoru.html">Öngörü</a>
       <a href="yontem.html">Yöntem</a>
-      <a class="nav-secondary" href="atlasova.html">Eğitim örneği</a>
       <a class="nav-secondary" href="plan.html">Onarım stüdyosu</a>
       <a class="bar-cta" id="panel-link" href="panel.html">Analist paneli</a>
     </nav>
   </header>
 
   <main>
-    <section class="hero decision-hero" aria-labelledby="hero-q">
+    <section class="hero" aria-labelledby="hero-h">
       <div class="hero-text">
-        <p class="eyebrow">Barcelona · Ciutat Vella · sıcak hava</p>
-        <h1 id="hero-q">Beş serinleme noktasını nereye kuralım?</h1>
-        <p class="lead">Plan, beş dakikalık yürüme mesafesinde resmî serinleme tesisine ulaşamayanları ve en çok ek erişim sağlayan beş adayı gösterir.</p>
+        <p class="eyebrow">Afet gelmeden önce karar verin</p>
+        <h1 id="hero-h">Bütçe sınırlıysa önce nereye müdahale etmeli?</h1>
+        <p class="lead">Resilience Atlas, bir afette kimin hastaneye, serinleme noktasına ya da suya ulaşamayacağını bulur. Sonra eldeki bütçeyle en çok kişiye ulaşan adımları sıralar.</p>
+        <p class="hero-actions">
+          <a class="button" href="#atlas-afet">Dört afette önerimizi gör</a>
+          <a class="button button-quiet" href="#gercek-veri">Gerçek şehirlere geç</a>
+        </p>
+      </div>
+      <figure class="map-frame hero-map">
+        <svg id="hero-svg" role="img" aria-label="Atlasova haritası: sel öncesi, sel ve önerilen onarım"></svg>
+        <div class="hero-phase" id="hero-phase" hidden>
+          <div class="hero-phase-btns" role="group" aria-label="Aşama">
+            <button type="button" data-phase="before" aria-pressed="false">1 · Önce</button>
+            <button type="button" data-phase="flood" aria-pressed="false">2 · Sel</button>
+            <button type="button" data-phase="plan" aria-pressed="true">3 · Önerimiz</button>
+          </div>
+          <span class="hero-phase-stat" id="hero-phase-stat"></span>
+        </div>
+      </figure>
+    </section>
+
+    <section class="alt" id="atlas-afet">
+      <div class="section-head">
+        <p class="eyebrow">1 · Simülasyon şehrimiz Atlasova <span class="tag tag-synthetic">kurgusal şehir</span></p>
+        <h2>Aynı şehir, dört afet, dört öneri.</h2>
+        <p class="lead">Topladığımız gerçek verilerde dört afet tek bir şehirde birlikte yok. Bu yüzden yolları, nüfusu ve tesisleri belli bir şehir kurduk. Böylece her afette ne önerdiğimiz ve ne kazandırdığı aynı haritada görülüyor.</p>
+      </div>
+      <div class="oneri-grid" id="atlas-oneriler" aria-live="polite"></div>
+      <p class="muted small">Atlasova'daki kişiler gerçek değildir. Her afette aynı planlama bütçesi kullanıldı; bütçe birimi para değildir. <a href="atlasova.html">Atlasova'yı adım adım gezin</a></p>
+    </section>
+
+    <section class="decision-hero" id="gercek-veri" aria-labelledby="hero-q">
+      <div class="section-head">
+        <p class="eyebrow">2 · Aynı yöntem, gerçek veri</p>
+        <h2>Yöntem yalnızca kurgusal şehirde kalmıyor.</h2>
+        <p class="lead">Aynı hesabı gerçek nüfus, yol, tesis ve afet verisiyle dört şehirde çalıştırdık. Cape Town'da ise gerçek baraj kayıtlarını inceledik.</p>
+      </div>
+      <div class="sehir-tablo" id="sehir-tablo" aria-live="polite"></div>
+      <div class="hero decision-inner">
+      <div class="hero-text">
+        <p class="eyebrow">Ana gerçek örnek · Barcelona</p>
+        <h2 id="hero-q">Beş serinleme noktasını nereye kuralım?</h2>
+        <p>Serinleme noktası, sıcak günde herkesin ücretsiz dinlenebileceği yerdir. Adaylar şehrin meydanları: gölge, su ve oturma yeri kurulabilecek açık alanlar.</p>
         <ul class="decision-facts" id="decision-facts" aria-live="polite">
           <li><span>İlçe</span><b>Ciutat Vella</b></li>
           <li><span>Erişim ölçütü</span><b>beş dakika yürüme</b></li>
@@ -36,40 +76,59 @@
         </ul>
         <p class="hero-actions">
           <a class="button" id="decision-cta" href="panel.html?city=barcelona_ciutat_vella&amp;case=registry&amp;budget=5&amp;threshold=5#sicak">Planı karşılaştır</a>
-          <a class="button button-quiet" href="yontem.html">Yöntem ve sınırlar</a>
+          <a class="button button-quiet" href="sehirler.html">Diğer şehirler</a>
         </p>
       </div>
       <div class="decision-card" id="decision-card" aria-live="polite">
         <p class="muted small">Hazır plan verisi yükleniyor…</p>
       </div>
+      </div>
     </section>
 
-    <div class="impact-strip" id="platform-stats" aria-label="Platform kapsamı (model içi)"></div>
-
-    <section class="explore">
+    <section class="alt" id="optimizasyon">
       <div class="section-head">
-        <p class="eyebrow">Sonra</p>
-        <h2>Aynı yöntem başka hangi kararı sınıyor?</h2>
+        <p class="eyebrow">3 · Optimizasyon sonuçları</p>
+        <h2>Aynı bütçe, daha çok kişi.</h2>
+        <p class="lead">Önerimizi aynı bütçeyle iki basit seçimle karşılaştırdık: rastgele seçim ve en ucuzdan başlama.</p>
       </div>
-      <div class="explore-grid">
-        <a class="tile" href="sehirler.html"><span>Şehirler</span><h3>Gerçek şehir senaryoları</h3><p>València sel, Manisa ve İstanbul deprem, Barcelona sıcak hava ve Cape Town kuraklık. Her ekran senaryo etiketini ve veri tarihini taşır.</p></a>
-        <a class="tile" href="ongoru.html"><span>Öngörü</span><h3>Basit yöntemlerle kıyaslı öngörü</h3><p>TimesFM ve basit yöntemler aynı geçmiş pencerelerinde sınandı. Kazanan veriden okunur; 12 aylık projeksiyon ayrıca sınanmadı.</p></a>
-        <a class="tile" href="yontem.html"><span>Yöntem</span><h3>Nasıl hesaplıyoruz?</h3><p>Aynı aday havuzu, bütçe ve eşikte öneri, rastgele ve en ucuz seçim. Model içi kıyastır; gerçek olayla doğrulama değildir.</p></a>
-        <a class="tile" href="atlasova.html"><span>Eğitim örneği</span><h3>Atlasova (sentetik)</h3><p>Yöntemi adım adım öğrenmek için kurgusal şehir. Gerçek şehir değildir.</p></a>
+      <div class="kiyas-grid" id="kiyas-grid" aria-live="polite"></div>
+      <div class="impact-strip" id="platform-stats" aria-label="Platform kapsamı (model içi)"></div>
+    </section>
+
+    <section id="hesap">
+      <div class="section-head">
+        <p class="eyebrow">4 · Hesap ve tahmin</p>
+        <h2>Bu sonuçlara nasıl vardık?</h2>
+        <p class="lead">Önerilerimizi bir yapay zekâ seçmiyor. Her öneri, adımları açıklanabilen bir hesaptan çıkıyor. Yapay zekâ modelini yalnızca gelecek ayları tahmin etmek için kullandık.</p>
       </div>
+      <ol class="algo-list" id="algoritmalar"></ol>
+      <div class="tfm-ozet" id="timesfm-ozet" aria-live="polite"></div>
+    </section>
+
+    <section id="dayanak" class="alt">
+      <div class="section-head">
+        <p class="eyebrow">5 · Bilimsel dayanak</p>
+        <h2>Yöntemin bilimsel dayanağı.</h2>
+        <p class="lead">Aşağıdaki çalışmalar aynı tür yöntemleri kullanıyor. Yaklaşımımızı destekliyorlar; bizim sayılarımızı doğrulamıyorlar.</p>
+      </div>
+      <div class="kaynak-grid" id="kaynakca"></div>
+      <h3 class="ska-title">Hangi BM hedeflerine hizmet ediyor?</h3>
+      <div class="ska-grid" id="ska"></div>
+      <p><a href="yontem.html">Hesabın adımları, veri türleri ve sınırlar</a></p>
     </section>
   </main>
 
   <footer class="foot">
     <div class="foot-grid">
       <div><strong>Resilience Atlas</strong><p>Afet öncesi öngörü, hazırlık planlama ve kriz anı erişim karar destek platformu. Acil durum navigasyonu değildir.</p></div>
-      <div><strong>Site</strong><p><a href="index.html">Ana sayfa</a> · <a href="sehirler.html">Şehirler</a> · <a href="ongoru.html">Öngörü</a> · <a href="yontem.html">Yöntem</a> · <a href="atlasova.html">Eğitim örneği</a> · <a href="plan.html">Stüdyo</a> · <a href="hakkinda.html">Hakkında</a> · <a href="panel.html">Panel</a></p></div>
+      <div><strong>Site</strong><p><a href="index.html">Ana sayfa</a> · <a href="sehirler.html">Şehirler</a> · <a href="ongoru.html">Öngörü</a> · <a href="yontem.html">Yöntem</a> · <a href="atlasova.html">Atlasova</a> · <a href="plan.html">Stüdyo</a> · <a href="hakkinda.html">Hakkında</a> · <a href="panel.html">Panel</a></p></div>
       <div><strong>Veri</strong><p>Sayılar yalnızca <code>public/data/</code> çıktılarından ve bağlıysa canlı motordan okunur. Atlasova sentetiktir.
         Gerçek şehirler: © OpenStreetMap contributors (ODbL), WorldPop (CC BY 4.0), Copernicus EMS, İBB Açık Veri, Landsat 9, Meteocat XEMA, CHJ, Open-Meteo, USGS ve Google TimesFM 2.5 (Apache-2.0).</p></div>
     </div>
   </footer>
 
   <script src="shared.js"></script>
+  <script src="oneri.js"></script>
   <script src="site.js"></script>
 </body>
 </html>
