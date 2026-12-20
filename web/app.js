@@ -27,7 +27,7 @@ const stepPlaceHtml = s => !/^Yol segmenti /.test(String(s.label || "")) ? ""
 const state = {
   index: null, city: null, cityId: null, cache: new Map(), maps: [], leafletMaps: [],
   citySeq: 0, routeSeq: 0, guideHidden: true, verMismatch: false,
-  sel: { case: null, variant: null, service: null, budget: null, threshold: null, method: "greedy", stage: "after", version: null, focus: null },
+  sel: { case: null, variant: null, service: null, budget: null, threshold: null, method: "greedy", stage: "after", version: null, focus: null, objective: null },
 };
 function loadGuidePref() {
   try { return localStorage.getItem("ra_guide_open") !== "1"; } catch { return true; }
@@ -56,6 +56,7 @@ function readUrlSelection() {
     state.sel.stage = p.get("stage") || "after";
     state.sel.version = p.get("version") || null;
     state.sel.focus = p.get("focus") || null;
+    state.sel.objective = p.get("objective") === "heat_weighted" ? "heat_weighted" : null;
   } catch { /* non-URL environment */ }
 }
 function syncUrl(updates = {}) {
@@ -63,7 +64,7 @@ function syncUrl(updates = {}) {
   try {
     const url = new URL(location.href);
     if (state.cityId) url.searchParams.set("city", state.cityId);
-    for (const k of ["case", "variant", "service", "budget", "threshold", "method", "stage", "version"]) {
+    for (const k of ["case", "variant", "service", "budget", "threshold", "method", "stage", "version", "objective"]) {
       const v = state.sel[k];
       if (v === null || v === undefined || v === "" || Number.isNaN(v)) url.searchParams.delete(k);
       else url.searchParams.set(k, String(v));
@@ -1312,8 +1313,13 @@ async function registryCoolingPage(root, token) {
     <div id="reg-steps"></div><div id="reg-comparison"></div>
     <div id="reg-multidate" hidden></div><details><summary>Veri kaynakları ve sınırlar</summary><p>2025 WorldPop ve Landsat, 2026 OSM ve belediye kayıtları. Yalnız Ciutat Vella çekirdeği; tampon tesisleri de ağda kullanılır. Kapasitesiz erişim, açıklık varsayımı, gerçek para maliyeti ve fiziksel gölge etkisi bilinmiyor.</p><ul>${d.sources.filter(s=>s.url && ["bcn_b1_generalitat_csv","bcn_b1_municipal_details","osm_osmnx_walk","worldpop_esp_2025_100m_constrained","landsat_c2_l2_urban_heat_grid"].includes(s.id)).map(s=>`<li>${sourceLink(s.url,s.name||s.id)} · ${esc(s.kind)} · ${esc(s.version)} · ${esc(s.license)}</li>`).join("")}</ul></details>`;
   const el = id => $("#reg-" + id), basis=el("basis"), threshold=el("threshold"), budget=el("budget"), weight=el("weight"), layer=el("layer");
+  const sourceDate = id => (d.sources || []).find(s => s.id === id)?.version
+    ?.match(/\d{4}-\d{2}-\d{2}|\b20\d{2}\b/)?.[0] || "bilinmiyor";
+  const populationDate = sourceDate("worldpop_esp_2025_100m_constrained");
+  const landsatDate = sourceDate("landsat_c2_l2_urban_heat_grid");
+  const osmDate = sourceDate("osm_osmnx_walk");
   const facById=new Map(fac.features.map(f=>[f.properties.facility_id,f]));
-  basis.value=state.sel.case==="heat"?"osm_proxy":"official_registry"; threshold.value=d.thresholds_min.includes(state.sel.threshold)?state.sel.threshold:d.thresholds_min[0];budget.value=d.budgets.includes(state.sel.budget)?state.sel.budget:state.city.plan_grid.default_budget;weight.value="uniform";layer.value="access";
+  basis.value=state.sel.case==="heat"?"osm_proxy":"official_registry"; threshold.value=d.thresholds_min.includes(state.sel.threshold)?state.sel.threshold:d.thresholds_min[0];budget.value=d.budgets.includes(state.sel.budget)?state.sel.budget:state.city.plan_grid.default_budget;weight.value=state.sel.objective||"uniform";layer.value="access";
   // D3: list -> map and map -> list select the same candidate.
   let regHandle=null;
   const selectRegStep=key=>{
@@ -1327,21 +1333,24 @@ async function registryCoolingPage(root, token) {
   const render=()=>{
     if(token!==state.routeSeq)return;
     const t=Number(threshold.value),b=Number(budget.value),mode=weight.value,network=basis.value,p=d.plans.find(r=>r.basis===network&&r.threshold_s===t*60&&r.budget_units===b&&r.weighting===mode);
-    if(!p)return;syncUrl({case:network==="official_registry"?"registry":"heat",budget:b,threshold:t});
+    if(!p)return;syncUrl({case:network==="official_registry"?"registry":"heat",budget:b,threshold:t,
+      objective:mode==="heat_weighted"?mode:null});
     const br=el("budget-range");if(br)br.value=String(Math.max(0,d.budgets.indexOf(b)));
     const objective=mode==="uniform"?"Nüfus hedefi":"Isı hedefi (LST/NDVI)";
+    const pair=d.objective_comparison.find(r=>r.basis===network&&r.threshold_s===t*60&&r.budget_units===b);
+    const signed=(value, format)=>`${value < 0 ? "−" : value > 0 ? "+" : ""}${format(Math.abs(value))}`;
+    const tradeoff=pair ? `<p class="small" id="reg-objective-delta">Isı hedefinin nüfus hedefine göre farkı · ${signed(pair.heat_gain_pop_est-pair.uniform_gain_pop_est,num)} tahmini kişi · ${signed(pair.heat_reference_heat_gain_units-pair.uniform_reference_heat_gain_units,num1)} ısı puanı · ${num(pair.only_uniform.length)} aday değişiyor.</p>` : "";
     el("selection").textContent=`Seçim: ${objective} · bütçe ${num(b)} birim · ${num(t)} dk yürüme · ${network==="official_registry"?"resmî tesisler":"OSM proxy"} · veri sürümü ${dataVersion}`;
     // C05: baseline, after, gain and the remaining gap together; unmapped population is reported apart, never as outside the threshold.
     // Design: four headline numbers, the rest in one quiet line; "scenario estimate" is said once.
     el("kpis").innerHTML=`<div class="kpi-main">${card("Başlangıç (erişen)",`${num(p.before.accessible_pop_est)} kişi`,"")+card("Plan sonrası (erişen)",`${num(p.after.accessible_pop_est)} kişi`,"")+card("Ek erişim",`+${num(p.gain_pop_est)} kişi`,"").replace('class="card"','class="card gain"')+card("Kalan açık (eşik dışında)",`${num(p.after.inaccessible_mapped_pop_est)} kişi`,"ağa eşlenmiş nüfus").replace('class="card"','class="card loss"')}</div>
-      <p class="kpi-aside">Ağa eşlenmeyen ${num(p.after.unmapped_pop||0)} kişi (eşik dışında sayılmaz) · Ek ısı puanı ${num1(p.reference_heat_gain_units)} (birimsiz; sıcaklık düşüşü değil) · Harcanan bütçe ${num(p.spent_units)} / ${num(b)} senaryo birimi (para değil) · Tüm kişi sayıları senaryo tahminidir.</p>`;
+      <p class="kpi-aside">Ağa eşlenmeyen ${num(p.after.unmapped_pop||0)} kişi (eşik dışında sayılmaz) · Ek ısı puanı ${num1(p.reference_heat_gain_units)} (birimsiz; sıcaklık düşüşü değil) · Harcanan bütçe ${num(p.spent_units)} / ${num(b)} senaryo birimi (para değil) · Tüm kişi sayıları senaryo tahminidir.</p>${tradeoff}`;
     const access=network==="official_registry"?official:proxy,chosen=new Set(p.chosen_ids),key=`${t}|${b}|${mode}`;
     const sites=after=>({...fac,features:fac.features.filter(f=>f.properties.facility_role==="candidate"||f.properties.facility_role===(network==="official_registry"?"official":"osm_proxy")).map(f=>({...f,properties:{...f.properties,type:after&&chosen.has(f.properties.facility_id)?"cooling_proposed":f.properties.type}}))});
     const layers=after=>{let overlay;if(layer.value==="access"){overlay={data:{...access,features:access.features.map(f=>{let s=f.properties.access_by_plan[key];if(!after&&s==="gained")s="inaccessible";return {...f,properties:{cell_id:f.properties.cell_id,pop_est:f.properties.pop_est,access_status:s,erişim:({existing:"Mevcut erişim",gained:"Ek erişim",inaccessible:"Erişemiyor",unmapped:"Eşlenemedi"})[s]}};})}};}else if(layer.value==="population"){overlay={data:pop,popMax:Math.max(...pop.features.map(f=>f.properties.pop_est))};}else if(layer.value==="persistent_heat_island"&&hasMultidateLayer){overlay={data:multidateLayer,uhiMode:"persistent_heat_island"};}else{const values=grid.features.map(f=>f.properties[layer.value]).filter(v=>typeof v==="number");const lo=Math.min(...values),hi=Math.max(...values);overlay={data:grid,uhiMode:layer.value,uhiStats:{lst_min_c:lo,lst_max_c:hi,ndvi_min:lo,ndvi_max:hi,priority_min:lo,priority_max:hi}};el("scale").textContent=`Katman aralığı ${num1(lo)} – ${num1(hi)}; gri = bilinmiyor.`;}return [overlay,{data:core},{data:sites(after)}];};
     const bounds=[...state.city.bbox];for(const f of sites(false).features){const [x,y]=f.geometry.coordinates;bounds[0]=Math.min(bounds[0],x);bounds[1]=Math.min(bounds[1],y);bounds[2]=Math.max(bounds[2],x);bounds[3]=Math.max(bounds[3],y);}
     el("scale").textContent=layer.value==="population"?"Koyu renk = daha yüksek tahmini nüfus.":layer.value==="persistent_heat_island"?"Koyu kırmızı = kalıcı ısı adası (SCENARIO); turuncu/sarı = kalıcı değil; gri = yetersiz gözlem. Hücreye tıklayıp medyan LST, std/IQR ve gözlem sayısını gör.":"";makeMap(el("before"),layers(false),bounds);const handle=makeMap(el("after"),layers(true),bounds);regHandle=handle;
     const mdHost=el("multidate");if(mdHost){const mdHtml=window.BarcelonaMultidate?window.BarcelonaMultidate.renderMultidateStabilityCard(multidateSummary,{thresholdMin:t,budgetUnits:b}):"";mdHost.innerHTML=mdHtml;mdHost.hidden=!mdHtml;}
-    const pair=d.objective_comparison.find(r=>r.basis===network&&r.threshold_s===t*60&&r.budget_units===b);
     renderHeatSignals(el("signals"),{d,grid,heatCtx,network,t,b});
     const popCell=c=>c.min_gain_accessible_pop_est!==undefined&&c.max_gain_accessible_pop_est!==undefined?`${num(c.gain_accessible_pop_est)} (${num(c.min_gain_accessible_pop_est)}–${num(c.max_gain_accessible_pop_est)})`:num(c.gain_accessible_pop_est);
     const heatCell=c=>c.reference_heat_min_gain_units!==undefined&&c.reference_heat_max_gain_units!==undefined?`${num1(c.reference_heat_gain_units)} (${num1(c.reference_heat_min_gain_units)}–${num1(c.reference_heat_max_gain_units)})`:num1(c.reference_heat?.gain_units??c.reference_heat_gain_units);
@@ -1354,7 +1363,11 @@ async function registryCoolingPage(root, token) {
     el("print-summary").innerHTML=`<h2>Ciutat Vella · ${esc(objective)} · bütçe ${num(b)} · ${num(t)} dk yürüme</h2>
       <p>Başlangıç ${num(p.before.accessible_pop_est)} kişi → plan sonrası ${num(p.after.accessible_pop_est)} kişi. Ek erişim ${num(p.gain_pop_est)} kişi; kalan açık ${num(p.after.inaccessible_mapped_pop_est)} kişi (senaryo tahmini).</p>
       ${table(["Sıra","Aday","Konum","Ek katkı (kişi)","Saha kontrolü"],p.steps.map(s=>[String(s.order),esc(s.label),loc(s.intervention_id),num(s.gain_pop_est),"☐ saat ☐ kapasite ☐ yetki"]))}
-      <p class="small">Kaynak tarihi ${esc((d.generated_at||"").slice(0,10))} · veri sürümü ${esc(dataVersion)}. Kapasite, açılış saati ve gerçek maliyet modellenmez; birim para değildir. Hazır plan, canlı optimizasyon değildir.</p>`;
+      <p class="small">Plan üretim tarihi ${esc((d.generated_at||"").slice(0,10)||"bilinmiyor")} · veri sürümü ${esc(dataVersion)}.
+      WorldPop ${esc(populationDate)} · Landsat ${esc(landsatDate)} · OSM yaya ağı ${esc(osmDate)}
+      ${network==="official_registry"?`· Generalitat tesis kaydı ${esc(sourceDate("bcn_b1_generalitat_csv"))} · Belediye tesis detayları ${esc(sourceDate("bcn_b1_municipal_details"))}`:
+      `· OSM aday kayıtları ${esc(sourceDate("osm_osmnx_cooling_proxy"))}`}.</p>
+      <p class="small">Hazır senaryo. Açılış saatleri, kapasite ve gerçek maliyet hesap dışında. Maliyetler planlama birimiyle gösterilir.</p>`;
   };for(const control of [basis,threshold,budget,weight,layer])control.addEventListener("change",render);
   // Design: a slider over the same budget steps; dragging it re-renders the plan like the dropdown.
   // Renders are debounced: rebuilding both Leaflet maps on every drag step races their canvas redraw.
@@ -2025,6 +2038,7 @@ async function selectCity(cityId, { preserveSelection = false } = {}) {
     state.sel.case = null;
     state.sel.variant = null;
     state.sel.focus = null;
+    state.sel.objective = null;
   }
   // Atlasova has no OSM basemap: its full street grid (same file the presentation page uses) is drawn under every map.
   state.streets = cityId === "atlasova" ? await getJSON("site/atlasova_map.json").catch(() => null) : null;

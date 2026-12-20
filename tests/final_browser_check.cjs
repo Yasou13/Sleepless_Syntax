@@ -83,7 +83,13 @@ async function main() {
   await select("#reg-weight", "heat_weighted"); await sleep(150);
   assert((await ev('document.querySelectorAll("#reg-steps .badge").length')) === 1);
   assert((await text("#reg-kpis")).includes("1.952"));
-  ok("C06 objective change marks one changed site");
+  const heatUrl = await ev("location.href");
+  assert(new URL(heatUrl).searchParams.get("objective") === "heat_weighted");
+  await send("Page.navigate", { url: "about:blank" });
+  await send("Page.navigate", { url: heatUrl });
+  await wait('document.querySelector("#reg-weight")?.value === "heat_weighted" && /1.952/.test(document.querySelector("#reg-kpis")?.innerText || "")', "shared heat objective");
+  assert((await text("#reg-objective-delta")).includes("−23 tahmini kişi · +108,4 ısı puanı · 1 aday"));
+  ok("C06 heat objective marks one changed site and survives reopening its URL");
   await select("#reg-weight", "uniform"); await sleep(150);
   assert((await text("#reg-comparison")).includes("Rastgele (10 seed)"));
   ok("C07 method comparison visible");
@@ -119,6 +125,8 @@ async function main() {
   await send("Emulation.setEmulatedMedia", { media: "" });
   await ev('document.body.classList.remove("printing-plan")');
   assert(pr.vis === "block" && pr.rows === 5, JSON.stringify(pr));
+  const printable = await ev('document.querySelector("#print-root").textContent');
+  assert(printable.includes("Plan üretim tarihi") && printable.includes("Landsat 2025-08-15"));
   assert(pages === 1, `print pages ${pages}`);
   ok("C08 A4 print summary is one page with 5 candidates", JSON.stringify({ ...pr, pages }));
 

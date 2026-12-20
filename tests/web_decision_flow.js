@@ -36,6 +36,9 @@ globalThis.__flow = async () => {
   const budget = document.querySelector("#reg-budget"), weight = document.querySelector("#reg-weight");
   for (const b of ["3", "5", "0", "5"]) { budget.value = b; budget.fire("change"); out.push(snap("budget " + b)); }
   weight.value = "heat_weighted"; weight.fire("change"); out.push(snap("heat"));
+  readUrlSelection();
+  await registryCoolingPage(root, state.routeSeq);
+  out.push(snap("reopened heat URL"));
   // K1: a failed city load keeps selector and state on the city that is on screen.
   globalThis.__failPath = "manisa_center/city.json";
   const sel = document.querySelector("#city-select"); sel.value = "manisa_center";
