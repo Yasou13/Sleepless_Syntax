@@ -19,6 +19,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from starlette.concurrency import run_in_threadpool
 from starlette.applications import Starlette
 from starlette.middleware.cors import CORSMiddleware
 from starlette.requests import Request
@@ -404,7 +405,8 @@ async def api_plan_live(request: Request) -> JSONResponse:
         return JSONResponse({"error": "Geçersiz JSON gövdesi"}, status_code=400)
     if not isinstance(body, dict):
         return _bad_param("İstek gövdesi bir JSON nesnesi olmalıdır")
-    return plan_live_response(body, t0)
+    # H05: the search runs in a worker thread, so a long plan never holds up other users' requests.
+    return await run_in_threadpool(plan_live_response, body, t0)
 
 
 def plan_live_response(body: dict[str, Any], t0: float | None = None) -> JSONResponse:
@@ -687,6 +689,12 @@ async def api_crew_live(request: Request) -> JSONResponse:
         body = await request.json()
     except Exception:
         return JSONResponse({"error": "Geçersiz JSON gövdesi"}, status_code=400)
+    if not isinstance(body, dict):
+        return _bad_param("İstek gövdesi bir JSON nesnesi olmalıdır")
+    return await run_in_threadpool(crew_live_response, body, t0)  # H05: same as the live plan
+
+
+def crew_live_response(body: dict[str, Any], t0: float) -> JSONResponse:
 
     city_id = str(body.get("city_id") or "valencia_south")
     hazard = str(body.get("hazard") or ("flood" if city_id in ("valencia_south", "atlasova") else "earthquake")).lower()

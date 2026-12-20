@@ -215,3 +215,60 @@ def test_g02_forecast_vs_actual_is_dated_and_coverage_is_recounted():
             assert ld["inside"] == sum(p["inside"] for p in pts)
             assert abs(ld["coverage"] - ld["inside"] / ld["n"]) < 1e-4
     assert (ROOT / "reports/final/TAHMIN_GERCEKLESEN.md").is_file()
+
+
+def test_h05_long_live_plan_does_not_hold_up_other_requests(monkeypatch):
+    """H05: on one server event loop, while one user's long plan is computing, another user's health and
+    plan requests still answer, and each answer belongs to its own request."""
+    import asyncio
+    import time
+    import resilience.server as server
+
+    real = server.plan_live_response
+
+    def slow(body, t0=None):
+        if body.get("budget") == 6:
+            time.sleep(1.5)  # stands in for a long search
+        return real(body, t0)
+
+    monkeypatch.setattr(server, "plan_live_response", slow)
+    req = {"city_id": "atlasova", "hazard": "flood", "scenario_id": "atlasova_a1_sel_cok_kotu", "threshold_min": 10}
+
+    async def call(method, path, body=None):
+        payload = json.dumps(body).encode() if body is not None else b""
+        scope = {"type": "http", "asgi": {"version": "3.0"}, "http_version": "1.1", "method": method, "scheme": "http",
+                 "path": path, "raw_path": path.encode(), "query_string": b"",
+                 "headers": [(b"content-type", b"application/json")] if body is not None else [],
+                 "client": ("127.0.0.1", 1), "server": ("127.0.0.1", 8080)}
+        out = {"status": 500, "body": b""}
+        sent = False
+
+        async def receive():
+            nonlocal sent
+            if not sent:
+                sent = True
+                return {"type": "http.request", "body": payload, "more_body": False}
+            await asyncio.sleep(3600)
+
+        async def send(msg):
+            if msg["type"] == "http.response.start":
+                out["status"] = msg["status"]
+            elif msg["type"] == "http.response.body":
+                out["body"] += msg.get("body") or b""
+
+        await server.app(scope, receive, send)
+        out["at"] = time.perf_counter()
+        return out
+
+    async def scenario():
+        t0 = time.perf_counter()
+        long_ = asyncio.create_task(call("POST", "/api/plan/live", {**req, "budget": 6}))
+        await asyncio.sleep(0.05)  # the long plan has started
+        health, other = await asyncio.gather(call("GET", "/api/health"), call("POST", "/api/plan/live", {**req, "budget": 2}))
+        return t0, await long_, health, other
+
+    t0, long_, health, other = asyncio.run(scenario())
+    assert long_["status"] == health["status"] == other["status"] == 200
+    assert health["at"] < long_["at"] and other["at"] < long_["at"]
+    assert health["at"] - t0 < 1.0
+    assert json.loads(long_["body"])["budget_units"] == 6 and json.loads(other["body"])["budget_units"] == 2
