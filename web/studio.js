@@ -460,6 +460,37 @@
         <p class="muted small">${K.esc(st.pairDoc.note)} Yöntem: ${K.esc(st.pairDoc.method)}</p>`;
     }
 
+    // F08: one decision output: summary, risk map (the map above), priorities, alternatives and limits.
+    // The priority table, the CSV and the GeoJSON all use the same steps and the same intervention ids.
+    function renderDecisionOut(o) {
+      const host = $("#decision-body");
+      if (!host) return;
+      const caseMeta = st.cityData.cases.find(c => c.scenario_id === st.caseId) || {};
+      const caseName = caseMeta.label ? K.variantName(caseMeta.label) : K.shortCase(st.caseId);
+      const remaining = Math.max(0, o.beforePop - o.afterPop);
+      const dv = dataVersion(st.cityId);
+      const cmp = o.live?.user_list_comparison;
+      const altRows = o.compArr.map(c => [o.names[c.method] || c.method,
+        c.status === "skipped" ? "çalıştırılmadı" : c.status === "timeout" ? "eksik" : `+${K.num(c.gain_accessible_pop_est ?? c.mean_gain_accessible_pop_est ?? 0)}`]);
+      if (cmp) altRows.push(["Benim listem", `+${K.num(cmp.user_gain_pop_est)}`]);
+      altRows.push(["Müdahalesiz", "+0"]);
+      host.innerHTML = `
+        <h4>Yönetici özeti</h4>
+        <p>${K.esc(st.cityData.meta.name)} · ${K.esc(caseName)} · bütçe ${K.num(st.budget)} birim · ${K.num(st.threshold)} dk. Afet sonrası ${K.num(o.lossPop)} kişi hastaneye eşik içinde ulaşamıyor. Önerilen plan ${K.NUM1.format(o.spent || 0)} birim harcayarak ${K.num(o.gainPop)} kişinin erişimini geri getiriyor; ${K.num(remaining)} kişi açık kalıyor. ${K.esc(o.methodName)}${dv ? ` · veri sürümü ${K.esc(dv)}` : ""}.</p>
+        <p class="muted small">Risk haritası: yukarıdaki haritada kapalı yollar kırmızı, önerilen onarımlar yeşil gösterilir; yazdırınca sayfada yer alır.</p>
+        <h4>Öncelikler</h4>
+        ${o.steps.length ? `<table class="mylist-table" id="decision-steps"><thead><tr><th>Sıra</th><th>Kimlik</th><th>Adım</th><th>Maliyet</th><th>Ek erişim</th></tr></thead><tbody>${o.steps.map((s, i) =>
+          `<tr data-id="${K.esc(s.intervention_id)}"><td>${i + 1}</td><td><code>${K.esc(s.intervention_id)}</code></td><td>${K.esc(K.stepName(s))}</td><td>${K.NUM1.format(s.cost_units ?? 0)}</td><td>${s.gain_pop_est == null || (s.step_group && !s.gain_pop_est) ? "birlikte açılır" : "+" + K.num(s.gain_pop_est)}</td></tr>`).join("")}</tbody></table>` : `<p class="muted">Bu seçimde onarım adımı yok.</p>`}
+        <h4>Alternatifler (aynı bütçe)</h4>
+        <table class="mylist-table"><thead><tr><th>Seçenek</th><th>Ek erişim</th></tr></thead><tbody>${altRows.map(r => `<tr><td>${K.esc(r[0])}</td><td>${r[1]}</td></tr>`).join("")}</tbody></table>
+        <h4>Sınırlamalar</h4>
+        <p class="small">${K.esc($("#lab-note")?.textContent || "")} Senaryo tahminidir; kurtarılan kişi değildir. Sahaya göndermeden önce yetkili doğrulama gerekir; iş emri değildir.</p>`;
+      const exportSteps = fmt => K.downloadDispatch({ format: fmt, cityId: st.cityId, hazard: st.hazard, scenarioId: st.caseId, steps: o.steps, hazardGeoJson: o.hazard });
+      $("#decision-csv").onclick = () => exportSteps("csv");
+      $("#decision-geojson").onclick = () => exportSteps("geojson");
+      $("#decision-print").onclick = () => window.print();
+    }
+
     function renderView() {
       const b = st.cityData;
       const { plans, hazard } = b.caseCache.get(st.caseId);
@@ -640,6 +671,9 @@
         disabled.size ? `${K.num(disabled.size)} hastane senaryoda hizmet dışı.` : "",
         "Hastane kapasitesi hesaba katılmaz; sonuçlar karar destek tahmini niteliğindedir.",
       ].filter(Boolean).join(" ");
+
+      renderDecisionOut({ steps, hazard, compArr, names, live, beforePop, lossPop, gainPop, afterPop, methodName,
+        spent: live ? live.spent_units : (staticPlan.spent_units ?? st.budget) });
 
       K.renderRoiCard($("#studio-roi"), {
         cityId: st.cityId,

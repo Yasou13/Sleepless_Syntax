@@ -645,3 +645,13 @@ svg.after .m-site.will-off rect { fill: #9a9a9f; }
 .ct-record dd { margin: 2px 0 0; }
 .ct-record label { display: block; margin: 8px 0; }
 .ct-record input { display: block; width: 100%; font: inherit; padding: 5px 8px; border: 1px solid #d6d6de; border-radius: 6px; margin-top: 3px; }
+.decision-out { background: #fff; border-radius: var(--radius); padding: 22px 26px; margin-top: 18px; }
+.decision-out-head { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+.decision-out-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+.decision-out h4 { margin: 16px 0 6px; font-size: 15px; }
+.decision-out .mylist-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.decision-out .mylist-table td, .decision-out .mylist-table th { text-align: left; padding: 4px 6px; border-top: 1px solid #ececf0; font-variant-numeric: tabular-nums; }
+@media print {
+  .decision-out-btns, .studio-share, .step-acts, #lab-mylist, #lab-change, .lab-controls, #studio-cities, #studio-mode { display: none !important; }
+  .decision-out { border: 1px solid #ccc; break-inside: avoid; }
+}

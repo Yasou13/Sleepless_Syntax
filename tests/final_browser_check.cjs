@@ -169,6 +169,21 @@ async function main() {
   assert.strictEqual(await ev('document.querySelectorAll("#studio-pair .pair-steps li").length'), 5);
   ok("F09 Atlasova single vs both links compared step by step", JSON.stringify(pair));
 
+  // F08: decision output; on-screen priority ids, the CSV and the GeoJSON carry the same intervention ids.
+  await send("Page.navigate", { url: base + "/plan.html?city=atlasova" });
+  await wait('document.querySelectorAll("#decision-steps tbody tr").length > 0', "decision output");
+  const blobText = async btn => ev(`(async()=>{const o=URL.createObjectURL;let b=null;URL.createObjectURL=x=>{b=x;return o.call(URL,x)};document.querySelector(${JSON.stringify(btn)}).click();for(let i=0;i<50&&!b;i++)await new Promise(r=>setTimeout(r,50));URL.createObjectURL=o;return b?await b.text():""})()`);
+  const screenIds = await ev('[...document.querySelectorAll("#decision-steps tbody tr")].map(r => r.dataset.id)');
+  const listIds = await ev('[...document.querySelectorAll("#lab-steps li[data-id]")].map(l => l.dataset.id)');
+  const csv = await blobText("#decision-csv");
+  const csvIds = csv.split("\n").filter(l => /^\d+,/.test(l)).map(l => l.split(",")[1]);
+  const geo = JSON.parse(await blobText("#decision-geojson") || "{}");
+  const geoIds = [...new Set((geo.features || []).map(f => f.properties.id))];
+  assert.deepStrictEqual(csvIds, screenIds); assert.deepStrictEqual(geoIds, screenIds); assert.deepStrictEqual(listIds, screenIds);
+  const heads = await ev('[...document.querySelectorAll("#decision-body h4")].map(h => h.textContent)');
+  assert.deepStrictEqual(heads, ["Yönetici özeti", "Öncelikler", "Alternatifler (aynı bütçe)", "Sınırlamalar"]);
+  ok("F08 decision output: screen, CSV and GeoJSON ids match", JSON.stringify(screenIds));
+
   // G03: Cape Town compares no policy with several savings rates and keeps a decision record.
   await send("Page.navigate", { url: base + "/plan.html?city=cape_town" });
   await wait('document.querySelectorAll("#ct-rates tbody tr").length === 4', "Cape Town rates");

@@ -61,6 +61,11 @@
       "detail": "[[\"Hiçbiri\",\"0\"],[\"Yalnız Kuzey Köprüsü\",\"0\"],[\"Yalnız Nehir Ovası Yaklaşım Yolu\",\"0\"],[\"İkisi birlikte\",\"+10.039\"]]"
     },
     {
+      "name": "F08 decision output: screen, CSV and GeoJSON ids match",
+      "status": "pass",
+      "detail": "[\"ATL-S001\",\"ATL-S002\"]"
+    },
+    {
       "name": "G03 Cape Town no-policy vs savings rates and decision record",
       "status": "pass",
       "detail": "[[\"Müdahalesiz\",\"%41,1\",\"12 ay içinde yok\",\"—\"],[\"%10 tasarruf\",\"%54,3\",\"12 ay içinde yok\",\"+13,2 puan\"],[\"%20 tasarruf\",\"%61,2\",\"12 ay içinde yok\",\"+20,1 puan\"],[\"%30 tasarruf\",\"%62,4\",\"12 ay içinde yok\",\"+21,3 puan\"]]"
@@ -83,5 +88,5 @@
   ],
   "errors": [],
   "blocked_requests": 305,
-  "summary": "16 checks passed, 0 JS exceptions, 305 external requests blocked"
+  "summary": "17 checks passed, 0 JS exceptions, 305 external requests blocked"
 }
