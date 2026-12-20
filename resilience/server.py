@@ -353,6 +353,15 @@ async def api_dispatch_export(request: Request) -> Response:
     return JSONResponse({"error": f"Desteklenmeyen biçim: {fmt}"}, status_code=400)
 
 
+class RevalidatedStaticFiles(StaticFiles):
+    """Browsers must revalidate (ETag) so an updated page or plan never shows up as the old one."""
+
+    def file_response(self, *args: Any, **kwargs: Any) -> Response:
+        response = super().file_response(*args, **kwargs)
+        response.headers["Cache-Control"] = "no-cache"
+        return response
+
+
 def create_app() -> Starlette:
     routes = [
         Route("/api/health", api_health, methods=["GET"]),
@@ -363,7 +372,7 @@ def create_app() -> Starlette:
         Route("/api/crew/live", api_crew_live, methods=["POST"]),
         Route("/api/drought/whatif", api_drought_whatif, methods=["POST"]),
         Route("/api/dispatch/export", api_dispatch_export, methods=["POST"]),
-        Mount("/", app=StaticFiles(directory=str(WEB_DIR), html=True), name="static"),
+        Mount("/", app=RevalidatedStaticFiles(directory=str(WEB_DIR), html=True), name="static"),
     ]
     app = Starlette(routes=routes)
     app.add_middleware(

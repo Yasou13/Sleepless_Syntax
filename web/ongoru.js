@@ -69,7 +69,9 @@
   }
 
   function renderTimesFM(brief, K) {
-    const datasets = brief.timesfm_summary?.datasets || [];
+    const all = brief.timesfm_summary?.datasets || [];
+    const datasets = all.filter(d => !d.excluded_reason);
+    const withheld = all.filter(d => d.excluded_reason).map(d => `<p class="note" style="margin-top:14px">${K.esc(d.excluded_reason)}</p>`).join("");
     const tabs = $("#tfm-tabs"), panel = $("#tfm-panel");
     if (!datasets.length || !panel) return;
     let activeIdx = 0;
@@ -169,10 +171,10 @@
           </div>
         </div>
         ${jucarHtml}
-        <p class="muted small" style="margin:14px 0 0">${K.esc(brief.timesfm_summary.scientific_note)}</p>`;
+        <p class="muted small" style="margin:14px 0 0">${K.esc(brief.timesfm_summary.scientific_note)}</p>${withheld}`;
 
       tabs.innerHTML = datasets.map((item, i) =>
-        `<button type="button" role="radio" aria-checked="${i === activeIdx}" data-i="${i}">${K.esc(item.label.split("·")[0].trim())} <small>${item.backtest_summary.beats_best_baseline ? "Tabanı geçti" : "Kovaryatlı"}</small></button>`
+        `<button type="button" role="radio" aria-checked="${i === activeIdx}" data-i="${i}">${K.esc(item.label.split("·")[0].trim())} <small>${item.backtest_summary.beats_best_baseline ? "3 ay sınamada en düşük MAE" : "basit yöntem daha iyi"}</small></button>`
       ).join("");
       tabs.onclick = e => { const b = e.target.closest("button"); if (b) draw(Number(b.dataset.i)); };
     };
@@ -212,12 +214,12 @@
         <div>
           <div class="tfm-kpis">
             <div><b>${K.NUM1.format(bcn.avg_days_ge_34_3_first_5y)} gün/yıl</b><span>İlk 5 yıl ort. (≥34,3 °C)</span></div>
-            <div><b style="color:#c9302c">${K.NUM1.format(bcn.avg_days_ge_34_3_last_5y)} gün/yıl</b><span>Son 5 yıl ort.${bcn.avg_days_ge_34_3_first_5y > 0 ? ` (~${K.NUM1.format(bcn.avg_days_ge_34_3_last_5y / bcn.avg_days_ge_34_3_first_5y)}× ilk 5 yıla göre)` : ""}</span></div>
+            <div><b style="color:#c9302c">${K.NUM1.format(bcn.avg_days_ge_34_3_last_5y)} gün/yıl</b><span>Son 5 yıl ort.${bcn.peak_days_year ? ` (yalnız ${K.esc(bcn.peak_days_year)} yılında ${K.num(bcn.peak_days)} gün)` : ""}</span></div>
             <div><b>${K.NUM1.format(bcn.peak_observed_c)} °C</b><span>Gözlenen en yüksek (${K.esc(bcn.peak_observed_date)})</span></div>
             <div><b style="color:#1f7a3a" id="bcn-ongoru-gain">…</b><span>5 dk · 5 yeni noktayla ek erişim (resmî ağ)</span></div>
           </div>
           <p class="small"><strong>Afet öncesi hazırlık sonucu:</strong> Belediyenin resmî serinleme merkezi kaydı<span id="bcn-official-count"></span> ve Landsat 9 uydu LST/NDVI öncelik ızgarası üzerinde 5 birimlik bütçeyle yeni nokta adayları sıralanır.</p>
-          <p class="muted small">${K.esc(bcn.note)}</p>
+          <p class="muted small">Yıllar arası oynama büyük; bu 18 yıl tek başına kesin bir artış eğilimini kanıtlamaz. ${K.esc(bcn.note)}</p>
           <p style="margin-top:10px"><a class="btn-sm primary" href="panel.html?city=barcelona_ciutat_vella&amp;case=registry&amp;budget=5&amp;threshold=5#sicak">Barcelona resmî serinleme ve ısı haritasını aç →</a></p>
         </div>
       </div>`;

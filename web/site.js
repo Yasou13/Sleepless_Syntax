@@ -607,7 +607,7 @@ async function renderCapeTownDrought(container) {
       <div>
         <p class="eyebrow">Kuraklık &amp; Su Güvenliği · ${esc(doc.period)} (${num(doc.month_count)} ay gerçek gözlem)</p>
         <h3 style="margin:4px 0 8px;font-size:24px">${esc(doc.name)}</h3>
-        <p class="muted small" style="margin-bottom:14px">City of Cape Town Big-6 birleşik baraj serisi (aktif kapasite ${NUM1.format(doc.active_capacity_hm3)} hm³). 2015–2018 "Sıfır Günü" krizinde doluluk %${NUM1.format(doc.day_zero_crisis.min_fill_pct)}'e geriledi. Sağdaki politika sürgüleriyle önümüzdeki 12 ayda su tasarrufunun alarm eşiğini nasıl ötelediğini görün.</p>
+        <p class="muted small" style="margin-bottom:14px">City of Cape Town Big-6 birleşik baraj serisi (aktif kapasite ${NUM1.format(doc.active_capacity_hm3)} hm³). 2015–2018 "Sıfır Günü" krizinde doluluk %${NUM1.format(doc.day_zero_crisis.min_fill_pct)}'e geriledi. Sağdaki politika sürgüleriyle son gözlemi (${esc(doc.latest_month)}) izleyen 12 ayda su tasarrufunun alarm eşiğini nasıl ötelediğini görün. Seri bu ayda bitiyor; bugünkü doluluk için yeni ölçüm gerekir.</p>
         <svg class="ct-chart" id="ct-svg-chart" viewBox="0 0 720 280" role="img" aria-label="Cape Town 26 yıllık baraj doluluğu ve 12 aylık politika simülasyonu"></svg>
       </div>
       <div>
@@ -683,7 +683,7 @@ async function renderCapeTownDrought(container) {
       <polyline points="${polPts}" fill="none" stroke="#1f7a3a" stroke-width="2.6"/>
       <circle cx="${xNow.toFixed(1)}" cy="${yNow.toFixed(1)}" r="4" fill="#2f7fc1"/>
       <text x="${L}" y="${H - 8}">${esc(hist[0].month)}</text>
-      <text x="${(xNow - 8).toFixed(1)}" y="${H - 8}" text-anchor="end">Güncel (${esc(doc.latest_month)})</text>
+      <text x="${(xNow - 8).toFixed(1)}" y="${H - 8}" text-anchor="end">Son veri (${esc(doc.latest_month)})</text>
       <text x="${W - R}" y="${H - 8}" text-anchor="end">${esc(sim.dates[sim.dates.length - 1])}</text>`;
 
     kpiEl.innerHTML = `
@@ -865,13 +865,14 @@ async function renderDecisionCard() {
   box.innerHTML = `
     <p class="eyebrow">Hazır plan · nüfus hedefi · bütçe 5 birim</p>
     <div class="decision-nums">
-      <div><b>${num(p.before.accessible_pop_est)}</b><span>Bugün beş dakikada erişen (kişi)</span></div>
+      <div><b>${num(p.before.inaccessible_mapped_pop_est)}</b><span>Bugün beş dakikanın dışında (kişi)</span></div>
       <div><b class="gain">+${num(p.gain_pop_est)}</b><span>Plan sonrası ek erişim (kişi)</span></div>
       <div><b>${num(p.after.inaccessible_mapped_pop_est)}</b><span>Hâlâ eşiğin dışında (kişi)</span></div>
     </div>
+    <p class="small" id="decision-gap">Nüfusun %${num(100 * p.before.accessible_pop_est / p.before.total_pop)}'i (${num(p.before.accessible_pop_est)} kişi) bugün zaten erişiyor. Beş nokta, dışarıda kalanların <strong>%${num(100 * p.gain_pop_est / p.before.inaccessible_mapped_pop_est)}'ine</strong> ulaşıyor.</p>
     <ol class="decision-steps">${p.steps.map(s => `<li><span>${esc(String(s.label || "").replace(/ noktasını aç$/, ""))}</span><b>+${num(s.gain_pop_est)}</b></li>`).join("")}</ol>
     <p class="small">İlk aday: <strong>${esc(first?.label || "—")}</strong> (+${num(first?.gain_pop_est || 0)} kişi). Aynı bütçede rastgele seçim ${methodGainText(comp.random || {})}, en ucuz önce ${methodGainText(comp.cheapest || {})}.${heatTxt}</p>
-    <p class="muted small">Senaryo tahmini, gerçek erişim ölçümü değildir. Tesis kapasitesi ve açılış saati modellenmez; birim para değildir. Kaynak tarihi ${esc(date)}.</p>`;
+    <p class="muted small">Senaryo tahmini, gerçek erişim ölçümü değildir. Tesis kapasitesi ve açılış saati modellenmez; birim para değildir. Plan üretim tarihi ${esc(date)}.</p>`;
 }
 
 async function homeHighlight() {
@@ -1458,7 +1459,7 @@ async function realCities(base, mode = "real") {
       kpis = `
         <div class="kpi" data-stage="before"><span>Olaydan önce ${num(plan.threshold_min)} dk içinde hastaneye ulaşan</span><b>${num(plan.before.accessible_pop_est)}</b></div>
         <div class="kpi loss" data-stage="event"><span>Senaryonun kestiği erişim${hz === "earthquake" ? " (ortalama)" : ""}</span><b>${num(loss)}</b></div>
-        <div class="kpi gain" data-stage="plan"><span>${num(plan.budget_units)} birim bütçeyle geri kazanılan</span><b>+${num(gain)}</b></div>`;
+        <div class="kpi gain" data-stage="plan"><span>${num(plan.budget_units)} birim bütçeyle geri kazanılan${loss > 0 ? ` · kaybın %${NUM1.format(100 * gain / loss)} kadarı` : ""}</span><b>+${num(gain)}</b></div>`;
     }
     // F03: the stages on one shared scale (everyone in the calculation area), so the bars compare directly.
     const scaleMax = Math.max(1, plan.before.total_pop || plan.before.mapped_pop || plan.before.accessible_pop_est);
@@ -1469,6 +1470,10 @@ async function realCities(base, mode = "real") {
     const scaleHtml = `<div class="stage-scale bars" aria-label="Aşamalar ortak ölçekte">${scaleRows.map(([stg, cls, label, v]) =>
       `<div class="bar-row ${cls}" data-stage="${stg}"><span>${esc(label)}</span><b>${num(v)}</b><div class="track"><div class="fill" style="width:${Math.min(100, 100 * v / scaleMax).toFixed(1)}%"></div></div></div>`).join("")}
       <p class="muted small">Ortak ölçek: hesap alanındaki ${num(scaleMax)} kişinin tamamı = tam çubuk.</p></div>`;
+    // The threshold count hides people whose trip only gets longer, so the delay is shown next to it.
+    const fx = plans.flood_exposure_analysis;
+    const exposureHtml = fx ? `<p class="small" id="flood-delay"><strong>Eşik sayısı gecikmeyi göstermez:</strong> sel izindeki tahmini ${num(fx.population_est)} kişiden ${num(fx.slower_route_population_est)} kişinin hastane yolu uzuyor, ${num(fx.no_route_population_est)} kişi hiç rota bulamıyor (onarımdan önce).</p>` : "";
+    const simulationHtml = hz === "earthquake" && plans.realizations ? `<p class="warn" id="simulation-note">Bu sıra ${num(plans.realizations)} deprem simülasyonunun ortalamasıdır. Simülasyonlar değişince seçilen yollar ve kazanım belirgin biçimde değişebilir; kesin öncelik listesi değil, tatbikat örneğidir.</p>` : "";
     const stepsTitle = hz === "heat" ? "Önerilen yeni serinleme noktaları" : "İlk onarımlar";
     const telCity = engineState.telemetry?.cities?.find(c => c.city_id === entry.city_id);
     const telHtml = telCity ? (() => {
@@ -1487,6 +1492,7 @@ async function realCities(base, mode = "real") {
       ${e ? `<p class="muted small">${esc(e.question)}</p>` : ""}
       <div class="kpis kpis-real">${kpis}</div>
       ${scaleHtml}
+      ${exposureHtml}${simulationHtml}
       ${focus ? `<p class="muted small">Hesap alanı: ${esc(focus.label)}, tahmini ${num(focus.total_population_est)} kişi.</p>` : ""}
       <h3 class="small">${stepsTitle} <span class="muted">· tıklayınca harita yakınlaşır</span></h3>
       <ol class="real-steps">${plan.steps.slice(0, 5).map(s => `<li tabindex="0" data-id="${esc(s.intervention_id)}">${esc(stepName(s).replace(/ noktasını aç$/, ""))} <span class="muted">· +${num(s.gain_pop_est)}</span></li>`).join("") || `<li class="muted">${loss > 0 ? "Bu bütçe yetmiyor." : "Bu senaryoda erişim kaybı yok, onarım gerekmiyor."}</li>`}</ol>

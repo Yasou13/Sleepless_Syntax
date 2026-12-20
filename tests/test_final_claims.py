@@ -48,8 +48,7 @@ def test_b08_b09_preparedness_brief_is_data_driven_and_honest():
     assert "nüfus hedefinde +1.976" in bcn and "ısı hedefinde +1.952" in bcn
     assert "akış öngörüsünden bağımsız" in " ".join(cards["manisa_center"]["preparedness_actions"])
     val = cards["valencia_south"]["forecast_signal"]
-    assert "0,0147" in val["evidence"] and "0,0174" in val["evidence"]
-    assert "holt_winters_damped daha iyi" in val["badge"]
+    assert "doğrulanmadı" in val["evidence"] and "TimesFM" not in val["badge"]
     ct = cards["cape_town"]
     assert "%15,8 yanlış alarm" in ct["forecast_signal"]["badge"]
     assert "varsayımsal" in " ".join(ct["preparedness_actions"])
@@ -340,3 +339,47 @@ console.log(JSON.stringify([pickPlan(doc, 2, 10).id, pickPlan(doc, 3, 10).id, pi
 """
     out = subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout
     assert json.loads(out) == ["10-2", "10-2", "10-4", "5-2"]
+
+
+def test_final_valencia_river_point_is_withheld_from_pages():
+    """The València grid point (641 m, ~0.03 m3/s) is not shown as a Júcar forecast; its data stays for audit."""
+    brief = json.loads((DATA / "preparedness_brief.json").read_text(encoding="utf-8"))
+    by_city = {d["city_id"]: d for d in brief["timesfm_summary"]["datasets"]}
+    assert "641 m" in by_city["valencia_south"]["excluded_reason"]
+    assert by_city["manisa_center"]["excluded_reason"] is None
+    assert "!d.excluded_reason" in (WEB / "ongoru.js").read_text(encoding="utf-8")
+    assert (WEB / "app.js").read_text(encoding="utf-8").count("!d.excluded_reason") == 2
+
+
+def test_final_heat_days_are_not_presented_as_a_trend_multiplier():
+    brief = json.loads((DATA / "preparedness_brief.json").read_text(encoding="utf-8"))
+    trend = brief["barcelona_heat_trend"]
+    top = max(trend["yearly"], key=lambda y: y["days_ge_34_3"])
+    assert (trend["peak_days_year"], trend["peak_days"]) == (top["year"], top["days_ge_34_3"])
+    for name in ("ongoru.js", "app.js"):
+        assert "avg_days_ge_34_3_last_5y / bcn.avg_days_ge_34_3_first_5y" not in (WEB / name).read_text(encoding="utf-8")
+
+
+def test_final_hypothetical_earthquakes_and_old_data_are_labeled():
+    studio = (WEB / "studio.js").read_text(encoding="utf-8")
+    assert "Deprem · gerçek" not in studio and studio.count("Varsayımsal deprem") == 2
+    site = (WEB / "site.js").read_text(encoding="utf-8")
+    assert ">Güncel (" not in site and "Son veri (" in site
+    assert "deprem simülasyonunun ortalamasıdır" in site and "flood_exposure_analysis" in site
+
+
+def test_final_method_page_exhaustive_claim_matches_the_report():
+    rows = json.loads((DATA / "method_report.json").read_text(encoding="utf-8"))
+    rows = rows.get("optimization_summary") or rows.get("optimization_rows")
+    real = [r for r in rows if r["city_kind"] != "SYNTHETIC"]
+    n = sum(r["exhaustive_rows"] for r in real)
+    assert f"{n} gerçek şehir satırında" in (WEB / "yontem.html").read_text(encoding="utf-8")
+    assert all((r["max_exhaustive_gap_pct"] or 0) == 0 for r in real)
+
+
+def test_final_static_files_are_revalidated():
+    from tests.test_live_platform import _asgi_request
+    code, headers, _ = _asgi_request("GET", "/index.html")
+    values = {(k.decode() if isinstance(k, bytes) else k).lower(): (v.decode() if isinstance(v, bytes) else v)
+              for k, v in (headers.items() if isinstance(headers, dict) else headers)}
+    assert code == 200 and values["cache-control"] == "no-cache"

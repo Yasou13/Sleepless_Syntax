@@ -5,9 +5,9 @@
 (function () {
   const STUDIO_CITIES = [
     { id: "atlasova", name: "Atlasova (sentetik)", tag: "Sel · gerçek şehir değil", hazard: "flood" },
-    { id: "valencia_south", name: "València", tag: "Sel · gerçek", hazard: "flood" },
-    { id: "istanbul_kadikoy_uskudar", name: "İstanbul", tag: "Deprem · İBB", hazard: "earthquake" },
-    { id: "manisa_center", name: "Manisa", tag: "Deprem · gerçek", hazard: "earthquake" },
+    { id: "valencia_south", name: "València", tag: "2024 seli · senaryo", hazard: "flood" },
+    { id: "istanbul_kadikoy_uskudar", name: "İstanbul", tag: "Varsayımsal deprem", hazard: "earthquake" },
+    { id: "manisa_center", name: "Manisa", tag: "Varsayımsal deprem", hazard: "earthquake" },
     { id: "cape_town", name: "Cape Town", tag: "Kuraklık · 26 yıl", hazard: "drought" },
   ];
 
@@ -51,7 +51,7 @@
       const t = $("#studio-mode-title"), d = $("#studio-mode-desc");
       if (t) t.textContent = isPrep ? "Mod 1 · Olay sonrası onarım sırası (hazır plan)" : "Mod 2 · Afet Sonrası Acil Yol & Ekip Vardiyası (Opsiyon)";
       if (d) d.textContent = isPrep
-        ? "Hazır plandaki onarım adımları hangi sırayla yapılırsa senaryoda erişim kaybı en çok azalır? Stres çarpanıyla 2× şiddeti sınayın."
+        ? "Hazır plandaki onarım adımları hangi sırayla yapılırsa senaryoda erişim kaybı en çok azalır?"
         : "Önlemlere rağmen afet gerçekleşirse: sınırlı bütçe ve ekip saatiyle saatlik yol açma / enkaz kaldırma tatbikat taslağını (GeoJSON · CSV) inceleyin. İş emri değildir.";
       const rl = $("#lab-result-label"), stitle = $("#lab-steps-title");
       if (rl) rl.textContent = isPrep ? "Senaryoda ek erişim kazanan tahmini nüfus" : "Afet sonrası onarımla yeniden erişen tahmini nüfus";
@@ -185,7 +185,7 @@
       if (share.dv && cur && share.dv !== cur) notes.push(`Bağlantı başka bir veri sürümüyle (${share.dv}) yapılmış; şimdiki sürüm ${cur}. Seçimler uygulandı, sonuç değişmiş olabilir.`);
       if ((plans.budgets || []).includes(share.budget)) st.budget = share.budget;
       if (Number.isFinite(share.threshold) && share.threshold >= 5 && share.threshold <= 45) st.threshold = share.threshold;
-      if (Number.isFinite(share.stress) && share.stress >= 1 && share.stress <= 2.5) st.stress = share.stress;
+      if (isEq() && Number.isFinite(share.stress) && share.stress >= 1 && share.stress <= 2.5) st.stress = share.stress;
       const preparedHospitals = [...st.disabledHospitals].sort().join(",");
       if (share.off) { st.disabledHospitals.clear(); share.off.forEach(id => st.disabledHospitals.add(id)); }
       const hospitalsChanged = [...st.disabledHospitals].sort().join(",") !== preparedHospitals;
@@ -283,6 +283,8 @@
       strVal.textContent = `${K.NUM1.format(st.stress)}×`;
       thrIn.disabled = !cityLive();
       strIn.disabled = !cityLive();
+      const strWrap = $("#studio-stress-wrap");
+      if (strWrap) strWrap.hidden = !isEq();
 
       thrIn.oninput = () => { st.threshold = Number(thrIn.value); thrVal.textContent = `${K.num(st.threshold)} dk`; };
       strIn.oninput = () => { st.stress = Number(strIn.value); strVal.textContent = `${K.NUM1.format(st.stress)}×`; };
@@ -727,6 +729,7 @@
       $("#lab-note").textContent = [
         `Yöntem: ${methodName}.`,
         live && isEq() && live.plan_model !== "earthquake_robust" ? "Canlı eşik modeli hazır deprem planından farklıdır: kapanma olasılığı %35 ve üstü kapalı, %20–35 arası yavaş sayılır; onarım maliyeti yol uzunluğundan türetilir. Sonuç hazır planla doğrudan karşılaştırılmaz." : "",
+        isEq() && !live && plans.realizations ? `Sıra ${K.num(plans.realizations)} deprem simülasyonunun ortalamasıdır; simülasyonlar değişince seçilen yollar ve kazanım değişebilir.` : "",
         `${K.num(planThreshold)} dakikalık araç yolculuğuyla hastaneye erişim.`,
         live && st.stress > 1 ? `Stres çarpanı ${K.NUM1.format(st.stress)}× uygulandı.` : "",
         live && st.protectedSegments.size ? `${K.num(st.protectedSegments.size)} koridor mevcut koruma varsayımıyla açık sayıldı (bütçe dışı).` : "",

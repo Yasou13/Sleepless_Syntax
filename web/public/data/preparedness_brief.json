@@ -1,6 +1,6 @@
 {
   "schema_version": "1",
-  "generated_at": "2026-12-19T23:41:37+00:00",
+  "generated_at": "2026-12-20T02:50:13+00:00",
   "kind": "FORECAST",
   "source_kinds": [
     "OBSERVED",
@@ -17,6 +17,7 @@
         "city_id": "manisa_center",
         "label": "Manisa · Gediz Havzası Tarama Noktası",
         "target": "monthly mean GloFAS simulated river discharge",
+        "excluded_reason": null,
         "units": "m3/s",
         "kind": "FORECAST",
         "source_kinds": [
@@ -365,6 +366,7 @@
         "city_id": "valencia_south",
         "label": "València · Júcar Havzası Tarama Noktası",
         "target": "monthly mean GloFAS simulated river discharge",
+        "excluded_reason": "GloFAS noktası 641 m yükseklikte ve ortalama akışı yaklaşık 0,03 m³/s; Júcar Nehri'ni temsil ettiği doğrulanmadı. Bu yüzden València akış öngörüsü gösterilmiyor.",
         "units": "m3/s",
         "kind": "FORECAST",
         "source_kinds": [
@@ -783,6 +785,8 @@
     "peak_observed_date": "2010-08-27",
     "avg_days_ge_34_3_first_5y": 1.4,
     "avg_days_ge_34_3_last_5y": 4.0,
+    "peak_days_year": "2026",
+    "peak_days": 9,
     "yearly": [
       {
         "year": "2009",
@@ -981,12 +985,12 @@
       "name": "València Güneyi & Júcar Havzası",
       "primary_hazards": [
         "Sel Ön Hazırlık",
-        "Hidroloji (TimesFM 2.5 + CHJ 30 Baraj)"
+        "Baraj İzleme (CHJ 30 Baraj)"
       ],
       "forecast_signal": {
-        "badge": "3 aylık sınamada holt_winters_damped daha iyi · TimesFM 2.5+xreg ikinci",
+        "badge": "Gözlenen baraj doluluğu · akış öngörüsü yok",
         "headline": "CHJ 30 baraj toplam doluluğu %54.4 (1540.6/2829.6 hm³ · 2026-12-14)",
-        "evidence": "3 aylık sınama: holt_winters_damped MAE 0,0147 m³/s, TimesFM 2.5+xreg 0,0174, tek değişkenli TimesFM 0,0342. 12 aylık projeksiyon ayrıca sınanmadı.",
+        "evidence": "GloFAS noktası 641 m yükseklikte ve ortalama akışı yaklaşık 0,03 m³/s; Júcar Nehri'ni temsil ettiği doğrulanmadı. Bu yüzden València akış öngörüsü gösterilmiyor.",
         "kind": "OBSERVED"
       },
       "preparedness_actions": [
@@ -1006,7 +1010,7 @@
       ],
       "forecast_signal": {
         "badge": "18 Yıl Gözlem (6.552 Gün) + Uydu LST",
-        "headline": "El Raval X4'te ≥34,3 °C gün ortalaması ilk 5 yılda 1.4 iken son 5 yılda 4.0 güne çıktı (pik 39.3 °C)",
+        "headline": "El Raval X4'te ≥34,3 °C gün ortalaması ilk 5 yılda 1.4 iken son 5 yılda 4.0. Farkın büyük bölümü 2026 yılındaki 9 günden geliyor; kesin eğilim kanıtı değildir",
         "evidence": "Landsat 9 yüzey sıcaklığı 28,5–44,8 °C + NDVI yeşil alan eksikliği ile mahalle öncelik skoru",
         "kind": "OBSERVED"
       },
