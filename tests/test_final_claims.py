@@ -197,3 +197,21 @@ def test_f09_pair_explainer_matches_the_live_engine():
             assert r["disrupted_accessible_pop_est"] == o["accessible_pop_est"]
         gains = {o["id"]: o["gain_vs_none_pop_est"] for o in case["options"]}
         assert gains["both"] > gains["only_bridge"] + gains["only_approach"]  # the links work only together
+
+
+def test_g02_forecast_vs_actual_is_dated_and_coverage_is_recounted():
+    """G02: every month carries observed, point and band; coverage is the recount of months inside the band."""
+    import json
+    doc = json.loads((ROOT / "web/public/data/forecast_vs_actual.json").read_text(encoding="utf-8"))
+    assert doc["nominal_coverage"] == 0.8 and doc["series"]
+    for s in doc["series"]:
+        for ld in s["leads"]:
+            pts = ld["points"]
+            months = [p["month"] for p in pts]
+            assert months == sorted(months) and len(set(months)) == len(months) == ld["n"]
+            for p in pts:
+                assert p["q10"] <= p["point"] <= p["q90"] or p["q10"] <= p["q90"]
+                assert p["inside"] == (p["q10"] <= p["actual"] <= p["q90"])
+            assert ld["inside"] == sum(p["inside"] for p in pts)
+            assert abs(ld["coverage"] - ld["inside"] / ld["n"]) < 1e-4
+    assert (ROOT / "reports/final/TAHMIN_GERCEKLESEN.md").is_file()

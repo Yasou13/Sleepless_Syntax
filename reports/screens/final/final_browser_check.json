@@ -66,6 +66,11 @@
       "detail": "[[\"Müdahalesiz\",\"%41,1\",\"12 ay içinde yok\",\"—\"],[\"%10 tasarruf\",\"%54,3\",\"12 ay içinde yok\",\"+13,2 puan\"],[\"%20 tasarruf\",\"%61,2\",\"12 ay içinde yok\",\"+20,1 puan\"],[\"%30 tasarruf\",\"%62,4\",\"12 ay içinde yok\",\"+21,3 puan\"]]"
     },
     {
+      "name": "G02 forecast vs observed by month with band coverage",
+      "status": "pass",
+      "detail": "Geçmiş kapsama: 27/36 ay (%75). Beklenen %80. Bant beklenen kapsamaya yakın."
+    },
+    {
       "name": "D04 390 px home/panel, focusable CTA, list outside the map",
       "status": "pass",
       "detail": "{\"home_overflow_px\":0,\"panel_overflow_px\":0}"
@@ -73,5 +78,5 @@
   ],
   "errors": [],
   "blocked_requests": 285,
-  "summary": "14 checks passed, 0 JS exceptions, 285 external requests blocked"
+  "summary": "15 checks passed, 0 JS exceptions, 285 external requests blocked"
 }

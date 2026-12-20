@@ -180,6 +180,12 @@ async function main() {
   assert(/Eşik/.test(rec[0]) && /SCENARIO/.test(rec[0]) && /Tahmini eşik tarihi/.test(rec[0]) && rec[1] && rec[2] === "Atanmadı", JSON.stringify(rec));
   ok("G03 Cape Town no-policy vs savings rates and decision record", JSON.stringify(rates));
 
+  // G02: forecast against observed by month, with the band's past coverage.
+  await send("Page.navigate", { url: base + "/ongoru.html" });
+  await wait('/Geçmiş kapsama: \\d+\\/\\d+ ay/.test(document.querySelector("#fva-coverage")?.textContent || "")', "forecast vs actual");
+  const cov = await text("#fva-coverage");
+  ok("G02 forecast vs observed by month with band coverage", cov);
+
   // D04: 390 px layout, keyboard focus, no horizontal overflow.
   await viewport(390, 844, true);
   await send("Page.navigate", { url: base + "/index.html" });

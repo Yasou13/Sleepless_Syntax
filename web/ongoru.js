@@ -20,9 +20,53 @@
     renderTimesFM(brief, K);
     renderBarcelonaTrend(brief.barcelona_heat_trend, K);
     K.renderCapeTownDrought($("#ongoru-drought"));
+    renderForecastVsActual(await K.getJSON("forecast_vs_actual.json").catch(() => null), K);
     renderCityPrepCards(brief.city_cards || [], K);
     renderMitigationProof(brief.atlasova_mitigation_proof, K);
   };
+
+  // G02: forecast vs observed by month, with the past coverage of the 10-90% band.
+  function renderForecastVsActual(doc, K) {
+    const panel = $("#fva-panel"), sTabs = $("#fva-series"), lTabs = $("#fva-lead");
+    if (!panel) return;
+    const series = (doc?.series || []).filter(s => s.leads?.length);
+    if (!series.length) { panel.innerHTML = `<p class="muted">Tarih bazlı sınama verisi yok (veri kısıtı).</p>`; return; }
+    let si = 0, li = 0;
+    const tabs = (host, items, cur, on) => {
+      host.innerHTML = items.map((x, i) => `<button type="button" role="radio" aria-checked="${i === cur}" data-i="${i}">${K.esc(x)}</button>`).join("");
+      host.onclick = e => { const b = e.target.closest("button"); if (b) on(Number(b.dataset.i)); };
+    };
+    const draw = () => {
+      const s = series[si], ld = s.leads[Math.min(li, s.leads.length - 1)];
+      tabs(sTabs, series.map(x => x.title.split(" · ")[0]), si, i => { si = i; draw(); });
+      tabs(lTabs, s.leads.map(x => `${x.lead_months} ay ileri tahmin`), li, i => { li = i; draw(); });
+      const pts = ld.points;
+      if (!pts.length || pts.some(p => p.q10 == null || p.q90 == null)) {
+        panel.innerHTML = `<p class="muted">Bu seride belirsizlik aralığı yok; kapsama hesaplanamadı (veri kısıtı).</p>`;
+        return;
+      }
+      const vals = pts.flatMap(p => [p.actual, p.point, p.q10, p.q90]);
+      const lo = Math.min(0, ...vals), hi = Math.max(...vals) * 1.08 || 1;
+      const W = 720, H = 260, L = 48, R = 14, T = 16, B = 28;
+      const X = i => L + (W - L - R) * i / Math.max(1, pts.length - 1);
+      const Y = v => T + (H - T - B) * (1 - (v - lo) / (hi - lo));
+      const band = pts.map((p, i) => `${X(i).toFixed(1)},${Y(p.q90).toFixed(1)}`).concat(pts.map((p, i) => [i, p]).reverse().map(([i, p]) => `${X(i).toFixed(1)},${Y(p.q10).toFixed(1)}`)).join(" ");
+      const line = key => pts.map((p, i) => `${X(i).toFixed(1)},${Y(p[key]).toFixed(1)}`).join(" ");
+      const ticks = [0, Math.floor(pts.length / 2), pts.length - 1].map((i, k) => `<text x="${X(i).toFixed(1)}" y="${H - 8}" text-anchor="${["start", "middle", "end"][k]}">${K.esc(pts[i].month)}</text>`).join("");
+      const out = pts.map((p, i) => p.inside ? "" : `<circle cx="${X(i).toFixed(1)}" cy="${Y(p.actual).toFixed(1)}" r="3.5" fill="#c9302c"><title>${K.esc(p.month)}: gerçekleşen ${K.NUM1.format(p.actual)}, bant ${K.NUM1.format(p.q10)}–${K.NUM1.format(p.q90)}</title></circle>`).join("");
+      const pct = Math.round(1000 * ld.coverage) / 10;
+      panel.innerHTML = `<svg viewBox="0 0 ${W} ${H}" class="ct-chart" role="img" aria-label="${K.esc(s.title)} tahmin ve gerçekleşen">
+          <polygon points="${band}" fill="rgba(0,0,0,.08)"/>
+          <polyline points="${line("point")}" fill="none" stroke="#2f7fc1" stroke-width="2" stroke-dasharray="5 3"/>
+          <polyline points="${line("actual")}" fill="none" stroke="#1d1d1f" stroke-width="2"/>
+          ${out}${ticks}
+          <text x="${L}" y="${T + 4}">${K.NUM1.format(hi)}</text><text x="${L}" y="${H - B}">${K.NUM1.format(lo)}</text>
+        </svg>
+        <p id="fva-coverage"><strong>Geçmiş kapsama: ${K.num(ld.inside)}/${K.num(ld.n)} ay (%${K.NUM1.format(pct)}).</strong> Beklenen %${K.num(100 * doc.nominal_coverage)}. ${pct < 100 * doc.nominal_coverage - 5 ? "Bant gerçekte olandan dar; güven aralığını olduğundan güvenli göstermeyin." : pct > 100 * doc.nominal_coverage + 5 ? "Bant gerekenden geniş." : "Bant beklenen kapsamaya yakın."}</p>
+        <p class="muted small">Model: ${K.esc(ld.model)} · ${K.esc(s.title)} · siyah gerçekleşen, mavi kesikli tahmin. ${K.esc(doc.note)}</p>`;
+    };
+    draw();
+  }
 
   function renderTimesFM(brief, K) {
     const datasets = brief.timesfm_summary?.datasets || [];
