@@ -378,7 +378,7 @@ def build_preparedness_brief() -> dict[str, Any]:
                           + (f", %{_tr(ct_fa, 1)} yanlış alarm" if ct_fa is not None else "")) if ct_drought else "Big-6 baraj serisi",
                 "headline": (
                     f"Son gözlenen birleşik doluluk %{ct_drought['latest_fill_pct']} ({ct_drought['latest_month']}); "
-                    f"2018 'Sıfır Günü' kriz dibi %{ct_drought['day_zero_crisis']['min_fill_pct']}"
+                    f"2017 'Sıfır Günü' krizinde en düşük %{ct_drought['day_zero_crisis']['min_fill_pct']}"
                 ) if ct_drought else "Big-6 baraj serisi hazır",
                 "evidence": (f"108 aylık kriz sınamasında %{_tr(ct_drought['backtest']['window_108m_alarm_recall_pct'], 1)} alarm yakalama"
                              + (f", %{_tr(ct_fa, 1)} yanlış alarm" if ct_fa is not None else "") + f" · 36 ay MAE {_tr(ct_drought['backtest']['window_36m_mae_pp'], 2)} puan") if ct_drought else "",
