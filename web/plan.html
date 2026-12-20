@@ -59,6 +59,8 @@
               <span class="control-label" id="budget-control-label">Planlama bütçesi <small id="budget-unit-hint">(planlama birimi)</small></span>
               <div class="segmented" id="budget-control" role="radiogroup" aria-label="Bütçe"></div>
             </div>
+            <details class="tech-controls" id="studio-tech">
+              <summary>Teknik ayarlar: erişim eşiği, stres, mevcut koruma</summary>
             <div class="studio-controls-row" id="live-sliders-row">
               <div class="slider-control" style="flex:1;min-width:140px">
                 <header><span>Erişim eşiği</span><b id="studio-thr-val"></b></header>
@@ -80,12 +82,25 @@
                 <span class="muted small">Hastane koruması / kesinti testi (haritadan da tıklanabilir):</span>
                 <div class="whatif-chips" id="whatif-hospitals"></div>
               </div>
-              <div class="studio-actions">
-                <button type="button" class="btn-sm primary" id="studio-run-live">Canlı yeniden hesapla</button>
-                <button type="button" class="btn-sm" id="studio-preset-harden">İlk koridoru korunmuş say</button>
-                <button type="button" class="btn-sm" id="studio-reset">Sıfırla</button>
-                <span class="muted small" id="studio-runtime"></span>
-              </div>
+            </div>
+            </details>
+            <div class="studio-actions" id="studio-actions" hidden>
+              <button type="button" class="btn-sm primary" id="studio-run-live">Canlı yeniden hesapla</button>
+              <button type="button" class="btn-sm" id="studio-preset-harden">İlk koridoru korunmuş say</button>
+              <button type="button" class="btn-sm" id="studio-reset">Sıfırla</button>
+              <span class="muted small" id="studio-runtime"></span>
+            </div>
+          </div>
+
+          <figure class="map-frame lab-map">
+            <svg id="lab-svg" role="img" aria-label="Seçili planın haritası"></svg>
+            <figcaption class="map-caption"><span id="lab-caption"></span><span class="legend" id="lab-legend"></span></figcaption>
+          </figure>
+          <aside class="lab-decision" aria-label="Karar özeti">
+            <div class="studio-share">
+              <button type="button" class="btn-sm" id="studio-copy-link">Bağlantıyı kopyala</button>
+              <button type="button" class="btn-sm" id="studio-save-json">Seçimleri JSON indir</button>
+              <span class="muted small" id="studio-share-note" hidden aria-live="polite"></span>
             </div>
 
             <div class="result">
@@ -97,6 +112,9 @@
             <div class="lab-steps">
               <h3 id="lab-steps-title">Öncelikli koruma / müdahale sırası</h3>
               <ol id="lab-steps"></ol>
+              <div class="note" id="lab-change" hidden aria-live="polite"></div>
+              <details id="lab-mylist" hidden></details>
+              <details id="studio-pair" hidden></details>
             </div>
 
             <div class="lab-methods">
@@ -104,17 +122,23 @@
               <div id="lab-methods"></div>
               <p class="muted small">Hepsi aynı aday listesi, maliyet ve eşikle çalıştı. Model içi kıyastır.</p>
             </div>
-          </div>
-
-          <figure class="map-frame lab-map">
-            <svg id="lab-svg" role="img" aria-label="Seçili planın haritası"></svg>
-            <figcaption class="map-caption"><span id="lab-caption"></span><span class="legend" id="lab-legend"></span></figcaption>
-          </figure>
+          </aside>
         </div>
 
         <div class="roi-card" id="studio-roi" hidden></div>
         <div class="crew" id="studio-crew" hidden></div>
         <p class="note" id="lab-note"></p>
+        <section class="decision-out" id="studio-decision" aria-labelledby="decision-out-title">
+          <div class="decision-out-head">
+            <h3 id="decision-out-title">Karar çıktısı</h3>
+            <div class="decision-out-btns">
+              <button type="button" class="btn-sm" id="decision-print">Yazdır / PDF</button>
+              <button type="button" class="btn-sm" id="decision-csv">Öncelikler CSV</button>
+              <button type="button" class="btn-sm" id="decision-geojson">Öncelikler GeoJSON</button>
+            </div>
+          </div>
+          <div id="decision-body"></div>
+        </section>
       </div>
 
       <div class="drought-panel" id="studio-drought" hidden></div>
@@ -130,6 +154,7 @@
     </div>
   </footer>
 
+  <script src="shared.js"></script>
   <script src="site.js"></script>
   <script src="studio.js"></script>
 </body>

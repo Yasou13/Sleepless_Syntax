@@ -1,0 +1,46 @@
+{
+  "base": "http://127.0.0.1:8765",
+  "checks": [
+    {
+      "name": "Live plan for Atlasova",
+      "status": "pass",
+      "detail": "Canlı hesaplandı · 0 sn"
+    },
+    {
+      "name": "Rejected step leaves the live plan and the change is explained",
+      "status": "pass",
+      "detail": "Kuzey Köprüsü reddedildi. Yeni öneri: onarım seçilmedi. Önceki plana göre ek erişim: 10.039 → 0 kişi (−10.039). Gerekçe: yöntem aynı bütçeyle kalan adaylardan yeniden seçti. Reddedilenler: ATL-S001 · geri al"
+    },
+    {
+      "name": "Own list compared at the same budget cap",
+      "status": "pass",
+      "detail": "Seçenek Harcanan Ek erişim Önerilen plan 0 +0 Benim listem 1 +0 Müdahalesiz 0 +0"
+    },
+    {
+      "name": "Shared link reopens the same live plan and own list",
+      "status": "pass",
+      "detail": "[]"
+    },
+    {
+      "name": "Old data version in a link is reported",
+      "status": "pass",
+      "detail": "Bağlantı başka bir veri sürümüyle (000000000000) yapılmış; şimdiki sürüm 0e0b4b1770f2. Seçimler uygulandı, sonuç değişmiş olabilir."
+    },
+    {
+      "name": "Late live answer after city switch is not shown",
+      "status": "pass",
+      "detail": "{\"manisaGain\":\"670\",\"gain\":\"670\",\"runtime\":\"Seçim değişti; eski canlı sonuç gösterilmedi.\",\"checked\":\"true\"}"
+    },
+    {
+      "name": "Failed live request keeps the ready plan and shows the error",
+      "status": "pass",
+      "detail": "{\"readyGain\":\"10.039\",\"gain\":\"10.039\",\"runtime\":\"Hata: HTTP 500\"}"
+    },
+    {
+      "name": "Panel rapid city switch on live server ends on Barcelona",
+      "status": "pass",
+      "detail": ""
+    }
+  ],
+  "errors": []
+}

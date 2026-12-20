@@ -160,6 +160,74 @@ async function main() {
   ok("D03 rapid city switch ends on Barcelona result");
   await shot("panel_sicak_1280x800.png");
 
+  // F09: Atlasova studio explains step by step why the two northern links only help together.
+  await send("Page.navigate", { url: base + "/plan.html?city=atlasova" });
+  await wait('!!document.querySelector("#studio-pair") && !document.querySelector("#studio-pair").hidden', "pair explainer");
+  const pair = await ev('[...document.querySelectorAll("#studio-pair tbody tr")].map(r => [r.cells[0].textContent, r.cells[2].textContent])');
+  assert.strictEqual(pair.length, 4, JSON.stringify(pair));
+  assert(pair[1][1] === "0" && pair[2][1] === "0" && pair[3][1].startsWith("+"), JSON.stringify(pair));
+  assert.strictEqual(await ev('document.querySelectorAll("#studio-pair .pair-steps li").length'), 5);
+  ok("F09 Atlasova single vs both links compared step by step", JSON.stringify(pair));
+
+  // F08: decision output; on-screen priority ids, the CSV and the GeoJSON carry the same intervention ids.
+  await send("Page.navigate", { url: base + "/plan.html?city=atlasova" });
+  await wait('document.querySelectorAll("#decision-steps tbody tr").length > 0', "decision output");
+  const blobText = async btn => ev(`(async()=>{const o=URL.createObjectURL;let b=null;URL.createObjectURL=x=>{b=x;return o.call(URL,x)};document.querySelector(${JSON.stringify(btn)}).click();for(let i=0;i<50&&!b;i++)await new Promise(r=>setTimeout(r,50));URL.createObjectURL=o;return b?await b.text():""})()`);
+  const screenIds = await ev('[...document.querySelectorAll("#decision-steps tbody tr")].map(r => r.dataset.id)');
+  const listIds = await ev('[...document.querySelectorAll("#lab-steps li[data-id]")].map(l => l.dataset.id)');
+  const csv = await blobText("#decision-csv");
+  const csvIds = csv.split("\n").filter(l => /^\d+,/.test(l)).map(l => l.split(",")[1]);
+  const geo = JSON.parse(await blobText("#decision-geojson") || "{}");
+  const geoIds = [...new Set((geo.features || []).map(f => f.properties.id))];
+  assert.deepStrictEqual(csvIds, screenIds); assert.deepStrictEqual(geoIds, screenIds); assert.deepStrictEqual(listIds, screenIds);
+  const heads = await ev('[...document.querySelectorAll("#decision-body h4")].map(h => h.textContent)');
+  assert.deepStrictEqual(heads, ["Yönetici özeti", "Öncelikler", "Alternatifler (aynı bütçe)", "Sınırlamalar"]);
+  ok("F08 decision output: screen, CSV and GeoJSON ids match", JSON.stringify(screenIds));
+
+  // F02: desktop studio is inputs | map | decision summary; technical controls start closed.
+  await viewport(1440, 900, false);
+  await send("Page.navigate", { url: base + "/plan.html?city=atlasova" });
+  await wait('document.querySelectorAll("#lab-steps li[data-id]").length > 0', "studio 1440");
+  const cols = await ev('["#studio-network-wrap .lab-controls", "#studio-network-wrap .lab-map", "#studio-network-wrap .lab-decision"].map(s => Math.round(document.querySelector(s).getBoundingClientRect().left))');
+  assert(cols[0] < cols[1] && cols[1] < cols[2], JSON.stringify(cols));
+  assert.strictEqual(await ev('document.querySelector("#studio-tech").open'), false);
+  ok("F02 studio: inputs, map, decision side by side; technical controls closed", JSON.stringify(cols));
+  await viewport(1280, 800, false);
+
+  // F03: before, event and plan on one shared scale; 2D map is the default view, 3D on request.
+  await send("Page.navigate", { url: base + "/sehirler.html" });
+  await wait('document.querySelectorAll("#real-text .stage-scale .bar-row").length === 3', "stage scale");
+  const view = await ev('[...document.querySelectorAll("#real-view button")].find(b => b.getAttribute("aria-checked") === "true")?.dataset.v');
+  assert.strictEqual(view, "map");
+  const widths = await ev('[...document.querySelectorAll("#real-text .stage-scale .fill")].map(f => parseFloat(f.style.width))');
+  assert(widths.every(w => w >= 0 && w <= 100) && widths[1] <= widths[0], JSON.stringify(widths));
+  ok("F03 stages on one shared scale, 2D default", JSON.stringify(widths));
+
+  // G03: Cape Town compares no policy with several savings rates and keeps a decision record.
+  await send("Page.navigate", { url: base + "/plan.html?city=cape_town" });
+  await wait('document.querySelectorAll("#ct-rates tbody tr").length === 4', "Cape Town rates");
+  const rates = await ev('[...document.querySelectorAll("#ct-rates tbody tr")].map(r => [...r.cells].map(c => c.textContent))');
+  assert.strictEqual(rates[0][0], "Müdahalesiz", JSON.stringify(rates));
+  const mins = rates.map(r => Number(r[1].replace("%", "").replace(",", ".")));
+  assert(mins.every((v, i) => i === 0 || v >= mins[i - 1]), JSON.stringify(rates)); // more savings never lowers the reserve
+  const rec = await ev('[document.querySelector("#ct-record-facts").textContent, document.querySelector("#ct-cancel").value, document.querySelector("#ct-owner").placeholder]');
+  assert(/Eşik/.test(rec[0]) && /SCENARIO/.test(rec[0]) && /Tahmini eşik tarihi/.test(rec[0]) && rec[1] && rec[2] === "Atanmadı", JSON.stringify(rec));
+  ok("G03 Cape Town no-policy vs savings rates and decision record", JSON.stringify(rates));
+
+  // G02: forecast against observed by month, with the band's past coverage.
+  await send("Page.navigate", { url: base + "/ongoru.html" });
+  await wait('/Geçmiş kapsama: \\d+\\/\\d+ ay/.test(document.querySelector("#fva-coverage")?.textContent || "")', "forecast vs actual");
+  const cov = await text("#fva-coverage");
+  ok("G02 forecast vs observed by month with band coverage", cov);
+
+  // G05: station air temperature, satellite LST and access weight are shown apart, with the site change table.
+  await send("Page.navigate", { url: base + "/panel.html?city=barcelona_ciutat_vella&case=registry&budget=5&threshold=5#sicak" });
+  await wait('document.querySelectorAll("#reg-signals .card").length === 3', "three signals");
+  const sig = await ev('[...document.querySelectorAll("#reg-signals .card .label")].map(e => e.textContent)');
+  assert.deepStrictEqual(sig, ["İstasyon hava sıcaklığı", "Uydu yüzey sıcaklığı (LST)", "Erişim ağırlığı"]);
+  assert(await ev('document.querySelectorAll("#reg-signals tbody tr").length') >= 1);
+  ok("G05 three signals apart and weight-change table", (await text("#reg-signals tbody")).replace(/\s+/g, " "));
+
   // D04: 390 px layout, keyboard focus, no horizontal overflow.
   await viewport(390, 844, true);
   await send("Page.navigate", { url: base + "/index.html" });

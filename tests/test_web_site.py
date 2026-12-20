@@ -27,7 +27,7 @@ def test_app_routes_every_tab_and_reads_only_public_data():
     js = (WEB / "app.js").read_text(encoding="utf-8")
     pages = re.search(r"const PAGES = \{([^}]*)\}", js).group(1)
     assert [k.split(":")[0].strip() for k in pages.split(",")] == TABS
-    assert 'const DATA = "public/data"' in js
+    assert 'const DATA = "public/data"' in (WEB / "shared.js").read_text(encoding="utf-8")  # H07: shared constant
     assert "fetch(" in js and js.count("fetch(") == 1  # single loader, only under DATA
 
 

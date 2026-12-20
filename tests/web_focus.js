@@ -1,6 +1,6 @@
 // Step -> map focus check for web/app.js makeMap (Leaflet path with a fake L, and the SVG fallback).
 const fs = require("fs"), path = require("path"), vm = require("vm");
-const src = fs.readFileSync(path.join(process.argv[2], "app.js"), "utf8").replace(/\ninit\(\);\s*$/, "\n");
+const src = fs.readFileSync(path.join(process.argv[2], "shared.js"), "utf8") + "\n" + fs.readFileSync(path.join(process.argv[2], "app.js"), "utf8").replace(/\ninit\(\);\s*$/, "\n");
 const result = {};
 function context(L) {
   const ctx = { document: { querySelector: () => null }, location: { hash: "" }, console, URL, Intl, Math, JSON, Number,

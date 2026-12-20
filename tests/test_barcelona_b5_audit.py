@@ -117,8 +117,9 @@ def test_b5_web_exports_and_evidence_match_b3():
     assert web_res["plans"] == b3["plans"]
     assert web_res["objective_comparison"] == b3["objective_comparison"]
     expected_u = [p for p in b3["plans"] if p["basis"] == "official_registry" and p["weighting"] == "uniform"]
-    assert len(web_plans["plans"]) == len(expected_u) == 15
-    for wp, ep in zip(web_plans["plans"], expected_u):
+    web_u = [p for p in web_plans["plans"] if p["weighting"] == "uniform"]  # A02 adds heat plans after these
+    assert len(web_u) == len(expected_u) == 15
+    for wp, ep in zip(web_u, expected_u):
         assert math.isclose(wp["gain_pop_est"], ep["gain_pop_est"], abs_tol=1e-6)
         assert math.isclose(wp["after"]["accessible_pop_est"], ep["after"]["accessible_pop_est"], abs_tol=1e-6)
 

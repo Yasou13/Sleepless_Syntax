@@ -25,5 +25,6 @@ def test_registry_export_matches_b3_and_preserves_proxy():
             Draft202012Validator(read_json(ROOT/'web/schema/geojson.schema.json')).validate(read_json(file))
     plans = read_json(registry/'plans.json')
     Draft202012Validator(read_json(ROOT/'web/schema/plans.schema.json')).validate(plans)
-    assert len(plans['plans']) == 15
+    # A02: both objectives are exported; population plans first.
+    assert [p['weighting'] for p in plans['plans']] == ['uniform'] * 15 + ['heat_weighted'] * 15
     assert read_json(WEB.parent/'evidence/barcelona.json')['app_link']['case_id'] == 'registry'

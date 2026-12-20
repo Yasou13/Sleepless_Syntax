@@ -25,4 +25,10 @@ source .venv/bin/activate
 | Gerçek tarayıcı, çevrimdışı | `CHROME_PATH=<chromium> node tests/final_browser_check.cjs` | Engelli | Sonuç `reports/screens/final/final_browser_check.json`. |
 | Paket kaydı güncel mi | `python scripts/build_package_registry.py` sonra `pytest tests/test_package_registry.py` | Yok | Veri değişince kayıt yeniden üretilmeli. |
 
-Bu repoda CI tanımı yok; yukarıdaki üç grup (ağsız, yerel canlı, tam veri) ayrı adım olarak eklenmeli.
+CI tanımı `.github/workflows/ci.yml`. Üç grup ayrı iş olarak raporlanır:
+
+- `offline`: `pytest`, paket kaydı güncel mi, çevrimdışı gerçek tarayıcı kontrolü.
+- `live`: `scripts/serve.py` Atlasova paketiyle başlar, `tests/live_browser_check.cjs` koşar.
+- `full_data`: yalnız elle (`workflow_dispatch`, `full_data=true`). Gerçek kaynaklara erişim ister; paket üretim adımları `docs/GERCEK_VERI_KOSUSU.md` içindedir ve bu iş onlar eklenene kadar bilerek başarısız olur.
+
+CI bu çalışma ortamında koşturulmadı; ilk GitHub koşusunda sonuçlar kontrol edilmeli.

@@ -53,12 +53,20 @@ def test_a02_barcelona_context_values():
 
 
 def test_a02_plan_file_and_screen_source_agree():
-    """plans.json (uniform registry plans) and results.json (panel source) must carry the same numbers."""
-    plans = _load(BCN / "plans.json")["plans"]
+    """plans.json and results.json (panel source) carry the same numbers for both objectives (A02)."""
+    doc = _load(BCN / "plans.json")
+    plans = doc["plans"]
+    assert {p["weighting"] for p in plans} == {"uniform", "heat_weighted"} and doc["default_weighting"] == "uniform"
     for p in plans:
-        r = _bcn_plan("uniform", p["budget_units"], p["threshold_s"])
+        r = _bcn_plan(p["weighting"], p["budget_units"], p["threshold_s"])
         assert p["chosen_ids"] == r["chosen_ids"]
         assert p["after"]["accessible_pop_est"] == pytest.approx(r["after"]["accessible_pop_est"], abs=1e-6)
+        assert p["reference_heat_gain_units"] == pytest.approx(r["reference_heat_gain_units"], abs=1e-6)
+    # Readers that take the first plan for a budget and threshold still get the population plan.
+    for t in doc["thresholds_min"]:
+        for b in doc["budgets"]:
+            first = next(p for p in plans if p["threshold_min"] == t and p["budget_units"] == b)
+            assert first["weighting"] == "uniform"
 
 
 def _scenario_plan(path: Path, threshold: float, budget: float) -> dict:

@@ -1,7 +1,6 @@
 "use strict";
 // Resilience Atlas web sitesi. Every number on the pages is read from public/data at runtime.
 
-const DATA = "public/data";
 const NS = "http://www.w3.org/2000/svg";
 const REDUCED = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const NUM = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 0 });
@@ -11,7 +10,6 @@ const WORDS = ["sıfır", "bir", "iki", "üç", "dört", "beş", "altı", "yedi"
 const word = k => WORDS[k] || num(k);
 const cap = s => s.charAt(0).toLocaleUpperCase("tr-TR") + s.slice(1);
 const $ = (sel, root = document) => root.querySelector(sel);
-const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const cache = new Map();
 
 function getJSON(path) {
@@ -296,19 +294,21 @@ function legend(target, items) {
 }
 
 // ---------- data helpers ----------
-const pickPlan = (doc, budget, threshold) => {
-  const ths = [...new Set(doc.plans.map(p => p.threshold_min))];
-  const th = ths.includes(threshold) ? threshold : ths[0];
-  return doc.plans.find(p => p.budget_units === budget && p.threshold_min === th)
-    || doc.plans.filter(p => p.threshold_min === th).sort((a, b) => Math.abs(a.budget_units - budget) - Math.abs(b.budget_units - budget))[0];
-};
 const stepFeatures = (fc, step) => fc.features.filter(f => f.properties.intervention_id === step.intervention_id || f.id === step.intervention_id);
 const featureById = (fc, id) => fc.features.find(f => (f.id ?? f.properties.facility_id ?? f.properties.intervention_id) === id);
 const variantName = label => {
   const m = /·\s*([^()·]+?)\s*\(/.exec(label || "");
   return m ? m[1].trim() : label;
 };
-const stepName = s => s.label.replace(/ onarımı$/, "").replace(/^Yol segmenti .*/, "Adı olmayan yol kesimi");
+// F04: an unnamed segment is named by the nearest named road, or else by its coordinate; the id stays the key.
+const stepPlace = s => s.near_road ? `${s.near_road} yakını`
+  : Array.isArray(s.location) ? `${s.location[1].toFixed(4).replace(".", ",")} K, ${s.location[0].toFixed(4).replace(".", ",")} D` : "";
+const stepName = s => {
+  const base = String(s.label || s.intervention_id || "").replace(/ onarımı$/, "");
+  if (!/^Yol segmenti /.test(base)) return base;
+  const place = stepPlace(s);
+  return place ? `Adsız yol kesimi · ${place}` : "Adı olmayan yol kesimi";
+};
 const tidyLabel = s => String(s || "").replace(/^Greedy /, "Önerilen plan, ").replace(/\(MODEL_ESTIMATE\)/, "(model tahmini)").replace(/\(OBSERVED\)/, "(gözlem)");
 const panelUrl = params => "panel.html?" + new URLSearchParams(params).toString();
 
@@ -473,9 +473,33 @@ function methodRowsHtml(comps, names) {
   }).join("");
 }
 
+// <drought-sim> H01: offline twin of POST /api/drought/whatif; tests/test_contract_h01.py keeps them equal.
+function droughtPolicySim(doc, cut, rain, thr) {
+  cut = Math.max(0, Math.min(40, cut)); rain = Math.max(-50, Math.min(30, rain)); thr = Math.max(10, Math.min(55, thr));
+  const r1 = v => Math.round(v * 10) / 10;
+  const basePts = doc.forecast_12m.point, dates = doc.forecast_12m.dates;
+  let prev = doc.latest_fill_pct, sf = prev, pf = prev;
+  const stressed = [], policy = [];
+  for (const bp of basePts) {
+    const delta = bp - prev; prev = bp;
+    const adj = delta > 0 ? delta * (1 + rain / 100) : delta * (1 - Math.min(0, rain) / 200);
+    sf = Math.max(0, Math.min(100, sf + adj)); stressed.push(r1(sf));
+    pf = Math.max(0, Math.min(100, pf + adj + cut * 0.12)); policy.push(r1(pf));
+  }
+  const cross = arr => { const i = arr.findIndex(v => v <= thr); return i >= 0 ? dates[i] : null; };
+  const minS = stressed.length ? Math.min(...stressed) : doc.latest_fill_pct, minP = policy.length ? Math.min(...policy) : doc.latest_fill_pct;
+  return {
+    dates, stressed_no_policy_points: stressed, policy_points: policy,
+    min_fill_no_policy_pct: r1(minS), min_fill_with_policy_pct: r1(minP), buffer_gained_pp: r1(minP - minS),
+    alarm_month_no_policy: cross(stressed), alarm_month_with_policy: cross(policy),
+  };
+}
+// </drought-sim>
+
 // ---------- Planning-unit impact card & dispatch export helpers ----------
 // No verified municipal tariff exists, so this card never shows money amounts or
 // "equivalent savings": only planning units, crew-hours and people (plan B03).
+// <client-economics> H01: browser twin of resilience/economics.py (people, units and crew-hours only).
 function computeClientEconomics({ gainPop, lossPop, spentUnits, comparisons, crew }) {
   const effectiveGain = Math.max(0, Number(gainPop) || 0, Number(crew?.reconnected_population_est) || 0);
   let repairH = 0, inspectH = 0;
@@ -496,6 +520,7 @@ function computeClientEconomics({ gainPop, lossPop, spentUnits, comparisons, cre
   const vsRandDiff = !crew && Number.isFinite(randGain) ? Math.max(0, Number(gainPop) || 0) - randGain : null;
   return { effectiveGain, repairH, inspectH, spent, perUnit, recPct, vsRandDiff, personMin: Number(crew?.reduced_travel_time_person_minutes_est || 0) };
 }
+// </client-economics>
 
 function renderRoiCard(target, opts) {
   if (!target) return;
@@ -540,8 +565,8 @@ async function downloadDispatch({ format, cityId, hazard, scenarioId, assignment
     const rows = assignments.length
       ? [["Sira", "Ekip", "Gorev_Rolu", "Is_ID", "Yol_Varlik_Adi", "Baslangic_Saat", "Bitis_Saat", "Sure_Saat", "Sehir", "Senaryo"],
         ...assignments.map((a, i) => [i + 1, `Ekip ${a.crew}`, a.crew_role || "onarım", a.task_id, `"${String(a.label || a.task_id).replace(/"/g, '""')}"`, (a.start_h || 0).toFixed(2), (a.finish_h || 0).toFixed(2), Math.max(0, (a.finish_h || 0) - (a.start_h || 0)).toFixed(2), cityId, scenarioId])]
-      : [["Sira", "Mudahale_ID", "Yol_Varlik_Adi", "Maliyet_Birimi", "Ek_Erisim_Kisi", "Sehir", "Senaryo"],
-        ...steps.map((s, i) => [i + 1, s.intervention_id, `"${String(s.label || s.intervention_id).replace(/"/g, '""')}"`, s.cost_units ?? "", Math.round(s.gain_pop_est || 0), cityId, scenarioId])];
+      : [["Sira", "Mudahale_ID", "Yol_Varlik_Adi", "Konum_Lon", "Konum_Lat", "Yakin_Yol", "Maliyet_Birimi", "Ek_Erisim_Kisi", "Sehir", "Senaryo"],
+        ...steps.map((s, i) => [i + 1, s.intervention_id, `"${String(stepName(s)).replace(/"/g, '""')}"`, s.location?.[0] ?? "", s.location?.[1] ?? "", `"${String(s.near_road || "").replace(/"/g, '""')}"`, s.cost_units ?? "", Math.round(s.gain_pop_est || 0), cityId, scenarioId])];
     content = "\ufeff# TATBIKAT TASLAGI - is emri degildir. Depodan is yerine intikal suresi modelde yok; is sureleri varsayimdir; sahaya gondermeden once yetkili saha dogrulamasi gerekir.\n" + rows.map(r => r.join(",")).join("\n");
   } else {
     mime = "application/geo+json;charset=utf-8";
@@ -552,7 +577,7 @@ async function downloadDispatch({ format, cityId, hazard, scenarioId, assignment
       const id = row.task_id || row.intervention_id;
       const matches = hFeats.filter(f => f.id === id || f.properties?.intervention_id === id || (row.segment_ids || []).includes(f.id));
       for (const m of matches.slice(0, 5)) {
-        feats.push({ type: "Feature", geometry: m.geometry, properties: { priority_rank: idx + 1, city_id: cityId, hazard, scenario_id: scenarioId, id, label: row.label || id, crew: row.crew ?? null, crew_role: row.crew_role ?? null, start_h: row.start_h ?? null, finish_h: row.finish_h ?? null, gain_pop_est: row.gain_pop_est ?? null } });
+        feats.push({ type: "Feature", geometry: m.geometry, properties: { priority_rank: idx + 1, city_id: cityId, hazard, scenario_id: scenarioId, id, label: row.label ? stepName(row) : id, location: row.location ?? null, near_road: row.near_road ?? null, crew: row.crew ?? null, crew_role: row.crew_role ?? null, start_h: row.start_h ?? null, finish_h: row.finish_h ?? null, gain_pop_est: row.gain_pop_est ?? null } });
       }
     });
     content = JSON.stringify({ type: "FeatureCollection", metadata: { generator: "Resilience Atlas", status: "DRILL_DRAFT", warning: "TATBIKAT TASLAGI - is emri degildir. Depodan is yerine intikal suresi modelde yok; is sureleri varsayimdir; sahaya gondermeden once yetkili saha dogrulamasi gerekir.", city_id: cityId, scenario_id: scenarioId }, features: feats }, null, 2);
@@ -570,6 +595,7 @@ async function renderCapeTownDrought(container) {
   if (!container) return;
   const doc = await getJSON("cape_town/drought_series.json");
   const mr = await getJSON("method_report.json").catch(() => null);
+  const trig = await getJSON("cape_town/drought_triggers.json").catch(() => null);
   const faRow = (mr?.forecast_rows || []).find(r => r.city_id === "cape_town" && r.false_alarm_ratio != null);
   container.hidden = false;
   const st = { cut: 15, rain: -10, thr: 30 };
@@ -596,6 +622,15 @@ async function renderCapeTownDrought(container) {
           <input type="range" id="ct-thr" min="15" max="45" step="5" value="30">
         </div>
         <p class="muted small" id="ct-verdict" style="margin-top:8px"></p>
+        <table class="ct-rates" id="ct-rates" aria-label="Tasarruf oranlarının karşılaştırması"></table>
+        <details class="ct-record" id="ct-record">
+          <summary>Karar kaydı (eşik, tarih, sorumlu, iptal koşulu)</summary>
+          <dl id="ct-record-facts"></dl>
+          <label>Sorumlu birim / kişi <input type="text" id="ct-owner" placeholder="Atanmadı" autocomplete="off"></label>
+          <label>İptal koşulu <input type="text" id="ct-cancel" autocomplete="off"></label>
+          <p class="muted small" id="ct-cancel-note"></p>
+          <button type="button" class="btn-sm" id="ct-record-save">Kaydı JSON indir</button>
+        </details>
         <p class="muted small" style="margin-top:8px">Sınama doğruluğu (${esc(doc.backtest.model)}): 36 ay MAE ${NUM1.format(doc.backtest.window_36m_mae_pp)} puan · 108 ay alarm yakalama %${NUM1.format(doc.backtest.window_108m_alarm_recall_pct)}${faRow ? `, yanlış alarm %${NUM1.format(100 * faRow.false_alarm_ratio)}` : ""}. Tasarrufun rezerve etkisi varsayımsal bir katsayıyla hesaplanır; gözlenmiş etki değildir.</p>
       </div>
     </div>`;
@@ -619,24 +654,7 @@ async function renderCapeTownDrought(container) {
         if (res.ok) sim = await res.json();
       } catch (_) {}
     }
-    if (!sim) {
-      const basePts = doc.forecast_12m.point, dates = doc.forecast_12m.dates;
-      let prev = doc.latest_fill_pct, sf = prev, pf = prev;
-      const stressed = [], policy = [];
-      for (const bp of basePts) {
-        const delta = bp - prev; prev = bp;
-        const adj = delta > 0 ? delta * (1 + st.rain / 100) : delta * (1 - Math.min(0, st.rain) / 200);
-        sf = Math.max(0, Math.min(100, sf + adj)); stressed.push(+sf.toFixed(1));
-        pf = Math.max(0, Math.min(100, pf + adj + st.cut * 0.12)); policy.push(+pf.toFixed(1));
-      }
-      const cross = arr => { const i = arr.findIndex(v => v <= st.thr); return i >= 0 ? dates[i] : null; };
-      sim = {
-        dates, stressed_no_policy_points: stressed, policy_points: policy,
-        min_fill_no_policy_pct: Math.min(...stressed), min_fill_with_policy_pct: Math.min(...policy),
-        buffer_gained_pp: +(Math.min(...policy) - Math.min(...stressed)).toFixed(1),
-        alarm_month_no_policy: cross(stressed), alarm_month_with_policy: cross(policy),
-      };
-    }
+    if (!sim) sim = droughtPolicySim(doc, st.cut, st.rain, st.thr);
 
     // Draw last 10 years (120 months) of observed history + 12-month scenario
     const hist = doc.series.slice(-120);
@@ -676,8 +694,55 @@ async function renderCapeTownDrought(container) {
         ? `Tasarrufla dahi ${sim.alarm_month_with_policy} ayında eşik riski sürüyor — daha yüksek talep kısıtı veya ek kaynak gerekir.`
         : `Seçilen kuraklık stresinde doluluk %${num(st.thr)} alarm eşiğinin üzerinde kalıyor (tasarrufla +${NUM1.format(sim.buffer_gained_pp)} puan ek güvenlik payı).`;
   }
-  cutIn.oninput = rainIn.oninput = thrIn.oninput = simulateDrought;
+  // G03: no-policy reserve against several savings rates, and a decision record with its sources.
+  const RATES = [0, 10, 20, 30];
+  const ownerIn = $("#ct-owner", container), cancelIn = $("#ct-cancel", container);
+  let cancelTouched = false;
+  cancelIn.oninput = () => { cancelTouched = true; };
+  const tierAbove = thr => (trig?.trigger_tiers || []).find(t => thr >= t.min_fill_pct && thr < t.max_fill_pct);
+  const decisionRecord = () => {
+    const sel = droughtPolicySim(doc, st.cut, st.rain, st.thr), base = droughtPolicySim(doc, 0, st.rain, st.thr);
+    return {
+      schema: "drought_decision_record/v1", city_id: "cape_town", created_at: new Date().toISOString(),
+      threshold_pct: st.thr,
+      threshold_source: "Proje senaryo eşiği (SCENARIO); resmî belediye kısıtlama eşiği değildir. Kademeli seviyeler drought_triggers.json (SCENARIO).",
+      observed_data: { source: (doc.sources || [])[0] || null, period: doc.period, latest_month: doc.latest_month, latest_fill_pct: doc.latest_fill_pct },
+      forecast: { model: doc.backtest.model, horizon: `${sel.dates[0]} – ${sel.dates[sel.dates.length - 1]}`, kind: "MODEL_ESTIMATE" },
+      rainfall_anomaly_pct: st.rain, savings_pct: st.cut,
+      estimated_threshold_month_no_policy: base.alarm_month_no_policy,
+      estimated_threshold_month_with_savings: sel.alarm_month_with_policy,
+      owner: ownerIn.value.trim() || null,
+      cancel_condition: cancelIn.value.trim() || null,
+      assumption: "Tasarrufun rezerve etkisi varsayımsal katsayıyla hesaplanır (aylık tasarruf puanı × 0,12); gözlenmiş etki değildir.",
+    };
+  };
+  const monthOr = m => m ? esc(m) : "12 ay içinde yok";
+  function renderRates() {
+    const rows = RATES.map(r => ({ r, s: droughtPolicySim(doc, r, st.rain, st.thr) }));
+    $("#ct-rates", container).innerHTML = `<thead><tr><th>Seçenek</th><th>12 ayda en düşük</th><th>%${num(st.thr)} eşiği</th><th>Ek pay</th></tr></thead><tbody>${rows.map(({ r, s }) =>
+      `<tr${r === st.cut ? ' class="active"' : ""}><td>${r === 0 ? "Müdahalesiz" : `%${num(r)} tasarruf`}</td><td>%${NUM1.format(r === 0 ? s.min_fill_no_policy_pct : s.min_fill_with_policy_pct)}</td><td>${monthOr(r === 0 ? s.alarm_month_no_policy : s.alarm_month_with_policy)}</td><td>${r === 0 ? "—" : `+${NUM1.format(s.buffer_gained_pp)} puan`}</td></tr>`).join("")}</tbody>
+      <caption class="muted small">Aynı yağış sapması (${st.rain > 0 ? "+" : ""}%${num(st.rain)}) ve aynı eşikle. Tasarruf etkisi varsayımdır.</caption>`;
+    const rec = decisionRecord(), tier = tierAbove(st.thr);
+    $("#ct-record-facts", container).innerHTML = `
+      <dt>Eşik</dt><dd>%${num(rec.threshold_pct)} · ${esc(rec.threshold_source)}</dd>
+      <dt>Tahmini eşik tarihi</dt><dd>Müdahalesiz: ${monthOr(rec.estimated_threshold_month_no_policy)} · %${num(st.cut)} tasarrufla: ${monthOr(rec.estimated_threshold_month_with_savings)} (${esc(rec.forecast.model)}, ${esc(rec.forecast.horizon)})</dd>
+      <dt>Veri</dt><dd>${esc(rec.observed_data.source || "")} · son gözlem ${esc(rec.observed_data.latest_month)}</dd>`;
+    const upper = tier ? tier.max_fill_pct : Math.min(100, st.thr + 15);
+    if (!cancelTouched) cancelIn.value = `Doluluk art arda 2 ay %${num(upper)} üzerinde kalırsa önlem kaldırılır`;
+    $("#ct-cancel-note", container).textContent = tier
+      ? `Varsayılan iptal koşulu bir öneridir: eşiğin bulunduğu kademenin (${tier.label}) üst sınırı. Kurum kendi koşulunu yazmalıdır.`
+      : "Varsayılan iptal koşulu bir öneridir. Kurum kendi koşulunu yazmalıdır.";
+  }
+  $("#ct-record-save", container).onclick = () => {
+    const url = URL.createObjectURL(new Blob([JSON.stringify(decisionRecord(), null, 2)], { type: "application/json" }));
+    const a = document.createElement("a");
+    a.href = url; a.download = "cape_town_karar_kaydi.json";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+  cutIn.oninput = rainIn.oninput = thrIn.oninput = async () => { await simulateDrought(); renderRates(); };
   await simulateDrought();
+  renderRates();
 }
 
 // ---------- main ----------
@@ -1392,6 +1457,15 @@ async function realCities(base, mode = "real") {
         <div class="kpi loss" data-stage="event"><span>Senaryonun kestiği erişim${hz === "earthquake" ? " (ortalama)" : ""}</span><b>${num(loss)}</b></div>
         <div class="kpi gain" data-stage="plan"><span>${num(plan.budget_units)} birim bütçeyle geri kazanılan</span><b>+${num(gain)}</b></div>`;
     }
+    // F03: the stages on one shared scale (everyone in the calculation area), so the bars compare directly.
+    const scaleMax = Math.max(1, plan.before.total_pop || plan.before.mapped_pop || plan.before.accessible_pop_est);
+    const scaleRows = (hz === "heat"
+      ? [["event", "before", "Bugün erişen", plan.before.accessible_pop_est], ["plan", "after", "Yeni noktalarla erişen", plan.after.accessible_pop_est]]
+      : [["before", "before", "Olaydan önce erişen", plan.before.accessible_pop_est], ["event", "disrupted", `${STAGES[hz].event} erişen`, plan.disrupted.accessible_pop_est],
+        ["plan", "after", "Onarım sonrası erişen", plan.after.accessible_pop_est]]);
+    const scaleHtml = `<div class="stage-scale bars" aria-label="Aşamalar ortak ölçekte">${scaleRows.map(([stg, cls, label, v]) =>
+      `<div class="bar-row ${cls}" data-stage="${stg}"><span>${esc(label)}</span><b>${num(v)}</b><div class="track"><div class="fill" style="width:${Math.min(100, 100 * v / scaleMax).toFixed(1)}%"></div></div></div>`).join("")}
+      <p class="muted small">Ortak ölçek: hesap alanındaki ${num(scaleMax)} kişinin tamamı = tam çubuk.</p></div>`;
     const stepsTitle = hz === "heat" ? "Önerilen yeni serinleme noktaları" : "İlk onarımlar";
     const telCity = engineState.telemetry?.cities?.find(c => c.city_id === entry.city_id);
     const telHtml = telCity ? (() => {
@@ -1409,6 +1483,7 @@ async function realCities(base, mode = "real") {
       <h3>${esc(HAZ_HEADLINE[hz])}</h3>
       ${e ? `<p class="muted small">${esc(e.question)}</p>` : ""}
       <div class="kpis kpis-real">${kpis}</div>
+      ${scaleHtml}
       ${focus ? `<p class="muted small">Hesap alanı: ${esc(focus.label)}, tahmini ${num(focus.total_population_est)} kişi.</p>` : ""}
       <h3 class="small">${stepsTitle} <span class="muted">· tıklayınca harita yakınlaşır</span></h3>
       <ol class="real-steps">${plan.steps.slice(0, 5).map(s => `<li tabindex="0" data-id="${esc(s.intervention_id)}">${esc(stepName(s).replace(/ noktasını aç$/, ""))} <span class="muted">· +${num(s.gain_pop_est)}</span></li>`).join("") || `<li class="muted">${loss > 0 ? "Bu bütçe yetmiyor." : "Bu senaryoda erişim kaybı yok, onarım gerekmiyor."}</li>`}</ol>
@@ -1646,6 +1721,7 @@ async function realCities(base, mode = "real") {
     }
     const shown = { before: ["before"], event: ["before", "event"], plan: ["before", "event", "plan"] }[stage];
     document.querySelectorAll("#real-text .kpi").forEach(k => k.classList.toggle("dim", !shown.includes(k.dataset.stage)));
+    document.querySelectorAll("#real-text .stage-scale .bar-row").forEach(r => r.classList.toggle("current", r.dataset.stage === stage));
     $("#real-caption").textContent = `${state.data?.city.name || ""} · ${STAGES[hz || "flood"][stage]}`;
     const is3d = state.view === "3d";
     const anyOff = (state.data?.plan?.disabled_facility_ids || []).length > 0;

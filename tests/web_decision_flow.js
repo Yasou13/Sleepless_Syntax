@@ -21,7 +21,7 @@ const ctx = { document, location, window: {}, console, URL, Intl, Promise, Math,
   fetch: async p => { if (ctx.__failPath && p.endsWith(ctx.__failPath)) { ctx.__failPath = null; return { ok: false, status: 500 }; }
     const f = path.join(WEB, p); return fs.existsSync(f) ? { ok: true, json: async () => JSON.parse(fs.readFileSync(f, "utf8")) } : { ok: false, status: 404 }; } };
 ctx.window = ctx; vm.createContext(ctx);
-let src = fs.readFileSync(path.join(WEB, "app.js"), "utf8").replace(/\ninit\(\);\s*$/, "\n");
+let src = fs.readFileSync(path.join(WEB, "shared.js"), "utf8") + "\n" + fs.readFileSync(path.join(WEB, "app.js"), "utf8").replace(/\ninit\(\);\s*$/, "\n");
 src += `
 globalThis.__flow = async () => {
   state.index = await getJSON("index.json");

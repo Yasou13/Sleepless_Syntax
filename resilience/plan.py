@@ -3,7 +3,7 @@
 from time import perf_counter
 
 from resilience.access import _field, _nonnegative
-from resilience.coverage_opt import _plan_heat
+from resilience.coverage_opt import PinnedOverBudgetError, _plan_heat
 from resilience.flood_opt import _plan_network
 
 
@@ -23,7 +23,7 @@ def plan(city, scenario, budget_units, threshold_s, method="greedy", seed=42, *,
     Greedy stops at zero marginal gain. A selected random plan uses the base
     seed; random comparison metrics aggregate all ten seeds when complete.
     """
-    if pin_candidates:
+    if pin_candidates and _field(scenario, "hazard_type") not in COVERAGE_HAZARDS:
         return _plan_with_pins(city, scenario, budget_units, threshold_s, method, seed, pin_candidates,
                                exclude_candidates=exclude_candidates, max_candidates=max_candidates,
                                time_budget_s=time_budget_s, shortlist=shortlist, grouping=grouping)
@@ -54,7 +54,8 @@ def plan(city, scenario, budget_units, threshold_s, method="greedy", seed=42, *,
         raise ValueError("scenario_id must be a nonempty string")
     if _field(scenario, "hazard_type") in COVERAGE_HAZARDS and _field(scenario, "kind") == "SCENARIO":
         return _plan_heat(city, scenario, city_id, scenario_id, budget_units, threshold_s,
-                          method, seed, max_candidates, time_budget_s, started, exclude_candidates)
+                          method, seed, max_candidates, time_budget_s, started, exclude_candidates,
+                          tuple(str(x) for x in pin_candidates or ()))
     if shortlist not in {"impact", "edge_count"}:
         raise ValueError(f"Unsupported shortlist policy: {shortlist}")
     if grouping not in {"segment", "road", "corridor"}:
@@ -65,10 +66,6 @@ def plan(city, scenario, budget_units, threshold_s, method="greedy", seed=42, *,
     return _plan_network(city, scenario, city_id, scenario_id, budget_units, threshold_s, method, seed,
                          max_candidates, time_budget_s, started, shortlist, grouping, hazard_type,
                          exclude_candidates)
-
-
-class PinnedOverBudgetError(ValueError):
-    """E04: the required (pinned) interventions alone cost more than the budget."""
 
 
 def _plan_with_pins(city, scenario, budget_units, threshold_s, method, seed, pin_candidates, *,

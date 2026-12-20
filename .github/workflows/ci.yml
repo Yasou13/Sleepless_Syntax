@@ -1,0 +1,71 @@
+# H03: three separate checks, each reported as its own job.
+#   offline   - no network: unit/contract tests and the real-browser check of the static site
+#   live      - local live engine: serve.py with the Atlasova package and the live browser check
+#   full_data - real city packages; manual only, because it needs the data sources (docs/GERCEK_VERI_KOSUSU.md)
+name: ci
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      full_data:
+        description: "Run the full real-data check too"
+        type: boolean
+        default: false
+
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - run: pip install -r requirements.txt -e .
+      - name: Unit and contract tests (no network)
+        run: pytest -o addopts="" -q -rs
+      - name: Package registry is current
+        run: |
+          python scripts/build_package_registry.py
+          git diff --exit-code web/public/data/package_registry.json
+      - name: Real browser, offline static site
+        run: CHROME_PATH=$(command -v google-chrome || command -v chromium) node tests/final_browser_check.cjs /tmp/final
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: offline-browser-report, path: /tmp/final/final_browser_check.json }
+
+  live:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - run: pip install -r requirements.txt -e .
+      - name: Start the live engine
+        run: |
+          python scripts/serve.py --port 8765 --preload > /tmp/serve.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://127.0.0.1:8765/api/health > /tmp/health.json && break; sleep 1; done
+          cat /tmp/health.json
+      - name: Live browser check
+        run: CHROME_PATH=$(command -v google-chrome || command -v chromium) BASE=http://127.0.0.1:8765 node tests/live_browser_check.cjs /tmp/live
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: live-browser-report, path: "/tmp/live/live_browser_check.json\n/tmp/serve.log" }
+
+  full_data:
+    if: github.event_name == 'workflow_dispatch' && inputs.full_data
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements.txt -e .
+      - name: Build real city packages (needs source access)
+        run: echo "Follow docs/GERCEK_VERI_KOSUSU.md steps 1-6 here; they download WorldPop, OSM, CEMS and Landsat." && exit 1
+      - name: Tests with real packages (no skips expected)
+        run: pytest -o addopts="" -q -rs
+      - name: Ready plans match the live engine
+        run: python scripts/annotate_plan_identity.py

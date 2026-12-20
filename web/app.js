@@ -1,7 +1,6 @@
 /* Resilience Atlas static site. Every number comes from public/data/ (scripts/export_web.py). */
 "use strict";
 
-const DATA = "public/data";
 const nf = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 0 });
 const nf1 = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 1 });
 const nf2 = new Intl.NumberFormat("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -21,6 +20,10 @@ const stepLabel = (label, type, proxy = isOsmProxy()) => {
     ? text.replace(/noktasını aç/gi, "gölgeleme/serinleme müdahale adayı")
     : text;
 };
+// F04: where an unnamed road step is: nearest named road or coordinate (from the published plan file).
+const stepPlaceHtml = s => !/^Yol segmenti /.test(String(s.label || "")) ? ""
+  : s.near_road ? `<br><span class="small muted">${esc(s.near_road)} yakını</span>`
+  : Array.isArray(s.location) ? `<br><span class="small muted">${s.location[1].toFixed(4)}, ${s.location[0].toFixed(4)}</span>` : "";
 const state = {
   index: null, city: null, cityId: null, cache: new Map(), maps: [], leafletMaps: [],
   citySeq: 0, routeSeq: 0, guideHidden: true, verMismatch: false,
@@ -35,9 +38,6 @@ function saveGuidePref(hidden) {
 
 const $ = (sel, root = document) => (root && root.querySelector ? root.querySelector(sel) : null);
 const $$ = (sel, root = document) => (root && root.querySelectorAll ? [...root.querySelectorAll(sel)] : []);
-function esc(v) {
-  return String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-}
 const num = v => (v === null || v === undefined || Number.isNaN(v)) ? "unknown" : nf.format(v);
 const num1 = v => (v === null || v === undefined) ? "unknown" : nf1.format(v);
 const num2 = v => (v === null || v === undefined || Number.isNaN(v)) ? "unknown" : nf2.format(v);
@@ -364,9 +364,6 @@ function planControls(doc, id) {
     <span class="share-msg" id="${id}-share-msg" aria-live="polite"></span>
     <span class="small muted">Önceden hesaplanmış seçenekler (scripts/run_scenarios.py)</span></div>`;
 }
-function pickPlan(doc, budget, threshold) {
-  return doc.plans.find(p => p.budget_units === budget && p.threshold_min === threshold) || doc.plans[0];
-}
 const VARIANT_LABEL = { cok_iyi: "Çok iyi · elverişli", orta: "Orta · referans", cok_kotu: "Çok kötü · stres", seri_eksik: "Baraj serisi eksik" };
 const VARIANT_ORDER = { cok_iyi: 0, orta: 1, cok_kotu: 2, seri_eksik: 3 };
 const sortVariants = list => [...list].sort((a, b) => (VARIANT_ORDER[a.variant] ?? 9) - (VARIANT_ORDER[b.variant] ?? 9));
@@ -500,7 +497,7 @@ function planView(doc, plan, opts = {}) {
     c.spent_units === null || c.spent_units === undefined ? "" : num1(c.spent_units)]);
   const proxy = doc.access_basis === "osm_proxy" || isOsmProxy();
   const steps = plan.steps.map(s => [String(s.order),
-    `${esc(stepLabel(s.label, s.type, proxy))}${s.step_group ? ` <span class="badge">${esc(s.step_group)}</span>` : ""}`,
+    `${esc(stepLabel(s.label, s.type, proxy))}${s.step_group ? ` <span class="badge">${esc(s.step_group)}</span>` : ""}${stepPlaceHtml(s)}`,
     esc(stepTypeLabel(s.type, proxy)), num1(s.cost_units), num(s.gain_pop_est),
     num(s.cumulative_pop_est), num1(s.cumulative_cost), esc(doc.hazard === "drought" ? droughtDeadlineLabel(s, plan) : (s.deadline_month || ""))]);
   const stepHeaders = ["Sıra", "Müdahale", "Tür", "Maliyet", "Ek erişim (kişi)", "Kümülatif (kişi)", "Kümülatif maliyet"];
@@ -1251,6 +1248,42 @@ async function pageEarthquake(main, token = state.routeSeq) {
   await show();
 }
 
+// G05: station air temperature, satellite surface temperature and the access weight are three different
+// signals; they are shown apart, and the table says how many chosen sites change when the weight is used.
+function renderHeatSignals(host, { d, grid, heatCtx, network, t, b }) {
+  if (!host) return;
+  const obs = heatCtx?.heat_observation, rows = obs?.rows || [];
+  const cells = (grid?.features || []).map(f => f.properties);
+  const lst = cells.map(c => c.lst_c).filter(v => typeof v === "number").sort((x, y) => x - y);
+  const w = cells.map(c => c.heat_weight).filter(v => typeof v === "number");
+  const wThr = grid?.metadata?.high_priority_weight_threshold;
+  const scene = (heatCtx?.sources || []).find(s => s.id === "landsat_c2_l2_urban_heat_grid");
+  const wm = d.weight_metadata || {};
+  const med = a => a.length ? a[Math.floor(a.length / 2)] : null;
+  const stationCard = rows.length
+    ? card("İstasyon hava sıcaklığı", `${num1(Math.min(...rows.map(r => r.value)))}–${num1(Math.max(...rows.map(r => r.value)))} ${rows[0].unit}`,
+        `${obs.station?.name || ""} · günlük maksimum · ${rows[0].date} – ${rows[rows.length - 1].date} · tek nokta, OBSERVED`)
+    : card("İstasyon hava sıcaklığı", "yok", "istasyon gözlemi bu pakette yok");
+  const lstCard = lst.length
+    ? card("Uydu yüzey sıcaklığı (LST)", `${num1(lst[0])}–${num1(lst[lst.length - 1])} °C`,
+        `medyan ${num1(med(lst))} °C · ${num(lst.length)} hücre · ${(scene?.scene_date || "").slice(0, 10)} geçişi · yüzey, hava değil`)
+    : card("Uydu yüzey sıcaklığı (LST)", "yok", "LST grid'i yok");
+  const wCard = w.length
+    ? card("Erişim ağırlığı", `${num1(Math.min(...w))}–${num1(Math.max(...w))}`,
+        `${wThr != null ? `${num(w.filter(v => v >= wThr).length)} hücre ≥ ${num1(wThr)} · ` : ""}birimsiz, ${wm.kind || "SCENARIO"} · nüfus ağırlığa girmez`)
+    : card("Erişim ağırlığı", "yok", "");
+  const rowsCmp = d.objective_comparison.filter(r => r.basis === network && r.threshold_s === t * 60 && r.budget_units > 0);
+  host.innerHTML = `<h3>Üç ayrı sinyal</h3>
+    <div class="grid">${stationCard}${lstCard}${wCard}</div>
+    <p class="small muted">Ağırlık formülü: <code>${esc(wm.formula || "")}</code>${wm.params ? ` · ${Object.entries(wm.params).map(([k, v]) => `${esc(k)}=${num1(v)}`).join(", ")} (${esc(wm.params_label || "varsayım")})` : ""}. İstasyon değeri plana girmez; yalnız bağlam içindir.</p>
+    <h4>Ağırlık kullanılınca seçilen yerler ne kadar değişiyor? · ${num(t)} dk · ${network === "official_registry" ? "resmî tesisler" : "OSM proxy"}</h4>
+    ${table(["Bütçe", "Nüfus planında", "Isı planında değişen", "Ek kişi farkı (ısı − nüfus)"], rowsCmp.map(r => [
+      `${r.budget_units === b ? "<strong>" : ""}${num(r.budget_units)}${r.budget_units === b ? "</strong>" : ""}`,
+      `${num(r.uniform_chosen_ids.length)} yer`, `${num(r.only_heat.length)} yer`,
+      `${r.delta_pop_heat_minus_uniform > 0 ? "+" : ""}${num(r.delta_pop_heat_minus_uniform)}`]), [1, 2, 3])}
+    <p class="small muted">Değişen yer: ısı ağırlıklı planda olup nüfus planında olmayan aday sayısı. Ayrıntılı parametre duyarlılığı (yalnız LST, yalnız NDVI, baskın varyantlar) B3 raporunun 5. bölümündedir.</p>`;
+}
+
 async function registryCoolingPage(root, token) {
   const path = "scenarios/heat/registry/";
   const [d, fac, official, proxy, grid, pop, core, multidateSummary, multidateLayer] = await Promise.all([cityJSON(state.city.registry_analysis),
@@ -1262,6 +1295,7 @@ async function registryCoolingPage(root, token) {
   // H02: show which exported data version this result comes from.
   const registry = await getJSON("package_registry.json").catch(() => null);
   const dataVersion = (registry?.cities || []).find(c => c.city_id === state.cityId)?.data_version || "bilinmiyor";
+  const heatCtx = state.city.heat_context_file ? await cityJSON(state.city.heat_context_file).catch(() => null) : null;
   if (token !== state.routeSeq) return;
   const opts = (a, fmt = x => x) => a.map(x => `<option value="${esc(x)}">${esc(fmt(x))}</option>`).join("");
   root.innerHTML = `<p class="small muted">${num(d.counts.official)} resmî kayıt · ${num(d.counts.osm_proxy)} OSM proxy · ${num(d.counts.candidate)} ortak aday · ${num(d.schedule_counts.unknown)} tesisin saati bilinmiyor. Çekirdek: ${num(d.plans[0].before.total_pop)} tahmini kişi.</p>
@@ -1274,6 +1308,7 @@ async function registryCoolingPage(root, token) {
     <p class="small reg-links"><button type="button" id="reg-print">Yazdır (tek sayfa özet)</button> · <a href="yontem.html">Yöntem</a> · <a href="#kaynaklar">Veri kaynakları ve sınırlar</a> <span class="muted">(seçiminiz adres çubuğunda saklanır; geri dönünce aynı plan açılır)</span></p>
     <section id="reg-print-summary" class="print-summary" aria-hidden="true"></section><div class="two"><div><h3>Mevcut erişim</h3><div class="map" id="reg-before"></div></div><div><h3>Plan sonrası erişim</h3><div class="map" id="reg-after"></div></div></div>
     ${legend([[FAC_COLOR.cooling_existing,"Mevcut merkez",1],[FAC_COLOR.cooling_candidate,"Aday",1],[FAC_COLOR.cooling_proposed,"Seçilen müdahale",1],...Object.entries(ACCESS_COLOR).map(([k,v])=>[v,({existing:"Mevcut erişim",gained:"Ek erişim",inaccessible:"Erişemiyor",unmapped:"Eşlenemedi"})[k],1])])}<p id="reg-scale" class="small muted"></p>
+    <section id="reg-signals" class="signals" aria-label="Üç ayrı sinyal"></section>
     <div id="reg-steps"></div><div id="reg-comparison"></div>
     <div id="reg-multidate" hidden></div><details><summary>Veri kaynakları ve sınırlar</summary><p>2025 WorldPop ve Landsat, 2026 OSM ve belediye kayıtları. Yalnız Ciutat Vella çekirdeği; tampon tesisleri de ağda kullanılır. Kapasitesiz erişim, açıklık varsayımı, gerçek para maliyeti ve fiziksel gölge etkisi bilinmiyor.</p><ul>${d.sources.filter(s=>s.url && ["bcn_b1_generalitat_csv","bcn_b1_municipal_details","osm_osmnx_walk","worldpop_esp_2025_100m_constrained","landsat_c2_l2_urban_heat_grid"].includes(s.id)).map(s=>`<li>${sourceLink(s.url,s.name||s.id)} · ${esc(s.kind)} · ${esc(s.version)} · ${esc(s.license)}</li>`).join("")}</ul></details>`;
   const el = id => $("#reg-" + id), basis=el("basis"), threshold=el("threshold"), budget=el("budget"), weight=el("weight"), layer=el("layer");
@@ -1307,6 +1342,7 @@ async function registryCoolingPage(root, token) {
     el("scale").textContent=layer.value==="population"?"Koyu renk = daha yüksek tahmini nüfus.":layer.value==="persistent_heat_island"?"Koyu kırmızı = kalıcı ısı adası (SCENARIO); turuncu/sarı = kalıcı değil; gri = yetersiz gözlem. Hücreye tıklayıp medyan LST, std/IQR ve gözlem sayısını gör.":"";makeMap(el("before"),layers(false),bounds);const handle=makeMap(el("after"),layers(true),bounds);regHandle=handle;
     const mdHost=el("multidate");if(mdHost){const mdHtml=window.BarcelonaMultidate?window.BarcelonaMultidate.renderMultidateStabilityCard(multidateSummary,{thresholdMin:t,budgetUnits:b}):"";mdHost.innerHTML=mdHtml;mdHost.hidden=!mdHtml;}
     const pair=d.objective_comparison.find(r=>r.basis===network&&r.threshold_s===t*60&&r.budget_units===b);
+    renderHeatSignals(el("signals"),{d,grid,heatCtx,network,t,b});
     const popCell=c=>c.min_gain_accessible_pop_est!==undefined&&c.max_gain_accessible_pop_est!==undefined?`${num(c.gain_accessible_pop_est)} (${num(c.min_gain_accessible_pop_est)}–${num(c.max_gain_accessible_pop_est)})`:num(c.gain_accessible_pop_est);
     const heatCell=c=>c.reference_heat_min_gain_units!==undefined&&c.reference_heat_max_gain_units!==undefined?`${num1(c.reference_heat_gain_units)} (${num1(c.reference_heat_min_gain_units)}–${num1(c.reference_heat_max_gain_units)})`:num1(c.reference_heat?.gain_units??c.reference_heat_gain_units);
     const changed=new Set(mode==="uniform"?pair.only_uniform:pair.only_heat);

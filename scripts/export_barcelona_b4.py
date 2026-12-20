@@ -37,12 +37,15 @@ def export():
     for name,source in [('facilities.geojson','b2_facilities.geojson'),('priority.geojson','b3_priority.geojson'),('official.geojson','b3_official_access.geojson'),('proxy.geojson','b3_proxy_comparison_access.geojson')]:
         doc=read_json(REPORT/source);doc.update(meta);doc['provenance']={'source':source,'sha256':sha256_file(REPORT/source)};write_json(doc,target/name)
     data.update(meta,counts=qc['roles'],schedule_counts=qc['official_schedule'],scope=qc['official_scope'],sources=manifest['datasets'],roadmap=roadmap['plans']);write_json(data,target/'results.json')
+    # A02: the screen, plans.json and results.json share one source for both objectives. Uniform plans come
+    # first, so a reader that takes the first plan for a budget and threshold still gets the population plan.
     plans=[]
-    for r in data['plans']:
-        if r['basis']!='official_registry' or r['weighting']!='uniform':continue
-        steps=[dict(s,geometry_ref=f'scenarios/heat/registry/facilities.geojson#{s["intervention_id"]}') for s in r['steps']]
-        plans.append(dict(r,threshold_min=r['threshold_s']/60,disrupted=r['before'],steps=steps))
-    write_json(dict(meta,city_id=city['city_id'],hazard='heat',scenario_id='registry',access_basis='official_registry',label='Resmî tesis senaryosu',service_type='cooling',budgets=data['budgets'],thresholds_min=data['thresholds_min'],result_label='senaryoda ek erişim kazanan tahmini nüfus',plans=plans),target/'plans.json')
+    for weighting in ('uniform','heat_weighted'):
+        for r in data['plans']:
+            if r['basis']!='official_registry' or r['weighting']!=weighting:continue
+            steps=[dict(s,geometry_ref=f'scenarios/heat/registry/facilities.geojson#{s["intervention_id"]}') for s in r['steps']]
+            plans.append(dict(r,threshold_min=r['threshold_s']/60,disrupted=r['before'],steps=steps))
+    write_json(dict(meta,city_id=city['city_id'],hazard='heat',scenario_id='registry',access_basis='official_registry',label='Resmî tesis senaryosu',service_type='cooling',budgets=data['budgets'],thresholds_min=data['thresholds_min'],result_label='senaryoda ek erişim kazanan tahmini nüfus',default_weighting='uniform',weightings=['uniform','heat_weighted'],plans=plans),target/'plans.json')
     city['registry_analysis']='scenarios/heat/registry/results.json';city['registry_counts']=qc['roles'];city['scenarios']['heat']=[s for s in city['scenarios']['heat'] if s['scenario_id']!='registry']+[{'scenario_id':'registry','access_basis':'official_registry','label':'Resmî tesis senaryosu','access_layer':'scenarios/heat/registry/official.geojson'}]
     existing={s['id'] for s in city['sources']};city['sources'].extend(s for s in manifest['datasets'] if s['id'].startswith('bcn_b1_') and s['id'] not in existing)
     city['files']=sorted(set(city['files'])|{f'scenarios/heat/registry/{f.name}' for f in target.iterdir()});write_json(city,WEB/'city.json')

@@ -33,6 +33,10 @@
       stress: 1.0,
       protectedSegments: new Set(),
       disabledHospitals: new Set(),
+      excluded: new Set(),   // F05: candidates the user rejected
+      pinned: new Set(),     // F05: candidates the user requires
+      userList: [],          // F06: the user's own list to compare
+      prevPlan: null,        // F05: plan shown before the last reject/pin
       liveResult: null,
       crewResult: null,
       cityData: null,
@@ -61,6 +65,7 @@
         if (!b || b.dataset.mode === st.mode) return;
         st.mode = b.dataset.mode;
         applyModeUI();
+        if (typeof syncUrl === "function" && st.cityData) syncUrl();
       };
     }
     applyModeUI();
@@ -126,14 +131,82 @@
       return bundle.caseCache.get(caseId);
     }
 
+    // D03: a slower city load or live answer must never paint over the city now on screen.
+    let citySeq = 0;
+    const liveKey = () => JSON.stringify([st.cityId, st.caseId, st.budget, st.threshold, st.stress,
+      [...st.protectedSegments].sort(), [...st.disabledHospitals].sort(), [...st.excluded].sort(), [...st.pinned], st.userList]);
+    const clearChoices = () => { st.excluded.clear(); st.pinned.clear(); st.userList = []; st.prevPlan = null; };
+
+    // F07: every active choice goes into the address and the scenario JSON. A link made with another
+    // data package still opens, but says so, because the same choices can give another result.
+    const registry = await K.getJSON("package_registry.json").catch(() => null);
+    const dataVersion = id => (registry?.cities || []).find(c => c.city_id === id)?.data_version || null;
+    const listParam = k => params.has(k) ? (params.get(k) || "").split(",").filter(Boolean) : null;
+    let pendingShare = params.has("case") ? {
+      city: startCity, caseId: params.get("case"), budget: Number(params.get("budget")), threshold: Number(params.get("thr")),
+      stress: Number(params.get("stress")), prot: listParam("prot") || [], off: listParam("off"), rej: listParam("rej") || [],
+      pin: listParam("pin") || [], mine: listParam("mine") || [], dv: params.get("dv"),
+    } : null;
+
+    function shareState() {
+      return {
+        schema: "resilience_studio_selection/v1", city_id: st.cityId, mode: st.mode, case_id: st.caseId,
+        budget_units: st.budget, threshold_min: st.threshold, stress_multiplier: st.stress,
+        protected_segments: [...st.protectedSegments], disabled_facility_ids: [...st.disabledHospitals],
+        exclude_candidates: [...st.excluded], pin_candidates: [...st.pinned], user_list: [...st.userList],
+        data_version: dataVersion(st.cityId), live_result: Boolean(st.liveResult),
+      };
+    }
+    function syncUrl() {
+      const s = shareState(), q = new URLSearchParams({ city: s.city_id, mode: s.mode });
+      if (s.case_id) {
+        q.set("case", s.case_id); q.set("budget", s.budget_units); q.set("thr", s.threshold_min); q.set("stress", s.stress_multiplier);
+        q.set("off", s.disabled_facility_ids.join(","));
+        for (const [k, v] of [["prot", s.protected_segments], ["rej", s.exclude_candidates], ["pin", s.pin_candidates], ["mine", s.user_list]]) {
+          if (v.length) q.set(k, v.join(","));
+        }
+      }
+      if (s.data_version) q.set("dv", s.data_version);
+      history.replaceState(null, "", `${location.pathname}?${q}${location.hash}`);
+    }
+    function shareNote(text) {
+      const n = $("#studio-share-note");
+      if (n) { n.textContent = text; n.hidden = !text; }
+    }
+    // Returns true when the shared choices need the live engine to give the same plan.
+    function applyShare(share, plans) {
+      const notes = [];
+      if (share.caseId !== st.caseId) notes.push("Bağlantıdaki senaryo bu veri paketinde yok; varsayılan senaryo açıldı.");
+      const cur = dataVersion(st.cityId);
+      if (share.dv && cur && share.dv !== cur) notes.push(`Bağlantı başka bir veri sürümüyle (${share.dv}) yapılmış; şimdiki sürüm ${cur}. Seçimler uygulandı, sonuç değişmiş olabilir.`);
+      if ((plans.budgets || []).includes(share.budget)) st.budget = share.budget;
+      if (Number.isFinite(share.threshold) && share.threshold >= 5 && share.threshold <= 45) st.threshold = share.threshold;
+      if (Number.isFinite(share.stress) && share.stress >= 1 && share.stress <= 2.5) st.stress = share.stress;
+      if (share.off) { st.disabledHospitals.clear(); share.off.forEach(id => st.disabledHospitals.add(id)); }
+      share.prot.forEach(id => st.protectedSegments.add(id));
+      share.rej.forEach(id => st.excluded.add(id));
+      share.pin.forEach(id => st.pinned.add(id));
+      st.userList = share.mine.slice();
+      const needsLive = st.stress > 1 || st.protectedSegments.size || st.excluded.size || st.pinned.size || st.userList.length
+        || st.threshold !== st.cityData.city.plan_grid.default_threshold_min;
+      if (needsLive && !cityLive()) notes.push("Bu bağlantıdaki seçimler canlı motor ister; şu an hazır plan gösteriliyor.");
+      shareNote(notes.join(" "));
+      return needsLive && cityLive();
+    }
+
     async function selectCity(cityId) {
+      const mySeq = ++citySeq;
       stopCrewSim();
       st.cityId = cityId;
       st.liveResult = null;
       st.crewResult = null;
       st.protectedSegments.clear();
       st.disabledHospitals.clear();
+      clearChoices();
       st.stress = 1.0;
+      const share = pendingShare && pendingShare.city === cityId ? pendingShare : null;
+      pendingShare = null;
+      shareNote("");
 
       [...cityBar.children].forEach(b => b.setAttribute("aria-checked", String(b.dataset.id === cityId)));
       const meta = STUDIO_CITIES.find(c => c.id === cityId) || STUDIO_CITIES[0];
@@ -142,27 +215,37 @@
       const netWrap = $("#studio-network-wrap"), droughtWrap = $("#studio-drought");
       if (meta.hazard === "drought") {
         netWrap.hidden = true;
+        st.caseId = null;
         await K.renderCapeTownDrought(droughtWrap);
+        syncUrl();
         return;
       }
       droughtWrap.hidden = true;
       netWrap.hidden = false;
 
       const bundle = await loadCityBundle(meta);
+      // F09: Atlasova only — neither, one or both northern links kept open, from the live engine.
+      st.pairDoc = cityId === "atlasova" ? await K.getJSON("atlasova/pair_explainer.json").catch(() => null) : null;
+      if (mySeq !== citySeq) return;
       st.cityData = bundle;
       const defCase = (bundle.city.default_cases || {})[meta.hazard];
       st.caseId = bundle.cases.some(s => s.scenario_id === defCase) ? defCase : (bundle.cases[0]?.scenario_id || null);
       st.budget = bundle.city.plan_grid.default_budget;
       st.threshold = bundle.city.plan_grid.default_threshold_min;
+      if (share && bundle.cases.some(s => s.scenario_id === share.caseId)) st.caseId = share.caseId;
       paintModeNote();
 
       await loadCaseData(bundle, st.caseId);
+      if (mySeq !== citySeq) return;
       const { plans } = bundle.caseCache.get(st.caseId);
       const basePlan = K.pickPlan(plans, st.budget, st.threshold);
       (basePlan.disabled_facility_ids || []).forEach(id => st.disabledHospitals.add(id));
+      const shareNeedsLive = share ? applyShare(share, plans) : false;
 
       setupSlidersAndWhatIf();
       renderView();
+      if (shareNeedsLive) await runLivePlan();
+      if (mySeq !== citySeq) return;
       await loadAndRenderCrew();
     }
 
@@ -181,6 +264,8 @@
       strIn.oninput = () => { st.stress = Number(strIn.value); strVal.textContent = `${K.NUM1.format(st.stress)}×`; };
 
       const whatifBox = $("#studio-whatif");
+      const actionsBox = $("#studio-actions");
+      if (actionsBox) actionsBox.hidden = !cityLive();
       if (whatifBox) {
         whatifBox.hidden = !cityLive();
         if (cityLive()) renderWhatIfChips();
@@ -205,6 +290,7 @@
           st.liveResult = null;
           st.protectedSegments.clear();
           st.disabledHospitals.clear();
+          clearChoices();
           st.stress = 1.0;
           st.threshold = b.city.plan_grid.default_threshold_min;
           st.budget = b.city.plan_grid.default_budget;
@@ -265,6 +351,7 @@
       const btn = $("#studio-run-live"), rt = $("#studio-runtime");
       if (btn) btn.disabled = true;
       if (rt) rt.textContent = "Canlı optimizasyon çalışıyor…";
+      const key = liveKey();
       try {
         const res = await fetch("/api/plan/live", {
           method: "POST",
@@ -278,17 +365,132 @@
             stress_multiplier: st.stress,
             protected_segments: [...st.protectedSegments],
             disabled_facility_ids: [...st.disabledHospitals],
+            exclude_candidates: [...st.excluded],
+            pin_candidates: [...st.pinned],
+            user_list: st.userList,
           }),
         });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        st.liveResult = await res.json();
+        if (!res.ok) {
+          const msg = await res.json().then(d => d.error).catch(() => null);
+          throw new Error(msg || `HTTP ${res.status}`);
+        }
+        const doc = await res.json();
+        if (key !== liveKey()) { if (rt) rt.textContent = "Seçim değişti; eski canlı sonuç gösterilmedi."; return; }
+        st.liveResult = doc;
         if (rt) rt.textContent = `Canlı hesaplandı · ${K.NUM1.format(st.liveResult.runtime_s)} sn`;
         renderView();
       } catch (err) {
-        if (rt) rt.textContent = `Hata: ${err.message}`;
+        if (rt && key === liveKey()) rt.textContent = `Hata: ${err.message}`;
       } finally {
         if (btn) btn.disabled = false;
       }
+    }
+
+    // F05/F06: what the last reject/pin changed, and the user's own list against the recommendation.
+    function renderChoiceBox(steps, gainPop, live) {
+      const box = $("#lab-change"), mine = $("#lab-mylist");
+      if (!box || !mine) return;
+      const canEdit = cityLive() && !isEq();
+      for (const b of $("#lab-steps").querySelectorAll("button[data-act]")) {
+        b.onclick = ev => {
+          ev.stopPropagation();
+          st.prevPlan = { gain: gainPop, ids: steps.map(s => s.intervention_id), label: K.stepName(steps.find(s => s.intervention_id === b.dataset.id) || { label: b.dataset.id }) };
+          if (b.dataset.act === "reject") { st.excluded.add(b.dataset.id); st.pinned.delete(b.dataset.id); st.prevPlan.act = "reject"; }
+          else if (st.pinned.has(b.dataset.id)) { st.pinned.delete(b.dataset.id); st.prevPlan.act = "unpin"; }
+          else { st.pinned.add(b.dataset.id); st.prevPlan.act = "pin"; }
+          runLivePlan();
+        };
+      }
+      const lines = [];
+      if (live && st.prevPlan) {
+        const diff = gainPop - st.prevPlan.gain;
+        const verb = { reject: "reddedildi", pin: "zorunlu yapıldı", unpin: "zorunluluktan çıkarıldı" }[st.prevPlan.act] || "değişti";
+        const names = steps.map(s => K.stepName(s)).join(", ") || "onarım seçilmedi";
+        lines.push(`<p><strong>${K.esc(st.prevPlan.label)} ${verb}.</strong> Yeni öneri: ${K.esc(names)}.</p>`,
+          `<p>Önceki plana göre ek erişim: ${K.num(st.prevPlan.gain)} → ${K.num(gainPop)} kişi (${diff >= 0 ? "+" : "−"}${K.num(Math.abs(diff))}). Gerekçe: yöntem aynı bütçeyle kalan adaylardan yeniden seçti${st.pinned.size ? "; zorunlu adaylar önce açıldı" : ""}.</p>`);
+      }
+      if (st.excluded.size) lines.push(`<p class="small">Reddedilenler: ${[...st.excluded].map(id => `<button type="button" class="link" data-undo="${K.esc(id)}">${K.esc(id)} · geri al</button>`).join(" ")}</p>`);
+      box.innerHTML = lines.join("");
+      box.hidden = !lines.length;
+      for (const u of box.querySelectorAll("button[data-undo]")) u.onclick = () => { st.excluded.delete(u.dataset.undo); st.prevPlan = null; runLivePlan(); };
+
+      const opts = live?.candidate_options || [];
+      mine.hidden = !(canEdit && opts.length);
+      if (mine.hidden) return;
+      const cmp = live.user_list_comparison;
+      const chosen = new Set(st.userList);
+      mine.innerHTML = `<summary>Kendi listemle karşılaştır (aynı bütçe üst sınırı)</summary>
+        <div class="mylist-opts">${opts.map(o => `<label><input type="checkbox" value="${K.esc(o.id)}"${chosen.has(o.id) ? " checked" : ""}> ${K.esc(o.id)} <small>${K.NUM1.format(o.cost_units)} birim</small></label>`).join("")}</div>
+        <button type="button" class="btn-sm" id="mylist-run">Aynı bütçeyle karşılaştır</button>
+        ${cmp ? `<table class="mylist-table"><thead><tr><th>Seçenek</th><th>Harcanan</th><th>Ek erişim</th></tr></thead><tbody>
+          <tr><td>Önerilen plan</td><td>${K.NUM1.format(cmp.recommended_spent_units)}</td><td>+${K.num(cmp.recommended_gain_pop_est)}</td></tr>
+          <tr><td>Benim listem</td><td>${K.NUM1.format(cmp.user_spent_units)}</td><td>+${K.num(cmp.user_gain_pop_est)}</td></tr>
+          <tr><td>Müdahalesiz</td><td>0</td><td>+${K.num(cmp.no_intervention_gain_pop_est)}</td></tr></tbody></table>
+          <p class="muted small">Üç seçenek aynı ${K.NUM1.format(cmp.budget_cap_units)} birim üst sınırı ve aynı senaryoyla hesaplandı; senaryo tahminidir.</p>` : ""}`;
+      mine.open = Boolean(cmp) || mine.open;
+      $("#mylist-run", mine).onclick = () => {
+        st.userList = [...mine.querySelectorAll("input:checked")].map(i => i.value);
+        st.prevPlan = null;
+        runLivePlan();
+      };
+    }
+
+    function renderPairExplainer() {
+      const box = $("#studio-pair");
+      if (!box) return;
+      const c = (st.pairDoc?.cases || []).find(x => x.scenario_id === st.caseId);
+      box.hidden = !c;
+      if (!c) return;
+      const name = l => (l?.label || l?.id || "").replace(/ onarımı$/, "");
+      const [a, b] = c.links;
+      const opt = id => c.options.find(o => o.id === id) || {};
+      const none = opt("none"), oa = opt("only_bridge"), ob = opt("only_approach"), both = opt("both");
+      const series = oa.gain_vs_none_pop_est === 0 && ob.gain_vs_none_pop_est === 0 && both.gain_vs_none_pop_est > 0;
+      const thr = K.num(st.pairDoc.threshold_min);
+      const row = (label, o) => `<tr><td>${label}</td><td>${K.num(o.accessible_pop_est)}</td><td>${o.gain_vs_none_pop_est > 0 ? "+" : ""}${K.num(o.gain_vs_none_pop_est)}</td></tr>`;
+      box.innerHTML = `<summary>Neden iki bağlantı birlikte? Adım adım</summary>
+        <ol class="pair-steps">
+          <li>Bu senaryoda sel ${K.esc(name(a))} ve ${K.esc(name(b))} kesimlerini kapatıyor. Başlangıçta ${K.num(none.accessible_pop_est)} kişi hastaneye ${thr} dk içinde ulaşıyor.</li>
+          <li>Yalnız ${K.esc(name(a))} açık tutulursa erişen nüfus ${K.num(oa.accessible_pop_est)} kişi olur (${oa.gain_vs_none_pop_est > 0 ? "+" : ""}${K.num(oa.gain_vs_none_pop_est)}).</li>
+          <li>Yalnız ${K.esc(name(b))} açık tutulursa erişen nüfus ${K.num(ob.accessible_pop_est)} kişi olur (${ob.gain_vs_none_pop_est > 0 ? "+" : ""}${K.num(ob.gain_vs_none_pop_est)}).</li>
+          <li>İkisi birlikte açık tutulunca ${K.num(both.accessible_pop_est)} kişi ulaşır (+${K.num(both.gain_vs_none_pop_est)}).${series ? " İki kesim aynı güzergâhta art arda duruyor; biri kapalıyken yol yine kesik kalıyor." : ""}</li>
+          <li>Onarım maliyeti ${K.NUM1.format(a.cost_units)} + ${K.NUM1.format(b.cost_units)} = ${K.NUM1.format(a.cost_units + b.cost_units)} birim.${series ? " Bu senaryoda bütçe yalnız birine harcanırsa erişim artmaz." : ""}</li>
+        </ol>
+        <table class="mylist-table"><thead><tr><th>Açık tutulan</th><th>Erişen</th><th>Fark</th></tr></thead><tbody>
+          ${row("Hiçbiri", none)}${row(`Yalnız ${K.esc(name(a))}`, oa)}${row(`Yalnız ${K.esc(name(b))}`, ob)}${row("İkisi birlikte", both)}
+        </tbody></table>
+        <p class="muted small">${K.esc(st.pairDoc.note)} Yöntem: ${K.esc(st.pairDoc.method)}</p>`;
+    }
+
+    // F08: one decision output: summary, risk map (the map above), priorities, alternatives and limits.
+    // The priority table, the CSV and the GeoJSON all use the same steps and the same intervention ids.
+    function renderDecisionOut(o) {
+      const host = $("#decision-body");
+      if (!host) return;
+      const caseMeta = st.cityData.cases.find(c => c.scenario_id === st.caseId) || {};
+      const caseName = caseMeta.label ? K.variantName(caseMeta.label) : K.shortCase(st.caseId);
+      const remaining = Math.max(0, o.beforePop - o.afterPop);
+      const dv = dataVersion(st.cityId);
+      const cmp = o.live?.user_list_comparison;
+      const altRows = o.compArr.map(c => [o.names[c.method] || c.method,
+        c.status === "skipped" ? "çalıştırılmadı" : c.status === "timeout" ? "eksik" : `+${K.num(c.gain_accessible_pop_est ?? c.mean_gain_accessible_pop_est ?? 0)}`]);
+      if (cmp) altRows.push(["Benim listem", `+${K.num(cmp.user_gain_pop_est)}`]);
+      altRows.push(["Müdahalesiz", "+0"]);
+      host.innerHTML = `
+        <h4>Yönetici özeti</h4>
+        <p>${K.esc(st.cityData.meta.name)} · ${K.esc(caseName)} · bütçe ${K.num(st.budget)} birim · ${K.num(st.threshold)} dk. Afet sonrası ${K.num(o.lossPop)} kişi hastaneye eşik içinde ulaşamıyor. Önerilen plan ${K.NUM1.format(o.spent || 0)} birim harcayarak ${K.num(o.gainPop)} kişinin erişimini geri getiriyor; ${K.num(remaining)} kişi açık kalıyor. ${K.esc(o.methodName)}${dv ? ` · veri sürümü ${K.esc(dv)}` : ""}.</p>
+        <p class="muted small">Risk haritası: yukarıdaki haritada kapalı yollar kırmızı, önerilen onarımlar yeşil gösterilir; yazdırınca sayfada yer alır.</p>
+        <h4>Öncelikler</h4>
+        ${o.steps.length ? `<table class="mylist-table" id="decision-steps"><thead><tr><th>Sıra</th><th>Kimlik</th><th>Adım</th><th>Maliyet</th><th>Ek erişim</th></tr></thead><tbody>${o.steps.map((s, i) =>
+          `<tr data-id="${K.esc(s.intervention_id)}"><td>${i + 1}</td><td><code>${K.esc(s.intervention_id)}</code></td><td>${K.esc(K.stepName(s))}</td><td>${K.NUM1.format(s.cost_units ?? 0)}</td><td>${s.gain_pop_est == null || (s.step_group && !s.gain_pop_est) ? "birlikte açılır" : "+" + K.num(s.gain_pop_est)}</td></tr>`).join("")}</tbody></table>` : `<p class="muted">Bu seçimde onarım adımı yok.</p>`}
+        <h4>Alternatifler (aynı bütçe)</h4>
+        <table class="mylist-table"><thead><tr><th>Seçenek</th><th>Ek erişim</th></tr></thead><tbody>${altRows.map(r => `<tr><td>${K.esc(r[0])}</td><td>${r[1]}</td></tr>`).join("")}</tbody></table>
+        <h4>Sınırlamalar</h4>
+        <p class="small">${K.esc($("#lab-note")?.textContent || "")} Senaryo tahminidir; kurtarılan kişi değildir. Sahaya göndermeden önce yetkili doğrulama gerekir; iş emri değildir.</p>`;
+      const exportSteps = fmt => K.downloadDispatch({ format: fmt, cityId: st.cityId, hazard: st.hazard, scenarioId: st.caseId, steps: o.steps, hazardGeoJson: o.hazard });
+      $("#decision-csv").onclick = () => exportSteps("csv");
+      $("#decision-geojson").onclick = () => exportSteps("geojson");
+      $("#decision-print").onclick = () => window.print();
     }
 
     function renderView() {
@@ -297,7 +499,7 @@
 
       // Controls
       seg($("#variant-control"), b.cases.map(c => [c.scenario_id, c.label ? K.variantName(c.label) : K.shortCase(c.scenario_id)]), st.caseId, async v => {
-        st.caseId = v; st.liveResult = null; st.protectedSegments.clear(); st.disabledHospitals.clear();
+        st.caseId = v; st.liveResult = null; st.protectedSegments.clear(); st.disabledHospitals.clear(); clearChoices();
         await loadCaseData(b, v);
         const { plans: np } = b.caseCache.get(v);
         (K.pickPlan(np, st.budget, st.threshold).disabled_facility_ids || []).forEach(id => st.disabledHospitals.add(id));
@@ -373,11 +575,17 @@
       }
 
       const list = $("#lab-steps");
+      // F05: on a live city each step can be rejected or required; the plan is then recomputed.
+      const canEdit = cityLive() && !isEq();
+      const acts = s => canEdit ? `<span class="step-acts"><button type="button" data-act="reject" data-id="${K.esc(s.intervention_id)}">Reddet</button><button type="button" data-act="pin" data-id="${K.esc(s.intervention_id)}" aria-pressed="${st.pinned.has(s.intervention_id)}">${st.pinned.has(s.intervention_id) ? "Zorunlu" : "Sabitle"}</button></span>` : "";
       list.innerHTML = steps.length
-        ? steps.slice(0, 8).map(s => `<li tabindex="0" data-id="${K.esc(s.intervention_id)}"><span>${K.esc(K.stepName(s))}${s.step_group ? ' <em class="muted">· birlikte</em>' : ""}</span><small>${K.NUM1.format(s.cost_units ?? 0)} birim · +${K.num(s.gain_pop_est)}</small></li>`).join("")
+        ? steps.slice(0, 8).map(s => `<li tabindex="0" data-id="${K.esc(s.intervention_id)}"><span>${K.esc(K.stepName(s))}${s.step_group ? ' <em class="muted">· birlikte</em>' : ""}${s.pinned ? ' <em class="muted">· zorunlu</em>' : ""}</span><small>${K.NUM1.format(s.cost_units ?? 0)} birim · ${s.gain_pop_est == null ? "birlikte" : "+" + K.num(s.gain_pop_est)}</small>${acts(s)}</li>`).join("")
         : hasMitigation
           ? `<li class="empty">Mevcut koruma varsayımıyla erişim kaybı ${K.num(unmitLossPop)} → ${K.num(lossPop)} kişi${lossPop === 0 ? "; bu senaryoda ek onarım seçilmedi." : "."} Bu fark bütçeden harcanmadı.</li>`
           : `<li class="empty">${st.budget > 0 ? (lossPop > 0 ? "Bu bütçe, kritik darboğazı açmaya yetmiyor." : "Bu senaryoda erişim kaybı yok, onarım gerekmiyor.") : "Bütçe sıfır, onarım seçilmedi."}</li>`;
+
+      renderChoiceBox(steps, gainPop, live);
+      renderPairExplainer();
 
       // Methods comparison
       const names = { greedy: "Önerilen plan", cheapest: "En ucuz önce", random: "Rastgele", exhaustive: "Tam arama" };
@@ -466,6 +674,9 @@
         "Hastane kapasitesi hesaba katılmaz; sonuçlar karar destek tahmini niteliğindedir.",
       ].filter(Boolean).join(" ");
 
+      renderDecisionOut({ steps, hazard, compArr, names, live, beforePop, lossPop, gainPop, afterPop, methodName,
+        spent: live ? live.spent_units : (staticPlan.spent_units ?? st.budget) });
+
       K.renderRoiCard($("#studio-roi"), {
         cityId: st.cityId,
         gainPop: gainPop,
@@ -477,6 +688,7 @@
 
       const pLink = $("#panel-link");
       if (pLink) pLink.href = K.panelUrl({ city: st.cityId, case: st.caseId, budget: st.budget, threshold: st.threshold }) + "#" + (st.hazard === "earthquake" ? "deprem" : "sel");
+      syncUrl();
     }
 
     async function loadAndRenderCrew(overrideCrew = null) {
@@ -564,6 +776,7 @@
           runCrew.disabled = true;
           const msg = $("#st-crew-msg", box);
           if (msg) msg.textContent = "Hesaplanıyor…";
+          const crewKey = liveKey();
           try {
             const res = await fetch("/api/crew/live", {
               method: "POST",
@@ -582,6 +795,7 @@
             });
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const fresh = await res.json();
+            if (crewKey !== liveKey() || fresh.city_id && fresh.city_id !== st.cityId) return;
             await loadAndRenderCrew(fresh);
             renderView();
           } catch (err) {
@@ -616,6 +830,25 @@
       };
       out.textContent = `Vardiya hazır · başlangıç erişimi ${K.num(crew.disrupted_accessible_pop_est)}`;
     }
+
+    const copyBtn = $("#studio-copy-link"), jsonBtn = $("#studio-save-json");
+    if (copyBtn) copyBtn.onclick = async () => {
+      syncUrl();
+      const ok = await navigator.clipboard?.writeText(location.href).then(() => true, () => false);
+      shareNote(ok ? "Bağlantı kopyalandı. Açan kişi aynı seçimleri görür." : `Bağlantı: ${location.href}`);
+    };
+    if (jsonBtn) jsonBtn.onclick = () => {
+      syncUrl();
+      const live = st.liveResult;
+      const doc = { ...shareState(), share_url: location.href, saved_at: new Date().toISOString(),
+        result: live ? { source: "live", gain_pop_est: live.gain_pop_est, spent_units: live.spent_units, steps: (live.steps || []).map(s => s.intervention_id) }
+          : { source: "ready_plan" } };
+      const url = URL.createObjectURL(new Blob([JSON.stringify(doc, null, 2)], { type: "application/json" }));
+      const a = document.createElement("a");
+      a.href = url; a.download = `resilience_atlas_secim_${st.cityId}_${st.caseId || "kuraklik"}.json`;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    };
 
     await selectCity(st.cityId);
   };
