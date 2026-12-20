@@ -473,9 +473,33 @@ function methodRowsHtml(comps, names) {
   }).join("");
 }
 
+// <drought-sim> H01: offline twin of POST /api/drought/whatif; tests/test_contract_h01.py keeps them equal.
+function droughtPolicySim(doc, cut, rain, thr) {
+  cut = Math.max(0, Math.min(40, cut)); rain = Math.max(-50, Math.min(30, rain)); thr = Math.max(10, Math.min(55, thr));
+  const r1 = v => Math.round(v * 10) / 10;
+  const basePts = doc.forecast_12m.point, dates = doc.forecast_12m.dates;
+  let prev = doc.latest_fill_pct, sf = prev, pf = prev;
+  const stressed = [], policy = [];
+  for (const bp of basePts) {
+    const delta = bp - prev; prev = bp;
+    const adj = delta > 0 ? delta * (1 + rain / 100) : delta * (1 - Math.min(0, rain) / 200);
+    sf = Math.max(0, Math.min(100, sf + adj)); stressed.push(r1(sf));
+    pf = Math.max(0, Math.min(100, pf + adj + cut * 0.12)); policy.push(r1(pf));
+  }
+  const cross = arr => { const i = arr.findIndex(v => v <= thr); return i >= 0 ? dates[i] : null; };
+  const minS = stressed.length ? Math.min(...stressed) : doc.latest_fill_pct, minP = policy.length ? Math.min(...policy) : doc.latest_fill_pct;
+  return {
+    dates, stressed_no_policy_points: stressed, policy_points: policy,
+    min_fill_no_policy_pct: r1(minS), min_fill_with_policy_pct: r1(minP), buffer_gained_pp: r1(minP - minS),
+    alarm_month_no_policy: cross(stressed), alarm_month_with_policy: cross(policy),
+  };
+}
+// </drought-sim>
+
 // ---------- Planning-unit impact card & dispatch export helpers ----------
 // No verified municipal tariff exists, so this card never shows money amounts or
 // "equivalent savings": only planning units, crew-hours and people (plan B03).
+// <client-economics> H01: browser twin of resilience/economics.py (people, units and crew-hours only).
 function computeClientEconomics({ gainPop, lossPop, spentUnits, comparisons, crew }) {
   const effectiveGain = Math.max(0, Number(gainPop) || 0, Number(crew?.reconnected_population_est) || 0);
   let repairH = 0, inspectH = 0;
@@ -496,6 +520,7 @@ function computeClientEconomics({ gainPop, lossPop, spentUnits, comparisons, cre
   const vsRandDiff = !crew && Number.isFinite(randGain) ? Math.max(0, Number(gainPop) || 0) - randGain : null;
   return { effectiveGain, repairH, inspectH, spent, perUnit, recPct, vsRandDiff, personMin: Number(crew?.reduced_travel_time_person_minutes_est || 0) };
 }
+// </client-economics>
 
 function renderRoiCard(target, opts) {
   if (!target) return;
@@ -619,24 +644,7 @@ async function renderCapeTownDrought(container) {
         if (res.ok) sim = await res.json();
       } catch (_) {}
     }
-    if (!sim) {
-      const basePts = doc.forecast_12m.point, dates = doc.forecast_12m.dates;
-      let prev = doc.latest_fill_pct, sf = prev, pf = prev;
-      const stressed = [], policy = [];
-      for (const bp of basePts) {
-        const delta = bp - prev; prev = bp;
-        const adj = delta > 0 ? delta * (1 + st.rain / 100) : delta * (1 - Math.min(0, st.rain) / 200);
-        sf = Math.max(0, Math.min(100, sf + adj)); stressed.push(+sf.toFixed(1));
-        pf = Math.max(0, Math.min(100, pf + adj + st.cut * 0.12)); policy.push(+pf.toFixed(1));
-      }
-      const cross = arr => { const i = arr.findIndex(v => v <= st.thr); return i >= 0 ? dates[i] : null; };
-      sim = {
-        dates, stressed_no_policy_points: stressed, policy_points: policy,
-        min_fill_no_policy_pct: Math.min(...stressed), min_fill_with_policy_pct: Math.min(...policy),
-        buffer_gained_pp: +(Math.min(...policy) - Math.min(...stressed)).toFixed(1),
-        alarm_month_no_policy: cross(stressed), alarm_month_with_policy: cross(policy),
-      };
-    }
+    if (!sim) sim = droughtPolicySim(doc, st.cut, st.rain, st.thr);
 
     // Draw last 10 years (120 months) of observed history + 12-month scenario
     const hist = doc.series.slice(-120);

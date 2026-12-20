@@ -722,9 +722,12 @@ async def api_drought_whatif(request: Request) -> JSONResponse:
     except Exception:
         return JSONResponse({"error": "Geçersiz JSON gövdesi"}, status_code=400)
 
-    demand_reduction_pct = max(0.0, min(40.0, float(body.get("demand_reduction_pct", 15.0))))
-    rainfall_anomaly_pct = max(-50.0, min(30.0, float(body.get("rainfall_anomaly_pct", 0.0))))
-    alarm_threshold_pct = max(10.0, min(55.0, float(body.get("alarm_threshold_pct", 30.0))))
+    try:
+        demand_reduction_pct = max(0.0, min(40.0, _finite(body, "demand_reduction_pct", 15.0)))
+        rainfall_anomaly_pct = max(-50.0, min(30.0, _finite(body, "rainfall_anomaly_pct", 0.0)))
+        alarm_threshold_pct = max(10.0, min(55.0, _finite(body, "alarm_threshold_pct", 30.0)))
+    except (TypeError, ValueError):
+        return _bad_param("demand_reduction_pct, rainfall_anomaly_pct ve alarm_threshold_pct sonlu sayı olmalıdır")
 
     ct_path = DATA_DIR / "cape_town" / "drought_series.json"
     if not ct_path.is_file():
