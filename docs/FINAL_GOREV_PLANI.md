@@ -1,10 +1,49 @@
 # Resilience Atlas — Final görev planı
 
-**Durum — Uygulandı (feature/final-plan, 20 Aralık 2026).** `[x]` bitti, `[~]` kısmi, `[ ]` açık; her maddenin sonunda kanıt. İnceleme tabanı `47c6591`. Mevcut özellikler için görev, önce kabul ölçütünü sınamak ve yalnız eksik kısmı tamamlamaktır. Bu belge kod değişikliği, silme, yayınlama veya dağıtım talimatı vermiyor.
+**20 Aralık 2026 · [main / e5aa333](https://github.com/Yasou13/Sleepless_Syntax/tree/e5aa333)**
+
+Barcelona teknik demosu hazır. Kullanıcı doğrulaması ve belediye pilotu açık. Aşağıdaki sayılar ilk değerlendirmedeki önerileri değil, bu plandaki 71 görevi sayar. Durumlar ilgili sürümün teslim kayıtlarına ve son kontrolde yeniden sınanan maddelere dayanır.
+
+| Öncelik | Bitti [x] | Kısmi [~] | Açık [ ] | Kalan görevler |
+|---|---:|---:|---:|---|
+| P0 · Final | 27 | 3 | 1 | A02, D03, D06, D07 |
+| P1 · Ürün | 8 | 10 | 15 | E01, E02, E04, E07–E09, F02–F10, G01–G03, G05, H01, H03–H07 |
+| P2 · Pilot | 0 | 0 | 7 | I01–I07 |
+| **Toplam** | **35** | **13** | **23** | **36 iş kaldı** |
+
+### Önce hangi işleri kapatalım?
+
+1. **H04 · Canlı hesapta hatalı girdiler.** Atlasova'da iki istek sunucu hatası verdi. Önce bunları otomatik teste ekleyip açıklamalı 400 yanıtını doğrulayın.
+2. **A02 ve D03 · Veri tutarlılığı.** Barcelona ısı planını ortak çıktıya ekleyin. Paketli sunucuda hızlı şehir değişimi ve başarısız istek sırasında şehir adı, harita ve sonuçların birlikte kaldığını doğrulayın.
+3. **D06 ve D07 · Sunum.** Projeyi tanımayan biriyle iki dakikalık görevi deneyin. Yardım gereken adımları ve sözlü prova süresini kaydedin.
+4. **E01, E02 ve H01 · Hesapların karşılaştırılması.** Hazır planlara yöntem kimliği ekleyin. Yeni yatırımın etkisini ayrı hesaplayın. Aynı girdilerle tarayıcı ve sunucu sonuçlarını karşılaştırın.
+5. **E04, F04–F06 · Karar ekranı.** Adayı listeden haritada bulun, eleyin veya sabitleyin. Yeni planı önceki plan ve kullanıcının listesiyle aynı bütçede karşılaştırın.
+
+### Son kontrolde değişen kararlar
+
+**A03 kapandı.** Manisa Merkez, `manisa_m65_manisa_fayi`, 30 dakika, 10 birim, 1× stres, ek önlem yok. Hazır sonuç 19 Aralık tarihli `plans.json` dosyasından, canlı sonuç yerel Manisa paketiyle `POST /api/plan/live` çağrısından alındı.
+
+| Yöntem | Erişimi kaybeden kişi tahmini | Yeniden erişen kişi tahmini | Harcanan birim |
+|---|---:|---:|---:|
+| Hazır, 10 deprem gerçekleşmesi | 5.312,46 | 1.589,80 | 10,00 |
+| Canlı, eşik modeli | 2.501,70 | 2.501,70 | 5,20 |
+
+Canlı model %20 altındaki etkiyi dışarıda bırakıyor, %35 ve üzerini kapalı sayıyor ve onarım maliyetini yol uzunluğundan hesaplıyor. Başlangıç kaybı ve maliyetler farklı olduğundan bu iki kazanımla yöntem sıralaması yapılamaz. Bu ölçüm D03'teki tarayıcı sınamasını kapsamıyor.
+
+**H04 yeniden açıldı.** Aşağıdaki gövdeleri ayrı ayrı `POST /api/plan/live` adresine gönderin. Her iki örnekte de varsayılan şehir Atlasova ve tehlike sel.
+
+| JSON gövdesi | Ölçülen HTTP | Kabul koşulu |
+|---|---:|---|
+| `{"disabled_facility_ids":["UNKNOWN_999"]}` | 500 | 400, `bad_parameter`, bilinmeyen tesis kimliğini belirten mesaj |
+| `{"budget":"NaN"}` | 500 | 400, `bad_parameter`, sonlu sayı gerektiğini belirten mesaj |
+
+Geçerli istek 200 dönmeli. Eksik paket ve bilinmeyen senaryo kendi hata kodlarını korumalı. Bu iki örnek mevcut 603 geçen ve 3 atlanan testin dışında ayrıca denendi.
+
+**E02 kısmi.** Mevcut koruma ve onarım ayrımı çalışıyor. `resilience/server.py` içindeki `new_investment` alanları her istekte sıfır. B02'nin sıfır bütçe kontrolü geçerli. E02 için ayrıca bütçenin yettiği ve etkisi bilinen bir yatırım örneğinde pozitif harcama ve beklenen erişim etkisi doğrulanmalı.
 
 ## 1. Son değerlendirme ve ürün kararı
 
-**Bugünkü hâliyle geniş kapsamlı final sunumunu önermiyorum.** Aynı Manisa seçiminin iki modelde farklı sonuç vermesi, maliyet kartının kanıtsız tasarruf göstermesi ve temiz kopyada eksik ağların canlı görünebilmesi güveni zedeliyor. Yeni arayüz bunları tek başına çözmez.
+**Finalde Barcelona hazır planını kullanın.** Manisa ekranı artık yöntem farkını açıklıyor. Doğrulanmamış tasarruf iddiası kaldırıldı ve şehir paketi denetimi eklendi. Canlı hesap için H04 ve D03 kontrolleri hâlâ gerekli.
 
 **Dar kapsamlı final, iyi bir hackathon ürünü olabilir.** Jüri, sabit kaynağı iki farklı amaçla dağıtabilmeli, haritada hangi yerin değiştiğini görebilmeli ve seçimin bedelini açıklayabilmeli. Bu deneyim, [MVP'nin hizmet erişimi ve müdahale sırası hedefini](../MVP.md) doğrudan sınar. Belediyede ölçülmüş fayda, gerçek yatırım getirisi ve operasyonel erken uyarı için henüz yeterli kanıt yok.
 
@@ -40,7 +79,7 @@ A tamamlanınca B ve C paralel yürüyebilir. D için ikisi de gerekir. Her kutu
 
 - [x] **A01** Teslim sürümünü, veri paketi tarihini ve şehir kapsamını kaydet. Hazır, canlı, sentetik ve kullanılamayan işlemler şehir bazında listelensin. — _Durum: `docs/TESLIM_REFERANSI.md` §A01._
 - [~] **A02** Barcelona resmî kayıt senaryosunu 5 dk ve 0, 3, 5 birimde aç. [Plan dosyası](../web/public/data/barcelona_ciutat_vella/scenarios/heat/registry/plans.json), ekran ve aşağıdaki tablo aynı kaynağı kullansın. — _Durum: Kısmi. `tests/test_final_reference.py`; ortak nüfus planları panel ve plans.json'da aynı. `plans.json` ısı odaklı planı taşımıyor, o yalnız `results.json`'da._
-- [~] **A03** Manisa M6,5, 30 dk, 10 birim, 1× stres, ek önlem yok ayarını iki yöntemle kaydet. Hazır +1.590 ve canlı +2.502 farkının başlangıç kaybı ve maliyet farkıyla birlikte açıklaması bulunsun. — _Durum: Hazır +1.589,80 ve kayıp 5.312 kayıtlı; canlı +2.502 bu ortamda yeniden üretilemedi (Manisa paketi yok)._
+- [x] **A03** Manisa M6,5, 30 dk, 10 birim, 1× stres, ek önlem yok ayarını iki yöntemle kaydet. Hazır +1.590 ve canlı +2.502 farkının başlangıç kaybı ve maliyet farkıyla birlikte açıklaması bulunsun. — _Durum: İki sonuç ve maliyet farkı yukarıdaki Manisa tablosunda kayıtlı._
 - [x] **A04** València merkez ve yüksek etki örneklerini 30 dk, bütçe 10 ile kaydet. Merkezde yaklaşık +12 ile eşitlik, yüksek etkide öneri +335, en ucuz +128 ve rastgele +83 ayrıştırılsın. — _Durum: `tests/test_final_reference.py::test_a04_*`._
 
 #### Barcelona kabul tablosu
@@ -84,7 +123,7 @@ A tamamlanınca B ve C paralel yürüyebilir. D için ikisi de gerekir. Her kutu
 
 - [x] **D01** A01–A04 ve B01–B06 için otomatik tekrar testleri ekle. Tam test sonucunda geçen, atlanan ve başarısız kontrolleri ayrı kaydet. — _Durum: `reports/final/TESLIM_KARARI.md` D01._
 - [x] **D02** Temiz kopyada dış internet kapalıyken yerel statik sunucuyla C01–C09'u dene. Harita, kıyas ve yazdırma haricî kaynağa ihtiyaç duymasın. — _Durum: `reports/screens/final/final_browser_check.json`._
-- [~] **D03** Veri paketli sunucuda aynı seçimi tekrarla. Hızlı şehir değişimi ve başarısız istekten sonra sonuç yanlış şehre taşınmasın. — _Durum: Statik sunucuda geçti. Başarısız şehir yüklemesinde seçici ve adres ekrandaki şehirde kalıyor, hata mesajı çıkıyor (K1 düzeltmesi, sıkı tarayıcı kontrolü). Canlı motorlu sunucuda gerçek şehir paketi olmadan tekrarlanamadı._
+- [~] **D03** Veri paketli sunucuda aynı seçimi tekrarla. Hızlı şehir değişimi ve başarısız istekten sonra sonuç yanlış şehre taşınmasın. — _Durum: Statik tarayıcı kontrolü geçti. Manisa paketiyle tek canlı istek doğrulandı. Paketli tarayıcıda hızlı geçiş ve başarısız istek sınaması açık._
 - [x] **D04** Masaüstü ve 390 px genişlikte ana akışı kaydet. Klavye odağı, harita dışı liste, taşma ve okunabilirliği kontrol et. İki görünümün ekran görüntüsünü sakla. — _Durum: `reports/screens/final/*_1280x800.png`, `*_390.png`._
 - [x] **D05** [README](../README.md), [demo metni](DEMO_AKISI.md) ve MVP'nin eksik belge bağlantılarını güncel teslimle eşleştir. Eski raporları tarihsel kanıt olarak koru. — _Durum: README, `docs/DEMO_AKISI.md`, MVP bağlantıları._
 - [ ] **D06** Projeyi tanımayan birine iki dakikalık görev ver. Yardım almadan ilk adayı, plan farkını, kalan açığı ve bir sınırlamayı söyleyebilsin. Katılımcı yoksa kullanıcı doğrulamasını açık bırak. — _Durum: Açık: katılımcıyla görev testi ekipte._
@@ -99,7 +138,7 @@ A tamamlanınca B ve C paralel yürüyebilir. D için ikisi de gerekir. Her kutu
 ### E. Model ve yatırım kararları
 
 - [~] **E01** Hazır ve canlı sonuçlara aynı yöntem, veri sürümü, tohum, eşik, bütçe, aday ve maliyet kimliğini ekle. Aynı kimlikli hesaplar belirlenen sayısal toleransta eşleşsin. — _Durum: Canlı sonuçta kimlik ve tolerans testi; hazır plans.json'a kimlik yeniden dışa aktarımla eklenmeli._
-- [x] **E02** Mevcut koruma, yeni yatırım ve olay sonrası onarıma ayrı harcama ve etki alanları ver. Önlenen kayıp ile geri kazanılan erişim iki kez sayılmasın. — _Durum: Canlı API ayrı harcama/etki alanları; çift sayım testi._
+- [~] **E02** Mevcut koruma, yeni yatırım ve olay sonrası onarıma ayrı harcama ve etki alanları ver. Önlenen kayıp ile geri kazanılan erişim iki kez sayılmasın. — _Durum: Ayrı alanlar ve çift sayım testi var. Yeni yatırım için harcama ve etki hesabı eksik._
 - [x] **E03** Korumanın kısmi başarısını modelle. Etkisiz ve tam etkili önlem uçlarında beklenen referans sonuçlar alınsın. — _Durum: protection_effectiveness; p=0 ve p=1 uç testleri._
 - [~] **E04** Aday eleme ve sabitleme ekle. Elenen aday tekrar seçilmesin, zorunlu aday bütçeyi aşıyorsa anlaşılır gerekçe verilsin. — _Durum: plan(exclude_candidates, pin_candidates); ısıda sabitleme yok._
 - [x] **E05** Bütçe–fayda eğrisi üret. Her adımın ek katkısı, birlikte gereken işler ve kullanılmayan bütçe ayrı görülsün. — _Durum: `action_plan.budget_benefit_curve`, `reports/final/BUTCE_EGRILERI.md`._
@@ -114,7 +153,7 @@ A tamamlanınca B ve C paralel yürüyebilir. D için ikisi de gerekir. Her kutu
 - [ ] **F02** Stüdyoda masaüstünde sol girdi, orta harita, sağ karar özeti kur. Mobilde aynı bilgiler sıralı açılsın. Teknik kontroller başlangıçta kapalı olsun. — _Durum: Açık: stüdyo yerleşim değişikliği finalden sonra._
 - [ ] **F03** Normal, afet ve plan sonrası katmanlarını ortak ölçekle karşılaştır. Isı ve kuraklıkta ilgili hizmete uygun görünüm kullan. 2B varsayılan, 3B isteğe bağlı olsun. — _Durum: Açık._
 - [ ] **F04** Adsız yollara yakın kavşak, koordinat ve kalıcı kimlik ekle. Listede seçilen müdahale haritada ve GeoJSON'da aynı varlık olsun. — _Durum: Açık._
-- [ ] **F05** E04'ü arayüze bağla. Bir aday reddedildiğinde yeni öneri, gerekçe ve önceki plana göre kayıp aynı ekranda görünsün. — _Durum: Açık: E04 arka uç hazır, arayüz yok._
+- [ ] **F05** E04'ü arayüze bağla. Bir aday reddedildiğinde yeni öneri, gerekçe ve önceki plana göre kayıp aynı ekranda görünsün. — _Durum: Eleme ve sabitleme plan fonksiyonunda kısmen var. Canlı API ve arayüz bağlantısı eksik. Isıda sabitleme E04 kapsamında açık._
 - [ ] **F06** Kullanıcının kendi listesini önerilen ve müdahalesiz planlarla karşılaştır. Tüm seçeneklerde aynı bütçe üst sınırı kullanılsın. — _Durum: Açık._
 - [~] **F07** Paylaşılabilir bağlantı ve senaryo JSON'una tüm aktif seçimleri ekle. Yeni oturumda aynı plan açılsın veya veri sürümünün değiştiği bildirilsin. — _Durum: Panel seçimi adreste saklanır; veri sürümü uyarısı yok._
 - [ ] **F08** Karar çıktısını yönetici özeti, risk haritası, öncelikler, alternatifler ve sınırlamalarla genişlet. PDF, CSV, GeoJSON ve ekrandaki kimlikler eşleşsin. — _Durum: Açık._
@@ -134,7 +173,7 @@ A tamamlanınca B ve C paralel yürüyebilir. D için ikisi de gerekir. Her kutu
 - [ ] **H01** Mevcut v2 sözleşmesini koruyarak model → hazır çıktı/API → site → rapor eşleşmesini test et. Tarayıcı ve sunucudaki kuraklık ve maliyet hesapları aynı örnekleri geçsin. — _Durum: Açık._
 - [x] **H02** Şehir paketi, kaynak tarihi, lisans, coğrafi kapsam ve dosya özeti kaydı oluştur. Bir karttan kullanılan veri sürümüne ulaşılabilsin. — _Durum: `web/public/data/package_registry.json`; panel veri sürümü._
 - [~] **H03** Temiz kurulumda gerçek şehir verisini edinme veya üretme akışını belgele. Ağsız statik, yerel canlı ve tam veri kontrolleri CI'da ayrı raporlansın. — _Durum: `docs/CALISTIRMA_MODLARI.md`; CI tanımı yok._
-- [x] **H04** Sağlık yanıtını şehir ve yetenek bazında doğrula. Geçersiz senaryoda ilk dosyaya düşme. Eksik paket ve bozuk parametreler farklı hatalar dönsün. — _Durum: Şehir bazlı yetenek, unknown_scenario / bad_parameter / package_missing._
+- [~] **H04** Sağlık yanıtını şehir ve yetenek bazında doğrula. Geçersiz senaryoda ilk dosyaya düşme. Eksik paket ve bozuk parametreler farklı hatalar dönsün. — _Durum: Şehir yetenekleri ve senaryo ayrımı var. Yukarıdaki iki 500 yanıtı için doğrulama ve regresyon testi eksik._
 - [~] **H05** Uzun hesaplar sürerken diğer istekleri ve geç gelen yanıtları sına. İki kullanıcı birbirinin seçim veya sonucunu görmesin. — _Durum: Eşzamanlı iki istek testi; uzun hesap sırasında yük testi yok._
 - [ ] **H06** `server.py` içindeki şehir, plan, tahmin ve dışa aktarma işlemlerini test kapsamıyla ayır. Mevcut URL ve yanıtlar korunabilsin. — _Durum: Açık: server.py bölünmesi finalden sonra._
 - [ ] **H07** `site.js`, `app.js` ve `studio.js` içindeki harita, durum, veri ve sonuç kodunu aşamalı paylaş. Önceki bağlantılar ve çevrimdışı kullanım bozulmasın. — _Durum: Açık: JS paylaşımı finalden sonra._
