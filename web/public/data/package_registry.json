@@ -41,9 +41,9 @@
           "status": "generated"
         }
       ],
-      "file_count": 32,
-      "files_sha256": "f2b9652c1b9b56cc795eab6d620f49a4eabd5db0d03096d3d7f4b73cd7ed9163",
-      "data_version": "f2b9652c1b9b"
+      "file_count": 33,
+      "files_sha256": "0e0b4b1770f261311301cfba958762667cd893196b869d77d53b4844ae155796",
+      "data_version": "0e0b4b1770f2"
     },
     {
       "city_id": "barcelona_ciutat_vella",

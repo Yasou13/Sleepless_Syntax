@@ -272,3 +272,34 @@ def test_h05_long_live_plan_does_not_hold_up_other_requests(monkeypatch):
     assert health["at"] < long_["at"] and other["at"] < long_["at"]
     assert health["at"] - t0 < 1.0
     assert json.loads(long_["body"])["budget_units"] == 6 and json.loads(other["body"])["budget_units"] == 2
+
+
+def test_e07_district_sums_match_city_totals():
+    """E07: district sums plus the population outside any district equal the city totals in every state."""
+    import json
+    doc = json.loads((ROOT / "web/public/data/atlasova/district_objectives.json").read_text(encoding="utf-8"))
+    for state, tot in doc["totals"].items():
+        dd = doc["districts"][state]
+        assert abs(sum(d["pop"] for d in dd.values()) - tot["total"]) < 0.5, state
+        assert abs(sum(d["accessible"] for d in dd.values()) - tot["accessible"]) < 0.5, state
+        assert abs(sum(d["unmapped"] for d in dd.values()) - tot["unmapped"]) < 0.5, state
+    assert doc["totals"]["normal"]["total"] == doc["totals"]["disrupted"]["total"]
+
+
+def test_e08_objectives_respect_budget_and_their_own_goal():
+    """E08: each objective's choice fits the budget and is at least as good as the others on its own goal."""
+    import json
+    doc = json.loads((ROOT / "web/public/data/atlasova/district_objectives.json").read_text(encoding="utf-8"))
+    o = doc["objectives"]
+    for v in o.values():
+        assert v["spent_units"] <= doc["budget_units"] + 1e-9
+        assert v["spent_units"] == sum(doc["candidates"][c] for c in v["chosen"])
+    assert all(o["population"]["main_case_accessible"] >= v["main_case_accessible"] for v in o.values())
+    assert all(o["least_served"]["least_served_share"] >= v["least_served_share"] for v in o.values())
+    assert all(o["robust"]["worst_case_accessible"] >= v["worst_case_accessible"] for v in o.values())
+    # The live engine gives the same main-case result for the population pick.
+    from resilience.server import plan_live_response
+    r = json.loads(plan_live_response({"city_id": "atlasova", "hazard": "flood", "scenario_id": doc["main_case"],
+                                       "budget": 0, "threshold_min": doc["threshold_min"],
+                                       "protected_segments": o["population"]["chosen"]}).body)
+    assert r["disrupted_accessible_pop_est"] == o["population"]["main_case_accessible"]
