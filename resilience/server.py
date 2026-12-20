@@ -497,16 +497,40 @@ def plan_live_response(body: dict[str, Any], t0: float | None = None) -> JSONRes
 
     grouping = "segment" if city_id == "atlasova" else "road"
     time_budget = 6.0 if city_id != "atlasova" else 4.0
-    res = plan(
-        city,
-        sc,
-        budget_units=budget - inv_cost,
-        threshold_s=threshold_min * 60.0,
-        method="greedy",
-        seed=42,
-        grouping=grouping,
-        time_budget_s=time_budget,
-    )
+    # F05/F06: rejected and required candidates, and the user's own list, use the same budget cap.
+    lists = {}
+    for key in ("exclude_candidates", "pin_candidates", "user_list"):
+        raw = body.get(key) or []
+        if not isinstance(raw, list):
+            return _bad_param(f"{key} bir liste olmalıdır")
+        lists[key] = [str(x) for x in raw]
+    try:
+        res = plan(
+            city,
+            sc,
+            budget_units=budget - inv_cost,
+            threshold_s=threshold_min * 60.0,
+            method="greedy",
+            seed=42,
+            grouping=grouping,
+            time_budget_s=time_budget,
+            exclude_candidates=lists["exclude_candidates"],
+            pin_candidates=lists["pin_candidates"],
+        )
+        user_res = None
+        if lists["user_list"]:
+            costs = {str(imp.get("physical_segment_id")): float(imp.get("reopen_cost_units") or 0.0)
+                     for imp in sc.get("edge_impacts") or [] if imp.get("status") == "closed"}
+            unknown_user = [x for x in lists["user_list"] if x not in costs]
+            if unknown_user:
+                return _bad_param(f"Kendi listede bu senaryoda kapanmayan yol kesimi var: {', '.join(unknown_user)}")
+            user_cost = sum(costs[x] for x in lists["user_list"])
+            if user_cost > budget - inv_cost + 1e-9:
+                return _bad_param(f"Kendi listenin maliyeti ({user_cost:g} birim) bütçeyi ({budget - inv_cost:g} birim) aşıyor")
+            user_res = plan(city, sc, budget_units=user_cost, threshold_s=threshold_min * 60.0, method="greedy",
+                            seed=42, grouping=grouping, time_budget_s=time_budget, pin_candidates=lists["user_list"])
+    except ValueError as exc:  # PinnedOverBudgetError and unsupported pin/grouping requests
+        return _bad_param(str(exc))
 
     before_pop = float(res["before"]["accessible_pop_est"])
     disrupted_pop = float(res["disrupted"]["accessible_pop_est"])
@@ -605,6 +629,25 @@ def plan_live_response(body: dict[str, Any], t0: float | None = None) -> JSONRes
         "loss_pop_est": round(loss_pop, 1),
         "gain_pop_est": round(gain_pop, 1),
         "steps": steps_out,
+        "user_excluded_candidates": lists["exclude_candidates"],
+        "pinned_candidates": lists["pin_candidates"],
+        # F06: the user's own list against the recommendation and against no intervention, same budget cap.
+        "user_list_comparison": None if user_res is None else {
+            "budget_cap_units": round(budget - inv_cost, 2),
+            "user_list": lists["user_list"],
+            "user_spent_units": round(float(user_res["spent_units"]), 2),
+            "user_gain_pop_est": round(float(user_res["after"]["accessible_pop_est"])
+                                       - float(user_res["disrupted"]["accessible_pop_est"]), 1),
+            "recommended_spent_units": round(float(res.get("spent_units") or 0.0), 2),
+            "recommended_gain_pop_est": round(gain_pop, 1),
+            "no_intervention_gain_pop_est": 0.0,
+        },
+        # Chosen candidates first, then the rest by id, so the list starts from the recommendation.
+        "candidate_options": [
+            {"id": k, "cost_units": v} for k, v in sorted(
+                (res.get("candidate_costs") or {}).items(),
+                key=lambda kv: (kv[0] not in set(res.get("chosen_ids") or []), kv[0]))
+        ][:40],
         "existing_protection": {
             "protected_segments": protected_segments,
             "protected_pop_est": round(mitigation_protected_pop, 1),

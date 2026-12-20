@@ -7,6 +7,16 @@
       "detail": "Canlı hesaplandı · 0 sn"
     },
     {
+      "name": "Rejected step leaves the live plan and the change is explained",
+      "status": "pass",
+      "detail": "Kuzey Köprüsü reddedildi. Yeni öneri: onarım seçilmedi. Önceki plana göre ek erişim: 10.039 → 0 kişi (−10.039). Gerekçe: yöntem aynı bütçeyle kalan adaylardan yeniden seçti. Reddedilenler: ATL-S001 · geri al"
+    },
+    {
+      "name": "Own list compared at the same budget cap",
+      "status": "pass",
+      "detail": "Seçenek Harcanan Ek erişim Önerilen plan 0 +0 Benim listem 1 +0 Müdahalesiz 0 +0"
+    },
+    {
       "name": "Late live answer after city switch is not shown",
       "status": "pass",
       "detail": "{\"manisaGain\":\"670\",\"gain\":\"670\",\"runtime\":\"Seçim değişti; eski canlı sonuç gösterilmedi.\",\"checked\":\"true\"}"

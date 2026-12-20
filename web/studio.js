@@ -33,6 +33,10 @@
       stress: 1.0,
       protectedSegments: new Set(),
       disabledHospitals: new Set(),
+      excluded: new Set(),   // F05: candidates the user rejected
+      pinned: new Set(),     // F05: candidates the user requires
+      userList: [],          // F06: the user's own list to compare
+      prevPlan: null,        // F05: plan shown before the last reject/pin
       liveResult: null,
       crewResult: null,
       cityData: null,
@@ -129,7 +133,8 @@
     // D03: a slower city load or live answer must never paint over the city now on screen.
     let citySeq = 0;
     const liveKey = () => JSON.stringify([st.cityId, st.caseId, st.budget, st.threshold, st.stress,
-      [...st.protectedSegments].sort(), [...st.disabledHospitals].sort()]);
+      [...st.protectedSegments].sort(), [...st.disabledHospitals].sort(), [...st.excluded].sort(), [...st.pinned], st.userList]);
+    const clearChoices = () => { st.excluded.clear(); st.pinned.clear(); st.userList = []; st.prevPlan = null; };
 
     async function selectCity(cityId) {
       const mySeq = ++citySeq;
@@ -139,6 +144,7 @@
       st.crewResult = null;
       st.protectedSegments.clear();
       st.disabledHospitals.clear();
+      clearChoices();
       st.stress = 1.0;
 
       [...cityBar.children].forEach(b => b.setAttribute("aria-checked", String(b.dataset.id === cityId)));
@@ -213,6 +219,7 @@
           st.liveResult = null;
           st.protectedSegments.clear();
           st.disabledHospitals.clear();
+          clearChoices();
           st.stress = 1.0;
           st.threshold = b.city.plan_grid.default_threshold_min;
           st.budget = b.city.plan_grid.default_budget;
@@ -287,9 +294,15 @@
             stress_multiplier: st.stress,
             protected_segments: [...st.protectedSegments],
             disabled_facility_ids: [...st.disabledHospitals],
+            exclude_candidates: [...st.excluded],
+            pin_candidates: [...st.pinned],
+            user_list: st.userList,
           }),
         });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        if (!res.ok) {
+          const msg = await res.json().then(d => d.error).catch(() => null);
+          throw new Error(msg || `HTTP ${res.status}`);
+        }
         const doc = await res.json();
         if (key !== liveKey()) { if (rt) rt.textContent = "Seçim değişti; eski canlı sonuç gösterilmedi."; return; }
         st.liveResult = doc;
@@ -302,13 +315,62 @@
       }
     }
 
+    // F05/F06: what the last reject/pin changed, and the user's own list against the recommendation.
+    function renderChoiceBox(steps, gainPop, live) {
+      const box = $("#lab-change"), mine = $("#lab-mylist");
+      if (!box || !mine) return;
+      const canEdit = cityLive() && !isEq();
+      for (const b of $("#lab-steps").querySelectorAll("button[data-act]")) {
+        b.onclick = ev => {
+          ev.stopPropagation();
+          st.prevPlan = { gain: gainPop, ids: steps.map(s => s.intervention_id), label: K.stepName(steps.find(s => s.intervention_id === b.dataset.id) || { label: b.dataset.id }) };
+          if (b.dataset.act === "reject") { st.excluded.add(b.dataset.id); st.pinned.delete(b.dataset.id); st.prevPlan.act = "reject"; }
+          else if (st.pinned.has(b.dataset.id)) { st.pinned.delete(b.dataset.id); st.prevPlan.act = "unpin"; }
+          else { st.pinned.add(b.dataset.id); st.prevPlan.act = "pin"; }
+          runLivePlan();
+        };
+      }
+      const lines = [];
+      if (live && st.prevPlan) {
+        const diff = gainPop - st.prevPlan.gain;
+        const verb = { reject: "reddedildi", pin: "zorunlu yapıldı", unpin: "zorunluluktan çıkarıldı" }[st.prevPlan.act] || "değişti";
+        const names = steps.map(s => K.stepName(s)).join(", ") || "onarım seçilmedi";
+        lines.push(`<p><strong>${K.esc(st.prevPlan.label)} ${verb}.</strong> Yeni öneri: ${K.esc(names)}.</p>`,
+          `<p>Önceki plana göre ek erişim: ${K.num(st.prevPlan.gain)} → ${K.num(gainPop)} kişi (${diff >= 0 ? "+" : "−"}${K.num(Math.abs(diff))}). Gerekçe: yöntem aynı bütçeyle kalan adaylardan yeniden seçti${st.pinned.size ? "; zorunlu adaylar önce açıldı" : ""}.</p>`);
+      }
+      if (st.excluded.size) lines.push(`<p class="small">Reddedilenler: ${[...st.excluded].map(id => `<button type="button" class="link" data-undo="${K.esc(id)}">${K.esc(id)} · geri al</button>`).join(" ")}</p>`);
+      box.innerHTML = lines.join("");
+      box.hidden = !lines.length;
+      for (const u of box.querySelectorAll("button[data-undo]")) u.onclick = () => { st.excluded.delete(u.dataset.undo); st.prevPlan = null; runLivePlan(); };
+
+      const opts = live?.candidate_options || [];
+      mine.hidden = !(canEdit && opts.length);
+      if (mine.hidden) return;
+      const cmp = live.user_list_comparison;
+      const chosen = new Set(st.userList);
+      mine.innerHTML = `<summary>Kendi listemle karşılaştır (aynı bütçe üst sınırı)</summary>
+        <div class="mylist-opts">${opts.map(o => `<label><input type="checkbox" value="${K.esc(o.id)}"${chosen.has(o.id) ? " checked" : ""}> ${K.esc(o.id)} <small>${K.NUM1.format(o.cost_units)} birim</small></label>`).join("")}</div>
+        <button type="button" class="btn-sm" id="mylist-run">Aynı bütçeyle karşılaştır</button>
+        ${cmp ? `<table class="mylist-table"><thead><tr><th>Seçenek</th><th>Harcanan</th><th>Ek erişim</th></tr></thead><tbody>
+          <tr><td>Önerilen plan</td><td>${K.NUM1.format(cmp.recommended_spent_units)}</td><td>+${K.num(cmp.recommended_gain_pop_est)}</td></tr>
+          <tr><td>Benim listem</td><td>${K.NUM1.format(cmp.user_spent_units)}</td><td>+${K.num(cmp.user_gain_pop_est)}</td></tr>
+          <tr><td>Müdahalesiz</td><td>0</td><td>+${K.num(cmp.no_intervention_gain_pop_est)}</td></tr></tbody></table>
+          <p class="muted small">Üç seçenek aynı ${K.NUM1.format(cmp.budget_cap_units)} birim üst sınırı ve aynı senaryoyla hesaplandı; senaryo tahminidir.</p>` : ""}`;
+      mine.open = Boolean(cmp) || mine.open;
+      $("#mylist-run", mine).onclick = () => {
+        st.userList = [...mine.querySelectorAll("input:checked")].map(i => i.value);
+        st.prevPlan = null;
+        runLivePlan();
+      };
+    }
+
     function renderView() {
       const b = st.cityData;
       const { plans, hazard } = b.caseCache.get(st.caseId);
 
       // Controls
       seg($("#variant-control"), b.cases.map(c => [c.scenario_id, c.label ? K.variantName(c.label) : K.shortCase(c.scenario_id)]), st.caseId, async v => {
-        st.caseId = v; st.liveResult = null; st.protectedSegments.clear(); st.disabledHospitals.clear();
+        st.caseId = v; st.liveResult = null; st.protectedSegments.clear(); st.disabledHospitals.clear(); clearChoices();
         await loadCaseData(b, v);
         const { plans: np } = b.caseCache.get(v);
         (K.pickPlan(np, st.budget, st.threshold).disabled_facility_ids || []).forEach(id => st.disabledHospitals.add(id));
@@ -384,11 +446,16 @@
       }
 
       const list = $("#lab-steps");
+      // F05: on a live city each step can be rejected or required; the plan is then recomputed.
+      const canEdit = cityLive() && !isEq();
+      const acts = s => canEdit ? `<span class="step-acts"><button type="button" data-act="reject" data-id="${K.esc(s.intervention_id)}">Reddet</button><button type="button" data-act="pin" data-id="${K.esc(s.intervention_id)}" aria-pressed="${st.pinned.has(s.intervention_id)}">${st.pinned.has(s.intervention_id) ? "Zorunlu" : "Sabitle"}</button></span>` : "";
       list.innerHTML = steps.length
-        ? steps.slice(0, 8).map(s => `<li tabindex="0" data-id="${K.esc(s.intervention_id)}"><span>${K.esc(K.stepName(s))}${s.step_group ? ' <em class="muted">· birlikte</em>' : ""}</span><small>${K.NUM1.format(s.cost_units ?? 0)} birim · +${K.num(s.gain_pop_est)}</small></li>`).join("")
+        ? steps.slice(0, 8).map(s => `<li tabindex="0" data-id="${K.esc(s.intervention_id)}"><span>${K.esc(K.stepName(s))}${s.step_group ? ' <em class="muted">· birlikte</em>' : ""}${s.pinned ? ' <em class="muted">· zorunlu</em>' : ""}</span><small>${K.NUM1.format(s.cost_units ?? 0)} birim · ${s.gain_pop_est == null ? "birlikte" : "+" + K.num(s.gain_pop_est)}</small>${acts(s)}</li>`).join("")
         : hasMitigation
           ? `<li class="empty">Mevcut koruma varsayımıyla erişim kaybı ${K.num(unmitLossPop)} → ${K.num(lossPop)} kişi${lossPop === 0 ? "; bu senaryoda ek onarım seçilmedi." : "."} Bu fark bütçeden harcanmadı.</li>`
           : `<li class="empty">${st.budget > 0 ? (lossPop > 0 ? "Bu bütçe, kritik darboğazı açmaya yetmiyor." : "Bu senaryoda erişim kaybı yok, onarım gerekmiyor.") : "Bütçe sıfır, onarım seçilmedi."}</li>`;
+
+      renderChoiceBox(steps, gainPop, live);
 
       // Methods comparison
       const names = { greedy: "Önerilen plan", cheapest: "En ucuz önce", random: "Rastgele", exhaustive: "Tam arama" };

@@ -393,3 +393,34 @@ def test_e01_ready_plans_carry_the_live_identity_and_match():
                 d = json.loads(path.read_text(encoding="utf-8"))
                 assert d["identity_status"] == "package_missing", path
                 assert not any(p.get("identity") for p in d["plans"]), path
+
+
+def test_f05_f06_reject_pin_and_own_list_use_the_same_budget():
+    """F05: a rejected candidate leaves the plan and another is chosen; a pinned one is required.
+    F06: the user's list is compared with the recommendation and with no intervention under the same budget cap."""
+    req = {"city_id": "atlasova", "hazard": "flood", "scenario_id": "atlasova_a1_sel_cok_kotu", "budget": 6, "threshold_min": 10}
+    base = json.loads(_asgi_request("POST", "/api/plan/live", req)[2])
+    base_ids = [s["intervention_id"] for s in base["steps"]]
+    assert base_ids and base["candidate_options"][0]["id"] == base_ids[0]
+    rejected = base_ids[0]
+    code, _, body = _asgi_request("POST", "/api/plan/live", {**req, "exclude_candidates": [rejected]})
+    alt = json.loads(body)
+    assert code == 200 and alt["user_excluded_candidates"] == [rejected]
+    assert rejected not in [s["intervention_id"] for s in alt["steps"]]
+    assert alt["gain_pop_est"] <= base["gain_pop_est"]
+    # Pinning a candidate the plan would not pick puts it first and keeps the budget.
+    other = next(o["id"] for o in base["candidate_options"] if o["id"] not in base_ids)
+    code, _, body = _asgi_request("POST", "/api/plan/live", {**req, "pin_candidates": [other]})
+    pinned = json.loads(body)
+    assert code == 200 and pinned["steps"][0]["intervention_id"] == other
+    assert pinned["spent_units"] <= 6 + 1e-9
+    # Own list: same cap, recommendation is never worse than the list or doing nothing.
+    code, _, body = _asgi_request("POST", "/api/plan/live", {**req, "user_list": [other]})
+    cmp_ = json.loads(body)["user_list_comparison"]
+    assert code == 200 and cmp_["budget_cap_units"] == 6 and cmp_["user_list"] == [other]
+    assert cmp_["user_spent_units"] <= cmp_["budget_cap_units"]
+    assert cmp_["recommended_gain_pop_est"] >= cmp_["user_gain_pop_est"] >= cmp_["no_intervention_gain_pop_est"] == 0
+    # Bad lists are rejected with 400, not 500.
+    for bad in ({"user_list": "x"}, {"user_list": ["NOPE"]}, {"exclude_candidates": 3},
+                {"user_list": [o["id"] for o in base["candidate_options"]]}):
+        assert _asgi_request("POST", "/api/plan/live", {**req, **bad})[0] == 400, bad

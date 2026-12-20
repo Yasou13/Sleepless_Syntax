@@ -243,6 +243,15 @@ svg.after .m-site.will-off rect { fill: #9a9a9f; }
 .lab-steps li small { color: var(--ink-2); font-size: 13px; white-space: nowrap; }
 .lab-steps .empty { display: block; color: var(--ink-2); cursor: default; }
 .lab-steps .empty::before { content: none; }
+.lab-steps .step-acts { grid-column: 2 / -1; display: flex; gap: 6px; }
+.lab-steps .step-acts button, .lab-steps .link, #lab-mylist button { font: inherit; font-size: 12px; padding: 3px 9px; border: 1px solid #d6d6de; border-radius: 6px; background: #fff; cursor: pointer; }
+.lab-steps .step-acts button[aria-pressed="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
+#lab-change { margin-top: 12px; font-size: 14px; }
+#lab-mylist { margin-top: 14px; font-size: 14px; }
+#lab-mylist summary { cursor: pointer; font-weight: 600; }
+#lab-mylist .mylist-opts { max-height: 180px; overflow: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 4px 12px; margin: 10px 0; }
+#lab-mylist .mylist-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+#lab-mylist .mylist-table td, #lab-mylist .mylist-table th { text-align: left; padding: 4px 6px; border-top: 1px solid #ececf0; font-variant-numeric: tabular-nums; }
 .method { display: grid; grid-template-columns: 130px 1fr 72px; gap: 10px; align-items: center; font-size: 14px; margin: 10px 0; }
 .method .track { height: 6px; background: #ececf0; border-radius: 3px; overflow: hidden; }
 .method .fill { height: 100%; background: var(--ink-2); width: 0; transition: width 900ms var(--ease); border-radius: 3px; }

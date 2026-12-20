@@ -47,6 +47,25 @@ async function main() {
   await wait('/Canlı hesaplandı/.test(document.querySelector("#studio-runtime")?.innerText || "")', "live result");
   ok("Live plan for Atlasova", await text("#studio-runtime"));
 
+  // F05: rejecting the first step recomputes the plan without it and says what changed.
+  const firstId = await ev('document.querySelector("#lab-steps li[data-id]")?.dataset.id || ""');
+  assert(firstId && await ev('!!document.querySelector("#lab-steps button[data-act=reject]")'), "no reject button on a live step");
+  await ev('document.querySelector("#lab-steps button[data-act=reject]").click(); true');
+  await wait('!document.querySelector("#lab-change").hidden && /reddedildi/.test(document.querySelector("#lab-change").innerText)', "change note");
+  const ids = await ev('[...document.querySelectorAll("#lab-steps li[data-id]")].map(l => l.dataset.id)');
+  assert(!ids.includes(firstId), JSON.stringify({ firstId, ids }));
+  ok("Rejected step leaves the live plan and the change is explained", (await text("#lab-change")).replace(/\s+/g, " "));
+  // F06: own list compared with the recommendation and no intervention under the same cap.
+  await ev('const d=document.querySelector("#lab-mylist"); d.open=true; d.querySelector("input[type=checkbox]").checked=true; d.querySelector("#mylist-run").click(); true');
+  await wait('!!document.querySelector("#lab-mylist .mylist-table")', "own-list table");
+  const rows = await ev('[...document.querySelectorAll("#lab-mylist .mylist-table tbody tr")].map(r => r.cells[0].innerText)');
+  assert.deepStrictEqual(rows, ["Önerilen plan", "Benim listem", "Müdahalesiz"]);
+  ok("Own list compared at the same budget cap", (await text("#lab-mylist .mylist-table")).replace(/\s+/g, " "));
+  await send("Page.navigate", { url: base + "/plan.html?city=atlasova" });
+  await wait('!!document.querySelector("#studio-run-live") && !document.querySelector("#studio-whatif")?.hidden', "Atlasova reload");
+  await ev('document.querySelector("#studio-run-live").click(); true');
+  await wait('/Canlı hesaplandı/.test(document.querySelector("#studio-runtime")?.innerText || "")', "live result again");
+
   // A slow live answer that arrives after the user switched city is dropped.
   const cityBtn = id => `[...document.querySelectorAll("#studio-cities [data-id]")].find(b => b.dataset.id === ${JSON.stringify(id)})`;
   await ev(`(()=>{const f=window.fetch;window.__origFetch=f;window.fetch=(u,o)=>String(u).includes("/api/plan/live")?new Promise(r=>setTimeout(r,2500)).then(()=>f(u,o)):f(u,o);return true})()`);
