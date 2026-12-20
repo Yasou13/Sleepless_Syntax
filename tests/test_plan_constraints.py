@@ -75,3 +75,32 @@ def test_o7_pinned_output_fields_are_consistent(atlasova):
     if rest:
         total = res["after"]["accessible_pop_est"] - res["disrupted"]["accessible_pop_est"]
         assert rest[-1]["cumulative_pop_est"] == pytest.approx(total, abs=1.0)
+
+
+def test_e04_heat_pinned_candidate_comes_first_and_budget_is_shared(tiny_city):
+    from tests.test_optimize_heat import heat_scenario
+    sc = heat_scenario(tiny_city)
+    free = plan(tiny_city, sc, 2.0, 300.0)
+    cands = list(free["candidate_coverage"])
+    pin = next((c for c in cands if c not in free["chosen_ids"]), cands[0])
+    res = plan(tiny_city, sc, 2.0, 300.0, pin_candidates=[pin])
+    assert res["chosen_ids"][0] == pin and res["steps"][0]["pinned"] is True
+    assert res["steps"][0]["gain_pop_est"] is None and res["steps"][0]["gain_scope"] == "pinned_set"
+    assert pin not in res["chosen_ids"][1:]
+    assert res["spent_units"] <= 2.0 + 1e-9
+    assert res["spent_units"] == pytest.approx(res["pinned_cost_units"] + res["remaining_spent_units"])
+    assert res["comparisons_scope"]["budget_units"] == pytest.approx(res["remaining_budget_units"])
+    total = res["after"]["accessible_pop_est"] - res["before"]["accessible_pop_est"]
+    rest = [s for s in res["steps"] if not s.get("pinned")]
+    expected_last = rest[-1]["cumulative_pop_est"] if rest else res["pinned_gain_pop_est"]
+    assert expected_last == pytest.approx(total, abs=1e-6)
+
+
+def test_e04_heat_pinned_over_budget_gives_a_reason(tiny_city):
+    from tests.test_optimize_heat import heat_scenario
+    sc = heat_scenario(tiny_city)
+    cand = next(iter(plan(tiny_city, sc, 1.0, 300.0)["candidate_coverage"]))
+    with pytest.raises(PinnedOverBudgetError, match="bütçeyi"):
+        plan(tiny_city, sc, 0.0, 300.0, pin_candidates=[cand])
+    with pytest.raises(ValueError, match="aday listesinde"):
+        plan(tiny_city, sc, 1.0, 300.0, pin_candidates=["NOPE"])

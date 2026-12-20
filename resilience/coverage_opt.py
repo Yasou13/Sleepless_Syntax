@@ -275,8 +275,12 @@ def _coverage_steps(search, selection, facilities, hazard_type, scenario_id):
     return steps
 
 
+class PinnedOverBudgetError(ValueError):
+    """E04: the required (pinned) interventions alone cost more than the budget."""
+
+
 def _plan_heat(city, scenario, city_id, scenario_id, budget, threshold, method, seed,
-               max_candidates, time_budget_s, started, exclude_candidates=()):
+               max_candidates, time_budget_s, started, exclude_candidates=(), pin_candidates=()):
     hazard_type = _field(scenario, "hazard_type")
     types = _COVERAGE_TYPES[hazard_type]
     graph = _field(city, "walk")
@@ -293,6 +297,20 @@ def _plan_heat(city, scenario, city_id, scenario_id, budget, threshold, method, 
     source_kinds = _heat_source_kinds(baseline, scenario, facilities, warnings)
     baseline = demand.annotate(baseline, source_kinds)
     existing_nodes = {cell["node_id"] for cell in baseline["cell_access"].values() if cell["accessible"]}
+    # E04: pinned (required) sites are opened first at their own cost; the methods share the remaining budget
+    # on top of the access those sites already give, so the comparison is fair and nothing is counted twice.
+    pins = [str(k) for k in pin_candidates or ()]
+    unknown = [k for k in pins if k not in costs]
+    if unknown:
+        raise ValueError(f"Zorunlu aday bu senaryonun aday listesinde değil: {', '.join(unknown)}")
+    pin_cost = float(sum(costs[k] for k in pins))
+    if pin_cost > float(budget) + 1e-9:
+        raise PinnedOverBudgetError(
+            f"Zorunlu adayların maliyeti ({pin_cost:g} birim) bütçeyi ({float(budget):g} birim) aşıyor; "
+            "bütçeyi artırın veya zorunlu adaylardan birini çıkarın.")
+    pinned_nodes = set().union(*(coverages[k] for k in pins)) if pins else set()
+    pinned_pop = (demand.coverage(existing_nodes | pinned_nodes)[0] - demand.coverage(existing_nodes)[0]) if pins else 0.0
+    existing_nodes = existing_nodes | pinned_nodes
 
     initial_gains = {key: demand.coverage(nodes - existing_nodes)[1] for key, nodes in coverages.items()}
     ranked = sorted(costs, key=lambda key: (-Fraction(str(initial_gains[key])) / Fraction(str(costs[key])), tie_key(key)))
@@ -300,17 +318,17 @@ def _plan_heat(city, scenario, city_id, scenario_id, budget, threshold, method, 
     for key in exclude_candidates:
         if key in costs:
             excluded[key] = "excluded_by_user"
-    ranked = [key for key in ranked if key not in set(exclude_candidates)]
+    ranked = [key for key in ranked if key not in set(exclude_candidates) and key not in set(pins)]
     shortlisted = ranked[:max_candidates]
     candidates = sorted(shortlisted, key=tie_key)
     if method == "exhaustive" and len(candidates) > 12:
         raise ValueError("Exhaustive search supports at most 12 shortlisted candidates")
-    search = _HeatSearch(budget, {key: costs[key] for key in candidates}, coverages, existing_nodes, demand, baseline,
+    search = _HeatSearch(float(budget) - pin_cost, {key: costs[key] for key in candidates}, coverages, existing_nodes, demand, baseline,
                          shortlist_order=shortlisted)
     selections, comparisons = _run_searches(search, seed, time_budget_s, _heat_comparison, _heat_random_comparison)
     chosen = selections[method]
-    after = _heat_after(city, graph, threshold, facilities, chosen.chosen_ids, demand, source_kinds, baseline,
-                        types)
+    after = _heat_after(city, graph, threshold, facilities, pins + list(chosen.chosen_ids), demand, source_kinds,
+                        baseline, types)
     greedy, exact = selections["greedy"], selections.get("exhaustive")
     gap = "N/A"
     if exact and exact.status == greedy.status == "complete":
@@ -328,7 +346,7 @@ def _plan_heat(city, scenario, city_id, scenario_id, budget, threshold, method, 
             "cost_units": costs[key], "shortlisted": key in candidates,
         }
     warnings.update(after["warnings"])
-    utilization = facility_utilization(_active_view(city, facilities, chosen.chosen_ids, types), graph,
+    utilization = facility_utilization(_active_view(city, facilities, pins + list(chosen.chosen_ids), types), graph,
                                        types[0], threshold, after["cell_access"])
     warnings.update(utilization["warnings"])
     warnings.add("Uncapacitated scenario: facility capacities and operational suitability are not modeled.")
@@ -349,15 +367,35 @@ def _plan_heat(city, scenario, city_id, scenario_id, budget, threshold, method, 
     if any(row["status"] == "timeout" for row in comparisons):
         warnings.add("Search time budget exceeded; timed-out results are incomplete.")
 
+    steps = _coverage_steps(search, chosen, facilities, hazard_type, scenario_id)
+    pin_extra = {}
+    if pins:
+        pin_steps = [{"order": i + 1, "intervention_id": k,
+                      "label": f"{_field(facilities.get(k, {}), 'name') or k} noktasını aç (zorunlu)",
+                      "type": {"drought": "water_point", "greening": "tree_corridor"}.get(hazard_type, "cooling_center"),
+                      "cost_units": float(costs[k]), "pinned": True, "gain_pop_est": None, "gain_scope": "pinned_set",
+                      "geometry_ref": f"layers/facilities.geojson#{k}"} for i, k in enumerate(pins)]
+        for s in steps:
+            s["order"] += len(pins)
+            s["cumulative_pop_est"] += pinned_pop
+            s["cumulative_cost"] += pin_cost
+        steps = pin_steps + steps
+        warnings.add("Zorunlu adaylar önce açıldı; yöntem kıyası kalan bütçe için yapıldı.")
+        pin_extra = {"pinned_candidates": pins, "pinned_cost_units": pin_cost, "pinned_gain_pop_est": pinned_pop,
+                     "remaining_budget_units": float(budget) - pin_cost,
+                     "remaining_spent_units": float(search.cost(chosen.chosen_ids)),
+                     "comparisons_scope": {"budget_units": float(budget) - pin_cost, "baseline": "pinned_sites_open",
+                                           "note": "Yöntem kıyası zorunlu adaylar açıldıktan sonra kalan bütçe içindir."}}
     return {
+        **pin_extra,
         "schema_version": "2", "city_id": city_id, "scenario_id": scenario_id, "kind": "SCENARIO",
         "source_kinds": source_kinds, "service_type": types[0], "hazard_type": hazard_type,
-        "steps": _coverage_steps(search, chosen, facilities, hazard_type, scenario_id),
+        "steps": steps,
         "weighting": _field(scenario, "weighting", "uniform"),
         "capacity_model": "uncapacitated", "objective": "priority_weighted_population_coverage",
         "weighted_coverage_basis": "known_weights_core_including_unmapped",
         "method": method, "status": chosen.status, "threshold_s": threshold, "budget_units": budget,
-        "spent_units": float(search.cost(chosen.chosen_ids)), "chosen_ids": list(chosen.chosen_ids), "seed": seed,
+        "spent_units": pin_cost + float(search.cost(chosen.chosen_ids)), "chosen_ids": pins + list(chosen.chosen_ids), "seed": seed,
         "before": baseline, "disrupted": baseline, "after": after,
         "capacity_utilization": utilization,
         **_heat_gain_metrics(baseline, after["accessible_pop_est"], after["weighted_accessible_pop_est"]),
