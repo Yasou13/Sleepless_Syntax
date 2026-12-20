@@ -61,6 +61,11 @@
       "detail": "[[\"Hiçbiri\",\"0\"],[\"Yalnız Kuzey Köprüsü\",\"0\"],[\"Yalnız Nehir Ovası Yaklaşım Yolu\",\"0\"],[\"İkisi birlikte\",\"+10.039\"]]"
     },
     {
+      "name": "G03 Cape Town no-policy vs savings rates and decision record",
+      "status": "pass",
+      "detail": "[[\"Müdahalesiz\",\"%41,1\",\"12 ay içinde yok\",\"—\"],[\"%10 tasarruf\",\"%54,3\",\"12 ay içinde yok\",\"+13,2 puan\"],[\"%20 tasarruf\",\"%61,2\",\"12 ay içinde yok\",\"+20,1 puan\"],[\"%30 tasarruf\",\"%62,4\",\"12 ay içinde yok\",\"+21,3 puan\"]]"
+    },
+    {
       "name": "D04 390 px home/panel, focusable CTA, list outside the map",
       "status": "pass",
       "detail": "{\"home_overflow_px\":0,\"panel_overflow_px\":0}"
@@ -68,5 +73,5 @@
   ],
   "errors": [],
   "blocked_requests": 285,
-  "summary": "13 checks passed, 0 JS exceptions, 285 external requests blocked"
+  "summary": "14 checks passed, 0 JS exceptions, 285 external requests blocked"
 }

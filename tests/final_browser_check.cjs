@@ -169,6 +169,17 @@ async function main() {
   assert.strictEqual(await ev('document.querySelectorAll("#studio-pair .pair-steps li").length'), 5);
   ok("F09 Atlasova single vs both links compared step by step", JSON.stringify(pair));
 
+  // G03: Cape Town compares no policy with several savings rates and keeps a decision record.
+  await send("Page.navigate", { url: base + "/plan.html?city=cape_town" });
+  await wait('document.querySelectorAll("#ct-rates tbody tr").length === 4', "Cape Town rates");
+  const rates = await ev('[...document.querySelectorAll("#ct-rates tbody tr")].map(r => [...r.cells].map(c => c.textContent))');
+  assert.strictEqual(rates[0][0], "Müdahalesiz", JSON.stringify(rates));
+  const mins = rates.map(r => Number(r[1].replace("%", "").replace(",", ".")));
+  assert(mins.every((v, i) => i === 0 || v >= mins[i - 1]), JSON.stringify(rates)); // more savings never lowers the reserve
+  const rec = await ev('[document.querySelector("#ct-record-facts").textContent, document.querySelector("#ct-cancel").value, document.querySelector("#ct-owner").placeholder]');
+  assert(/Eşik/.test(rec[0]) && /SCENARIO/.test(rec[0]) && /Tahmini eşik tarihi/.test(rec[0]) && rec[1] && rec[2] === "Atanmadı", JSON.stringify(rec));
+  ok("G03 Cape Town no-policy vs savings rates and decision record", JSON.stringify(rates));
+
   // D04: 390 px layout, keyboard focus, no horizontal overflow.
   await viewport(390, 844, true);
   await send("Page.navigate", { url: base + "/index.html" });

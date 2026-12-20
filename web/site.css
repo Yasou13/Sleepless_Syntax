@@ -635,3 +635,13 @@ svg.after .m-site.will-off rect { fill: #9a9a9f; }
 .page-head + section { padding-top: 28px; }
 
 .studio-share { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0; }
+.ct-rates { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; caption-side: bottom; }
+.ct-rates th, .ct-rates td { text-align: left; padding: 4px 6px; border-top: 1px solid #ececf0; font-variant-numeric: tabular-nums; }
+.ct-rates tr.active td { font-weight: 600; }
+.ct-record { margin-top: 12px; font-size: 13px; }
+.ct-record summary { cursor: pointer; font-weight: 600; }
+.ct-record dl { margin: 8px 0; }
+.ct-record dt { font-weight: 600; margin-top: 6px; }
+.ct-record dd { margin: 2px 0 0; }
+.ct-record label { display: block; margin: 8px 0; }
+.ct-record input { display: block; width: 100%; font: inherit; padding: 5px 8px; border: 1px solid #d6d6de; border-radius: 6px; margin-top: 3px; }

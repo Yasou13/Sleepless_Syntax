@@ -603,6 +603,7 @@ async function renderCapeTownDrought(container) {
   if (!container) return;
   const doc = await getJSON("cape_town/drought_series.json");
   const mr = await getJSON("method_report.json").catch(() => null);
+  const trig = await getJSON("cape_town/drought_triggers.json").catch(() => null);
   const faRow = (mr?.forecast_rows || []).find(r => r.city_id === "cape_town" && r.false_alarm_ratio != null);
   container.hidden = false;
   const st = { cut: 15, rain: -10, thr: 30 };
@@ -629,6 +630,15 @@ async function renderCapeTownDrought(container) {
           <input type="range" id="ct-thr" min="15" max="45" step="5" value="30">
         </div>
         <p class="muted small" id="ct-verdict" style="margin-top:8px"></p>
+        <table class="ct-rates" id="ct-rates" aria-label="Tasarruf oranlarının karşılaştırması"></table>
+        <details class="ct-record" id="ct-record">
+          <summary>Karar kaydı (eşik, tarih, sorumlu, iptal koşulu)</summary>
+          <dl id="ct-record-facts"></dl>
+          <label>Sorumlu birim / kişi <input type="text" id="ct-owner" placeholder="Atanmadı" autocomplete="off"></label>
+          <label>İptal koşulu <input type="text" id="ct-cancel" autocomplete="off"></label>
+          <p class="muted small" id="ct-cancel-note"></p>
+          <button type="button" class="btn-sm" id="ct-record-save">Kaydı JSON indir</button>
+        </details>
         <p class="muted small" style="margin-top:8px">Sınama doğruluğu (${esc(doc.backtest.model)}): 36 ay MAE ${NUM1.format(doc.backtest.window_36m_mae_pp)} puan · 108 ay alarm yakalama %${NUM1.format(doc.backtest.window_108m_alarm_recall_pct)}${faRow ? `, yanlış alarm %${NUM1.format(100 * faRow.false_alarm_ratio)}` : ""}. Tasarrufun rezerve etkisi varsayımsal bir katsayıyla hesaplanır; gözlenmiş etki değildir.</p>
       </div>
     </div>`;
@@ -692,8 +702,55 @@ async function renderCapeTownDrought(container) {
         ? `Tasarrufla dahi ${sim.alarm_month_with_policy} ayında eşik riski sürüyor — daha yüksek talep kısıtı veya ek kaynak gerekir.`
         : `Seçilen kuraklık stresinde doluluk %${num(st.thr)} alarm eşiğinin üzerinde kalıyor (tasarrufla +${NUM1.format(sim.buffer_gained_pp)} puan ek güvenlik payı).`;
   }
-  cutIn.oninput = rainIn.oninput = thrIn.oninput = simulateDrought;
+  // G03: no-policy reserve against several savings rates, and a decision record with its sources.
+  const RATES = [0, 10, 20, 30];
+  const ownerIn = $("#ct-owner", container), cancelIn = $("#ct-cancel", container);
+  let cancelTouched = false;
+  cancelIn.oninput = () => { cancelTouched = true; };
+  const tierAbove = thr => (trig?.trigger_tiers || []).find(t => thr >= t.min_fill_pct && thr < t.max_fill_pct);
+  const decisionRecord = () => {
+    const sel = droughtPolicySim(doc, st.cut, st.rain, st.thr), base = droughtPolicySim(doc, 0, st.rain, st.thr);
+    return {
+      schema: "drought_decision_record/v1", city_id: "cape_town", created_at: new Date().toISOString(),
+      threshold_pct: st.thr,
+      threshold_source: "Proje senaryo eşiği (SCENARIO); resmî belediye kısıtlama eşiği değildir. Kademeli seviyeler drought_triggers.json (SCENARIO).",
+      observed_data: { source: (doc.sources || [])[0] || null, period: doc.period, latest_month: doc.latest_month, latest_fill_pct: doc.latest_fill_pct },
+      forecast: { model: doc.backtest.model, horizon: `${sel.dates[0]} – ${sel.dates[sel.dates.length - 1]}`, kind: "MODEL_ESTIMATE" },
+      rainfall_anomaly_pct: st.rain, savings_pct: st.cut,
+      estimated_threshold_month_no_policy: base.alarm_month_no_policy,
+      estimated_threshold_month_with_savings: sel.alarm_month_with_policy,
+      owner: ownerIn.value.trim() || null,
+      cancel_condition: cancelIn.value.trim() || null,
+      assumption: "Tasarrufun rezerve etkisi varsayımsal katsayıyla hesaplanır (aylık tasarruf puanı × 0,12); gözlenmiş etki değildir.",
+    };
+  };
+  const monthOr = m => m ? esc(m) : "12 ay içinde yok";
+  function renderRates() {
+    const rows = RATES.map(r => ({ r, s: droughtPolicySim(doc, r, st.rain, st.thr) }));
+    $("#ct-rates", container).innerHTML = `<thead><tr><th>Seçenek</th><th>12 ayda en düşük</th><th>%${num(st.thr)} eşiği</th><th>Ek pay</th></tr></thead><tbody>${rows.map(({ r, s }) =>
+      `<tr${r === st.cut ? ' class="active"' : ""}><td>${r === 0 ? "Müdahalesiz" : `%${num(r)} tasarruf`}</td><td>%${NUM1.format(r === 0 ? s.min_fill_no_policy_pct : s.min_fill_with_policy_pct)}</td><td>${monthOr(r === 0 ? s.alarm_month_no_policy : s.alarm_month_with_policy)}</td><td>${r === 0 ? "—" : `+${NUM1.format(s.buffer_gained_pp)} puan`}</td></tr>`).join("")}</tbody>
+      <caption class="muted small">Aynı yağış sapması (${st.rain > 0 ? "+" : ""}%${num(st.rain)}) ve aynı eşikle. Tasarruf etkisi varsayımdır.</caption>`;
+    const rec = decisionRecord(), tier = tierAbove(st.thr);
+    $("#ct-record-facts", container).innerHTML = `
+      <dt>Eşik</dt><dd>%${num(rec.threshold_pct)} · ${esc(rec.threshold_source)}</dd>
+      <dt>Tahmini eşik tarihi</dt><dd>Müdahalesiz: ${monthOr(rec.estimated_threshold_month_no_policy)} · %${num(st.cut)} tasarrufla: ${monthOr(rec.estimated_threshold_month_with_savings)} (${esc(rec.forecast.model)}, ${esc(rec.forecast.horizon)})</dd>
+      <dt>Veri</dt><dd>${esc(rec.observed_data.source || "")} · son gözlem ${esc(rec.observed_data.latest_month)}</dd>`;
+    const upper = tier ? tier.max_fill_pct : Math.min(100, st.thr + 15);
+    if (!cancelTouched) cancelIn.value = `Doluluk art arda 2 ay %${num(upper)} üzerinde kalırsa önlem kaldırılır`;
+    $("#ct-cancel-note", container).textContent = tier
+      ? `Varsayılan iptal koşulu bir öneridir: eşiğin bulunduğu kademenin (${tier.label}) üst sınırı. Kurum kendi koşulunu yazmalıdır.`
+      : "Varsayılan iptal koşulu bir öneridir. Kurum kendi koşulunu yazmalıdır.";
+  }
+  $("#ct-record-save", container).onclick = () => {
+    const url = URL.createObjectURL(new Blob([JSON.stringify(decisionRecord(), null, 2)], { type: "application/json" }));
+    const a = document.createElement("a");
+    a.href = url; a.download = "cape_town_karar_kaydi.json";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+  cutIn.oninput = rainIn.oninput = thrIn.oninput = async () => { await simulateDrought(); renderRates(); };
   await simulateDrought();
+  renderRates();
 }
 
 // ---------- main ----------
