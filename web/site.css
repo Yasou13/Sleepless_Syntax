@@ -664,3 +664,7 @@ svg.after .m-site.will-off rect { fill: #9a9a9f; }
   .decision-out-btns, .studio-share, .step-acts, #lab-mylist, #lab-change, .lab-controls, #studio-cities, #studio-mode { display: none !important; }
   .decision-out { border: 1px solid #ccc; break-inside: avoid; }
 }
+.stage-scale { margin: 14px 0 6px; }
+.stage-scale .bar-row { opacity: .55; transition: opacity 200ms var(--ease); }
+.stage-scale .bar-row.current { opacity: 1; font-weight: 600; }
+.stage-scale .fill { transition: none; }

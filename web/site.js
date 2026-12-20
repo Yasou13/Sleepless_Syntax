@@ -1465,6 +1465,15 @@ async function realCities(base, mode = "real") {
         <div class="kpi loss" data-stage="event"><span>Senaryonun kestiği erişim${hz === "earthquake" ? " (ortalama)" : ""}</span><b>${num(loss)}</b></div>
         <div class="kpi gain" data-stage="plan"><span>${num(plan.budget_units)} birim bütçeyle geri kazanılan</span><b>+${num(gain)}</b></div>`;
     }
+    // F03: the stages on one shared scale (everyone in the calculation area), so the bars compare directly.
+    const scaleMax = Math.max(1, plan.before.total_pop || plan.before.mapped_pop || plan.before.accessible_pop_est);
+    const scaleRows = (hz === "heat"
+      ? [["event", "before", "Bugün erişen", plan.before.accessible_pop_est], ["plan", "after", "Yeni noktalarla erişen", plan.after.accessible_pop_est]]
+      : [["before", "before", "Olaydan önce erişen", plan.before.accessible_pop_est], ["event", "disrupted", `${STAGES[hz].event} erişen`, plan.disrupted.accessible_pop_est],
+        ["plan", "after", "Onarım sonrası erişen", plan.after.accessible_pop_est]]);
+    const scaleHtml = `<div class="stage-scale bars" aria-label="Aşamalar ortak ölçekte">${scaleRows.map(([stg, cls, label, v]) =>
+      `<div class="bar-row ${cls}" data-stage="${stg}"><span>${esc(label)}</span><b>${num(v)}</b><div class="track"><div class="fill" style="width:${Math.min(100, 100 * v / scaleMax).toFixed(1)}%"></div></div></div>`).join("")}
+      <p class="muted small">Ortak ölçek: hesap alanındaki ${num(scaleMax)} kişinin tamamı = tam çubuk.</p></div>`;
     const stepsTitle = hz === "heat" ? "Önerilen yeni serinleme noktaları" : "İlk onarımlar";
     const telCity = engineState.telemetry?.cities?.find(c => c.city_id === entry.city_id);
     const telHtml = telCity ? (() => {
@@ -1482,6 +1491,7 @@ async function realCities(base, mode = "real") {
       <h3>${esc(HAZ_HEADLINE[hz])}</h3>
       ${e ? `<p class="muted small">${esc(e.question)}</p>` : ""}
       <div class="kpis kpis-real">${kpis}</div>
+      ${scaleHtml}
       ${focus ? `<p class="muted small">Hesap alanı: ${esc(focus.label)}, tahmini ${num(focus.total_population_est)} kişi.</p>` : ""}
       <h3 class="small">${stepsTitle} <span class="muted">· tıklayınca harita yakınlaşır</span></h3>
       <ol class="real-steps">${plan.steps.slice(0, 5).map(s => `<li tabindex="0" data-id="${esc(s.intervention_id)}">${esc(stepName(s).replace(/ noktasını aç$/, ""))} <span class="muted">· +${num(s.gain_pop_est)}</span></li>`).join("") || `<li class="muted">${loss > 0 ? "Bu bütçe yetmiyor." : "Bu senaryoda erişim kaybı yok, onarım gerekmiyor."}</li>`}</ol>
@@ -1719,6 +1729,7 @@ async function realCities(base, mode = "real") {
     }
     const shown = { before: ["before"], event: ["before", "event"], plan: ["before", "event", "plan"] }[stage];
     document.querySelectorAll("#real-text .kpi").forEach(k => k.classList.toggle("dim", !shown.includes(k.dataset.stage)));
+    document.querySelectorAll("#real-text .stage-scale .bar-row").forEach(r => r.classList.toggle("current", r.dataset.stage === stage));
     $("#real-caption").textContent = `${state.data?.city.name || ""} · ${STAGES[hz || "flood"][stage]}`;
     const is3d = state.view === "3d";
     const anyOff = (state.data?.plan?.disabled_facility_ids || []).length > 0;

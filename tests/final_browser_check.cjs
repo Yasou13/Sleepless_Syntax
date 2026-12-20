@@ -194,6 +194,15 @@ async function main() {
   ok("F02 studio: inputs, map, decision side by side; technical controls closed", JSON.stringify(cols));
   await viewport(1280, 800, false);
 
+  // F03: before, event and plan on one shared scale; 2D map is the default view, 3D on request.
+  await send("Page.navigate", { url: base + "/sehirler.html" });
+  await wait('document.querySelectorAll("#real-text .stage-scale .bar-row").length === 3', "stage scale");
+  const view = await ev('[...document.querySelectorAll("#real-view button")].find(b => b.getAttribute("aria-checked") === "true")?.dataset.v');
+  assert.strictEqual(view, "map");
+  const widths = await ev('[...document.querySelectorAll("#real-text .stage-scale .fill")].map(f => parseFloat(f.style.width))');
+  assert(widths.every(w => w >= 0 && w <= 100) && widths[1] <= widths[0], JSON.stringify(widths));
+  ok("F03 stages on one shared scale, 2D default", JSON.stringify(widths));
+
   // G03: Cape Town compares no policy with several savings rates and keeps a decision record.
   await send("Page.navigate", { url: base + "/plan.html?city=cape_town" });
   await wait('document.querySelectorAll("#ct-rates tbody tr").length === 4', "Cape Town rates");
