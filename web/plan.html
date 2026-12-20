@@ -18,8 +18,8 @@
       <a href="ongoru.html">Öngörü</a>
       <a href="yontem.html">Yöntem</a>
       <a class="nav-secondary" href="atlasova.html">Eğitim örneği</a>
-      <a class="nav-secondary" href="plan.html" aria-current="page">Stüdyo</a>
-      <a class="bar-cta" id="panel-link" href="panel.html">Panel</a>
+      <a class="nav-secondary" href="plan.html" aria-current="page">Onarım stüdyosu</a>
+      <a class="bar-cta" id="panel-link" href="panel.html">Analist paneli</a>
     </nav>
   </header>
 
@@ -35,7 +35,7 @@
       <div class="mode-banner">
         <div>
           <strong id="studio-mode-title">Mod 1 · Olay sonrası onarım sırası (hazır plan)</strong>
-          <p id="studio-mode-desc">Hazır plandaki onarım adımları hangi sırayla yapılırsa senaryoda erişim kaybı en çok azalır? Stres çarpanıyla 2× şiddeti sınayın.</p>
+          <p id="studio-mode-desc">Hazır plandaki onarım adımları hangi sırayla yapılırsa senaryoda erişim kaybı en çok azalır?</p>
         </div>
         <div class="segmented" id="studio-mode" role="radiogroup" aria-label="Planlama modu">
           <button type="button" role="radio" aria-checked="true" data-mode="prep">1 · Onarım sırası (hazır plan)</button>
@@ -60,20 +60,20 @@
               <div class="segmented" id="budget-control" role="radiogroup" aria-label="Bütçe"></div>
             </div>
             <details class="tech-controls" id="studio-tech">
-              <summary>Teknik ayarlar: erişim eşiği, stres, mevcut koruma</summary>
+              <summary>Teknik ayarlar: erişim eşiği ve mevcut koruma</summary>
             <div class="studio-controls-row" id="live-sliders-row">
               <div class="slider-control" style="flex:1;min-width:140px">
                 <header><span>Erişim eşiği</span><b id="studio-thr-val"></b></header>
                 <input type="range" id="studio-thr" min="5" max="45" step="5" value="10" aria-label="Erişim eşiği">
               </div>
-              <div class="slider-control" style="flex:1;min-width:140px">
+              <div class="slider-control" id="studio-stress-wrap" style="flex:1;min-width:140px">
                 <header><span>Afet stres çarpanı</span><b id="studio-stress-val">1,0×</b></header>
                 <input type="range" id="studio-stress" min="1" max="2.5" step="0.5" value="1" aria-label="Stres çarpanı">
               </div>
             </div>
 
             <div class="whatif-box" id="studio-whatif" hidden>
-              <h4>Mevcut Koruma Varsayımı &amp; Stres Testi <span class="muted small">· tıklayarak seçin</span></h4>
+              <h4>Mevcut Koruma Varsayımı <span class="muted small">· tıklayarak seçin</span></h4>
               <div id="whatif-corridors-wrap">
                 <span class="muted small">Zaten korunduğu varsayılan (açık kalan) köprü / koridorlar. Bütçeden harcamaz; yeni yatırım etkisi sayılmaz:</span>
                 <div class="whatif-chips" id="whatif-corridors"></div>

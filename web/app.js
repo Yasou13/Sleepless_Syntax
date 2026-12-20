@@ -213,6 +213,12 @@ function describe(p) {
   }
   return parts.slice(0, 8).join("<br>");
 }
+const ASSUMPTION_TR = {
+  "All 155 registered official facilities treated as usable hypothetically; unknown hours and closures not resolved.": "Kayıtlı 155 resmî tesisin tamamı açık varsayıldı; bilinmeyen saatler ve kapanışlar çözülmedi.",
+  "OSM proxy assumes parks/gardens available; no measured cooling effectiveness.": "OSM kıyası park ve bahçeleri kullanılabilir sayar; ölçülmüş serinletme etkisi yok.",
+  "2025 WorldPop and Landsat with 2026 OSM and municipal registry; retrospective scenario not observed event access.": "Nüfus ve uydu verisi 2025, yol ağı ve tesis kaydı 2026 tarihli; gözlenmiş erişim değil, geriye dönük senaryo.",
+  "One scenario cost unit per square point; no verified monetary or engineering costs, capacities or physical intervention effects.": "Her meydan 1 senaryo birimi; doğrulanmış para, mühendislik maliyeti, kapasite veya fiziksel etki yok.",
+};
 const featureKey = p => (p && (p.intervention_id || p.facility_id)) || null;
 const HIGHLIGHT = { color: "#7c3aed", weight: 9, opacity: 1 };
 function makeMap(el, layers, bbox) {
@@ -825,7 +831,7 @@ function renderBcnTrendSvg(bcn) {
 function renderForecastBriefHtml(cityId, brief, tel, regPlans = null) {
   if (!brief) return "";
   const cardData = (brief.city_cards || []).find(c => c.city_id === cityId);
-  const tfm = (brief.timesfm_summary?.datasets || []).find(d => d.city_id === cityId);
+  const tfm = (brief.timesfm_summary?.datasets || []).find(d => d.city_id === cityId && !d.excluded_reason);
   const jucar = cityId === "valencia_south" ? brief.jucar_reservoirs : null;
   const bcn = cityId === "barcelona_ciutat_vella" ? brief.barcelona_heat_trend : null;
   const atlasProof = cityId === "atlasova" ? brief.atlasova_mitigation_proof : null;
@@ -876,12 +882,12 @@ function renderForecastBriefHtml(cityId, brief, tel, regPlans = null) {
     const bcnGainVal = p55 ? `+${num(p55.gain_pop_est)} kişi` : "—";
     const bcnGainNote = p55 ? `${num(p55.chosen_ids?.length ?? p55.spent_units)} yeni nokta · 5 dk yürüme · resmî tesis senaryosu` : "resmî tesis senaryosu";
     return `<section class="forecast-box" id="panel-forecast-brief">
-      <h3>Afet Öncesi Öngörü ve Hazırlık · 18 Yıllık Aşırı Sıcak Eğilimi (${esc(bcn.station)})</h3>
+      <h3>Afet Öncesi Öngörü ve Hazırlık · 18 Yıllık Aşırı Sıcak Gün Gözlemi (${esc(bcn.station)})</h3>
       <p class="small">${badge("OBSERVED")} <strong>${num(bcn.record_count)} günlük temsilî Tmax gözlemi</strong> (${esc((bcn.period || []).join(" – "))})</p>
       ${telBadge}
       <div class="grid">
         ${card("İlk 5 yıl ort. (≥34,3 °C)", `${num1(bcn.avg_days_ge_34_3_first_5y)} gün/yıl`, "2009–2013")}
-        ${card("Son 5 yıl ort. (≥34,3 °C)", `${num1(bcn.avg_days_ge_34_3_last_5y)} gün/yıl`, bcn.avg_days_ge_34_3_first_5y > 0 ? `ilk 5 yıla göre ~${num1(bcn.avg_days_ge_34_3_last_5y / bcn.avg_days_ge_34_3_first_5y)}×` : "")}
+        ${card("Son 5 yıl ort. (≥34,3 °C)", `${num1(bcn.avg_days_ge_34_3_last_5y)} gün/yıl`, bcn.peak_days_year ? `yalnız ${bcn.peak_days_year} yılında ${num(bcn.peak_days)} gün; kesin eğilim kanıtı değil` : "")}
         ${card("Gözlenen en yüksek", `${num1(bcn.peak_observed_c)} °C`, esc(bcn.peak_observed_date || "—"))}
         ${card("Hazır planla ek erişim", bcnGainVal, bcnGainNote)}
       </div>
@@ -1344,6 +1350,7 @@ async function registryCoolingPage(root, token) {
     // C05: baseline, after, gain and the remaining gap together; unmapped population is reported apart, never as outside the threshold.
     // Design: four headline numbers, the rest in one quiet line; "scenario estimate" is said once.
     el("kpis").innerHTML=`<div class="kpi-main">${card("Başlangıç (erişen)",`${num(p.before.accessible_pop_est)} kişi`,"")+card("Plan sonrası (erişen)",`${num(p.after.accessible_pop_est)} kişi`,"")+card("Ek erişim",`+${num(p.gain_pop_est)} kişi`,"").replace('class="card"','class="card gain"')+card("Kalan açık (eşik dışında)",`${num(p.after.inaccessible_mapped_pop_est)} kişi`,"ağa eşlenmiş nüfus").replace('class="card"','class="card loss"')}</div>
+      <p class="small" id="reg-gap-share">Bugün ${num(p.before.inaccessible_mapped_pop_est)} kişi eşiğin dışında; bu plan onların %${num1(p.before.inaccessible_mapped_pop_est>0?100*p.gain_pop_est/p.before.inaccessible_mapped_pop_est:0)} kadarına ulaşıyor.</p>
       <p class="kpi-aside">Ağa eşlenmeyen ${num(p.after.unmapped_pop||0)} kişi (eşik dışında sayılmaz) · Ek ısı puanı ${num1(p.reference_heat_gain_units)} (birimsiz; sıcaklık düşüşü değil) · Harcanan bütçe ${num(p.spent_units)} / ${num(b)} senaryo birimi (para değil) · Tüm kişi sayıları senaryo tahminidir.</p>${tradeoff}`;
     const access=network==="official_registry"?official:proxy,chosen=new Set(p.chosen_ids),key=`${t}|${b}|${mode}`;
     const sites=after=>({...fac,features:fac.features.filter(f=>f.properties.facility_role==="candidate"||f.properties.facility_role===(network==="official_registry"?"official":"osm_proxy")).map(f=>({...f,properties:{...f.properties,type:after&&chosen.has(f.properties.facility_id)?"cooling_proposed":f.properties.type}}))});
@@ -1356,7 +1363,7 @@ async function registryCoolingPage(root, token) {
     const heatCell=c=>c.reference_heat_min_gain_units!==undefined&&c.reference_heat_max_gain_units!==undefined?`${num1(c.reference_heat_gain_units)} (${num1(c.reference_heat_min_gain_units)}–${num1(c.reference_heat_max_gain_units)})`:num1(c.reference_heat?.gain_units??c.reference_heat_gain_units);
     const changed=new Set(mode==="uniform"?pair.only_uniform:pair.only_heat);
     const statusCell=c=>c.status==="skipped"?"Çalıştırılmadı":c.status==="timeout"?"Eksik":null;
-    el("comparison").innerHTML=`<h3>Nüfus ve ısı odaklı plan karşılaştırması</h3>${table(["Plan","Ek tahmini kişi","Ek ısı puanı"],[["Nüfus",num(pair.uniform_gain_pop_est),num1(pair.uniform_reference_heat_gain_units)],["Isı",num(pair.heat_gain_pop_est),num1(pair.heat_reference_heat_gain_units)]])}<p class="small">Amaç değişince ${num(pair.only_uniform.length)} yer değişir: ${pair.only_uniform.map(id=>esc(facById.get(id)?.properties.name||id)).join(", ")||"—"} → ${pair.only_heat.map(id=>esc(facById.get(id)?.properties.name||id)).join(", ")||"—"}.</p><h3>Yöntem kıyası · ${num(t)} dk · bütçe ${num(b)}</h3>${table(["Yöntem","Ek tahmini kişi","Ek ısı puanı"],p.comparisons.map(c=>[esc(({greedy:"Önerilen (greedy)",random:"Rastgele (10 seed)",cheapest:"En ucuz önce",exhaustive:"Tam arama"})[c.method]||c.method),statusCell(c)||popCell(c),statusCell(c)||heatCell(c)]))}<p class="small muted">Bütün adaylar 1 birim; “en ucuz önce” eşit maliyette kimlik sırası kullanır, fiyat avantajı değildir.</p><details open><summary class="small">Bu sonucun veri sınırları</summary><ul class="small">${(d.assumptions||[]).map(a=>`<li>${esc(a)}</li>`).join("")}</ul></details>`;
+    el("comparison").innerHTML=`<h3>Nüfus ve ısı odaklı plan karşılaştırması</h3>${table(["Plan","Ek tahmini kişi","Ek ısı puanı"],[["Nüfus",num(pair.uniform_gain_pop_est),num1(pair.uniform_reference_heat_gain_units)],["Isı",num(pair.heat_gain_pop_est),num1(pair.heat_reference_heat_gain_units)]])}<p class="small">Amaç değişince ${num(pair.only_uniform.length)} yer değişir: ${pair.only_uniform.map(id=>esc(facById.get(id)?.properties.name||id)).join(", ")||"—"} → ${pair.only_heat.map(id=>esc(facById.get(id)?.properties.name||id)).join(", ")||"—"}.</p><h3>Yöntem kıyası · ${num(t)} dk · bütçe ${num(b)}</h3>${table(["Yöntem","Ek tahmini kişi","Ek ısı puanı"],p.comparisons.map(c=>[esc(({greedy:"Önerilen (greedy)",random:"Rastgele (10 seed)",cheapest:"En ucuz önce",exhaustive:"Tam arama"})[c.method]||c.method),statusCell(c)||popCell(c),statusCell(c)||heatCell(c)]))}<p class="small muted">Bütün adaylar 1 birim; “en ucuz önce” eşit maliyette kimlik sırası kullanır, fiyat avantajı değildir.</p><details open><summary class="small">Bu sonucun veri sınırları</summary><ul class="small">${(d.assumptions||[]).map(a=>`<li>${esc(ASSUMPTION_TR[a]||a)}</li>`).join("")}</ul></details>`;
     const loc=id=>{const g=facById.get(id)?.geometry;return g&&g.type==="Point"?`${g.coordinates[0].toFixed(5)}, ${g.coordinates[1].toFixed(5)}`:"—";};
     el("steps").innerHTML=`<h3>Aday sırası (haritada seçmek için tıklayın)</h3>${p.steps.length?table(["Sıra","Aday","Konum (lon, lat)","Birim maliyet","Ek katkı (kişi)","Amaç değişince"],p.steps.map(s=>[String(s.order),`<button type="button" data-reg-focus="${esc(s.intervention_id)}">${esc(s.label)}</button>`,loc(s.intervention_id),num(s.cost_units),num(s.gain_pop_est),changed.has(s.intervention_id)?'<span class="badge">değişir</span>':"aynı"])):'<p class="small muted">Bütçe 0: yeni nokta seçilmedi.</p>'}`;for(const button of $$('[data-reg-focus]',el("steps")))button.addEventListener("click",()=>selectRegStep(button.dataset.regFocus));
     // C08: one-page printable summary of the selected plan.
@@ -1569,7 +1576,7 @@ async function pageDrought(main, token = state.routeSeq) {
     getJSON("live_telemetry_snapshot.json").catch(() => null),
   ]);
   if (token !== state.routeSeq) return;
-  const tfmDroughtHtml = (brief?.timesfm_summary?.datasets || []).some(d => d.city_id === state.cityId)
+  const tfmDroughtHtml = (brief?.timesfm_summary?.datasets || []).some(d => d.city_id === state.cityId && !d.excluded_reason)
     ? renderForecastBriefHtml(state.cityId, brief, tel) : "";
   const variants = fc.variants || [];
   let activeVariant = variants.find(v => v.variant === state.sel.variant) || variants.find(v => v.variant === "orta") || variants[0] || null;

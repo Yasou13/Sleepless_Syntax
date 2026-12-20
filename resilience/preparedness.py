@@ -26,6 +26,16 @@ DATA_DIR = ROOT / "web" / "public" / "data"
 CLIMATE_DIR = DATA_DIR / "climate_packs"
 
 
+# Series whose grid point does not represent the named river. They stay in the data package
+# for audit, but pages must not present them as a forecast for that river.
+RIVER_POINT_EXCLUDED = {
+    "valencia_south": (
+        "GloFAS noktası 641 m yükseklikte ve ortalama akışı yaklaşık 0,03 m³/s; Júcar Nehri'ni temsil ettiği "
+        "doğrulanmadı. Bu yüzden València akış öngörüsü gösterilmiyor."
+    ),
+}
+
+
 def _load_json(path: Path) -> dict[str, Any] | None:
     if not path.is_file():
         return None
@@ -53,6 +63,7 @@ def _summarize_timesfm_handoff(filename: str, label: str, city_id: str) -> dict[
     base_rows = (doc.get("baseline_backtest") or {}).get("rows") or []
     best_base = min(base_rows, key=lambda r: float(r.get("mae", 1e9))) if base_rows else None
 
+    excluded_reason = RIVER_POINT_EXCLUDED.get(city_id)
     beats_univ = (xreg_mae is not None and univ_mae is not None and float(xreg_mae) < float(univ_mae))
     beats_best_base = (xreg_mae is not None and best_base is not None and float(xreg_mae) < float(best_base["mae"]))
 
@@ -60,6 +71,7 @@ def _summarize_timesfm_handoff(filename: str, label: str, city_id: str) -> dict[
         "city_id": city_id,
         "label": label,
         "target": doc.get("target"),
+        "excluded_reason": excluded_reason,
         "units": doc.get("target_units") or "m3/s",
         "kind": doc.get("kind") or "FORECAST",
         "source_kinds": doc.get("source_kinds") or ["MODEL_ESTIMATE", "SCENARIO", "FORECAST"],
@@ -137,6 +149,7 @@ def _summarize_barcelona_heat_trend() -> dict[str, Any] | None:
             "summer_mean_c": round(sum(vals) / len(vals), 1),
         })
 
+    peak_days = max(yearly, key=lambda y: y["days_ge_34_3"]) if yearly else None
     first5 = yearly[:5]
     last5 = yearly[-5:]
     avg_first5 = round(sum(y["days_ge_34_3"] for y in first5) / max(1, len(first5)), 1)
@@ -155,6 +168,8 @@ def _summarize_barcelona_heat_trend() -> dict[str, Any] | None:
         "peak_observed_date": peak_row["date"] if peak_row else None,
         "avg_days_ge_34_3_first_5y": avg_first5,
         "avg_days_ge_34_3_last_5y": avg_last5,
+        "peak_days_year": peak_days["year"] if peak_days else None,
+        "peak_days": peak_days["days_ge_34_3"] if peak_days else None,
         "yearly": yearly,
         "note": (
             "34,3 °C ve 36,3 °C ASPB ısı-ölüm senaryo test eşikleridir; resmî Meteocat/AEMET uyarı düzeyi değildir. "
@@ -309,19 +324,14 @@ def build_preparedness_brief() -> dict[str, Any]:
         {
             "city_id": "valencia_south",
             "name": "València Güneyi & Júcar Havzası",
-            "primary_hazards": ["Sel Ön Hazırlık", "Hidroloji (TimesFM 2.5 + CHJ 30 Baraj)"],
+            "primary_hazards": ["Sel Ön Hazırlık", "Baraj İzleme (CHJ 30 Baraj)"],
             "forecast_signal": {
-                "badge": _forecast_badge(valencia_tfm),
+                "badge": "Gözlenen baraj doluluğu · akış öngörüsü yok",
                 "headline": (
                     f"CHJ 30 baraj toplam doluluğu %{jucar_res['basin_fill_pct']} "
                     f"({jucar_res['total_volume_hm3']}/{jucar_res['total_capacity_hm3']} hm³ · {jucar_res['date']})"
-                ) if jucar_res else "Júcar hidroloji öngörüsü hazır",
-                "evidence": (
-                    f"3 aylık sınama: {valencia_tfm['backtest_summary']['best_baseline_model']} MAE "
-                    f"{_tr(valencia_tfm['backtest_summary']['best_baseline_mae'], 4)} m³/s, TimesFM 2.5+xreg "
-                    f"{_tr(valencia_tfm['backtest_summary']['xreg_mae'], 4)}, tek değişkenli TimesFM "
-                    f"{_tr(valencia_tfm['backtest_summary']['univariate_mae'], 4)}. 12 aylık projeksiyon ayrıca sınanmadı."
-                ) if valencia_tfm else "",
+                ) if jucar_res else "Baraj bülteni yok",
+                "evidence": RIVER_POINT_EXCLUDED["valencia_south"],
                 "kind": "OBSERVED",
             },
             "preparedness_actions": [
@@ -342,7 +352,8 @@ def build_preparedness_brief() -> dict[str, Any]:
                 "badge": "18 Yıl Gözlem (6.552 Gün) + Uydu LST",
                 "headline": (
                     f"El Raval X4'te ≥34,3 °C gün ortalaması ilk 5 yılda {bcn_trend['avg_days_ge_34_3_first_5y']} iken "
-                    f"son 5 yılda {bcn_trend['avg_days_ge_34_3_last_5y']} güne çıktı (pik {bcn_trend['peak_observed_c']} °C)"
+                    f"son 5 yılda {bcn_trend['avg_days_ge_34_3_last_5y']}. Farkın büyük bölümü {bcn_trend['peak_days_year']} yılındaki "
+                    f"{bcn_trend['peak_days']} günden geliyor; kesin eğilim kanıtı değildir"
                 ) if bcn_trend else "18 yıllık sıcaklık gözlemi hazır",
                 "evidence": "Landsat 9 yüzey sıcaklığı 28,5–44,8 °C + NDVI yeşil alan eksikliği ile mahalle öncelik skoru",
                 "kind": "OBSERVED",

@@ -16,14 +16,28 @@ python -m http.server -d web 8080      # çevrimdışı yedek; ana akış için 
 
 | Süre | Ekranda | Söylenecek |
 |---|---|---|
-| 0–20 sn | Ana sayfa: “Beş serinleme noktasını nereye kuralım?” → **Planı karşılaştır** | Ciutat Vella'da bugün beş dakikada resmî serinleme tesisine erişen tahmini nüfus 79.641; sınır ilçe çekirdeği. |
+| 0–20 sn | Ana sayfa: “Beş serinleme noktasını nereye kuralım?” → **Planı karşılaştır** | Ciutat Vella'da nüfusun %95'i beş dakikada resmî serinleme tesisine erişiyor. Dışarıda kalan 4.357 kişiye bakıyoruz; beş nokta bunların %45'ine ulaşıyor. |
 | 20–55 sn | Panel, bütçe 3 → 5 | 3 birimde +1.423, 5 birimde +1.976 kişi; iki ek yer. Kalan açık 2.381 kişi hâlâ beş dakikanın dışında. |
 | 55–85 sn | Plan: “Isı odaklı” | Bir yer değişir (tabloda “değişir”). Ek erişim 23 kişi azalır, ısı puanı 108 artar. Isı puanı sıcaklık düşüşü değildir. |
 | 85–105 sn | **Yazdır (tek sayfa özet)** | Saha incelemesine gidecek beş aday; saat, kapasite ve yetki kontrol kutuları; kaynak tarihi. |
 | 105–120 sn | Şehirler → València merkez senaryosu | 30 dk, bütçe 10: öneri, rastgele ve en ucuz eşit (+11,64). Kayıp küçükse yöntem fark yaratmaz. |
 
 Sorulursa: Türkiye örneği için stüdyoda **Manisa → hazır deprem planı** (yöntem etiketi görünür). Öngörü için
-Öngörü sayfasında 3 aylık sınamada kazanan yöntem (València'da Holt-Winters) gösterilir.
+Öngörü sayfasında Manisa için 3 aylık sınama gösterilir; bu öngörü yol ve serinleme planlarını değiştirmez.
+
+## Jüri sorarsa
+
+| Soru | Cevap |
+|---|---|
+| %95 zaten erişiyorsa sorun ne? | Kalan 4.357 kişi. Aynı beş noktayla rastgele seçim 370, en ucuz önce 391, öneri 1.976 kişiye ulaşıyor. |
+| Uydu verisi ne değiştiriyor? | Beş yerden birini. 23 kişilik erişimden vazgeçip 108 puan daha fazla ısı önceliği alıyoruz. Bu bir tercih; ekranda ikisi de görünür. |
+| Öngörü planı değiştiriyor mu? | Hayır. İzleme ve hazırlık zamanlaması için bağlam; yol ve serinleme sıralamasına girmiyor (`docs/SINYAL_KARAR.md`). |
+| València'da neden yalnız 12 kişi? | Ölçü 30 dakikada hastaneye erişim. Merkez senaryoda alternatif yollar var, tek onarım yetiyor. Yüksek etkide sel izindeki yaklaşık 48.600 kişinin yolu uzuyor. |
+| İstanbul'da kazanım neden küçük? | Kayıp büyük ölçüde enkaz varsayımından geliyor ve 5 birimlik bütçe bunun %0,7'sini geri kazandırıyor. Bu ekran çözüm değil, bütçenin yetmediğini gösteriyor. |
+| Deprem sırası kesin mi? | Hayır. 10 simülasyonun ortalaması; simülasyonlar değişince seçilen yollar değişiyor. Tatbikat örneği. |
+| Neden greedy? | Her adımda birim başına en çok ek erişimi seçer ve açıklanabilir. Tam aramanın bittiği 48 gerçek şehir satırında aynı sonucu verdi; büyük örneklerde en iyi sonuç garantisi yok. |
+| Harita uygulamasından farkı ne? | Rota vermiyor. Sabit bütçeyle hangi yerin önce inceleneceğini ve kimin dışarıda kaldığını karşılaştırıyor. |
+| Belediyeyle denediniz mi? | Hayır. Sonuçlar model tahmini. Saha adımları `docs/PILOT_PROTOKOLU.md` içinde hazır. |
 
 ## Söylenmeyecekler
 
