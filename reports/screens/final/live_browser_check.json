@@ -1,0 +1,26 @@
+{
+  "base": "http://127.0.0.1:8765",
+  "checks": [
+    {
+      "name": "Live plan for Atlasova",
+      "status": "pass",
+      "detail": "Canlı hesaplandı · 0 sn"
+    },
+    {
+      "name": "Late live answer after city switch is not shown",
+      "status": "pass",
+      "detail": "{\"manisaGain\":\"670\",\"gain\":\"670\",\"runtime\":\"Seçim değişti; eski canlı sonuç gösterilmedi.\",\"checked\":\"true\"}"
+    },
+    {
+      "name": "Failed live request keeps the ready plan and shows the error",
+      "status": "pass",
+      "detail": "{\"readyGain\":\"10.039\",\"gain\":\"10.039\",\"runtime\":\"Hata: HTTP 500\"}"
+    },
+    {
+      "name": "Panel rapid city switch on live server ends on Barcelona",
+      "status": "pass",
+      "detail": ""
+    }
+  ],
+  "errors": []
+}

@@ -126,7 +126,13 @@
       return bundle.caseCache.get(caseId);
     }
 
+    // D03: a slower city load or live answer must never paint over the city now on screen.
+    let citySeq = 0;
+    const liveKey = () => JSON.stringify([st.cityId, st.caseId, st.budget, st.threshold, st.stress,
+      [...st.protectedSegments].sort(), [...st.disabledHospitals].sort()]);
+
     async function selectCity(cityId) {
+      const mySeq = ++citySeq;
       stopCrewSim();
       st.cityId = cityId;
       st.liveResult = null;
@@ -149,6 +155,7 @@
       netWrap.hidden = false;
 
       const bundle = await loadCityBundle(meta);
+      if (mySeq !== citySeq) return;
       st.cityData = bundle;
       const defCase = (bundle.city.default_cases || {})[meta.hazard];
       st.caseId = bundle.cases.some(s => s.scenario_id === defCase) ? defCase : (bundle.cases[0]?.scenario_id || null);
@@ -157,6 +164,7 @@
       paintModeNote();
 
       await loadCaseData(bundle, st.caseId);
+      if (mySeq !== citySeq) return;
       const { plans } = bundle.caseCache.get(st.caseId);
       const basePlan = K.pickPlan(plans, st.budget, st.threshold);
       (basePlan.disabled_facility_ids || []).forEach(id => st.disabledHospitals.add(id));
@@ -265,6 +273,7 @@
       const btn = $("#studio-run-live"), rt = $("#studio-runtime");
       if (btn) btn.disabled = true;
       if (rt) rt.textContent = "Canlı optimizasyon çalışıyor…";
+      const key = liveKey();
       try {
         const res = await fetch("/api/plan/live", {
           method: "POST",
@@ -281,11 +290,13 @@
           }),
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        st.liveResult = await res.json();
+        const doc = await res.json();
+        if (key !== liveKey()) { if (rt) rt.textContent = "Seçim değişti; eski canlı sonuç gösterilmedi."; return; }
+        st.liveResult = doc;
         if (rt) rt.textContent = `Canlı hesaplandı · ${K.NUM1.format(st.liveResult.runtime_s)} sn`;
         renderView();
       } catch (err) {
-        if (rt) rt.textContent = `Hata: ${err.message}`;
+        if (rt && key === liveKey()) rt.textContent = `Hata: ${err.message}`;
       } finally {
         if (btn) btn.disabled = false;
       }
@@ -564,6 +575,7 @@
           runCrew.disabled = true;
           const msg = $("#st-crew-msg", box);
           if (msg) msg.textContent = "Hesaplanıyor…";
+          const crewKey = liveKey();
           try {
             const res = await fetch("/api/crew/live", {
               method: "POST",
@@ -582,6 +594,7 @@
             });
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const fresh = await res.json();
+            if (crewKey !== liveKey() || fresh.city_id && fresh.city_id !== st.cityId) return;
             await loadAndRenderCrew(fresh);
             renderView();
           } catch (err) {
