@@ -160,6 +160,15 @@ async function main() {
   ok("D03 rapid city switch ends on Barcelona result");
   await shot("panel_sicak_1280x800.png");
 
+  // F09: Atlasova studio explains step by step why the two northern links only help together.
+  await send("Page.navigate", { url: base + "/plan.html?city=atlasova" });
+  await wait('!!document.querySelector("#studio-pair") && !document.querySelector("#studio-pair").hidden', "pair explainer");
+  const pair = await ev('[...document.querySelectorAll("#studio-pair tbody tr")].map(r => [r.cells[0].textContent, r.cells[2].textContent])');
+  assert.strictEqual(pair.length, 4, JSON.stringify(pair));
+  assert(pair[1][1] === "0" && pair[2][1] === "0" && pair[3][1].startsWith("+"), JSON.stringify(pair));
+  assert.strictEqual(await ev('document.querySelectorAll("#studio-pair .pair-steps li").length'), 5);
+  ok("F09 Atlasova single vs both links compared step by step", JSON.stringify(pair));
+
   // D04: 390 px layout, keyboard focus, no horizontal overflow.
   await viewport(390, 844, true);
   await send("Page.navigate", { url: base + "/index.html" });

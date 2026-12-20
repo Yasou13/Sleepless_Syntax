@@ -181,3 +181,19 @@ def test_f04_every_road_step_has_its_own_geometry_and_place():
     assert checked > 100
     site = (WEB / "site.js").read_text(encoding="utf-8")
     assert "Adsız yol kesimi · ${place}" in site and "Konum_Lon" in site
+
+
+def test_f09_pair_explainer_matches_the_live_engine():
+    """F09: the studio's single-vs-both link table is the live engine's own answer, not typed numbers."""
+    import json
+    from resilience.server import plan_live_response
+    doc = json.loads((ROOT / "web/public/data/atlasova/pair_explainer.json").read_text(encoding="utf-8"))
+    for case in doc["cases"]:
+        assert [o["id"] for o in case["options"]] == ["none", "only_bridge", "only_approach", "both"]
+        for o in case["options"]:
+            r = json.loads(plan_live_response({"city_id": "atlasova", "hazard": "flood", "scenario_id": case["scenario_id"],
+                                               "budget": 0, "threshold_min": doc["threshold_min"],
+                                               "protected_segments": o["open_links"]}).body)
+            assert r["disrupted_accessible_pop_est"] == o["accessible_pop_est"]
+        gains = {o["id"]: o["gain_vs_none_pop_est"] for o in case["options"]}
+        assert gains["both"] > gains["only_bridge"] + gains["only_approach"]  # the links work only together

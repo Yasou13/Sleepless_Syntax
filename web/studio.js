@@ -224,6 +224,8 @@
       netWrap.hidden = false;
 
       const bundle = await loadCityBundle(meta);
+      // F09: Atlasova only — neither, one or both northern links kept open, from the live engine.
+      st.pairDoc = cityId === "atlasova" ? await K.getJSON("atlasova/pair_explainer.json").catch(() => null) : null;
       if (mySeq !== citySeq) return;
       st.cityData = bundle;
       const defCase = (bundle.city.default_cases || {})[meta.hazard];
@@ -431,6 +433,33 @@
       };
     }
 
+    function renderPairExplainer() {
+      const box = $("#studio-pair");
+      if (!box) return;
+      const c = (st.pairDoc?.cases || []).find(x => x.scenario_id === st.caseId);
+      box.hidden = !c;
+      if (!c) return;
+      const name = l => (l?.label || l?.id || "").replace(/ onarımı$/, "");
+      const [a, b] = c.links;
+      const opt = id => c.options.find(o => o.id === id) || {};
+      const none = opt("none"), oa = opt("only_bridge"), ob = opt("only_approach"), both = opt("both");
+      const series = oa.gain_vs_none_pop_est === 0 && ob.gain_vs_none_pop_est === 0 && both.gain_vs_none_pop_est > 0;
+      const thr = K.num(st.pairDoc.threshold_min);
+      const row = (label, o) => `<tr><td>${label}</td><td>${K.num(o.accessible_pop_est)}</td><td>${o.gain_vs_none_pop_est > 0 ? "+" : ""}${K.num(o.gain_vs_none_pop_est)}</td></tr>`;
+      box.innerHTML = `<summary>Neden iki bağlantı birlikte? Adım adım</summary>
+        <ol class="pair-steps">
+          <li>Bu senaryoda sel ${K.esc(name(a))} ve ${K.esc(name(b))} kesimlerini kapatıyor. Başlangıçta ${K.num(none.accessible_pop_est)} kişi hastaneye ${thr} dk içinde ulaşıyor.</li>
+          <li>Yalnız ${K.esc(name(a))} açık tutulursa erişen nüfus ${K.num(oa.accessible_pop_est)} kişi olur (${oa.gain_vs_none_pop_est > 0 ? "+" : ""}${K.num(oa.gain_vs_none_pop_est)}).</li>
+          <li>Yalnız ${K.esc(name(b))} açık tutulursa erişen nüfus ${K.num(ob.accessible_pop_est)} kişi olur (${ob.gain_vs_none_pop_est > 0 ? "+" : ""}${K.num(ob.gain_vs_none_pop_est)}).</li>
+          <li>İkisi birlikte açık tutulunca ${K.num(both.accessible_pop_est)} kişi ulaşır (+${K.num(both.gain_vs_none_pop_est)}).${series ? " İki kesim aynı güzergâhta art arda duruyor; biri kapalıyken yol yine kesik kalıyor." : ""}</li>
+          <li>Onarım maliyeti ${K.NUM1.format(a.cost_units)} + ${K.NUM1.format(b.cost_units)} = ${K.NUM1.format(a.cost_units + b.cost_units)} birim.${series ? " Bu senaryoda bütçe yalnız birine harcanırsa erişim artmaz." : ""}</li>
+        </ol>
+        <table class="mylist-table"><thead><tr><th>Açık tutulan</th><th>Erişen</th><th>Fark</th></tr></thead><tbody>
+          ${row("Hiçbiri", none)}${row(`Yalnız ${K.esc(name(a))}`, oa)}${row(`Yalnız ${K.esc(name(b))}`, ob)}${row("İkisi birlikte", both)}
+        </tbody></table>
+        <p class="muted small">${K.esc(st.pairDoc.note)} Yöntem: ${K.esc(st.pairDoc.method)}</p>`;
+    }
+
     function renderView() {
       const b = st.cityData;
       const { plans, hazard } = b.caseCache.get(st.caseId);
@@ -523,6 +552,7 @@
           : `<li class="empty">${st.budget > 0 ? (lossPop > 0 ? "Bu bütçe, kritik darboğazı açmaya yetmiyor." : "Bu senaryoda erişim kaybı yok, onarım gerekmiyor.") : "Bütçe sıfır, onarım seçilmedi."}</li>`;
 
       renderChoiceBox(steps, gainPop, live);
+      renderPairExplainer();
 
       // Methods comparison
       const names = { greedy: "Önerilen plan", cheapest: "En ucuz önce", random: "Rastgele", exhaustive: "Tam arama" };
