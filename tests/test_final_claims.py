@@ -303,3 +303,19 @@ def test_e08_objectives_respect_budget_and_their_own_goal():
                                        "budget": 0, "threshold_min": doc["threshold_min"],
                                        "protected_segments": o["population"]["chosen"]}).body)
     assert r["disrupted_accessible_pop_est"] == o["population"]["main_case_accessible"]
+
+
+def test_h06_server_split_keeps_urls_and_imports():
+    """H06: city/scenario loading and plan/crew computation live in their own modules; the API URLs and the
+    names scripts import from resilience.server stay the same."""
+    import resilience.live_data as live_data
+    import resilience.live_plan as live_plan
+    import resilience.server as server
+    paths = sorted((r.path, tuple(sorted(getattr(r, "methods", None) or ()))) for r in server.app.routes if r.path != "")
+    assert [p for p, _ in paths if p.startswith("/api/")] == sorted([
+        "/api/health", "/api/live/telemetry", "/api/preparedness", "/api/cities/{city_id}/interactive",
+        "/api/plan/live", "/api/crew/live", "/api/drought/whatif", "/api/dispatch/export"])
+    for name in ("plan_live_response", "crew_live_response", "_bad_param", "_finite"):
+        assert getattr(server, name) is getattr(live_plan, name)
+    for name in ("_get_city", "_load_base_scenario", "city_package_ready", "LIVE_CITY_CONFIGS", "_CITY_CACHE"):
+        assert getattr(server, name) is getattr(live_data, name)
