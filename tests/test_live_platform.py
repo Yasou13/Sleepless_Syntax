@@ -284,6 +284,26 @@ def test_h04_health_and_distinct_errors():
     assert code == 404 and json.loads(body)["code"] == "unsupported_city"
 
 
+def test_h04_bad_inputs_from_plan_review_return_400_not_500():
+    """H04 (plan review): both bodies that returned 500 now return an explained 400; valid input stays 200."""
+    code, _, body = _asgi_request("POST", "/api/plan/live", {"disabled_facility_ids": ["UNKNOWN_999"]})
+    doc = json.loads(body)
+    assert code == 400 and doc["code"] == "bad_parameter" and "UNKNOWN_999" in doc["error"]
+    code, _, body = _asgi_request("POST", "/api/plan/live", {"budget": "NaN"})
+    doc = json.loads(body)
+    assert code == 400 and doc["code"] == "bad_parameter" and "sonlu" in doc["error"]
+    for bad in ({"budget": "inf"}, {"threshold_min": "nan"}, {"stress_multiplier": "-inf"},
+                {"protection_effectiveness": "NaN"}, {"disabled_facility_ids": "ATL-H001"}):
+        code, _, body = _asgi_request("POST", "/api/plan/live", bad)
+        assert code == 400 and json.loads(body)["code"] == "bad_parameter", bad
+    code, _, body = _asgi_request("POST", "/api/crew/live", {"city_id": "atlasova", "crew_count": "NaN"})
+    assert code == 400 and json.loads(body)["code"] == "bad_parameter"
+    code, _, body = _asgi_request("POST", "/api/crew/live", {"city_id": "atlasova", "disabled_facility_ids": ["UNKNOWN_999"]})
+    assert code == 400 and "UNKNOWN_999" in json.loads(body)["error"]
+    code, _, _ = _asgi_request("POST", "/api/plan/live", {"budget": 2, "threshold_min": 10})
+    assert code == 200
+
+
 def test_e01_same_identity_same_numbers():
     """E01: same method, data version, seed, threshold, budget and candidates -> numbers match within tolerance."""
     from resilience.plan import IDENTITY_TOLERANCE_POP

@@ -77,6 +77,20 @@ def _bad_param(message: str) -> JSONResponse:
     return JSONResponse({"error": message, "code": "bad_parameter"}, status_code=400)
 
 
+def _finite(body: dict[str, Any], key: str, default: float) -> float:
+    """H04: a numeric request field must be a finite number ("NaN", "inf" and text are rejected)."""
+    value = float(body.get(key, default))
+    if not math.isfinite(value):
+        raise ValueError(f"{key} sonlu bir sayı olmalıdır")
+    return value
+
+
+def _unknown_facilities(city, ids) -> list[str]:
+    """H04: facility ids that do not exist in the city (a typo must not silently disable nothing)."""
+    known = {f.facility_id for f in city.facilities}
+    return [str(x) for x in ids if str(x) not in known]
+
+
 def city_package_ready(city_id: str) -> bool:
     """True when the city's network package is installed (B10: no live ops without it)."""
     cfg_path = LIVE_CITY_CONFIGS.get(city_id)
@@ -393,11 +407,14 @@ async def api_plan_live(request: Request) -> JSONResponse:
     hazard = str(body.get("hazard") or "flood").lower()
     scenario_id = body.get("scenario_id")
     try:
-        budget = float(body.get("budget", 4.0))
-        threshold_min = float(body.get("threshold_min", 15.0))
-        stress_multiplier = float(body.get("stress_multiplier", 1.0))
-    except (TypeError, ValueError):
-        return _bad_param("budget, threshold_min ve stress_multiplier sayı olmalıdır")
+        budget = _finite(body, "budget", 4.0)
+        threshold_min = _finite(body, "threshold_min", 15.0)
+        stress_multiplier = _finite(body, "stress_multiplier", 1.0)
+    except ValueError as exc:
+        msg = str(exc) if "sonlu" in str(exc) else "budget, threshold_min ve stress_multiplier sonlu sayı olmalıdır"
+        return _bad_param(msg)
+    except TypeError:
+        return _bad_param("budget, threshold_min ve stress_multiplier sonlu sayı olmalıdır")
     if city_id not in LIVE_CITY_CONFIGS:
         return JSONResponse({"error": f"Canlı motor bu şehri desteklemiyor: {city_id}", "code": "unsupported_city"},
                             status_code=404)
@@ -406,7 +423,7 @@ async def api_plan_live(request: Request) -> JSONResponse:
     extra_closed_segments = [str(x) for x in (body.get("extra_closed_segments") or [])]
     try:
         # E03: probability that the existing protection package works in this event (1 = fully effective).
-        protection_effectiveness = float(body.get("protection_effectiveness", 1.0))
+        protection_effectiveness = _finite(body, "protection_effectiveness", 1.0)
     except (TypeError, ValueError):
         return _bad_param("protection_effectiveness 0 ile 1 arasında bir sayı olmalıdır")
     if not 0.0 <= protection_effectiveness <= 1.0:
@@ -432,6 +449,12 @@ async def api_plan_live(request: Request) -> JSONResponse:
         return JSONResponse({"error": str(exc).strip("'\""), "code": "unknown_scenario"}, status_code=404)
     except ValueError as exc:
         return _bad_param(str(exc))
+    if disabled_facility_ids is not None:
+        if not isinstance(disabled_facility_ids, list):
+            return _bad_param("disabled_facility_ids bir liste olmalıdır")
+        unknown = _unknown_facilities(city, disabled_facility_ids)
+        if unknown:
+            return _bad_param(f"Bilinmeyen tesis kimliği: {', '.join(unknown)}")
 
     sc = _apply_custom_overrides(
         city,
@@ -583,10 +606,13 @@ async def api_crew_live(request: Request) -> JSONResponse:
     city_id = str(body.get("city_id") or "valencia_south")
     hazard = str(body.get("hazard") or ("flood" if city_id in ("valencia_south", "atlasova") else "earthquake")).lower()
     scenario_id = body.get("scenario_id")
-    crew_count = int(body.get("crew_count", 3))
-    shift_hours = float(body.get("shift_hours", 8.0))
-    threshold_min = float(body.get("threshold_min", 30.0 if city_id != "atlasova" else 10.0))
-    stress_multiplier = float(body.get("stress_multiplier", 1.0))
+    try:
+        crew_count = int(_finite(body, "crew_count", 3))
+        shift_hours = _finite(body, "shift_hours", 8.0)
+        threshold_min = _finite(body, "threshold_min", 30.0 if city_id != "atlasova" else 10.0)
+        stress_multiplier = _finite(body, "stress_multiplier", 1.0)
+    except (TypeError, ValueError):
+        return _bad_param("crew_count, shift_hours, threshold_min ve stress_multiplier sonlu sayı olmalıdır")
     protected_segments = [str(x) for x in (body.get("protected_segments") or [])]
     disabled_facility_ids = body.get("disabled_facility_ids")
     currency = body.get("currency")
@@ -604,8 +630,18 @@ async def api_crew_live(request: Request) -> JSONResponse:
     try:
         city = _get_city(city_id)
         base_sc = _load_base_scenario(city, city_id, hazard, scenario_id)
-    except Exception as exc:
+    except LookupError as exc:
+        return JSONResponse({"error": str(exc).strip("'\""), "code": "unknown_scenario"}, status_code=404)
+    except ValueError as exc:
+        return _bad_param(str(exc))
+    except Exception as exc:  # keep the previous behaviour for other load failures
         return JSONResponse({"error": str(exc)}, status_code=404)
+    if disabled_facility_ids is not None:
+        if not isinstance(disabled_facility_ids, list):
+            return _bad_param("disabled_facility_ids bir liste olmalıdır")
+        unknown = _unknown_facilities(city, disabled_facility_ids)
+        if unknown:
+            return _bad_param(f"Bilinmeyen tesis kimliği: {', '.join(unknown)}")
 
     sc = _apply_custom_overrides(
         city,
