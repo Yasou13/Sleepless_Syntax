@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Atlasova — Resilience Atlas</title>
+  <title>Atlasova (sentetik) — Resilience Atlas</title>
   <meta name="description" content="Resilience Atlas'ın sentetik test şehri Atlasova: sel, deprem, sıcak hava ve kuraklık senaryoları.">
   <link rel="stylesheet" href="site.css">
 </head>
@@ -13,12 +13,12 @@
     <span class="engine-pill" id="engine-pill" title="Sunucu bağlantısı kontrol ediliyor"><i></i><span>Hazırlanıyor</span></span>
     <button class="bar-menu" type="button" aria-expanded="false" aria-controls="site-nav">Menü</button>
     <nav id="site-nav" aria-label="Site">
-      <a href="ongoru.html">Öngörü &amp; Hazırlık</a>
-      <a href="plan.html">Hazırlık Stüdyosu</a>
-      <a href="sehirler.html">Gerçek şehirler</a>
-      <a href="atlasova.html" aria-current="page">Atlasova</a>
+      <a href="sehirler.html">Şehirler</a>
+      <a href="panel.html?city=barcelona_ciutat_vella&amp;case=registry&amp;budget=5&amp;threshold=5#sicak">Planlama</a>
+      <a href="ongoru.html">Öngörü</a>
       <a href="yontem.html">Yöntem</a>
-      <a href="hakkinda.html">Ürün</a>
+      <a class="nav-secondary" href="atlasova.html" aria-current="page">Eğitim örneği</a>
+      <a class="nav-secondary" href="plan.html">Stüdyo</a>
       <a class="bar-cta" id="panel-link" href="panel.html">Panel</a>
     </nav>
   </header>
@@ -26,7 +26,7 @@
   <main>
     <section class="page-head">
       <p class="eyebrow">Ütopya şehri</p>
-      <h1>Atlasova</h1>
+      <h1>Atlasova <small class="synthetic-tag">sentetik test şehri</small></h1>
       <p class="lead">Yöntemi herkesin aynı haritada deneyebilmesi için kurduğumuz test şehri. Gerçek şehirlerde kullandığımız hesap motoru burada da aynen çalışır; yalnızca veri sentetiktir.</p>
       <p class="tag tag-synthetic">Sentetik gösterim · sayılar gerçek kişi değildir</p>
     </section>
@@ -146,7 +146,7 @@
   <footer class="foot">
     <div class="foot-grid">
       <div><strong>Resilience Atlas</strong><p>Afet ve iklim senaryolarında temel hizmet erişimi için karar destek prototipi. Acil durum navigasyonu değildir.</p></div>
-      <div><strong>Site</strong><p><a href="index.html">Ana sayfa</a> · <a href="atlasova.html">Atlasova</a> · <a href="sehirler.html">Gerçek şehirler</a> · <a href="plan.html">Planı dene</a> · <a href="yontem.html">Yöntem</a> · <a href="hakkinda.html">Hakkında</a> · <a href="panel.html">Panel</a></p></div>
+      <div><strong>Site</strong><p><a href="index.html">Ana sayfa</a> · <a href="sehirler.html">Şehirler</a> · <a href="ongoru.html">Öngörü</a> · <a href="yontem.html">Yöntem</a> · <a href="atlasova.html">Eğitim örneği</a> · <a href="plan.html">Stüdyo</a> · <a href="hakkinda.html">Hakkında</a> · <a href="panel.html">Panel</a></p></div>
       <div><strong>Veri</strong><p>Sayılar yalnızca <code>public/data/</code> altındaki hesap çıktılarından okunur. Atlasova ve sayıları sentetiktir.
         Gerçek şehirler: © OpenStreetMap contributors (ODbL), WorldPop (CC BY 4.0), Copernicus EMS ve kartlarda belirtilen diğer kaynaklar.</p></div>
     </div>

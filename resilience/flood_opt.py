@@ -488,7 +488,7 @@ def _flood_steps(search, selection, members, hazard_type, scenario_id):
 
 
 def _plan_network(city, scenario, city_id, scenario_id, budget_units, threshold_s, method, seed,
-                  max_candidates, time_budget_s, started, shortlist, grouping, hazard_type):
+                  max_candidates, time_budget_s, started, shortlist, grouping, hazard_type, exclude_candidates=()):
     """Restoration plan on the drive network (flood/earthquake); called by plan.plan()."""
     impacts = _field(scenario, "edge_impacts")
     if impacts is None:
@@ -525,6 +525,10 @@ def _plan_network(city, scenario, city_id, scenario_id, budget_units, threshold_
         # More represented direction/key edges first; SHA-256 digest resolves equal ranks neutrally.
         ranked = sorted(state.candidate_costs, key=lambda item: (-len(state._original_edges[item]), tie_key(item)))
         policy = "descending_original_directed_edge_count_then_sha256_id"
+    # E04: a rejected candidate (or a group containing a rejected segment) is never offered again.
+    rejected = set(exclude_candidates)
+    user_excluded = [item for item in ranked if item in rejected or rejected & set(members.get(item, ()))]
+    ranked = [item for item in ranked if item not in user_excluded]
     shortlisted = ranked[:max_candidates]
     candidates = sorted(shortlisted, key=tie_key)
     search = _FloodSearch(city, state, threshold_s, budget_units, candidates, shortlist_order=shortlisted)
@@ -577,6 +581,7 @@ def _plan_network(city, scenario, city_id, scenario_id, budget_units, threshold_
         "total_candidate_count": len(ranked), "candidate_limit": max_candidates,
         "candidate_costs": {candidate: state.candidate_costs[candidate] for candidate in candidates},
         "shortlist_policy": policy, "grouping": grouping, "hazard_type": hazard_type,
+        "user_excluded_candidates": user_excluded,
         "candidate_impact_pop_est": {candidate: impact.get(candidate, 0.0) for candidate in candidates},
         "candidate_reconnect_pop_est": {candidate: reconnect.get(candidate, 0.0) for candidate in candidates},
         "greedy_lookahead": search.lookahead, "greedy_pair_steps": search.pair_steps,

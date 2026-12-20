@@ -198,6 +198,55 @@ def _summarize_jucar_reservoirs() -> dict[str, Any] | None:
     }
 
 
+def _plan_gain(city_id: str, hazard: str, scenario_id: str, threshold_min: float, budget: float) -> float | None:
+    doc = _load_json(DATA_DIR / city_id / "scenarios" / hazard / scenario_id / "plans.json")
+    for p in (doc or {}).get("plans") or []:
+        if float(p.get("threshold_min") or 0) == threshold_min and float(p.get("budget_units") or 0) == budget:
+            return float(p["after"]["accessible_pop_est"]) - float(p["disrupted"]["accessible_pop_est"])
+    return None
+
+
+def _plan_loss(city_id: str, hazard: str, scenario_id: str, threshold_min: float) -> float | None:
+    """Accessible population lost in a published scenario (before minus disrupted), budget 0."""
+    doc = _load_json(DATA_DIR / city_id / "scenarios" / hazard / scenario_id / "plans.json")
+    for p in (doc or {}).get("plans") or []:
+        if float(p.get("threshold_min") or 0) == threshold_min and float(p.get("budget_units") or 0) == 0.0:
+            return float(p["before"]["accessible_pop_est"]) - float(p["disrupted"]["accessible_pop_est"])
+    return None
+
+
+def _atlas_loss(whatif: dict[str, Any] | None, intensity: str, mitigation: str) -> float | None:
+    for r in ((whatif or {}).get("flood_whatif") or {}).get("matrix") or []:
+        if r.get("intensity_id") == intensity and r.get("mitigation_id") == mitigation:
+            return float(r["with_mitigation"]["residual_loss_pop_est"])
+    return None
+
+
+def _bcn_registry_pair(budget: float = 5.0, threshold_s: float = 300.0) -> dict[str, Any] | None:
+    doc = _load_json(DATA_DIR / "barcelona_ciutat_vella" / "scenarios" / "heat" / "registry" / "results.json")
+    for r in (doc or {}).get("objective_comparison") or []:
+        if r.get("basis") == "official_registry" and r.get("threshold_s") == threshold_s and r.get("budget_units") == budget:
+            return r
+    return None
+
+
+def _tr(v: float | None, nd: int = 0) -> str:
+    if v is None:
+        return "—"
+    txt = f"{v:,.{nd}f}".replace(",", "_").replace(".", ",").replace("_", ".")
+    return txt
+
+
+def _forecast_badge(tfm: dict[str, Any] | None) -> str:
+    """B09: the badge says which model won the 3-month backtest; it never claims a win it did not get."""
+    if not tfm:
+        return "Öngörü verisi yok"
+    bt = tfm["backtest_summary"]
+    if bt.get("beats_best_baseline"):
+        return "TimesFM 2.5+xreg · 3 aylık sınamada en iyi basit yöntemi geçti"
+    return f"3 aylık sınamada {bt.get('best_baseline_model')} daha iyi · TimesFM 2.5+xreg ikinci"
+
+
 def build_preparedness_brief() -> dict[str, Any]:
     """Build the unified Pre-Disaster Forecast & Preparedness dataset."""
     manisa_tfm = _summarize_timesfm_handoff(
@@ -216,20 +265,31 @@ def build_preparedness_brief() -> dict[str, Any]:
     atlas_whatif = _load_json(DATA_DIR / "atlasova" / "whatif.json")
 
     # Pre-disaster Preparedness Cards for all 5 real cities + Atlasova reference
+    m65_b5 = _plan_gain("manisa_center", "earthquake", "manisa_m65_manisa_fayi", 30.0, 5.0)
+    m65_b10 = _plan_gain("manisa_center", "earthquake", "manisa_m65_manisa_fayi", 30.0, 10.0)
+    bcn = _bcn_registry_pair()
+    # O2: scenario losses are read from the published plan files, not written by hand.
+    ist_gmpe = _plan_loss("istanbul_kadikoy_uskudar", "earthquake", "istanbul_mw75_yalniz_gmpe", 15.0)
+    ist_ibb = _plan_loss("istanbul_kadikoy_uskudar", "earthquake", "istanbul_mw75_ibb_bina_kati", 15.0)
+    vlc_high = _plan_loss("valencia_south", "flood", "cems_emsr773_aoi03_gra_v2_high", 15.0)
+    ct_fa = None
+    for row in (_load_json(DATA_DIR / "method_report.json") or {}).get("forecast_rows") or []:
+        if row.get("city_id") == "cape_town" and row.get("false_alarm_ratio") is not None:
+            ct_fa = round(100.0 * float(row["false_alarm_ratio"]), 1)
     city_cards: list[dict[str, Any]] = [
         {
             "city_id": "manisa_center",
             "name": "Manisa Merkez & Gediz Havzası",
             "primary_hazards": ["Kuraklık / Hidroloji (TimesFM 2.5)", "Deprem Ön Hazırlık"],
             "forecast_signal": {
-                "badge": "TimesFM 2.5+xreg · Tabanı Geçti",
+                "badge": _forecast_badge(manisa_tfm),
                 "headline": (
-                    f"12 aylık akış öngörüsü: pik {manisa_tfm['forecast_12m']['peak_month']} "
+                    f"12 aylık projeksiyon (sınanmadı): pik {manisa_tfm['forecast_12m']['peak_month']} "
                     f"({manisa_tfm['forecast_12m']['peak_value']:.1f} m³/s), yaz dibi "
                     f"{manisa_tfm['forecast_12m']['low_month']} ({manisa_tfm['forecast_12m']['low_value']:.2f} m³/s)"
                 ) if manisa_tfm else "TimesFM 2.5 akış öngörüsü hazır",
                 "evidence": (
-                    f"34 kayan başlangıçta MAE {manisa_tfm['backtest_summary']['xreg_mae']:.2f} m³/s "
+                    f"3 aylık sınama, 34 kayan başlangıç: TimesFM 2.5+xreg MAE {manisa_tfm['backtest_summary']['xreg_mae']:.2f} m³/s "
                     f"(tek değişkenli TimesFM {manisa_tfm['backtest_summary']['univariate_mae']:.2f}, "
                     f"climatology {manisa_tfm['backtest_summary']['best_baseline_mae']:.2f})"
                 ) if manisa_tfm else "",
@@ -238,9 +298,11 @@ def build_preparedness_brief() -> dict[str, Any]:
             "preparedness_actions": [
                 "Kış yüksek akış penceresi (Oca–Mar) öncesi dere/köprü menfez ve geçiş kontrolleri",
                 "Yaz düşük akış penceresi (Ağu–Eyl) öncesi MASKİ kuyu/su noktası ve Ulupark erişim hazırlığı",
-                "M6,5 Manisa Fayı öncesi kritik köprü/koridor güçlendirme (bütçe 5→10: +670 → +1.590 kişi koruma)",
+                (f"Deprem (ayrı hesap, akış öngörüsünden bağımsız): M6,5 hazır deprem planında 30 dk eşikte bütçe 5 → 10 ile "
+                 f"senaryoda ek erişim +{_tr(m65_b5)} → +{_tr(m65_b10)} kişi"),
             ],
-            "crisis_option": "Afet anı opsiyonu: 3 ekip × 8 saat enkaz/köprü vardiyası (+2.493 kişi, 208.595 kişi-dk tasarruf).",
+            "method_note": "Gediz akış öngörüsü yalnız su ve menfez hazırlığını etkiler; deprem yol sırası hazır deprem planından gelir.",
+            "crisis_option": "Afet anı tatbikat taslağı (iş emri değildir): 3 ekip × 8 saat enkaz/köprü vardiyası; intikal süresi modelde yok.",
             "studio_link": "plan.html?city=manisa_center&mode=prep",
             "city_link": "sehirler.html",
         },
@@ -249,24 +311,26 @@ def build_preparedness_brief() -> dict[str, Any]:
             "name": "València Güneyi & Júcar Havzası",
             "primary_hazards": ["Sel Ön Hazırlık", "Hidroloji (TimesFM 2.5 + CHJ 30 Baraj)"],
             "forecast_signal": {
-                "badge": "TimesFM 2.5+xreg + 30 Gözlenen Baraj",
+                "badge": _forecast_badge(valencia_tfm),
                 "headline": (
                     f"CHJ 30 baraj toplam doluluğu %{jucar_res['basin_fill_pct']} "
                     f"({jucar_res['total_volume_hm3']}/{jucar_res['total_capacity_hm3']} hm³ · {jucar_res['date']})"
                 ) if jucar_res else "Júcar hidroloji öngörüsü hazır",
                 "evidence": (
-                    f"TimesFM 2.5+xreg MAE {valencia_tfm['backtest_summary']['xreg_mae']:.4f} m³/s "
-                    f"(tek değişkenli {valencia_tfm['backtest_summary']['univariate_mae']:.4f}'e göre %49 daha düşük; "
-                    f"damped Holt-Winters {valencia_tfm['backtest_summary']['best_baseline_mae']:.4f})"
+                    f"3 aylık sınama: {valencia_tfm['backtest_summary']['best_baseline_model']} MAE "
+                    f"{_tr(valencia_tfm['backtest_summary']['best_baseline_mae'], 4)} m³/s, TimesFM 2.5+xreg "
+                    f"{_tr(valencia_tfm['backtest_summary']['xreg_mae'], 4)}, tek değişkenli TimesFM "
+                    f"{_tr(valencia_tfm['backtest_summary']['univariate_mae'], 4)}. 12 aylık projeksiyon ayrıca sınanmadı."
                 ) if valencia_tfm else "",
                 "kind": "OBSERVED",
             },
             "preparedness_actions": [
                 "Horta Sud (Paiporta–Benetússer) taşkın koridorlarında öncelikli altgeçit/köprü yükseltme ve erken kapatma bariyerleri",
-                "Sel alanındaki hastane erişim koridorlarında alternatif geçiş ve yedek güç hazırlığı (15 dk stres testinde 2.951 kişi risk altında)",
+                "Sel alanındaki hastane erişim koridorlarında alternatif geçiş ve yedek güç hazırlığı"
+                + (f" (15 dk yüksek senaryoda {_tr(vlc_high)} kişi erişim kaybı)" if vlc_high else ""),
                 "Júcar havzasında doluluğu <%25 olan kritik barajların (Amadorio, Guadalest) erken izlenmesi",
             ],
-            "crisis_option": "Afet anı opsiyonu: 3 ekip × 8 saat sel sonrası onarım/kontrol vardiyası (24 iş, 18.266 kişi-dk tasarruf).",
+            "crisis_option": "Afet anı tatbikat taslağı (iş emri değildir): 3 ekip × 8 saat sel sonrası onarım/kontrol; intikal süresi modelde yok.",
             "studio_link": "plan.html?city=valencia_south&mode=prep",
             "city_link": "sehirler.html",
         },
@@ -284,7 +348,9 @@ def build_preparedness_brief() -> dict[str, Any]:
                 "kind": "OBSERVED",
             },
             "preparedness_actions": [
-                "Yaz sıcak dalgaları gelmeden önce en sıcak ve yeşil alanı en az sokaklara 5 yeni serinleme/gölgelik noktası (+1.976 kişi 5 dk erişim · resmî tesis senaryosu)",
+                (f"5 yeni serinleme noktası, 5 dk yürüme, resmî tesis senaryosu: nüfus hedefinde +{_tr(bcn['uniform_gain_pop_est'])} kişi; "
+                 f"ısı hedefinde +{_tr(bcn['heat_gain_pop_est'])} kişi ve +{_tr(bcn['delta_reference_heat_units_heat_minus_uniform'], 1)} "
+                 "ısı puanı daha fazla (puan sıcaklık düşüşü değildir)") if bcn else "Serinleme planı verisi yok",
                 "Kentsel ağaçlandırma ve su buharı/gölgelik yatırımlarını uydu LST+NDVI öncelik ızgarasına göre hedefleme",
                 "Open-Meteo 5 günlük tahmin 34,3 °C test eşiğine yaklaştığında kırılgan mahalleler için ön uyarı tetikleme",
             ],
@@ -297,16 +363,18 @@ def build_preparedness_brief() -> dict[str, Any]:
             "name": "Cape Town · Big-6 Baraj Sistemi",
             "primary_hazards": ["Kuraklık Erken Uyarı & Su Politikası (26 Yıl)"],
             "forecast_signal": {
-                "badge": "316 Ay Gerçek Seri · %76,2 Alarm Yakalama",
+                "badge": (f"316 ay seri · %{_tr(ct_drought['backtest']['window_108m_alarm_recall_pct'], 1)} alarm yakalama"
+                          + (f", %{_tr(ct_fa, 1)} yanlış alarm" if ct_fa is not None else "")) if ct_drought else "Big-6 baraj serisi",
                 "headline": (
                     f"Son gözlenen birleşik doluluk %{ct_drought['latest_fill_pct']} ({ct_drought['latest_month']}); "
                     f"2018 'Sıfır Günü' kriz dibi %{ct_drought['day_zero_crisis']['min_fill_pct']}"
                 ) if ct_drought else "Big-6 baraj serisi hazır",
-                "evidence": "108 aylık kriz sınamasında %76,2 erken alarm yakalama · 36 ay MAE 4,65 puan",
+                "evidence": (f"108 aylık kriz sınamasında %{_tr(ct_drought['backtest']['window_108m_alarm_recall_pct'], 1)} alarm yakalama"
+                             + (f", %{_tr(ct_fa, 1)} yanlış alarm" if ct_fa is not None else "") + f" · 36 ay MAE {_tr(ct_drought['backtest']['window_36m_mae_pp'], 2)} puan") if ct_drought else "",
                 "kind": "OBSERVED",
             },
             "preparedness_actions": [
-                "Baraj doluluğu %30 alarm eşiğine inmeden aylar önce kademeli %15 talep tasarrufu (+19,5 puan ek rezerv koruması)",
+                "Baraj doluluğu %30 alarm eşiğine inmeden kademeli talep tasarrufu; rezerv etkisi varsayımsal tasarruf katsayısıyla hesaplanır, gözlenmiş etki değildir",
                 "Kuraklık senaryosunda düşük gelirli mahallelere yürüyerek erişilebilir acil su dağıtım noktalarının önceden konumlandırılması",
                 "Aylık doluluk ve ERA5 yağış sapmasının otomatik erken uyarı eşiğine bağlanması",
             ],
@@ -319,9 +387,14 @@ def build_preparedness_brief() -> dict[str, Any]:
             "name": "İstanbul · 39 İlçe & Kadıköy–Üsküdar",
             "primary_hazards": ["Deprem Öncesi Kırılganlık & Güçlendirme"],
             "forecast_signal": {
-                "badge": "İBB 959/959 Mahalle Stoğu · USGS Canlı İzleme",
-                "headline": "Deprem tahmin edilmez; ancak İBB bina katı & 1980 öncesi yapı stoğuyla Mw 7,5 erişim kaybı 10× artarak 545.441 kişiye çıkıyor",
-                "evidence": "Yalnız yol GMPE kaybı 53.748 kişi iken İBB bina enkaz riski dahil edildiğinde 545.441 kişi",
+                "badge": "İBB mahalle bina stoğu · USGS kayıtlı sismik akış",
+                "headline": (
+                    f"Deprem tahmin edilmez; İBB bina stoğu eklenince Mw 7,5 senaryosunda erişim kaybı "
+                    f"{_tr(ist_gmpe)} kişiden {_tr(ist_ibb)} kişiye çıkıyor"
+                ) if ist_gmpe and ist_ibb else "İBB bina stoğu senaryosu hazır",
+                "evidence": (
+                    f"15 dk eşik: yalnız yol hasarı (GMPE) {_tr(ist_gmpe)} kişi, İBB bina enkaz riski dahil {_tr(ist_ibb)} kişi"
+                ) if ist_gmpe and ist_ibb else "",
                 "kind": "SCENARIO",
             },
             "preparedness_actions": [
@@ -329,7 +402,7 @@ def build_preparedness_brief() -> dict[str, Any]:
                 "Kadıköy–Üsküdar hastane bağlantı arterlerinde kritik kesişim ve köprülerin yapısal güçlendirmesi",
                 "USGS 30 günlük Marmara sismik akışı ile sürekli izleme (tahmin değildir, hazırlık referansıdır)",
             ],
-            "crisis_option": "Afet anı opsiyonu: 4 ekip × 8 saat enkaz kaldırma vardiyası (16 iş, +20.461 kişi, 45.527 kişi-dk tasarruf).",
+            "crisis_option": "Afet anı tatbikat taslağı (iş emri değildir): 4 ekip × 8 saat enkaz kaldırma; intikal süresi modelde yok.",
             "studio_link": "plan.html?city=istanbul_kadikoy_uskudar&mode=prep",
             "city_link": "sehirler.html",
         },
@@ -339,18 +412,22 @@ def build_preparedness_brief() -> dict[str, Any]:
     atlas_proof = {
         "city_id": "atlasova",
         "kind": "SYNTHETIC",
-        "headline": "Önleyici yatırım kanıtı (1× ve 2× stres testi · Atlasova sentetik)",
-        "baseline_loss_1x": 10039,
-        "mitigated_bridge_loss_1x": 0,
-        "baseline_loss_2x": 18418,
-        "mitigated_bridge_only_loss_2x": 8379,
-        "mitigated_bridge_plus_hospital_loss_2x": 0,
-        "summary": (
-            "1× taşkında yalnız Kuzey Geçidi'ni önceden yükseltmek kaybı 10.039'dan 0'a indirir. "
-            "2× aşırı taşkında ise yalnız köprü yetmez (8.379 kayıp kalır); köprü + hastane taşkın bariyeri "
-            "birlikte yapıldığında 2× afette bile erişim kaybı 0'da kalır."
-        ),
+        "headline": "Mevcut koruma varsayımı (1× ve 2× stres testi · Atlasova sentetik)",
+        "baseline_loss_1x": _atlas_loss(atlas_whatif, "1x", "none"),
+        "mitigated_bridge_loss_1x": _atlas_loss(atlas_whatif, "1x", "kuzey_kopru"),
+        "baseline_loss_2x": _atlas_loss(atlas_whatif, "2x", "none"),
+        "mitigated_bridge_only_loss_2x": _atlas_loss(atlas_whatif, "2x", "kuzey_kopru"),
+        "mitigated_bridge_plus_hospital_loss_2x": _atlas_loss(atlas_whatif, "2x", "ikisi_birlikte"),
+        "existing_protection_spent_units": 0.0,
+        "new_investment_effect_pop_est": 0.0,
     }
+    atlas_proof["summary"] = (
+        "Sentetik gösterim. Kuzey Geçidi ve yaklaşımı mevcut koruma varsayımıyla açık sayılırsa 1× taşkında "
+        f"erişim kaybı {_tr(atlas_proof['baseline_loss_1x'])}'dan {_tr(atlas_proof['mitigated_bridge_loss_1x'])}'a iner. "
+        f"2× taşkında yalnız köprüyle {_tr(atlas_proof['mitigated_bridge_only_loss_2x'])} kayıp kalır; köprü ve hastane "
+        f"koruması birlikte varsayıldığında kayıp {_tr(atlas_proof['mitigated_bridge_plus_hospital_loss_2x'])} olur. "
+        "Bu farklar bütçe harcaması veya yeni yatırım etkisi değildir."
+    )
     if atlas_whatif and isinstance(atlas_whatif, dict):
         atlas_proof["source_file"] = "atlasova/whatif.json"
 

@@ -34,3 +34,18 @@ def test_method_report_markdown_has_disclaimer_and_cities():
     assert "Model içi kıyas: aynı varsayımlar altında yöntemler arası fark. Gerçek olayla dış doğrulama değildir." in md
     for city in ("Atlasova", "València", "Manisa", "Cape Town"):
         assert city in md
+
+
+def test_b06_real_and_synthetic_rows_are_separate():
+    doc = json.loads(REPORT_JSON.read_text(encoding="utf-8"))
+    t = doc["totals_by_kind"]
+    assert t["real"]["rows"] == 138 and t["synthetic"]["rows"] == 140
+    assert t["real"]["greedy_strictly_beats_both"] == 114
+    assert t["synthetic"]["greedy_strictly_beats_both"] == 101
+    assert t["real"]["rows_with_a_tie_or_loss"] == 24
+
+
+def test_b06_old_combined_count_is_not_presented():
+    for rel in ("README.md", "docs/DEMO_AKISI.md", "web/index.html", "web/yontem.html", "web/site.js", "web/app.js"):
+        text = (ROOT / rel).read_text(encoding="utf-8")
+        assert "266/266" not in text and "7,05×" not in text, rel

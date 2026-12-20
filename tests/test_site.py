@@ -98,3 +98,18 @@ def test_map_export_matches_fixture():
 @pytest.mark.skipif(shutil.which("node") is None, reason="node yok")
 def test_site_js_syntax():
     subprocess.run(["node", "--check", str(WEB / "site.js")], check=True)
+
+
+def test_c01_c03_home_opens_with_the_decision_question_and_slim_nav():
+    html = (WEB / "index.html").read_text(encoding="utf-8")
+    assert "Beş serinleme noktasını nereye kuralım?" in html
+    assert "Ciutat Vella" in html and "beş dakika yürüme" in html and "Resmî tesis senaryosu" in html
+    cta = 'href="panel.html?city=barcelona_ciutat_vella&amp;case=registry&amp;budget=5&amp;threshold=5#sicak"'
+    assert cta in html and "Planı karşılaştır" in html
+    assert 'id="telemetry-strip"' not in html  # telemetry moved to the forecast page
+    assert 'id="telemetry-strip"' in (WEB / "ongoru.html").read_text(encoding="utf-8")
+    for name in PAGES + ["ongoru.html"]:
+        nav = re.search(r'<nav id="site-nav".*?</nav>', (WEB / name).read_text(encoding="utf-8"), re.S).group(0)
+        labels = re.findall(r">([^<]+)</a>", nav)
+        assert labels[:4] == ["Şehirler", "Planlama", "Öngörü", "Yöntem"], name
+        assert "Ürün" not in labels  # product info lives in the footer

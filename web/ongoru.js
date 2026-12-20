@@ -96,8 +96,8 @@
           <div>
             <p class="eyebrow" style="margin-bottom:4px">${K.esc(ds.label)} · ${K.num(ds.history_count)} aylık geçmiş (${K.esc((ds.history_period || []).join(" – "))})</p>
             <h3 style="margin:0 0 6px;font-size:22px">${K.esc(ds.model)} (${K.esc(ds.model_version)})</h3>
-            <p class="muted small" style="margin-bottom:12px">Hedef: ${K.esc(ds.target)} (${K.esc(ds.units)}) · Kovaryatlar: ERA5 aylık yağış &amp; FAO ET0 · <strong>timesfm_ran = true</strong> (gerçek CPU koşusu).</p>
-            <svg class="tfm-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="TimesFM 2.5 12 aylık akış tahmini">
+            <p class="muted small" style="margin-bottom:12px">Hedef: GloFAS aylık ortalama nehir akışı benzetimi (${K.esc(ds.units)}) · Kovaryatlar: ERA5 aylık yağış ve FAO ET0 · ${ds.timesfm_ran ? "model gerçekten çalıştırıldı (CPU)" : "model çalıştırılmadı"}.</p>
+            <svg class="tfm-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="TimesFM 2.5 12 aylık akış projeksiyonu (sınanmamış ufuk)">
               ${gridLines}
               <rect x="${xNow.toFixed(1)}" y="${T}" width="${(W - R - xNow).toFixed(1)}" height="${H - T - B}" fill="rgba(0,102,204,.06)"/>
               ${bandPoly}
@@ -115,9 +115,9 @@
               <div><b style="color:#0066cc">${fmtVal(fc.peak_value)} ${K.esc(ds.units)}</b><span>Öngörülen pik akış (${K.esc(fc.peak_month)})</span></div>
               <div><b>${fmtVal(fc.low_value)} ${K.esc(ds.units)}</b><span>Öngörülen düşük akış (${K.esc(fc.low_month)})</span></div>
               <div><b style="color:${bt.beats_best_baseline ? "#1f7a3a" : "#1d1d1f"}">${fmtVal(bt.xreg_mae)}</b><span>TimesFM 2.5+xreg MAE (${K.num(bt.origins)} başlangıç)</span></div>
-              <div><b>${fmtVal(bt.univariate_mae)}</b><span>Tek değişkenli TimesFM MAE</span></div>
+              <div><b style="color:${bt.beats_best_baseline ? "#1d1d1f" : "#1f7a3a"}">${fmtVal(bt.best_baseline_mae)}</b><span>En iyi basit yöntem MAE (${K.esc(modelNames[bt.best_baseline_model] || bt.best_baseline_model || "—")})</span></div>
             </div>
-            <p class="small" style="margin:0 0 8px"><strong>${bt.beats_best_baseline ? "TimesFM 2.5+xreg tüm taban modelleri geçti." : "Kovaryatlı TimesFM, tek değişkenli TimesFM'e göre hatayı belirgin düşürdü (dürüst kıyas)."}</strong></p>
+            <p class="small" style="margin:0 0 8px"><strong>${bt.beats_best_baseline ? "3 aylık sınamada TimesFM 2.5+xreg basit yöntemleri geçti." : `3 aylık sınamada ${K.esc(modelNames[bt.best_baseline_model] || bt.best_baseline_model)} daha iyi; TimesFM 2.5+xreg ikinci.`}</strong> Grafikteki 12 aylık projeksiyon ayrı bir ufuktur ve sınanmadı.</p>
             <table class="tfm-table">
               <thead><tr><th>Model (36 ay holdout · 3 ay ufuk)</th><th>MAE (${K.esc(ds.units)})</th><th>sMAPE</th></tr></thead>
               <tbody>${rows.map(r => `<tr class="${r.mae === bestMae ? "winner" : ""}"><td>${K.esc(modelNames[r.model] || r.model)}</td><td>${fmtVal(r.mae)}</td><td>${r.smape_pct != null ? "%" + K.NUM1.format(r.smape_pct) : "—"}</td></tr>`).join("")}</tbody>
@@ -168,11 +168,11 @@
         <div>
           <div class="tfm-kpis">
             <div><b>${K.NUM1.format(bcn.avg_days_ge_34_3_first_5y)} gün/yıl</b><span>İlk 5 yıl ort. (≥34,3 °C)</span></div>
-            <div><b style="color:#c9302c">${K.NUM1.format(bcn.avg_days_ge_34_3_last_5y)} gün/yıl</b><span>Son 5 yıl ort. (~3× artış)</span></div>
+            <div><b style="color:#c9302c">${K.NUM1.format(bcn.avg_days_ge_34_3_last_5y)} gün/yıl</b><span>Son 5 yıl ort.${bcn.avg_days_ge_34_3_first_5y > 0 ? ` (~${K.NUM1.format(bcn.avg_days_ge_34_3_last_5y / bcn.avg_days_ge_34_3_first_5y)}× ilk 5 yıla göre)` : ""}</span></div>
             <div><b>${K.NUM1.format(bcn.peak_observed_c)} °C</b><span>Gözlenen en yüksek (${K.esc(bcn.peak_observed_date)})</span></div>
-            <div><b style="color:#1f7a3a" id="bcn-ongoru-gain">+1.976</b><span>5 dk · 5 yeni noktayla ek erişim (resmî ağ)</span></div>
+            <div><b style="color:#1f7a3a" id="bcn-ongoru-gain">…</b><span>5 dk · 5 yeni noktayla ek erişim (resmî ağ)</span></div>
           </div>
-          <p class="small"><strong>Afet öncesi hazırlık sonucu:</strong> Artan aşırı sıcak gün trendine karşı 155 belediye kaynaklı serinleme merkezi ve Landsat 9 uydu LST/NDVI öncelik ızgarasına göre 5 yeni gölgelik/serinleme yatırımı planlanır.</p>
+          <p class="small"><strong>Afet öncesi hazırlık sonucu:</strong> Belediyenin resmî serinleme merkezi kaydı<span id="bcn-official-count"></span> ve Landsat 9 uydu LST/NDVI öncelik ızgarası üzerinde 5 birimlik bütçeyle yeni nokta adayları sıralanır.</p>
           <p class="muted small">${K.esc(bcn.note)}</p>
           <p style="margin-top:10px"><a class="btn-sm primary" href="panel.html?city=barcelona_ciutat_vella&amp;case=registry&amp;budget=5&amp;threshold=5#sicak">Barcelona resmî serinleme ve ısı haritasını aç →</a></p>
         </div>
@@ -181,6 +181,11 @@
       const p5 = (doc.plans || []).find(p => p.threshold_min === 5 && p.budget_units === 5);
       const el = $("#bcn-ongoru-gain");
       if (p5 && el) el.textContent = `+${K.num(p5.gain_pop_est)}`;
+    }).catch(() => {});
+    K.getJSON("barcelona_ciutat_vella/scenarios/heat/registry/results.json").then(doc => {
+      const n = doc.counts?.official;
+      const el = $("#bcn-official-count");
+      if (n && el) el.textContent = ` (${K.num(n)} merkez)`;
     }).catch(() => {});
   }
 
@@ -214,13 +219,13 @@
   function renderMitigationProof(proof, K) {
     const box = $("#proof-panel");
     if (!box || !proof) return;
-    const maxLoss = Math.max(1, proof.baseline_loss_2x || 18418);
+    const maxLoss = Math.max(1, proof.baseline_loss_2x || 0);
     const rows = [
       ["1× Taşkın · Önlemsiz", proof.baseline_loss_1x, "#c9302c"],
-      ["1× Taşkın · Kuzey Geçidi Yükseltildi", proof.mitigated_bridge_loss_1x, "#1f7a3a"],
+      ["1× Taşkın · Kuzey Geçidi korunmuş varsayımı", proof.mitigated_bridge_loss_1x, "#1f7a3a"],
       ["2× Aşırı Taşkın · Önlemsiz", proof.baseline_loss_2x, "#c9302c"],
-      ["2× Aşırı Taşkın · Yalnız Köprü", proof.mitigated_bridge_only_loss_2x, "#d98a1c"],
-      ["2× Aşırı Taşkın · Köprü + Hastane Bariyeri", proof.mitigated_bridge_plus_hospital_loss_2x, "#1f7a3a"],
+      ["2× Aşırı Taşkın · Yalnız köprü korunmuş varsayımı", proof.mitigated_bridge_only_loss_2x, "#d98a1c"],
+      ["2× Aşırı Taşkın · Köprü + hastane korunmuş varsayımı", proof.mitigated_bridge_plus_hospital_loss_2x, "#1f7a3a"],
     ];
     box.innerHTML = `
       <p class="eyebrow" style="margin-bottom:4px">${K.esc(proof.headline)}</p>
@@ -232,7 +237,7 @@
           <b style="color:${val === 0 ? "#1f7a3a" : col}">${K.num(val)} kayıp</b>
         </div>`).join("")}</div>
       <div class="studio-actions" style="margin-top:18px">
-        <a class="btn-sm primary" href="plan.html?city=atlasova&mode=prep">Atlasova'da 1× / 2× Ön Hazırlığı Canlı Dene →</a>
+        <a class="btn-sm primary" href="plan.html?city=atlasova&mode=prep">Atlasova'da (sentetik) 1× / 2× stres testini aç →</a>
         <a class="btn-sm" href="atlasova.html">Atlasova rehberi</a>
       </div>`;
   }

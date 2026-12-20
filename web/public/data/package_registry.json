@@ -1,0 +1,923 @@
+{
+  "schema_version": "1",
+  "kind": "SCENARIO",
+  "provenance": {
+    "generator": "scripts/build_package_registry.py"
+  },
+  "note": "files_sha256 bu kayıt dışındaki dışa aktarılmış dosyaları kapsar; veri değişince data_version değişir.",
+  "cities": [
+    {
+      "city_id": "atlasova",
+      "name": "Atlasova prototipi · sentetik",
+      "kind": "SYNTHETIC",
+      "primary_decision": {
+        "hazard": "flood",
+        "decision": "Eğitim örneği (sentetik)"
+      },
+      "supported_hazards": [
+        "drought",
+        "earthquake",
+        "flood",
+        "greening",
+        "heat"
+      ],
+      "missing_hazards": [],
+      "generated_at": "2026-12-19T11:16:23+00:00",
+      "population_year": null,
+      "bbox": [
+        0.0025,
+        0.0025,
+        0.045,
+        0.045
+      ],
+      "sources": [
+        {
+          "id": "atlasova_synthetic_generator",
+          "name": null,
+          "kind": "SYNTHETIC",
+          "version": "seed=101, n=20, v1",
+          "license": "CC0 (generated)",
+          "url": null,
+          "status": "generated"
+        }
+      ],
+      "file_count": 31,
+      "files_sha256": "8db2459563ea5e75d22d3c7359dd9e3023e569999a60cd85d6ea3616b06cc604",
+      "data_version": "8db2459563ea"
+    },
+    {
+      "city_id": "barcelona_ciutat_vella",
+      "name": "Barcelona · Ciutat Vella",
+      "kind": "SCENARIO",
+      "primary_decision": {
+        "hazard": "heat",
+        "decision": "Serinleme noktası erişimi (yürüme)"
+      },
+      "supported_hazards": [
+        "greening",
+        "heat"
+      ],
+      "missing_hazards": [
+        "drought",
+        "earthquake",
+        "flood"
+      ],
+      "generated_at": "2026-12-19T13:01:41+00:00",
+      "population_year": 2025,
+      "bbox": [
+        2.16309,
+        41.35773,
+        2.19958,
+        41.39222
+      ],
+      "sources": [
+        {
+          "id": "osm_ciutat_vella_boundary",
+          "name": "OSM relation 3765380 Ciutat Vella",
+          "kind": "OBSERVED",
+          "version": "2026-12-19T11:20:55Z",
+          "license": "ODbL 1.0, © OpenStreetMap contributors",
+          "url": "https://nominatim.openstreetmap.org/lookup?osm_ids=R3765380&format=jsonv2&polygon_geojson=1",
+          "status": "downloaded"
+        },
+        {
+          "id": "osm_walk_overpass_response",
+          "name": "Yaya grafı sorgusunun ham JSON yanıtı; OSMnx cache",
+          "kind": "OBSERVED",
+          "version": "2026-12-19T11:24:06Z",
+          "license": "ODbL 1.0, © OpenStreetMap contributors",
+          "url": "https://overpass-api.de/api/interpreter",
+          "status": "downloaded"
+        },
+        {
+          "id": "osm_proxy_overpass_response",
+          "name": "Park/bahçe/meydan sorgusunun ham JSON yanıtı; OSMnx cache",
+          "kind": "OBSERVED",
+          "version": "2026-12-19T11:27:06Z",
+          "license": "ODbL 1.0, © OpenStreetMap contributors",
+          "url": "https://overpass-api.de/api/interpreter",
+          "status": "downloaded"
+        },
+        {
+          "id": "bcn_administrative_boundaries",
+          "name": "Unitats_Administratives_BCN.shp/.geojson",
+          "kind": "OBSERVED",
+          "version": null,
+          "license": null,
+          "url": "https://opendata-ajuntament.barcelona.cat/",
+          "status": "failed"
+        },
+        {
+          "id": "bcn_climate_refuges",
+          "name": "Red de refugios climáticos / 2017_equip_refugi.gpkg",
+          "kind": "OBSERVED",
+          "version": null,
+          "license": null,
+          "url": "https://opendata-ajuntament.barcelona.cat/",
+          "status": "failed"
+        },
+        {
+          "id": "landsat_c2_l2_urban_heat_grid",
+          "name": "Landsat Collection 2 Level-2 (Planetary Computer STAC) — LST & NDVI",
+          "kind": "OBSERVED",
+          "version": "LC09_L2SP_197031_20250815_02_T1 (2025-08-15T10:30:32Z)",
+          "license": "Public Domain / USGS Landsat Data Policy (STAC collection license: proprietary; https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits)",
+          "url": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LC09_L2SP_197031_20250815_02_T1",
+          "status": "downloaded"
+        },
+        {
+          "id": "worldpop_esp_2025_100m_constrained",
+          "name": null,
+          "kind": "MODEL_ESTIMATE",
+          "version": "R2025A v1 alpha, year 2025",
+          "license": "CC BY 4.0 (WorldPop)",
+          "url": "https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2025/ESP/v1/100m/constrained/esp_pop_2025_CN_100m_R2025A_v1.tif",
+          "status": "downloaded"
+        },
+        {
+          "id": "osm_osmnx_walk",
+          "name": null,
+          "kind": "OBSERVED",
+          "version": "2026-12-19T11:29:20Z",
+          "license": "ODbL 1.0, © OpenStreetMap contributors",
+          "url": "https://overpass-api.de/api",
+          "status": "downloaded"
+        },
+        {
+          "id": "osm_osmnx_cooling_proxy",
+          "name": null,
+          "kind": "OBSERVED",
+          "version": "2026-12-19T11:29:21Z",
+          "license": "ODbL 1.0, © OpenStreetMap contributors",
+          "url": "https://overpass-api.de/api",
+          "status": "cached"
+        },
+        {
+          "id": "core.geojson",
+          "name": null,
+          "kind": "OBSERVED",
+          "version": "2026-12-19",
+          "license": "türetilmiş; kaynak lisansları geçerli",
+          "url": null,
+          "status": "derived"
+        },
+        {
+          "id": "drive.graphml",
+          "name": null,
+          "kind": "SCENARIO",
+          "version": null,
+          "license": null,
+          "url": null,
+          "status": "missing"
+        },
+        {
+          "id": "walk.graphml",
+          "name": null,
+          "kind": "OBSERVED",
+          "version": "2026-12-19",
+          "license": "türetilmiş; kaynak lisansları geçerli",
+          "url": null,
+          "status": "derived"
+        },
+        {
+          "id": "demand.geojson",
+          "name": null,
+          "kind": "MODEL_ESTIMATE",
+          "version": "2026-12-19",
+          "license": "türetilmiş; kaynak lisansları geçerli",
+          "url": null,
+          "status": "derived"
+        },
+        {
+          "id": "facilities.geojson",
+          "name": null,
+          "kind": "SCENARIO",
+          "version": null,
+          "license": "ODbL 1.0, © OpenStreetMap contributors",
+          "url": null,
+          "status": "derived"
+        },
+        {
+          "id": "station_observations",
+          "name": null,
+          "kind": "OBSERVED",
+          "version": "2025-08-14 / 2025-08-16",
+          "license": null,
+          "url": "https://www.meteo.cat/observacions/xema/dades?codi=X4&dia=2025-08-14T00:00Z",
+          "status": "provided"
+        },
+        {
+          "id": "thresholds",
+          "name": null,
+          "kind": "SCENARIO",
+          "version": "34.3 °C (llindar de calor intensa): 2015-2024 Haziran-Temmuz-Ağustos dönemindeki El Raval günlük maksimum hava sıcaklıklarının 98. yüzdeliği (P98). 36.3 °C (llindar de calor molt intensa): yoğun sıcak eşiğinin 2 °C üstü.",
+          "license": null,
+          "url": "https://www.aspb.cat/wp-content/uploads/2026/02/Mortalitat-atribuible-calor-Barcelona-2025.pdf",
+          "status": "provided"
+        },
+        {
+          "id": "health_context",
+          "name": null,
+          "kind": "MODEL_ESTIMATE",
+          "version": "Mayıs-Eylül 2025 (POCS dönemi)",
+          "license": null,
+          "url": "https://www.aspb.cat/wp-content/uploads/2026/02/Mortalitat-atribuible-calor-Barcelona-2025.pdf",
+          "status": "provided"
+        },
+        {
+          "id": "bcn_b1_municipal_csv",
+          "name": "opendatabcn_NP-NASIA_xarxa-refugis-climatics-csv.csv",
+          "kind": "OBSERVED",
+          "version": "catalog updated 2025-09-23; distribution metadata 2021-07-21",
+          "license": "CC BY 4.0 (datos.gob.es distribution metadata)",
+          "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/8f9da263-ff41-4765-ab0d-61b97d7a00b2/resource/7ecae024-6cb2-427d-b2d0-e170500e2a38/download",
+          "status": "failed"
+        },
+        {
+          "id": "bcn_b1_municipal_json",
+          "name": "opendatabcn_NP-NASIA_xarxa-refugis-climatics-js.json",
+          "kind": "OBSERVED",
+          "version": "catalog updated 2025-09-23; distribution metadata 2021-07-21",
+          "license": "CC BY 4.0 (datos.gob.es distribution metadata)",
+          "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/8f9da263-ff41-4765-ab0d-61b97d7a00b2/resource/d88129fe-7aaa-4ae6-b9fd-908ad3f7480d/download",
+          "status": "skipped"
+        },
+        {
+          "id": "bcn_b1_historical_gpkg",
+          "name": "2017_equip_refugi.gpkg",
+          "kind": "OBSERVED",
+          "version": "2017 reference; distribution updated 2022-10-06",
+          "license": "CC BY 4.0 (datos.gob.es distribution metadata)",
+          "url": "https://opendata-ajuntament.barcelona.cat/data/dataset/ad1be123-fe0e-49c0-8c4c-35b8627ac0c4/resource/01e3980c-1484-4f50-90b1-b8263c1c0ea7/download",
+          "status": "skipped"
+        },
+        {
+          "id": "bcn_b1_generalitat_csv",
+          "name": "Refugis climàtics dels municipis de Catalunya (9gu7-iwci)",
+          "kind": "OBSERVED",
+          "version": "2026-12-10T10:04:24Z",
+          "license": "Generalitat de Catalunya — Departament d'Interior i Seguretat Pública, condicions de reutilització",
+          "url": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+          "status": "downloaded"
+        },
+        {
+          "id": "bcn_b1_generalitat_metadata",
+          "name": "Socrata dataset metadata",
+          "kind": "OBSERVED",
+          "version": "2026-12-10T10:04:24Z",
+          "license": "Generalitat de Catalunya — Departament d'Interior i Seguretat Pública, condicions de reutilització",
+          "url": "https://analisi.transparenciacatalunya.cat/api/views/9gu7-iwci",
+          "status": "downloaded"
+        },
+        {
+          "id": "bcn_b1_municipal_list",
+          "name": "Municipal public climate shelter list",
+          "kind": "OBSERVED",
+          "version": "2026-12-19",
+          "license": "Ajuntament de Barcelona — Avís legal / condicions de reutilització",
+          "url": "https://www.barcelona.cat/barcelona-pel-clima/ca/projectes-i-accions/accions-concretes/xarxa-de-refugis-climatics/llistat-refugis",
+          "status": "downloaded"
+        },
+        {
+          "id": "bcn_b1_municipal_map",
+          "name": "Municipal public climate shelter policy and map",
+          "kind": "OBSERVED",
+          "version": "2026-12-19",
+          "license": "Ajuntament de Barcelona — Avís legal / condicions de reutilització",
+          "url": "https://www.barcelona.cat/barcelona-pel-clima/ca/accions-concretes/xarxa-de-refugis-climatics",
+          "status": "downloaded"
+        },
+        {
+          "id": "bcn_b1_district_index",
+          "name": "Municipal public district list JSON responses",
+          "kind": "OBSERVED",
+          "version": "2026-12-19",
+          "license": "Ajuntament de Barcelona — Avís legal / condicions de reutilització",
+          "url": "https://www.barcelona.cat/barcelona-pel-clima/ca/api/guia/filter/node/146?pg=search&xout=json2&ajax=search&sort=popularity,desc&c=0000148414646&nr=10&varids=100097,100098,16,400,410,412,441,468,479&districtstr=Ciutat%20Vella&entity_type=node",
+          "status": "downloaded"
+        },
+        {
+          "id": "bcn_b1_municipal_details",
+          "name": "Municipal facility page details",
+          "kind": "OBSERVED",
+          "version": "2026-12-19",
+          "license": "Ajuntament de Barcelona — Avís legal / condicions de reutilització",
+          "url": "https://www.barcelona.cat/barcelona-pel-clima/ca/projectes-i-accions/accions-concretes/xarxa-de-refugis-climatics/llistat-refugis",
+          "status": "downloaded"
+        },
+        {
+          "id": "bcn_b1_verified_local_facilities",
+          "name": "Ciutat Vella and 1500 m official-source facilities",
+          "kind": "OBSERVED",
+          "version": "municipal rows 2026-12-01; detail pages 2026-12-19",
+          "license": "Generalitat de Catalunya — Departament d'Interior i Seguretat Pública, condicions de reutilització; municipal detail data: Ajuntament de Barcelona — Avís legal / condicions de reutilització",
+          "url": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+          "status": "derived"
+        },
+        {
+          "id": "bcn_b1_coordinate_conflicts",
+          "name": "Excluded coordinates under review",
+          "kind": "OBSERVED",
+          "version": "2026-12-01 vs 2026-12-19",
+          "license": "Generalitat de Catalunya — Departament d'Interior i Seguretat Pública, condicions de reutilització; Ajuntament de Barcelona — Avís legal / condicions de reutilització",
+          "url": "https://analisi.transparenciacatalunya.cat/api/v3/views/9gu7-iwci/export.csv?accessType=DOWNLOAD",
+          "status": "derived"
+        },
+        {
+          "id": "landsat_c2_l2_multidate_2025_summer",
+          "name": "Landsat 8/9 C2 L2 Çok Tarihli Yaz 2025 Kompoziti (Planetary Computer STAC)",
+          "kind": "OBSERVED",
+          "version": "2025-06-01/2025-09-30 (18 uygun sahne)",
+          "license": "Public Domain / USGS Landsat Data Policy (STAC collection license: proprietary; https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits)",
+          "url": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2",
+          "status": "downloaded"
+        }
+      ],
+      "file_count": 19,
+      "files_sha256": "1cbee2769a901e011b7d5a2a53bc0da2b71788c5157f242d13a817cf60169553",
+      "data_version": "1cbee2769a90"
+    },
+    {
+      "city_id": "istanbul_kadikoy_uskudar",
+      "name": "İstanbul · Kadıköy–Üsküdar",
+      "kind": "SCENARIO",
+      "primary_decision": {
+        "hazard": "earthquake",
+        "decision": "Yol ağı kırılganlığı ve hastane erişimi"
+      },
+      "supported_hazards": [
+        "drought",
+        "earthquake",
+        "heat"
+      ],
+      "missing_hazards": [
+        "flood",
+        "greening"
+      ],
+      "generated_at": "2026-12-19T11:30:10+00:00",
+      "population_year": 2025,
+      "bbox": [
+        29.01,
+        40.96,
+        29.1,
+        41.04
+      ],
+      "sources": [
+        {
+          "id": "worldpop_tur_2025_100m_constrained",
+          "name": null,
+          "kind": "MODEL_ESTIMATE",
+          "version": "R2025A v1 alpha, year 2025",
+          "license": "CC BY 4.0 (WorldPop)",
+          "url": "https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2025/TUR/v1/100m/constrained/tur_pop_2025_CN_100m_R2025A_v1.tif",
+          "status": "downloaded"
+        },
+        {
+          "id": "osm_osmnx_drive",
+          "name": null,
+          "kind": "OBSERVED",
+          "version": "OSM snapshot at fetch time",
+          "license": "ODbL 1.0, © OpenStreetMap contributors",
+          "url": "https://overpass.kumi.systems/api",
+          "status": "downloaded"
+        },
+        {
+          "id": "osm_osmnx_walk",
+          "name": null,
+          "kind": "OBSERVED",
+          "version": "OSM snapshot at fetch time",
+          "license": "ODbL 1.0, © OpenStreetMap contributors",
+          "url": "https://overpass.kumi.systems/api",
+          "status": "downloaded"
+        },
+        {
+          "id": "osm_osmnx_pois",
+          "name": null,
+          "kind": "OBSERVED",
+          "version": "OSM snapshot at fetch time",
+          "license": "ODbL 1.0, © OpenStreetMap contributors",
+          "url": "https://overpass.kumi.systems/api",
+          "status": "downloaded"
+        },
+        {
+          "id": "core.geojson",
+          "name": null,
+          "kind": "SCENARIO",
+          "version": "2026-12-19",
+          "license": "türetilmiş; kaynak lisansları geçerli",
+          "url": null,
+          "status": "derived"
+        },
+        {
+          "id": "drive.graphml",
+          "name": null,
+          "kind": "OBSERVED",
+          "version": "2026-12-19",
+          "license": "türetilmiş; kaynak lisansları geçerli",
+          "url": null,
+          "status": "derived"
+        },
+        {
+          "id": "walk.graphml",
+          "name": null,
+          "kind": "OBSERVED",
+          "version": "2026-12-19",
+          "license": "türetilmiş; kaynak lisansları geçerli",
+          "url": null,
+          "status": "derived"
+        },
+        {
+          "id": "demand.geojson",
+          "name": null,
+          "kind": "MODEL_ESTIMATE",
+          "version": "2026-12-19",
+          "license": "türetilmiş; kaynak lisansları geçerli",
+          "url": null,
+          "status": "derived"
+        },
+        {
+          "id": "facilities.geojson",
+          "name": null,
+          "kind": "OBSERVED",
+          "version": "2026-12-19",
+          "license": "türetilmiş; kaynak lisansları geçerli",
+          "url": null,
+          "status": "derived"
+        }
+      ],
+      "file_count": 21,
+      "files_sha256": "64e5c008ac2c10617cdd8b9594d0562a3cb7230fb069b7c0cc73f67406de983a",
+      "data_version": "64e5c008ac2c"
+    },
+    {
+      "city_id": "manisa_center",
+      "name": "Manisa Merkez",
+      "kind": "SCENARIO",
+      "primary_decision": {
+        "hazard": "earthquake",
+        "decision": "Deprem senaryosunda hastane erişimi"
+      },
+      "supported_hazards": [
+        "drought",
+        "earthquake",
+        "heat"
+      ],
+      "missing_hazards": [
+        "flood",
+        "greening"
+      ],
+      "generated_at": "2026-12-19T11:16:26+00:00",
+      "population_year": 2025,
+      "bbox": [
+        27.33,
+        38.57,
+        27.52,
+        38.67
+      ],
+      "sources": [
+        {
+          "id": "earthquake_catalog",
+          "name": null,
+          "kind": "OBSERVED",
+          "version": null,
+          "license": "USGS üretimi veriler ABD kamu malı; USGS atfı ve üçüncü taraf koşulları geçerli.",
+          "url": "https://earthquake.usgs.gov/earthquakes/search/",
+          "status": "provided"
+        },
+        {
+          "id": "water_resources",
+          "name": null,
+          "kind": "OBSERVED",
+          "version": null,
+          "license": null,
+          "url": null,
+          "status": "missing"
+        },
+        {
+          "id": "water_levels",
+          "name": null,
+          "kind": "OBSERVED",
+          "version": null,
+          "license": null,
+          "url": null,
+          "status": "missing"
+        },
+        {
+          "id": "worldpop_tur_2025_100m_constrained",
+          "name": null,
+          "kind": "MODEL_ESTIMATE",
+          "version": "R2025A v1 alpha, year 2025",
+          "license": "CC BY 4.0 (WorldPop)",
+          "url": "https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2025/TUR/v1/100m/constrained/tur_pop_2025_CN_100m_R2025A_v1.tif",
+          "status": "downloaded"
+        },
+        {
+          "id": "osm_osmnx_drive",
+          "name": null,
+          "kind": "OBSERVED",
+          "version": "OSM snapshot at fetch time",
+          "license": "ODbL 1.0, © OpenStreetMap contributors",
+          "url": "https://overpass-api.de/api",
+          "status": "downloaded"
+        },
+        {
+          "id": "osm_osmnx_walk",
+          "name": null,
+          "kind": "OBSERVED",
+          "version": "OSM snapshot at fetch time",
+          "license": "ODbL 1.0, © OpenStreetMap contributors",
+          "url": "https://overpass-api.de/api",
+          "status": "downloaded"
+        },
+        {
+          "id": "osm_osmnx_pois",
+          "name": null,
+          "kind": "OBSERVED",
+          "version": "OSM snapshot at fetch time",
+          "license": "ODbL 1.0, © OpenStreetMap contributors",
+          "url": "https://overpass-api.de/api",
+          "status": "downloaded"
+        },
+        {
+          "id": "hazards/earthquake/catalog.geojson",
+          "name": null,
+          "kind": "OBSERVED",
+          "version": "2026-12-19",
+          "license": "USGS üretimi veriler ABD kamu malı; USGS atfı ve üçüncü taraf koşulları geçerli.",
+          "url": null,
+          "status": "derived"
+        },
+        {
+          "id": "water_resources.json",
+          "name": null,
+          "kind": "OBSERVED",
+          "version": "2026-12-19",
+          "license": "türetilmiş; kaynak lisansları geçerli",
+          "url": null,
+          "status": "missing"
+        },
+        {
+          "id": "core.geojson",
+          "name": null,
+          "kind": "SCENARIO",
+          "version": "2026-12-19",
+          "license": "türetilmiş; kaynak lisansları geçerli",
+          "url": null,
+          "status": "derived"
+        },
+        {
+          "id": "drive.graphml",
+          "name": null,
+          "kind": "OBSERVED",
+          "version": "2026-12-19",
+          "license": "türetilmiş; kaynak lisansları geçerli",
+          "url": null,
+          "status": "derived"
+        },
+        {
+          "id": "walk.graphml",
+          "name": null,
+          "kind": "OBSERVED",
+          "version": "2026-12-19",
+          "license": "türetilmiş; kaynak lisansları geçerli",
+          "url": null,
+          "status": "derived"
+        },
+        {
+          "id": "demand.geojson",
+          "name": null,
+          "kind": "MODEL_ESTIMATE",
+          "version": "2026-12-19",
+          "license": "türetilmiş; kaynak lisansları geçerli",
+          "url": null,
+          "status": "derived"
+        },
+        {
+          "id": "facilities.geojson",
+          "name": null,
+          "kind": "OBSERVED",
+          "version": "2026-12-19",
+          "license": "türetilmiş; kaynak lisansları geçerli",
+          "url": null,
+          "status": "derived"
+        }
+      ],
+      "file_count": 20,
+      "files_sha256": "57a96ccd6b83f725003a544c19f5714ec84fd8cee328c9e7d003239fb52207b4",
+      "data_version": "57a96ccd6b83"
+    },
+    {
+      "city_id": "synthetic_grid",
+      "name": "Sentetik Grid Şehir (SYNTHETIC)",
+      "kind": "SYNTHETIC",
+      "primary_decision": null,
+      "supported_hazards": [
+        "drought",
+        "earthquake",
+        "flood",
+        "greening",
+        "heat"
+      ],
+      "missing_hazards": [],
+      "generated_at": "2026-12-19T11:16:28+00:00",
+      "population_year": null,
+      "bbox": [
+        0.0025,
+        0.0025,
+        0.055,
+        0.055
+      ],
+      "sources": [
+        {
+          "id": "synthetic_grid_generator",
+          "name": null,
+          "kind": "SYNTHETIC",
+          "version": "seed=7, n=24",
+          "license": "CC0 (generated)",
+          "url": null,
+          "status": "generated"
+        }
+      ],
+      "file_count": 21,
+      "files_sha256": "be232b9ec814172b3f335f601d3f731c501aa20381069e3ab5975c20f20bcd4c",
+      "data_version": "be232b9ec814"
+    },
+    {
+      "city_id": "tiny_city",
+      "name": "tiny_city (SYNTHETIC fixture)",
+      "kind": "SYNTHETIC",
+      "primary_decision": null,
+      "supported_hazards": [
+        "flood",
+        "heat"
+      ],
+      "missing_hazards": [
+        "drought",
+        "earthquake",
+        "greening"
+      ],
+      "generated_at": "2026-12-19T11:16:28+00:00",
+      "population_year": null,
+      "bbox": [
+        -0.43,
+        39.42,
+        -0.37,
+        39.46
+      ],
+      "sources": [
+        {
+          "id": "core.geojson",
+          "name": null,
+          "kind": "SYNTHETIC",
+          "version": "contract-v2",
+          "license": "CC0-1.0 (proje tarafından üretildi)",
+          "url": null,
+          "status": "generated"
+        },
+        {
+          "id": "drive.graphml",
+          "name": null,
+          "kind": "SYNTHETIC",
+          "version": "contract-v2",
+          "license": "CC0-1.0 (proje tarafından üretildi)",
+          "url": null,
+          "status": "generated"
+        },
+        {
+          "id": "walk.graphml",
+          "name": null,
+          "kind": "SYNTHETIC",
+          "version": "contract-v2",
+          "license": "CC0-1.0 (proje tarafından üretildi)",
+          "url": null,
+          "status": "generated"
+        },
+        {
+          "id": "demand.geojson",
+          "name": null,
+          "kind": "SYNTHETIC",
+          "version": "contract-v2",
+          "license": "CC0-1.0 (proje tarafından üretildi)",
+          "url": null,
+          "status": "generated"
+        },
+        {
+          "id": "facilities.geojson",
+          "name": null,
+          "kind": "SYNTHETIC",
+          "version": "contract-v2",
+          "license": "CC0-1.0 (proje tarafından üretildi)",
+          "url": null,
+          "status": "generated"
+        },
+        {
+          "id": "hazards/flood/tiny_flood.json",
+          "name": null,
+          "kind": "SYNTHETIC",
+          "version": "contract-v2",
+          "license": "CC0-1.0 (proje tarafından üretildi)",
+          "url": null,
+          "status": "generated"
+        }
+      ],
+      "file_count": 11,
+      "files_sha256": "04199370f585bb7772d81fb91461c09f3a02445068c0ad3135a777fbe1f44cfc",
+      "data_version": "04199370f585"
+    },
+    {
+      "city_id": "valencia_south",
+      "name": "València güneyi (Paiporta · Benetússer)",
+      "kind": "SCENARIO",
+      "primary_decision": {
+        "hazard": "flood",
+        "decision": "Geçmiş sel sonrası hastane erişimi (retrospektif)"
+      },
+      "supported_hazards": [
+        "drought",
+        "flood",
+        "heat"
+      ],
+      "missing_hazards": [
+        "earthquake",
+        "greening"
+      ],
+      "generated_at": "2026-12-19T14:00:25+00:00",
+      "population_year": 2025,
+      "bbox": [
+        -0.46,
+        39.39,
+        -0.34,
+        39.48
+      ],
+      "sources": [
+        {
+          "id": "worldpop_esp_2025_100m_constrained",
+          "name": null,
+          "kind": "MODEL_ESTIMATE",
+          "version": "R2025A v1 alpha, year 2025",
+          "license": "CC BY 4.0 (WorldPop)",
+          "url": "https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2025/ESP/v1/100m/constrained/esp_pop_2025_CN_100m_R2025A_v1.tif",
+          "status": "downloaded"
+        },
+        {
+          "id": "osm_osmnx_drive",
+          "name": null,
+          "kind": "OBSERVED",
+          "version": "OSM snapshot at fetch time",
+          "license": "ODbL 1.0, © OpenStreetMap contributors",
+          "url": "https://overpass-api.de/api",
+          "status": "downloaded"
+        },
+        {
+          "id": "osm_osmnx_walk",
+          "name": null,
+          "kind": "OBSERVED",
+          "version": "OSM snapshot at fetch time",
+          "license": "ODbL 1.0, © OpenStreetMap contributors",
+          "url": "https://overpass-api.de/api",
+          "status": "downloaded"
+        },
+        {
+          "id": "osm_osmnx_pois",
+          "name": null,
+          "kind": "OBSERVED",
+          "version": "OSM snapshot at fetch time",
+          "license": "ODbL 1.0, © OpenStreetMap contributors",
+          "url": "https://overpass-api.de/api",
+          "status": "downloaded"
+        },
+        {
+          "id": "cems_emsr773_aoi03_gra_v2",
+          "name": null,
+          "kind": "OBSERVED",
+          "version": "EMSR773 AOI03 Horta Sud GRA product v2 (event 2024-10-29; delivered 2024-11-06)",
+          "license": "Copernicus EMS; free use with attribution (© European Union, Copernicus Emergency Management Service)",
+          "url": "https://rapidmapping.emergency.copernicus.eu/backend/EMSR773/AOI03/GRA_PRODUCT/EMSR773_AOI03_GRA_PRODUCT_v2.zip",
+          "status": "downloaded"
+        },
+        {
+          "id": "cems_emsr773_aoi03_gra_v2_transportationL",
+          "name": null,
+          "kind": "OBSERVED",
+          "version": "EMSR773 AOI03 Horta Sud GRA product v2 (event 2024-10-29; delivered 2024-11-06)",
+          "license": "Copernicus EMS; free use with attribution (© European Union, Copernicus Emergency Management Service)",
+          "url": "https://rapidmapping.emergency.copernicus.eu/backend/EMSR773/AOI03/GRA_PRODUCT/EMSR773_AOI03_GRA_PRODUCT_v2.zip",
+          "status": "downloaded"
+        },
+        {
+          "id": "gv_svs_public_hospitals",
+          "name": null,
+          "kind": "OBSERVED",
+          "version": "Generalitat Valenciana public-hospital inventory; fetched 2026-12-19",
+          "license": "CC BY 4.0",
+          "url": "https://terramapas.icv.gva.es/15_SistemaValencianoSalud?request=GetFeature&service=WFS&version=2.0.0&typename=CentrosSanitarios.Hospitales&outputformat=csv",
+          "status": "downloaded"
+        },
+        {
+          "id": "core.geojson",
+          "name": null,
+          "kind": "SCENARIO",
+          "version": "2026-12-19",
+          "license": "türetilmiş; kaynak lisansları geçerli",
+          "url": null,
+          "status": "derived"
+        },
+        {
+          "id": "drive.graphml",
+          "name": null,
+          "kind": "OBSERVED",
+          "version": "2026-12-19",
+          "license": "türetilmiş; kaynak lisansları geçerli",
+          "url": null,
+          "status": "derived"
+        },
+        {
+          "id": "walk.graphml",
+          "name": null,
+          "kind": "OBSERVED",
+          "version": "2026-12-19",
+          "license": "türetilmiş; kaynak lisansları geçerli",
+          "url": null,
+          "status": "derived"
+        },
+        {
+          "id": "demand.geojson",
+          "name": null,
+          "kind": "MODEL_ESTIMATE",
+          "version": "2026-12-19",
+          "license": "türetilmiş; kaynak lisansları geçerli",
+          "url": null,
+          "status": "derived"
+        },
+        {
+          "id": "facilities.geojson",
+          "name": null,
+          "kind": "OBSERVED",
+          "version": "2026-12-19",
+          "license": "türetilmiş; kaynak lisansları geçerli",
+          "url": null,
+          "status": "derived"
+        },
+        {
+          "id": "hazards/flood/cems_emsr773_aoi03_gra_v2_high.json",
+          "name": null,
+          "kind": "SCENARIO",
+          "version": "2026-12-19",
+          "license": "türetilmiş; kaynak lisansları geçerli",
+          "url": null,
+          "status": "derived"
+        },
+        {
+          "id": "hazards/flood/cems_emsr773_aoi03_gra_v2_low.json",
+          "name": null,
+          "kind": "SCENARIO",
+          "version": "2026-12-19",
+          "license": "türetilmiş; kaynak lisansları geçerli",
+          "url": null,
+          "status": "derived"
+        },
+        {
+          "id": "hazards/flood/cems_emsr773_aoi03_gra_v2_medium.json",
+          "name": null,
+          "kind": "SCENARIO",
+          "version": "2026-12-19",
+          "license": "türetilmiş; kaynak lisansları geçerli",
+          "url": null,
+          "status": "derived"
+        },
+        {
+          "id": "hazards/flood/valencia_hospital_outage_sensitivity.json",
+          "name": null,
+          "kind": "SCENARIO",
+          "version": "2026-12-19",
+          "license": "türetilmiş; kaynak lisansları geçerli",
+          "url": null,
+          "status": "derived"
+        }
+      ],
+      "file_count": 20,
+      "files_sha256": "54010db6d1eec663af3b2abff84ce3ae39a037f6ef52d9afb43e5b8af2b54ce5",
+      "data_version": "54010db6d1ee"
+    },
+    {
+      "city_id": "cape_town",
+      "name": "Cape Town · Big-6",
+      "kind": "SCENARIO",
+      "primary_decision": {
+        "hazard": "drought",
+        "decision": "Baraj rezervi ve talep tasarrufu politikası"
+      },
+      "supported_hazards": [
+        "drought"
+      ],
+      "missing_hazards": [],
+      "generated_at": "2026-12-19T16:00:12+00:00",
+      "population_year": null,
+      "bbox": null,
+      "sources": [],
+      "file_count": 2,
+      "files_sha256": "0195e02e1050d725710d4850f5eb7a22a70a9d795f7cfefd7effbce48fa64411",
+      "data_version": "0195e02e1050"
+    }
+  ]
+}

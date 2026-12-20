@@ -1,10 +1,10 @@
 "use strict";
-// Resilience Atlas — Canlı Karar ve Stres Testi Stüdyosu (plan.html)
+// Resilience Atlas — decision and stress-test studio (plan.html)
 // Works live against resilience/server.py AND seamlessly offline against public/data/.
 
 (function () {
   const STUDIO_CITIES = [
-    { id: "atlasova", name: "Atlasova", tag: "Sel · anlık canlı", hazard: "flood" },
+    { id: "atlasova", name: "Atlasova (sentetik)", tag: "Sel · gerçek şehir değil", hazard: "flood" },
     { id: "valencia_south", name: "València", tag: "Sel · gerçek", hazard: "flood" },
     { id: "istanbul_kadikoy_uskudar", name: "İstanbul", tag: "Deprem · İBB", hazard: "earthquake" },
     { id: "manisa_center", name: "Manisa", tag: "Deprem · gerçek", hazard: "earthquake" },
@@ -16,6 +16,9 @@
   window.__initResilienceStudio = async function initStudio(atlasBase, atlasBounds) {
     if (!$("#studio-cities") || !window.ResilienceKit) return;
     const K = window.ResilienceKit;
+    // B10: the live engine can only recompute a city whose network package is installed.
+    const cityLive = () => K.engineState.live && !(K.engineState.info?.missing_package_cities || []).includes(st.cityId);
+    const isEq = () => st.hazard === "earthquake";
     const params = new URLSearchParams(location.search);
     const startCity = STUDIO_CITIES.some(c => c.id === params.get("city")) ? params.get("city") : "atlasova";
     const startMode = params.get("mode") === "crisis" ? "crisis" : "prep";
@@ -42,13 +45,13 @@
       const isPrep = st.mode === "prep";
       if (modeBar) [...modeBar.children].forEach(b => b.setAttribute("aria-checked", String(b.dataset.mode === st.mode)));
       const t = $("#studio-mode-title"), d = $("#studio-mode-desc");
-      if (t) t.textContent = isPrep ? "Mod 1 · Afet Öncesi Hazırlık & Önleyici Yatırım" : "Mod 2 · Afet Sonrası Acil Yol & Ekip Vardiyası (Opsiyon)";
+      if (t) t.textContent = isPrep ? "Mod 1 · Olay sonrası onarım sırası (hazır plan)" : "Mod 2 · Afet Sonrası Acil Yol & Ekip Vardiyası (Opsiyon)";
       if (d) d.textContent = isPrep
-        ? "Afet vurmadan önce hangi köprü, koridor veya hastane koruması yapılırsa erişim kaybı en çok düşer? Stres çarpanıyla 2× aşırı afeti sınayın."
-        : "Önlemlere rağmen afet gerçekleşirse: sınırlı bütçe ve ekip saatiyle saatlik yol açma / enkaz kaldırma vardiya emrini (PDF · GeoJSON · CSV) üretin.";
+        ? "Hazır plandaki onarım adımları hangi sırayla yapılırsa senaryoda erişim kaybı en çok azalır? Stres çarpanıyla 2× şiddeti sınayın."
+        : "Önlemlere rağmen afet gerçekleşirse: sınırlı bütçe ve ekip saatiyle saatlik yol açma / enkaz kaldırma tatbikat taslağını (GeoJSON · CSV) inceleyin. İş emri değildir.";
       const rl = $("#lab-result-label"), stitle = $("#lab-steps-title");
-      if (rl) rl.textContent = isPrep ? "Önleyici hazırlıkla korunan tahmini nüfus" : "Afet sonrası onarımla yeniden erişen tahmini nüfus";
-      if (stitle) stitle.textContent = isPrep ? "Afet öncesi öncelikli güçlendirme / koruma yatırımları" : "Afet sonrası acil onarım sırası";
+      if (rl) rl.textContent = isPrep ? "Senaryoda ek erişim kazanan tahmini nüfus" : "Afet sonrası onarımla yeniden erişen tahmini nüfus";
+      if (stitle) stitle.textContent = isPrep ? "Önerilen onarım sırası (hazır plan)" : "Afet sonrası acil onarım sırası";
       const crewBox = $("#studio-crew");
       if (crewBox && st.crewResult) crewBox.hidden = isPrep;
     }
@@ -72,10 +75,13 @@
     };
 
     const modeNote = $("#studio-mode-note");
-    if (modeNote) {
-      modeNote.textContent = K.engineState.live
-        ? "Canlı Python karar motoru bağlı · tüm parametreler ve 'Ne Olursa?' değişiklikleri gerçek zamanlı hesaplanır."
-        : "Çevrimdışı ön-hesap modu · canlı 'Ne Olursa?' ve özel bütçe için `python scripts/serve.py` çalıştırın.";
+    function paintModeNote() {
+      if (!modeNote) return;
+      if (K.engineState.live && !cityLive()) modeNote.textContent = "Bu şehrin ağ paketi sunucuda yok · hazır plan gösteriliyor, canlı hesap kapalı.";
+      else if (cityLive()) modeNote.textContent = isEq()
+        ? "Hazır deprem planı varsayılan · 'Canlı yeniden hesapla' ayrı bir eşik modeli kullanır."
+        : "Canlı Python karar motoru bağlı · 'Ne Olursa?' değişiklikleri yeniden hesaplanabilir.";
+      else modeNote.textContent = "Hazır plan gösteriliyor. Yeniden hesaplama için yerel sunucu ve bu şehrin veri paketi gerekir.";
     }
 
     function seg(target, items, current, onPick) {
@@ -148,6 +154,7 @@
       st.caseId = bundle.cases.some(s => s.scenario_id === defCase) ? defCase : (bundle.cases[0]?.scenario_id || null);
       st.budget = bundle.city.plan_grid.default_budget;
       st.threshold = bundle.city.plan_grid.default_threshold_min;
+      paintModeNote();
 
       await loadCaseData(bundle, st.caseId);
       const { plans } = bundle.caseCache.get(st.caseId);
@@ -167,16 +174,16 @@
       thrVal.textContent = `${K.num(st.threshold)} dk`;
       strIn.value = st.stress;
       strVal.textContent = `${K.NUM1.format(st.stress)}×`;
-      thrIn.disabled = !K.engineState.live;
-      strIn.disabled = !K.engineState.live;
+      thrIn.disabled = !cityLive();
+      strIn.disabled = !cityLive();
 
       thrIn.oninput = () => { st.threshold = Number(thrIn.value); thrVal.textContent = `${K.num(st.threshold)} dk`; };
       strIn.oninput = () => { st.stress = Number(strIn.value); strVal.textContent = `${K.NUM1.format(st.stress)}×`; };
 
       const whatifBox = $("#studio-whatif");
       if (whatifBox) {
-        whatifBox.hidden = !K.engineState.live;
-        if (K.engineState.live) renderWhatIfChips();
+        whatifBox.hidden = !cityLive();
+        if (cityLive()) renderWhatIfChips();
       }
       const runBtn = $("#studio-run-live");
       if (runBtn) runBtn.onclick = runLivePlan;
@@ -289,18 +296,18 @@
       const { plans, hazard } = b.caseCache.get(st.caseId);
 
       // Controls
-      seg($("#variant-control"), b.cases.map(c => [c.scenario_id, K.variantName(c.label || c.scenario_id)]), st.caseId, async v => {
+      seg($("#variant-control"), b.cases.map(c => [c.scenario_id, c.label ? K.variantName(c.label) : K.shortCase(c.scenario_id)]), st.caseId, async v => {
         st.caseId = v; st.liveResult = null; st.protectedSegments.clear(); st.disabledHospitals.clear();
         await loadCaseData(b, v);
         const { plans: np } = b.caseCache.get(v);
         (K.pickPlan(np, st.budget, st.threshold).disabled_facility_ids || []).forEach(id => st.disabledHospitals.add(id));
-        if (K.engineState.live) renderWhatIfChips();
+        if (cityLive()) renderWhatIfChips();
         renderView();
       });
       const budgets = plans.budgets || [0, 2, 4, 6, 8, 10];
       seg($("#budget-control"), budgets.map(v => [String(v), K.num(v)]), String(st.budget), v => {
         st.budget = Number(v);
-        if (K.engineState.live && (st.stress > 1 || st.protectedSegments.size || st.liveResult)) {
+        if (cityLive() && !isEq() && (st.stress > 1 || st.protectedSegments.size || st.liveResult)) {
           runLivePlan();
         } else {
           st.liveResult = null;
@@ -321,15 +328,16 @@
       const hasMitigation = st.protectedSegments.size > 0 && mitProtectedPop > 0;
       const displayGain = hasMitigation ? (mitProtectedPop + gainPop) : gainPop;
       const steps = live ? live.steps : staticPlan.steps;
+      const methodName = live ? (isEq() ? "Canlı eşik modeli" : "Canlı yeniden hesap") : (isEq() ? "Hazır deprem planı" : "Hazır plan");
       const disabled = new Set(live ? live.disabled_facility_ids : [...st.disabledHospitals]);
 
       const rl = $("#lab-result-label");
       if (rl) {
         if (hasMitigation) {
-          rl.textContent = `Önleyici güçlendirmeyle korunan tahmini nüfus (önlemsiz kayıp ${K.num(unmitLossPop)} → kalan risk ${K.num(lossPop)})`;
+          rl.textContent = `Mevcut koruma varsayımıyla korunan tahmini nüfus · bütçe dışı, yeni yatırım etkisi 0 (korumasız kayıp ${K.num(unmitLossPop)} → kalan ${K.num(lossPop)})`;
         } else {
           rl.textContent = st.mode === "prep"
-            ? "Önleyici hazırlık / planla korunan tahmini nüfus"
+            ? "Senaryoda ek erişim kazanan tahmini nüfus"
             : "Afet sonrası onarımla yeniden erişen tahmini nüfus";
         }
       }
@@ -343,7 +351,7 @@
         ? [
           ["before", "Normal gün", beforePop],
           ["disrupted", "Önlemsiz afet", unmitDisruptedPop],
-          ["after", "Önlemle korunan", afterPop],
+          ["after", "Koruma + onarım sonrası", afterPop],
         ]
         : [
           ["before", "Afet öncesi", beforePop],
@@ -368,7 +376,7 @@
       list.innerHTML = steps.length
         ? steps.slice(0, 8).map(s => `<li tabindex="0" data-id="${K.esc(s.intervention_id)}"><span>${K.esc(K.stepName(s))}${s.step_group ? ' <em class="muted">· birlikte</em>' : ""}</span><small>${K.NUM1.format(s.cost_units ?? 0)} birim · +${K.num(s.gain_pop_est)}</small></li>`).join("")
         : hasMitigation
-          ? `<li class="empty" style="color:#1f7a3a;font-weight:500">✓ Afet öncesi güçlendirme erişim kaybını ${K.num(unmitLossPop)} → ${K.num(lossPop)} kişiye düşürdü${lossPop === 0 ? "; afet sonrası acil onarıma gerek kalmadı!" : "."}</li>`
+          ? `<li class="empty">Mevcut koruma varsayımıyla erişim kaybı ${K.num(unmitLossPop)} → ${K.num(lossPop)} kişi${lossPop === 0 ? "; bu senaryoda ek onarım seçilmedi." : "."} Bu fark bütçeden harcanmadı.</li>`
           : `<li class="empty">${st.budget > 0 ? (lossPop > 0 ? "Bu bütçe, kritik darboğazı açmaya yetmiyor." : "Bu senaryoda erişim kaybı yok, onarım gerekmiyor.") : "Bütçe sıfır, onarım seçilmedi."}</li>`;
 
       // Methods comparison
@@ -384,12 +392,7 @@
       } else {
         compArr = (staticPlan.comparisons || []).filter(c => names[c.method]);
       }
-      const best = Math.max(1, ...compArr.map(c => c.gain_accessible_pop_est || 0));
-      $("#lab-methods").innerHTML = compArr.map(c => {
-        const v = c.gain_accessible_pop_est || 0;
-        const extra = c.method === "random" && c.completed_runs ? ` <small class="muted">(${K.num(c.completed_runs)} deneme)</small>` : "";
-        return `<div class="method ${c.method === "greedy" ? "best" : ""}"><span>${names[c.method]}${extra}</span><div class="track"><div class="fill" style="width:${(100 * v / best).toFixed(1)}%"></div></div><b>+${K.num(v)}</b></div>`;
-      }).join("");
+      $("#lab-methods").innerHTML = K.methodRowsHtml(compArr, names);
 
       // Map rendering
       const map = K.makeMap($("#lab-svg"), b.bounds);
@@ -424,10 +427,10 @@
         const hid = h.properties.facility_id;
         const off = disabled.has(hid);
         const node = map.site(h.geometry.coordinates, "hospital", {
-          state: (off ? "disabled " : "") + (K.engineState.live ? "clickable-site" : ""),
-          title: `Hastane: ${h.properties.name || hid}${off ? " · devre dışı" : ""}${K.engineState.live ? " (tıklayarak değiştirin)" : ""}`,
+          state: (off ? "disabled " : "") + (cityLive() ? "clickable-site" : ""),
+          title: `Hastane: ${h.properties.name || hid}${off ? " · devre dışı" : ""}${cityLive() ? " (tıklayarak değiştirin)" : ""}`,
         });
-        if (K.engineState.live) {
+        if (cityLive()) {
           node.addEventListener("click", () => {
             if (st.disabledHospitals.has(hid)) st.disabledHospitals.delete(hid);
             else st.disabledHospitals.add(hid);
@@ -446,27 +449,28 @@
         li.addEventListener("click", () => { go(); if (geoms.length) map.fit(geoms, 0.16); });
       });
 
-      const modeTag = live ? "CANLI" : "ön-hesap";
-      $("#lab-caption").textContent = `${b.meta.name} · ${K.num(st.threshold)} dk · bütçe ${K.num(st.budget)} (${modeTag})`;
+      $("#lab-caption").textContent = `${b.meta.name} · ${K.num(st.threshold)} dk · bütçe ${K.num(st.budget)} · ${methodName}`;
       K.legend($("#lab-legend"), [
         ["#c9302c", st.hazard === "earthquake" ? "Yüksek kapanma riski" : "Kapalı yol"],
-        ["#1f7a3a", "Önerilen onarım / güçlendirme"],
+        ["#1f7a3a", "Önerilen onarım adımı"],
         ["#d93a4a", "Hastane", true],
       ].concat(disabled.size ? [["#9a9a9f", "Devre dışı hastane", true]] : []));
 
       $("#lab-note").textContent = [
+        `Yöntem: ${methodName}.`,
+        live && isEq() ? "Canlı eşik modeli hazır deprem planından farklıdır: kapanma olasılığı %35 ve üstü kapalı, %20–35 arası yavaş sayılır; onarım maliyeti yol uzunluğundan türetilir. Sonuç hazır planla doğrudan karşılaştırılmaz." : "",
         `${K.num(st.threshold)} dakikalık araç yolculuğuyla hastaneye erişim.`,
         st.stress > 1 ? `Stres çarpanı ${K.NUM1.format(st.stress)}× uygulandı.` : "",
-        st.protectedSegments.size ? `${K.num(st.protectedSegments.size)} koridor önceden güçlendirildi.` : "",
+        st.protectedSegments.size ? `${K.num(st.protectedSegments.size)} koridor mevcut koruma varsayımıyla açık sayıldı (bütçe dışı).` : "",
         disabled.size ? `${K.num(disabled.size)} hastane senaryoda hizmet dışı.` : "",
         "Hastane kapasitesi hesaba katılmaz; sonuçlar karar destek tahmini niteliğindedir.",
       ].filter(Boolean).join(" ");
 
       K.renderRoiCard($("#studio-roi"), {
         cityId: st.cityId,
-        gainPop: displayGain,
-        lossPop: unmitLossPop,
-        spentUnits: (live ? live.spent_units : (staticPlan.spent_units ?? st.budget)) || st.protectedSegments.size,
+        gainPop: gainPop,
+        lossPop: lossPop,
+        spentUnits: live ? live.spent_units : (staticPlan.spent_units ?? st.budget),
         comparisons: compArr,
         crew: st.mode === "crisis" ? st.crewResult : null,
       });
@@ -501,7 +505,7 @@
       const tickHours = []; for (let h = 0; h <= H; h += stepTick) tickHours.push(h); if (tickHours[tickHours.length - 1] !== H) tickHours.push(H);
       const ticks = tickHours.map(h => `<line x1="${x(h)}" x2="${x(h)}" y1="${top - 4}" y2="${top + roles.length * rowH}" class="gantt-grid"/><text x="${x(h)}" y="${top - 10}" text-anchor="${h === H ? "end" : "middle"}">${h === 0 ? "başlangıç" : h + ". saat"}</text>`).join("");
 
-      const liveCtrls = K.engineState.live ? `
+      const liveCtrls = cityLive() ? `
         <div class="crew-live-controls">
           <label>Ekip sayısı <select id="st-crew-n">${[1, 2, 3, 4, 5, 6].map(n => `<option value="${n}"${n === crew.crew_count ? " selected" : ""}>${n} ekip</option>`).join("")}</select></label>
           <label>Vardiya <select id="st-crew-h">${[4, 6, 8, 12, 16].map(h => `<option value="${h}"${h === Math.round(crew.shift_hours) ? " selected" : ""}>${h} saat</option>`).join("")}</select></label>
@@ -519,7 +523,7 @@
           <div><b>${K.NUM1.format(crew.spent_crew_hours)}</b><span>ekip-saat (${K.num(crew.budget_crew_hours)} saatten)</span></div>
           <div><b>${K.NUM1.format(crew.makespan_h)} sa</b><span>vardiya bitişi</span></div>
           <div><b>+${K.num(crew.reconnected_population_est)}</b><span>yeniden erişen tahmini nüfus</span></div>
-          <div><b>${K.num(crew.reduced_travel_time_person_minutes_est)}</b><span>kişi-dakika tasarruf</span></div>
+          <div><b>${K.num(crew.reduced_travel_time_person_minutes_est)}</b><span>kişi-dakika rota süresi azalması (model)</span></div>
         </div>
         <svg class="gantt" viewBox="0 -8 ${W + 10} ${top + roles.length * rowH + 4}" role="img" aria-label="Ekip vardiya çizelgesi">${ticks}
           ${roles.map((c, r) => `<text class="gantt-row" x="0" y="${top + r * rowH + rowH / 2 + 4}">Ekip ${c} · ${K.esc(roleOf(c) || "onarım")}</text>`).join("")}
@@ -529,12 +533,12 @@
           <input type="range" class="sim-range" min="0" max="${crew.makespan_h}" step="0.01" value="0" aria-label="Vardiya saati">
           <span class="sim-out" aria-live="polite"></span>
         </div>
+        <p class="warn drill-warn"><strong>Tatbikat taslağı, iş emri değildir.</strong> Depodan iş yerine intikal süresi modelde yok; iş süreleri planlama varsayımıdır. Sahaya göndermeden önce yetkili saha doğrulaması gerekir.</p>
         <div class="dispatch-bar">
-          <span class="muted small">Saha operasyon çıktıları (PDF Vardiya Emri · QGIS GeoJSON · Excel CSV)</span>
+          <span class="muted small">Tatbikat taslağı çıktıları (iş emri değildir)</span>
           <div class="dispatch-btns">
-            <button type="button" class="btn-sm primary" data-exp="print">Vardiya Emri Yazdır / PDF</button>
-            <button type="button" class="btn-sm" data-exp="geojson">QGIS GeoJSON İndir</button>
-            <button type="button" class="btn-sm" data-exp="csv">Saha Ekibi CSV İndir</button>
+              <button type="button" class="btn-sm" data-exp="geojson">Taslak GeoJSON</button>
+            <button type="button" class="btn-sm" data-exp="csv">Taslak CSV</button>
           </div>
         </div>`;
 

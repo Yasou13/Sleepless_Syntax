@@ -684,16 +684,17 @@
     },
     "repair_crew_hours": 15.84,
     "inspection_crew_hours": 5.92,
-    "estimated_dispatch_cost": 255947.0,
+    "estimated_dispatch_cost": null,
     "reconnected_pop_est": 2493.3,
     "recovery_pct": 99.7,
-    "cost_per_1000_reconnected": 102654.2,
+    "cost_per_1000_reconnected": null,
     "person_minutes_saved_est": 208594.5,
     "hours_to_80pct_recovery": 4.44,
     "efficiency_vs_random_x": null,
     "efficiency_vs_cheapest_x": null,
     "estimated_budget_saving_pct": null,
-    "note": "Birim ekip-saat ve mobilizasyon tarifeleri belediye planlama varsayımıdır; kurum tarifesine göre düzenlenebilir. Fiziksel erişim ve süre tasarrufu doğrudan ağ modelinden gelir."
+    "note": "Doğrulanmış belediye tarifesi yok; sonuç planlama birimi, ekip-saat ve kişi olarak verilir. Para tutarı yalnız kurum kendi tarifesini girdiğinde hesaplanır. Eşdeğer tasarruf iddiası yapılmaz.",
+    "tariff_status": "UNVERIFIED"
   },
   "city_id": "manisa_center",
   "generated_at": "2026-12-19T16:00:29+00:00"

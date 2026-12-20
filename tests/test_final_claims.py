@@ -1,0 +1,162 @@
+"""Plan B items: user-visible claims must be defensible (docs/FINAL_GOREV_PLANI.md B01-B11)."""
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+WEB = ROOT / "web"
+DATA = WEB / "public" / "data"
+
+
+def _web_text() -> str:
+    return "\n".join(p.read_text(encoding="utf-8") for p in sorted(WEB.glob("*.html")) + sorted(WEB.glob("*.js")))
+
+
+def test_b03_no_fixed_saving_or_equivalent_saving_claim():
+    site = (WEB / "site.js").read_text(encoding="utf-8")
+    assert "eşdeğer kaynak tasarrufu" not in site
+    assert "CITY_CURRENCY" not in site and "? 95 :" not in site
+    assert "Para tutarı ve tasarruf gösterilmez" in site
+
+
+def test_b04_skipped_and_timeout_are_not_shown_as_zero():
+    site = (WEB / "site.js").read_text(encoding="utf-8")
+    assert '"Çalıştırılmadı"' in site and '"Eksik"' in site
+    studio = (WEB / "studio.js").read_text(encoding="utf-8")
+    assert "K.methodRowsHtml" in studio
+
+
+def test_b01_earthquake_live_model_has_its_own_name():
+    studio = (WEB / "studio.js").read_text(encoding="utf-8")
+    assert "Hazır deprem planı" in studio and "Canlı eşik modeli" in studio
+
+
+def test_b07_no_life_saving_or_protected_people_wording():
+    text = _web_text()
+    for phrase in ("hayat kurtarır", "Hayat kurtarıldı", "kişi korundu", "Önleyici hazırlıkla korunan"):
+        assert phrase not in text, phrase
+    atlas = (WEB / "atlasova.html").read_text(encoding="utf-8")
+    assert "sentetik" in re.search(r"<title>(.*?)</title>", atlas).group(1)
+
+
+def test_b08_b09_preparedness_brief_is_data_driven_and_honest():
+    brief = json.loads((DATA / "preparedness_brief.json").read_text(encoding="utf-8"))
+    cards = {c["city_id"]: c for c in brief["city_cards"]}
+    bcn = " ".join(cards["barcelona_ciutat_vella"]["preparedness_actions"])
+    assert "nüfus hedefinde +1.976" in bcn and "ısı hedefinde +1.952" in bcn
+    assert "akış öngörüsünden bağımsız" in " ".join(cards["manisa_center"]["preparedness_actions"])
+    val = cards["valencia_south"]["forecast_signal"]
+    assert "0,0147" in val["evidence"] and "0,0174" in val["evidence"]
+    assert "holt_winters_damped daha iyi" in val["badge"]
+    ct = cards["cape_town"]
+    assert "%15,8 yanlış alarm" in ct["forecast_signal"]["badge"]
+    assert "varsayımsal" in " ".join(ct["preparedness_actions"])
+    proof = brief["atlasova_mitigation_proof"]
+    assert proof["existing_protection_spent_units"] == 0.0 and proof["new_investment_effect_pop_est"] == 0.0
+
+
+def test_b11_crew_outputs_are_drill_drafts():
+    for name in ("site.js", "studio.js"):
+        js = (WEB / name).read_text(encoding="utf-8")
+        assert "Tatbikat taslağı, iş emri değildir" in js
+        assert "Vardiya Emri Yazdır" not in js
+
+
+def test_b10_snapshot_telemetry_never_labeled_live():
+    site = (WEB / "site.js").read_text(encoding="utf-8")
+    assert "paintTelemetry(snap, { fromSnapshot: true })" in site
+
+
+def test_g04_forecast_never_drives_road_closures():
+    """G04: no validated physical link exists, so road closure modules must not read forecasts or river flow."""
+    for rel in ("resilience/hazards/flood.py", "resilience/hazards/road_damage.py", "resilience/hazards/earthquake.py",
+                "resilience/flood_opt.py", "resilience/sources/flood.py"):
+        src = (ROOT / rel).read_text(encoding="utf-8")
+        assert "resilience.forecast" not in src and "discharge" not in src.lower(), rel
+
+
+def test_h05_concurrent_live_requests_do_not_mix_results():
+    """H05: two users with different selections get their own results, also when requests overlap."""
+    import asyncio
+    from tests.test_live_platform import _asgi_request
+
+    async def both():
+        loop = asyncio.get_running_loop()
+        reqs = [{"city_id": "atlasova", "hazard": "flood", "scenario_id": "atlasova_a1_sel_orta", "budget": b,
+                 "threshold_min": 10} for b in (0, 4)]
+        return await asyncio.gather(*[loop.run_in_executor(None, _asgi_request, "POST", "/api/plan/live", r) for r in reqs])
+
+    (c0, _, b0), (c4, _, b4) = asyncio.run(both())
+    r0, r4 = json.loads(b0), json.loads(b4)
+    assert c0 == c4 == 200
+    assert r0["budget_units"] == 0 and r0["gain_pop_est"] == 0
+    assert r4["budget_units"] == 4 and r4["gain_pop_est"] > 9000
+
+
+# O5: scan every user-visible source (pages, scripts, served data) for wording the
+# final review flagged, instead of only checking one string per item.
+FORBIDDEN_PHRASES = (
+    "saha emri",
+    "önleyici yatırım",
+    "canlı stüdyo",
+    "canlı karar",
+    "kişi-dakika tasarruf",
+    "hayat kurtar",
+)
+NEGATED_CLAIMS = ("kurtarılan kişi", "hizmet garantisi", "önlenen ölüm")
+NEGATIONS = ("değil", "edilmez", "hesaplanmaz", "yapılmaz", "içermez", "üretilmez", "iddia edilmez")
+
+
+def _visible_sources() -> list[Path]:
+    files = sorted(WEB.glob("*.html")) + sorted(WEB.glob("*.js"))
+    return files + sorted(DATA.rglob("*.json"))
+
+
+def test_o5_no_flagged_wording_on_any_visible_surface():
+    hits = []
+    for path in _visible_sources():
+        low = path.read_text(encoding="utf-8").lower()
+        hits += [f"{path.relative_to(ROOT)}: {p}" for p in FORBIDDEN_PHRASES if p in low]
+    assert not hits, hits
+
+
+def test_o5_safety_claims_only_appear_negated():
+    bad = []
+    for path in _visible_sources():
+        low = path.read_text(encoding="utf-8").lower()
+        for phrase in NEGATED_CLAIMS:
+            for m in re.finditer(re.escape(phrase), low):
+                if low[m.end():m.end() + 1] == "|":  # part of a filter regex, not shown text
+                    continue
+                sentence = re.split(r"[.!?\"<]", low[m.start():m.end() + 160])[0]
+                if not any(n in sentence for n in NEGATIONS):
+                    bad.append(f"{path.relative_to(ROOT)}: {low[m.start():m.end() + 60]!r}")
+    assert not bad, bad
+
+
+def test_o2_preparedness_numbers_come_from_plan_files():
+    import resilience.preparedness as prep
+    gmpe = prep._plan_loss("istanbul_kadikoy_uskudar", "earthquake", "istanbul_mw75_yalniz_gmpe", 15.0)
+    ibb = prep._plan_loss("istanbul_kadikoy_uskudar", "earthquake", "istanbul_mw75_ibb_bina_kati", 15.0)
+    brief = json.loads((DATA / "preparedness_brief.json").read_text(encoding="utf-8"))
+    card = next(c for c in brief["city_cards"] if c["city_id"] == "istanbul_kadikoy_uskudar")
+    assert prep._tr(gmpe) in card["forecast_signal"]["evidence"] and prep._tr(ibb) in card["forecast_signal"]["evidence"]
+    src = (ROOT / "resilience" / "preparedness.py").read_text(encoding="utf-8")
+    for literal in ("545.441", "53.748", "2.951", "10039", "18418"):
+        assert literal not in src, literal
+
+
+def test_o2_platform_summary_counts_are_not_literals():
+    src = (ROOT / "scripts" / "build_live_assets.py").read_text(encoding="utf-8")
+    for literal in ('"real_interactive_cities": 5', '"hazards_supported": 4', ': 959,', ': 316,'):
+        assert literal not in src, literal
+    for js, literal in (("site.js", "bir yer değişir"), ("ongoru.js", "~3× artış"), ("ongoru.js", "155 belediye")):
+        assert literal not in (WEB / js).read_text(encoding="utf-8"), literal
+
+
+def test_o4_live_crew_controls_check_city_package():
+    site = (WEB / "site.js").read_text(encoding="utf-8")
+    block = site[site.index("const missingPkg"):site.index("box.innerHTML", site.index("const missingPkg"))]
+    assert "missing_package_cities" in block and "canlı yeniden çizelgeleme kapalı" in block

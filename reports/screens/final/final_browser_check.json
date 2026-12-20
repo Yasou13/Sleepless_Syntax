@@ -1,0 +1,67 @@
+{
+  "checks": [
+    {
+      "name": "C01 home question + decision card offline",
+      "status": "pass",
+      "detail": "Hazır plan · nüfus hedefi · bütçe 5 birim |  | 79.641"
+    },
+    {
+      "name": "C02 CTA -> panel registry/population/5/5",
+      "status": "pass",
+      "detail": "Seçim: Nüfus hedefi · bütçe 5 birim · 5 dk yürüme · resmî tesisler · veri sürümü 1cbee2769a90"
+    },
+    {
+      "name": "C04/C05 budget 3->5->0->5",
+      "status": "pass",
+      "detail": "[3,5,0,5]"
+    },
+    {
+      "name": "C06 objective change marks one changed site",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "name": "C07 method comparison visible",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "name": "Budget slider 3 -> 5 matches dropdown",
+      "status": "pass",
+      "detail": "{\"n\":3,\"sel\":\"3\",\"back\":5}"
+    },
+    {
+      "name": "D3 map click selects list row",
+      "status": "pass",
+      "detail": "{\"id\":\"osm_relation_21213760\",\"node\":false,\"leaflet\":true,\"sel\":\"osm_relation_21213760\"}"
+    },
+    {
+      "name": "C08 A4 print summary is one page with 5 candidates",
+      "status": "pass",
+      "detail": "{\"h\":276.09375,\"w\":1280,\"rows\":5,\"vis\":\"block\",\"pages\":1}"
+    },
+    {
+      "name": "C09 back from method page keeps budget 3",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "name": "D03/K1 failed request keeps selector, URL and screen on one city; retry loads Manisa",
+      "status": "pass",
+      "detail": "{\"select\":\"barcelona_ciutat_vella\",\"urlCity\":\"barcelona_ciutat_vella\",\"banner\":\"Manisa Merkez verisi okunamadı (manisa_center/city.json: HTTP 500). Ekrandaki sonuç önceki şehre ait; seçici geri alındı.\",\"bcnKpis\":true}"
+    },
+    {
+      "name": "D03 rapid city switch ends on Barcelona result",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "name": "D04 390 px home/panel, focusable CTA, list outside the map",
+      "status": "pass",
+      "detail": "{\"home_overflow_px\":0,\"panel_overflow_px\":0}"
+    }
+  ],
+  "errors": [],
+  "blocked_requests": 285,
+  "summary": "12 checks passed, 0 JS exceptions, 285 external requests blocked"
+}

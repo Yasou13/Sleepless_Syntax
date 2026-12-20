@@ -13,12 +13,12 @@
     <span class="engine-pill" id="engine-pill" title="Sunucu bağlantısı kontrol ediliyor"><i></i><span>Hazırlanıyor</span></span>
     <button class="bar-menu" type="button" aria-expanded="false" aria-controls="site-nav">Menü</button>
     <nav id="site-nav" aria-label="Site">
-      <a href="ongoru.html">Öngörü &amp; Hazırlık</a>
-      <a href="plan.html">Hazırlık Stüdyosu</a>
-      <a href="sehirler.html">Gerçek şehirler</a>
-      <a href="atlasova.html">Atlasova</a>
+      <a href="sehirler.html">Şehirler</a>
+      <a href="panel.html?city=barcelona_ciutat_vella&amp;case=registry&amp;budget=5&amp;threshold=5#sicak">Planlama</a>
+      <a href="ongoru.html">Öngörü</a>
       <a href="yontem.html">Yöntem</a>
-      <a href="hakkinda.html" aria-current="page">Ürün</a>
+      <a class="nav-secondary" href="atlasova.html">Eğitim örneği</a>
+      <a class="nav-secondary" href="plan.html">Stüdyo</a>
       <a class="bar-cta" id="panel-link" href="panel.html">Panel</a>
     </nav>
   </header>
@@ -41,15 +41,15 @@
           <h3>TimesFM 2.5 ve çok yıllık veri izleme</h3>
           <p>ERA5 yağış/ET0 kovaryatlı TimesFM 2.5 akış tahmini, 26 yıllık baraj serisi, 18 yıllık istasyon sıcaklık eğilimi ve canlı Open-Meteo/USGS akışıyla belediyeye aylar ve günler öncesinden risk penceresi sunar.</p>
           <ul>
-            <li>Manisa Gediz'de TimesFM 2.5+xreg tüm taban modelleri geride bırakır</li>
+            <li>Manisa Gediz akış serisinde 3 aylık sınamada TimesFM 2.5+xreg basit yöntemlerden iyi; València'da Holt-Winters daha iyi</li>
             <li>Cape Town baraj serisinde erken kuraklık alarmı ve tasarruf simülasyonu</li>
             <li>Barcelona X4'te artan aşırı sıcak gün trendine göre yaz öncesi uyarı</li>
           </ul>
         </article>
         <article class="biz-card">
-          <span class="tag">Faz 2 · Afet Öncesi Hazırlık (CAPEX)</span>
-          <h3>Önleyici yatırım önceliklendirme</h3>
-          <p>Afet gelmeden sınırlı belediye bütçesinin hangi köprü güçlendirme, hastane taşkın bariyeri, serinleme merkezi veya su yatırımlarına ayrılacağını 1× ve 2× stres testiyle kanıtlar.</p>
+          <span class="tag">Faz 2 · Afet öncesi hazırlık sırası</span>
+          <h3>Afet öncesi hazırlık sırası</h3>
+          <p>Afet gelmeden sınırlı planlama bütçesiyle hangi onarım adımlarının, serinleme merkezlerinin veya su politikalarının önce ele alınacağını 1× ve 2× senaryoda model içinde kıyaslar.</p>
           <ul>
             <li>Seri darboğaz ve tekil kritik noktaların afet öncesi tespiti</li>
             <li>Uydu LST/NDVI ile serinleme ve kentsel ağaçlandırma hedefleme</li>
@@ -59,7 +59,7 @@
         <article class="biz-card">
           <span class="tag">Faz 3 (Opsiyon) &amp; B2G SaaS İş Modeli</span>
           <h3>Kriz anı ekip planı + Kurumsal lisans</h3>
-          <p>Önlemlere rağmen afet vurursa saatlik yol açma ve enkaz kaldırma vardiya emri (PDF · QGIS GeoJSON · CSV) devreye girer. Açık çekirdek + belediye kurumsal entegrasyonu ile sürdürülebilir SaaS modeli sunar.</p>
+          <p>Önlemlere rağmen afet vurursa saatlik yol açma ve enkaz kaldırma için tatbikat taslağı (GeoJSON · CSV) hazırlanır; iş emri değildir, intikal süresi modelde yoktur. Açık çekirdek + belediye kurumsal entegrasyonu ile sürdürülebilir SaaS modeli sunar.</p>
           <ul>
             <li><strong>Açık Katman:</strong> OSM, WorldPop, Copernicus, TimesFM 2.5 ile hızlı kurulum</li>
             <li><strong>Kurumsal Katman:</strong> SCADA/baraj, hastane kapasitesi, ekip GPS entegrasyonu</li>
@@ -73,15 +73,15 @@
       <div class="about-grid">
         <div><h3>Kimin için?</h3><p>Belediye afet ve iklim planlama ekipleri, AKOM/AFAD operasyon masaları, insani yardım lojistiği ve kentsel dayanıklılık araştırmacıları. Planlama ve karşılaştırma içindir; bireysel acil durum navigasyonu değildir.</p></div>
         <div><h3>BM Sürdürülebilir Kalkınma Amaçları</h3><p>Afet kayıplarını azaltma (SKA 11.5), iklim direnci (SKA 13.1), sağlık erişimi (SKA 3), güvenli su yönetimi (SKA 6) ve eşitsizliklerin azaltılması (SKA 10).</p></div>
-        <div><h3>Sleepless Syntax Ekibi</h3><p>Üç paralel mühendislik hattı: coğrafi veri ve sel/deprem boru hattı; uydu iklim/sıcaklık, kuraklık ve arayüz; yönlü ağ optimizasyonu, çoklu ekip çizelgeleme ve canlı karar motoru.</p></div>
+        <div><h3>Sleepless Syntax Ekibi</h3><p>Üç paralel mühendislik hattı: coğrafi veri ve sel/deprem boru hattı; uydu iklim/sıcaklık, kuraklık ve arayüz; yönlü ağ optimizasyonu, çoklu ekip çizelgeleme ve yerel karar motoru.</p></div>
       </div>
     </section>
 
     <section class="run">
       <div class="section-head">
         <p class="eyebrow">Kendiniz çalıştırın</p>
-        <h2>Canlı optimizasyon sunucusu veya tam çevrimdışı mod.</h2>
-        <p class="lead">Canlı karar motorunu (gerçek zamanlı optimizasyon, ekip çizelgeleme, Open-Meteo/USGS telemetri ve GIS dışa aktarım) başlatmak için:</p>
+        <h2>Yerel optimizasyon sunucusu veya tam çevrimdışı mod.</h2>
+        <p class="lead">Yerel karar motorunu (paketi olan şehirde anında optimizasyon, ekip çizelgeleme, Open-Meteo/USGS telemetri ve GIS dışa aktarım) başlatmak için:</p>
       </div>
       <pre class="code"><code>python scripts/serve.py --port 8080 --preload</code></pre>
       <p class="muted small" style="margin-top:12px">Yalnızca statik ve tam çevrimdışı sunum için: <code>python -m http.server -d web 8080</code> · Yeni şehir paketi oluşturmak için: <code>python scripts/new_city.py</code></p>
@@ -91,7 +91,7 @@
   <footer class="foot">
     <div class="foot-grid">
       <div><strong>Resilience Atlas</strong><p>Afet ve iklim senaryolarında temel hizmet erişimi için açık veri tabanlı karar destek platformu. Acil durum navigasyonu değildir.</p></div>
-      <div><strong>Site</strong><p><a href="index.html">Ana sayfa</a> · <a href="atlasova.html">Atlasova</a> · <a href="sehirler.html">Gerçek şehirler</a> · <a href="plan.html">Canlı Stüdyo</a> · <a href="yontem.html">Yöntem</a> · <a href="hakkinda.html">Ürün &amp; Hakkında</a> · <a href="panel.html">Panel</a></p></div>
+      <div><strong>Site</strong><p><a href="index.html">Ana sayfa</a> · <a href="sehirler.html">Şehirler</a> · <a href="ongoru.html">Öngörü</a> · <a href="yontem.html">Yöntem</a> · <a href="atlasova.html">Eğitim örneği</a> · <a href="plan.html">Stüdyo</a> · <a href="hakkinda.html">Hakkında</a> · <a href="panel.html">Panel</a></p></div>
       <div><strong>Veri</strong><p>Sayılar yalnızca <code>public/data/</code> altındaki hesap çıktılarından ve bağlıysa canlı motordan okunur. Atlasova sentetiktir.
         Gerçek şehirler: © OpenStreetMap contributors (ODbL), WorldPop (CC BY 4.0), Copernicus EMS, İBB Açık Veri, Landsat 9 ve kartlarda belirtilen kaynaklar.</p></div>
     </div>

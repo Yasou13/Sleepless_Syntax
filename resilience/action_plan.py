@@ -119,3 +119,68 @@ def build_action_plan(city_id: str, plans: dict[str, dict[str, Any]], *, readine
         "water_alarm_status_text": alarm_summary["text"],
         "warnings": sorted(warnings),
     }
+
+
+def _plan_threshold_min(p: dict[str, Any]) -> float:
+    if p.get("threshold_min") is not None:
+        return float(p["threshold_min"])
+    return float(p["threshold_s"]) / 60.0
+
+
+def _plan_gain(p: dict[str, Any]) -> float:
+    if p.get("gain_pop_est") is not None:
+        return float(p["gain_pop_est"])
+    base = p.get("disrupted") or p["before"]
+    return float(p["after"]["accessible_pop_est"]) - float(base["accessible_pop_est"])
+
+
+def budget_benefit_curve(plans: list[dict[str, Any]], threshold_min: float, *,
+                         weighting: str | None = None, basis: str | None = None) -> list[dict[str, Any]]:
+    """E05: one row per tried budget with gain, marginal gain, steps added and unspent budget."""
+    rows = sorted((p for p in plans if abs(_plan_threshold_min(p) - threshold_min) < 1e-9
+                   and (weighting is None or p.get("weighting", weighting) == weighting)
+                   and (basis is None or p.get("basis", basis) == basis)),
+                  key=lambda p: float(p["budget_units"]))
+    out, prev_gain, prev_ids = [], 0.0, []
+    for p in rows:
+        gain = _plan_gain(p)
+        ids = list(p.get("chosen_ids") or [])
+        groups = sorted({s["step_group"] for s in p.get("steps") or [] if s.get("step_group")})
+        out.append({
+            "budget_units": float(p["budget_units"]),
+            "spent_units": float(p.get("spent_units") or 0.0),
+            "unspent_units": round(float(p["budget_units"]) - float(p.get("spent_units") or 0.0), 6),
+            "gain_pop_est": gain,
+            "marginal_gain_pop_est": gain - prev_gain,
+            "added_ids": [i for i in ids if i not in prev_ids],
+            "joint_step_groups": groups,
+        })
+        prev_gain, prev_ids = gain, ids
+    return out
+
+
+def min_budget_for_target(plans: list[dict[str, Any]], threshold_min: float, target_gain_pop: float, *,
+                          weighting: str | None = None, basis: str | None = None) -> dict[str, Any]:
+    """E06: lowest *tried* budget at which each method reaches the target gain.
+
+    A saving is reported only when both the proposal and the baseline reach the target;
+    otherwise it stays None (no percentage for an unreachable target)."""
+    by_method: dict[str, float | None] = {"greedy": None, "random": None, "cheapest": None}
+    for p in sorted((p for p in plans if abs(_plan_threshold_min(p) - threshold_min) < 1e-9
+                     and (weighting is None or p.get("weighting", weighting) == weighting)
+                     and (basis is None or p.get("basis", basis) == basis)),
+                    key=lambda p: float(p["budget_units"])):
+        gains = {c["method"]: c.get("gain_accessible_pop_est") for c in p.get("comparisons") or []
+                 if c.get("status") == "complete"}
+        gains.setdefault("greedy", _plan_gain(p))
+        for method in by_method:
+            g = gains.get(method)
+            if by_method[method] is None and g is not None and float(g) >= target_gain_pop - 1e-9:
+                by_method[method] = float(p["budget_units"])
+    out: dict[str, Any] = {"target_gain_pop_est": target_gain_pop, "threshold_min": threshold_min,
+                           "min_tried_budget": by_method, "budget_saving_vs": {}}
+    for base in ("random", "cheapest"):
+        g, b = by_method["greedy"], by_method[base]
+        out["budget_saving_vs"][base] = (None if g is None or b is None else
+                                         {"units": b - g, "pct": round(100.0 * (b - g) / b, 1) if b > 0 else None})
+    return out

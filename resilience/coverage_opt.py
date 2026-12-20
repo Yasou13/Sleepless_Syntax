@@ -276,7 +276,7 @@ def _coverage_steps(search, selection, facilities, hazard_type, scenario_id):
 
 
 def _plan_heat(city, scenario, city_id, scenario_id, budget, threshold, method, seed,
-               max_candidates, time_budget_s, started):
+               max_candidates, time_budget_s, started, exclude_candidates=()):
     hazard_type = _field(scenario, "hazard_type")
     types = _COVERAGE_TYPES[hazard_type]
     graph = _field(city, "walk")
@@ -296,6 +296,11 @@ def _plan_heat(city, scenario, city_id, scenario_id, budget, threshold, method, 
 
     initial_gains = {key: demand.coverage(nodes - existing_nodes)[1] for key, nodes in coverages.items()}
     ranked = sorted(costs, key=lambda key: (-Fraction(str(initial_gains[key])) / Fraction(str(costs[key])), tie_key(key)))
+    # E04: candidates the user rejected are removed from every method before shortlisting.
+    for key in exclude_candidates:
+        if key in costs:
+            excluded[key] = "excluded_by_user"
+    ranked = [key for key in ranked if key not in set(exclude_candidates)]
     shortlisted = ranked[:max_candidates]
     candidates = sorted(shortlisted, key=tie_key)
     if method == "exhaustive" and len(candidates) > 12:

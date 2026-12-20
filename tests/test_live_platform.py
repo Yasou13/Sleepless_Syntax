@@ -82,8 +82,17 @@ def test_economics_estimator_and_currencies():
     assert ec["currency"] == "EUR"
     assert ec["recovery_pct"] == 80.0
     assert ec["efficiency_vs_random_x"] == 4.0
-    assert ec["estimated_budget_saving_pct"] == 75.0
-    assert ec["cost_per_1000_reconnected"] == 600.0
+    # B03: no verified tariff -> no money amount and no "equivalent saving" claim.
+    assert ec["tariff_status"] == "UNVERIFIED"
+    assert ec["estimated_budget_saving_pct"] is None
+    assert ec["estimated_dispatch_cost"] is None and ec["cost_per_1000_reconnected"] is None
+    assert ec["gain_per_planning_unit"] == 2000.0
+    ec2 = estimate_plan_economics(city_id="valencia_south", gain_pop=10000, loss_pop=12500, spent_units=5,
+                                  step_count=3, comparisons={"random": {"gain_accessible_pop_est": 0}},
+                                  budget_unit_cost=1200)
+    assert ec2["tariff_status"] == "USER_SUPPLIED"
+    assert ec2["cost_per_1000_reconnected"] == 600.0
+    assert ec2["estimated_budget_saving_pct"] is None
 
 
 def test_crew_allocation_and_atlasova_crew_recovery():
@@ -98,7 +107,8 @@ def test_crew_allocation_and_atlasova_crew_recovery():
     assert res["work_package_count"] >= 2
     assert res["reconnected_population_est"] > 0
     assert res["makespan_h"] <= 8.0
-    assert res["economics"]["estimated_dispatch_cost"] > 0
+    assert res["economics"]["estimated_dispatch_cost"] is None
+    assert res["economics"]["tariff_status"] == "UNVERIFIED"
 
 
 def test_telemetry_alert_evaluation_and_snapshot():
@@ -116,7 +126,12 @@ def test_generated_platform_assets_exist_and_are_valid():
     summary = json.loads((DATA / "platform_summary.json").read_text(encoding="utf-8"))
     assert summary["modeled_real_population_est"] > 1_500_000
     assert summary["modeled_road_nodes"] > 40_000
-    assert summary["greedy_ge_random_rows"] == summary["optimization_rows_checked"] > 200
+    # B05/B06: real and synthetic rows are separate; no fixed multiplier fallback is published.
+    assert summary["real_optimization_rows"] == 138 and summary["synthetic_optimization_rows"] == 140
+    assert summary["real_greedy_strictly_beats_both_rows"] == 114
+    assert summary["synthetic_greedy_strictly_beats_both_rows"] == 101
+    assert "max_efficiency_multiplier_vs_random" not in summary
+    assert "real_city_max_multiplier_vs_random" not in summary
 
     ct = json.loads((DATA / "cape_town" / "drought_series.json").read_text(encoding="utf-8"))
     assert ct["month_count"] >= 300
@@ -151,7 +166,8 @@ def test_live_server_endpoints_end_to_end():
     p1 = json.loads(body)
     assert p1["mode"] == "live"
     assert p1["gain_pop_est"] > 9000
-    assert p1["economics"]["estimated_dispatch_cost"] > 0
+    assert p1["economics"]["tariff_status"] == "UNVERIFIED"
+    assert p1["economics"]["estimated_dispatch_cost"] is None
 
     # Pre-hardening ATL-S001 and ATL-S002 drops flood access loss to 0 and reports +10,039 protected!
     code, _, body = _asgi_request("POST", "/api/plan/live", {
@@ -163,6 +179,11 @@ def test_live_server_endpoints_end_to_end():
     assert p2["loss_pop_est"] == 0.0
     assert p2["unmitigated_loss_pop_est"] > 9000
     assert p2["mitigation_protected_pop_est"] > 9000
+    # B02: existing protection is not spending; new investment effect is zero.
+    assert p2["existing_protection"]["protected_pop_est"] > 9000
+    assert p2["existing_protection"]["spent_units"] == 0.0
+    assert p2["new_investment"] == {**p2["new_investment"], "spent_units": 0.0, "effect_pop_est": 0.0}
+    assert p2["economics"]["spent_planning_units"] == p2["spent_units"]
 
     # Live crew scheduling on Atlasova
     code, _, body = _asgi_request("POST", "/api/crew/live", {
@@ -188,6 +209,7 @@ def test_live_server_endpoints_end_to_end():
     })
     assert code == 200 and "text/csv" in hdrs.get("content-type", "")
     assert "Ekip 1" in csv_bytes.decode("utf-8")
+    assert "TATBIKAT TASLAGI" in csv_bytes.decode("utf-8").splitlines()[0]  # B11
 
     code, hdrs, gj_bytes = _asgi_request("POST", "/api/dispatch/export", {
         "format": "geojson", "city_id": "atlasova", "hazard": "flood",
@@ -196,6 +218,7 @@ def test_live_server_endpoints_end_to_end():
     assert code == 200 and "geo+json" in hdrs.get("content-type", "")
     gj = json.loads(gj_bytes)
     assert gj["type"] == "FeatureCollection" and len(gj["features"]) >= 1
+    assert gj["metadata"]["status"] == "DRILL_DRAFT"  # B11
 
     # Preparedness API & TimesFM 2.5 integration
     code, _, prep_bytes = _asgi_request("GET", "/api/preparedness")
@@ -228,3 +251,73 @@ def test_ongoru_page_and_preparedness_brief():
         subprocess.run(["node", "--check", str(ROOT / "web" / "ongoru.js")], check=True)
         subprocess.run(["node", "--check", str(ROOT / "web" / "studio.js")], check=True)
 
+
+
+def test_b10_missing_city_package_has_no_live_ops():
+    """B10: a city without its network package is listed as missing and refuses live ops."""
+    from resilience.server import city_package_ready
+    code, _, body = _asgi_request("GET", "/api/health")
+    health = json.loads(body)
+    missing = set(health["missing_package_cities"])
+    assert "atlasova" in health["live_cities"] and "atlasova" not in missing
+    for cid in missing:
+        assert not city_package_ready(cid)
+        code, _, body = _asgi_request("POST", "/api/plan/live", {"city_id": cid, "hazard": "earthquake", "budget": 5,
+                                                                 "threshold_min": 30})
+        assert code == 409 and json.loads(body)["code"] == "package_missing"
+
+
+def test_h04_health_and_distinct_errors():
+    """H04: per-city capability; unknown scenario, bad parameters and missing package are different errors."""
+    code, _, body = _asgi_request("GET", "/api/health")
+    caps = json.loads(body)["cities"]
+    assert caps["atlasova"] == {"package_ready": True, "live_hazards": ["flood"]}
+    code, _, body = _asgi_request("POST", "/api/plan/live", {"city_id": "atlasova", "hazard": "flood",
+                                                             "scenario_id": "no_such_case", "budget": 2, "threshold_min": 10})
+    assert code == 404 and json.loads(body)["code"] == "unknown_scenario"
+    code, _, body = _asgi_request("POST", "/api/plan/live", {"city_id": "atlasova", "budget": "abc"})
+    assert code == 400 and json.loads(body)["code"] == "bad_parameter"
+    code, _, body = _asgi_request("POST", "/api/plan/live", {"city_id": "atlasova", "hazard": "heat", "budget": 2,
+                                                             "threshold_min": 10})
+    assert code == 400 and json.loads(body)["code"] == "bad_parameter"
+    code, _, body = _asgi_request("POST", "/api/plan/live", {"city_id": "nowhere", "budget": 2, "threshold_min": 10})
+    assert code == 404 and json.loads(body)["code"] == "unsupported_city"
+
+
+def test_e01_same_identity_same_numbers():
+    """E01: same method, data version, seed, threshold, budget and candidates -> numbers match within tolerance."""
+    from resilience.plan import IDENTITY_TOLERANCE_POP
+    req = {"city_id": "atlasova", "hazard": "flood", "scenario_id": "atlasova_a1_sel_orta", "budget": 2, "threshold_min": 10}
+    runs = []
+    for _ in range(2):
+        code, _, body = _asgi_request("POST", "/api/plan/live", req)
+        assert code == 200
+        runs.append(json.loads(body))
+    a, b = runs
+    assert a["identity"]["identity_sha256"] == b["identity"]["identity_sha256"]
+    assert abs(a["after_accessible_pop_est"] - b["after_accessible_pop_est"]) <= IDENTITY_TOLERANCE_POP
+    code, _, body = _asgi_request("POST", "/api/plan/live", {**req, "budget": 4})
+    assert json.loads(body)["identity"]["identity_sha256"] != a["identity"]["identity_sha256"]
+
+
+def test_e02_e03_protection_repair_split_and_partial_success():
+    """E02: protected loss and recovered access are not double counted. E03: p=0 and p=1 end points."""
+    req = {"city_id": "atlasova", "hazard": "flood", "scenario_id": "atlasova_a1_sel_orta", "budget": 4,
+           "threshold_min": 10, "protected_segments": ["ATL-S001"]}
+    out = {}
+    for p in (0.0, 0.5, 1.0):
+        code, _, body = _asgi_request("POST", "/api/plan/live", {**req, "protection_effectiveness": p})
+        assert code == 200
+        out[p] = json.loads(body)
+    r = out[1.0]
+    before, unmit = r["before_accessible_pop_est"], r["unmitigated_disrupted_pop_est"]
+    protected, repaired = r["existing_protection"]["protected_pop_est"], r["post_event_repair"]["gain_pop_est"]
+    assert unmit + protected + repaired <= before + 0.5  # E02: never more than what was lost
+    assert out[0.0]["existing_protection"]["expected_protected_pop_est"] == 0.0
+    assert out[0.0]["existing_protection"]["expected_loss_pop_est"] == r["unmitigated_loss_pop_est"]
+    assert out[1.0]["existing_protection"]["expected_protected_pop_est"] == protected
+    assert out[1.0]["existing_protection"]["expected_loss_pop_est"] == r["loss_pop_est"]
+    mid = out[0.5]["existing_protection"]["expected_protected_pop_est"]
+    assert abs(mid - 0.5 * protected) <= 0.1
+    code, _, body = _asgi_request("POST", "/api/plan/live", {**req, "protection_effectiveness": 2})
+    assert code == 400

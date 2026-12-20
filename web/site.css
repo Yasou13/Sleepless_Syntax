@@ -586,3 +586,39 @@ svg.after .m-site.will-off rect { fill: #9a9a9f; }
   .crew, .roi-card { background: #fff !important; border: 1px solid #ccc !important; box-shadow: none !important; break-inside: avoid; }
   .map-frame { height: 280pt !important; border: 1px solid #ccc; }
 }
+
+/* Final plan B07/B11: synthetic label and drill-draft warning */
+.synthetic-tag { display: inline-block; margin-left: .4em; padding: .1em .5em; border-radius: 4px; font-size: .45em; vertical-align: middle; background: #fff3cd; color: #6b4e00; border: 1px solid #e0c36a; }
+.drill-warn { margin: 10px 0; }
+.method.not-run b { color: #6b6b70; font-weight: 500; }
+.warn { background: #fff7e0; border-left: 3px solid #c98a00; padding: 8px 10px; border-radius: 4px; }
+/* C01-C03: decision-first home and slimmer navigation */
+.decision-facts { list-style: none; padding: 0; margin: 18px 0 0; display: grid; gap: 6px; }
+.decision-facts li { display: flex; gap: 10px; align-items: baseline; }
+.decision-facts span { min-width: 120px; color: var(--ink-3, #6b6b70); font-size: 14px; }
+.decision-card { background: #fff; border-radius: var(--radius, 14px); padding: 24px; box-shadow: 0 10px 30px rgba(0,0,0,.06); }
+.decision-nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 12px 0; }
+.decision-nums b { display: block; font-size: 26px; letter-spacing: -0.02em; }
+.decision-nums b.gain { color: #1f7a3a; }
+.decision-nums span { font-size: 13px; color: var(--ink-3, #6b6b70); }
+#site-nav a.nav-secondary { font-size: .88em; opacity: .75; }
+@media (max-width: 600px) { .decision-nums { grid-template-columns: 1fr; } }
+/* Design pass: home hero fits one screen; the five chosen sites are listed in the card */
+.decision-hero h1 { font-size: clamp(34px, 4.4vw, 58px); line-height: 1.04; }
+.decision-hero .lead { font-size: 19px; }
+.decision-steps { list-style: decimal; margin: 6px 0 12px 1.2em; padding: 0; display: grid; gap: 4px; font-size: 14px; }
+.decision-steps li { padding-left: 2px; }
+.decision-steps li span { display: inline-block; max-width: 75%; }
+.decision-steps li b { float: right; color: #1f7a3a; font-weight: 600; }
+@media (max-width: 600px) {
+  .decision-hero .decision-facts { display: none; }
+  .decision-hero h1 { font-size: 34px; }
+  .decision-hero .lead { font-size: 17px; }
+}
+@media (max-width: 600px) {
+  .decision-card .decision-nums { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .decision-card .decision-nums b { font-size: 20px; }
+  .decision-card .decision-nums span { font-size: 11.5px; line-height: 1.3; }
+}
+/* Design pass: the first section after a page heading starts close to it, not a screen lower */
+.page-head + section { padding-top: 28px; }

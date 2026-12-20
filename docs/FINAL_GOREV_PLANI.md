@@ -1,6 +1,6 @@
 # Resilience Atlas — Final görev planı
 
-**Durum — Öneri, uygulamaya başlanmadı.** İnceleme tabanı `47c6591`. Bütün kutular açık. Mevcut özellikler için görev, önce kabul ölçütünü sınamak ve yalnız eksik kısmı tamamlamaktır. Bu belge kod değişikliği, silme, yayınlama veya dağıtım talimatı vermiyor.
+**Durum — Uygulandı (feature/final-plan, 20 Aralık 2026).** `[x]` bitti, `[~]` kısmi, `[ ]` açık; her maddenin sonunda kanıt. İnceleme tabanı `47c6591`. Mevcut özellikler için görev, önce kabul ölçütünü sınamak ve yalnız eksik kısmı tamamlamaktır. Bu belge kod değişikliği, silme, yayınlama veya dağıtım talimatı vermiyor.
 
 ## 1. Son değerlendirme ve ürün kararı
 
@@ -38,10 +38,10 @@ A tamamlanınca B ve C paralel yürüyebilir. D için ikisi de gerekir. Her kutu
 
 ### A. Referansı sabitle
 
-- [ ] **A01** Teslim sürümünü, veri paketi tarihini ve şehir kapsamını kaydet. Hazır, canlı, sentetik ve kullanılamayan işlemler şehir bazında listelensin.
-- [ ] **A02** Barcelona resmî kayıt senaryosunu 5 dk ve 0, 3, 5 birimde aç. [Plan dosyası](../web/public/data/barcelona_ciutat_vella/scenarios/heat/registry/plans.json), ekran ve aşağıdaki tablo aynı kaynağı kullansın.
-- [ ] **A03** Manisa M6,5, 30 dk, 10 birim, 1× stres, ek önlem yok ayarını iki yöntemle kaydet. Hazır +1.590 ve canlı +2.502 farkının başlangıç kaybı ve maliyet farkıyla birlikte açıklaması bulunsun.
-- [ ] **A04** València merkez ve yüksek etki örneklerini 30 dk, bütçe 10 ile kaydet. Merkezde yaklaşık +12 ile eşitlik, yüksek etkide öneri +335, en ucuz +128 ve rastgele +83 ayrıştırılsın.
+- [x] **A01** Teslim sürümünü, veri paketi tarihini ve şehir kapsamını kaydet. Hazır, canlı, sentetik ve kullanılamayan işlemler şehir bazında listelensin. — _Durum: `docs/TESLIM_REFERANSI.md` §A01._
+- [~] **A02** Barcelona resmî kayıt senaryosunu 5 dk ve 0, 3, 5 birimde aç. [Plan dosyası](../web/public/data/barcelona_ciutat_vella/scenarios/heat/registry/plans.json), ekran ve aşağıdaki tablo aynı kaynağı kullansın. — _Durum: Kısmi. `tests/test_final_reference.py`; ortak nüfus planları panel ve plans.json'da aynı. `plans.json` ısı odaklı planı taşımıyor, o yalnız `results.json`'da._
+- [~] **A03** Manisa M6,5, 30 dk, 10 birim, 1× stres, ek önlem yok ayarını iki yöntemle kaydet. Hazır +1.590 ve canlı +2.502 farkının başlangıç kaybı ve maliyet farkıyla birlikte açıklaması bulunsun. — _Durum: Hazır +1.589,80 ve kayıp 5.312 kayıtlı; canlı +2.502 bu ortamda yeniden üretilemedi (Manisa paketi yok)._
+- [x] **A04** València merkez ve yüksek etki örneklerini 30 dk, bütçe 10 ile kaydet. Merkezde yaklaşık +12 ile eşitlik, yüksek etkide öneri +335, en ucuz +128 ve rastgele +83 ayrıştırılsın. — _Durum: `tests/test_final_reference.py::test_a04_*`._
 
 #### Barcelona kabul tablosu
 
@@ -56,39 +56,39 @@ A tamamlanınca B ve C paralel yürüyebilir. D için ikisi de gerekir. Her kutu
 
 ### B. Güveni bozan sonuçları düzelt veya finalden çek
 
-- [ ] **B01** [Stüdyoda](../web/studio.js) Manisa ve İstanbul için varsayılanı hazır deprem planı yap. [Canlı eşik modeli](../resilience/server.py#L110) görünürse ayrı ad ve açıklama taşısın. Yöntem sessizce değişmesin.
-- [ ] **B02** Mevcut koruma varsayımını yeni yatırım ve olay sonrası onarımdan ayır. Atlasova A1'de 0 bütçe ve iki açık segmentte +10.039 yalnız mevcut korumaya yazılsın. Yeni harcama ve yeni yatırım etkisi sıfır olsun.
-- [ ] **B03** [Ekonomi kartından](../web/site.js#L451) sabit %95 ve eşdeğer tasarruf iddiasını çıkar. Doğrulanmış tarife yoksa ekranda ve çıktıda yalnız planlama birimi görünsün.
-- [ ] **B04** Tam arama atlandıysa “Çalıştırılmadı”, süre bittiyse “Eksik” göster. Yalnız ölçülen sıfır +0 olarak görünsün. Manisa 10 birimle doğrula.
-- [ ] **B05** [Özet üretimindeki](../scripts/build_live_assets.py#L204) yanlış alan adlarını ve sabit başarı yedeklerini düzelt veya bu göstergeleri yayından çek. 7,1× genel medyan gibi görünmesin.
-- [ ] **B06** [Yöntem tablosunda](../web/public/data/method_report.json) 138 gerçek şehir senaryosu ile 140 sentetik satırı ayır. İki alternatifi kesin geçen 114 ve 101 satırı eşitliklerden ayırt et. Güncel sunumda eski 266 sayısı kalmasın.
-- [ ] **B07** Atlasova'yı başlık, harita ve çıktıda sentetik olarak işaretle. “Hayat kurtarıldı”, “kişi korundu” ve kanıtsız “en iyi” ifadeleri yerine ölçülen erişim sonucunu yaz.
-- [ ] **B08** [Hazırlık kartlarında](../resilience/preparedness.py#L221) nüfus ve ısı hedeflerini düzelt. Gediz akışının deprem yol sıralamasını belirlediği izlenimi oluşmasın.
-- [ ] **B09** Öngörüde 3 aylık sınamayı 12 aylık projeksiyondan ayır. València'da Holt-Winters MAE 0,0147 ve TimesFM+xreg 0,0174 birlikte görünsün. Cape Town'da %76,2 yakalama yanında %15,8 yanlış alarm oranı ve tasarruf katsayısının varsayım olduğu yazsın.
-- [ ] **B10** Şehir paketi yoksa canlı işlem sunma. Temiz kopyada eksik ağ “hazır plan” olarak açılsın. Eski telemetri kaydı canlı görünmesin.
-- [ ] **B11** Kriz modülü erişilebiliyorsa vardiya ekranı ve çıktısına tatbikat taslağı, intikal süresi eksikliği ve saha doğrulaması uyarısı koy. İş emri izlenimi veren çıktıları finalden çek.
+- [x] **B01** [Stüdyoda](../web/studio.js) Manisa ve İstanbul için varsayılanı hazır deprem planı yap. [Canlı eşik modeli](../resilience/server.py#L110) görünürse ayrı ad ve açıklama taşısın. Yöntem sessizce değişmesin. — _Durum: `web/studio.js` yöntem adı; `tests/test_final_claims.py`._
+- [x] **B02** Mevcut koruma varsayımını yeni yatırım ve olay sonrası onarımdan ayır. Atlasova A1'de 0 bütçe ve iki açık segmentte +10.039 yalnız mevcut korumaya yazılsın. Yeni harcama ve yeni yatırım etkisi sıfır olsun. — _Durum: `/api/plan/live` existing_protection / new_investment / post_event_repair; `tests/test_live_platform.py`._
+- [x] **B03** [Ekonomi kartından](../web/site.js#L451) sabit %95 ve eşdeğer tasarruf iddiasını çıkar. Doğrulanmış tarife yoksa ekranda ve çıktıda yalnız planlama birimi görünsün. — _Durum: `resilience/economics.py`, `web/site.js` planlama birimi kartı._
+- [x] **B04** Tam arama atlandıysa “Çalıştırılmadı”, süre bittiyse “Eksik” göster. Yalnız ölçülen sıfır +0 olarak görünsün. Manisa 10 birimle doğrula. — _Durum: `methodRowsHtml` Çalıştırılmadı/Eksik; Manisa 10 birimde tam arama 'Çalıştırılmadı'._
+- [x] **B05** [Özet üretimindeki](../scripts/build_live_assets.py#L204) yanlış alan adlarını ve sabit başarı yedeklerini düzelt veya bu göstergeleri yayından çek. 7,1× genel medyan gibi görünmesin. — _Durum: `scripts/build_live_assets.py`, `platform_summary.json` v2; verimlilik katı çekildi._
+- [x] **B06** [Yöntem tablosunda](../web/public/data/method_report.json) 138 gerçek şehir senaryosu ile 140 sentetik satırı ayır. İki alternatifi kesin geçen 114 ve 101 satırı eşitliklerden ayırt et. Güncel sunumda eski 266 sayısı kalmasın. — _Durum: `method_report.json` totals_by_kind 138/140, 114/101._
+- [x] **B07** Atlasova'yı başlık, harita ve çıktıda sentetik olarak işaretle. “Hayat kurtarıldı”, “kişi korundu” ve kanıtsız “en iyi” ifadeleri yerine ölçülen erişim sonucunu yaz. — _Durum: Atlasova başlık ve stüdyoda sentetik; ifadeler `tests/test_final_claims.py`._
+- [x] **B08** [Hazırlık kartlarında](../resilience/preparedness.py#L221) nüfus ve ısı hedeflerini düzelt. Gediz akışının deprem yol sıralamasını belirlediği izlenimi oluşmasın. — _Durum: `resilience/preparedness.py` veri güdümlü kartlar._
+- [x] **B09** Öngörüde 3 aylık sınamayı 12 aylık projeksiyondan ayır. València'da Holt-Winters MAE 0,0147 ve TimesFM+xreg 0,0174 birlikte görünsün. Cape Town'da %76,2 yakalama yanında %15,8 yanlış alarm oranı ve tasarruf katsayısının varsayım olduğu yazsın. — _Durum: Öngörü sayfası ve hazırlık kartı; `tests/test_final_claims.py`._
+- [x] **B10** Şehir paketi yoksa canlı işlem sunma. Temiz kopyada eksik ağ “hazır plan” olarak açılsın. Eski telemetri kaydı canlı görünmesin. — _Durum: `/api/health` missing_package_cities, 409; şehirler sayfasında paketsiz şehirde canlı ekip düğmesi gizli; kayıtlı telemetri şehir kartında da 'canlı değil' ve tarihli._
+- [x] **B11** Kriz modülü erişilebiliyorsa vardiya ekranı ve çıktısına tatbikat taslağı, intikal süresi eksikliği ve saha doğrulaması uyarısı koy. İş emri izlenimi veren çıktıları finalden çek. — _Durum: Tatbikat taslağı uyarısı ve CSV/GeoJSON başlığı; 'Vardiya Emri' yazdırma kaldırıldı._
 
 ### C. Web sitesinde tek karar akışı
 
-- [ ] **C01** [Ana sayfayı](../web/index.html) tek soruyla aç. “Beş serinleme noktasını nereye kuralım?” sorusu, ilçe, 5 dk yürüme, senaryo etiketi ve “Planı karşılaştır” ilk ekranda görünsün.
-- [ ] **C02** Ana düğmeyi `panel.html?city=barcelona_ciutat_vella&case=registry&budget=5&threshold=5#sicak` adresine bağla. İlk açılışta resmî kayıt ve nüfus hedefi seçili olsun.
-- [ ] **C03** Ana menüde şehirler, planlama, öngörü ve yöntemi öne al. Telemetriyi öngörüye, eğitim örneğini ikincil bağlantıya, ürün bilgisini alt menüye taşı. Eski doğrudan bağlantılar çalışsın.
-- [ ] **C04** Panelde bütçe, yürüme eşiği ve amaç seçimini sonuçla birlikte göster. 3 → 5 → 0 → 5 geçişlerinde önceki seçimin noktaları ve sayaçları kalmasın.
-- [ ] **C05** Sonuçta başlangıç, plan sonrası, ek erişim ve kalan açığı birlikte göster. Ağa eşlenmeyen nüfus eşiğin dışında sayılmasın.
-- [ ] **C06** Aday sırası ile harita seçimini eşleştir. İlk adayın adı, konumu, birim maliyeti ve ek katkısı bulunabilsin. Aynı bütçede amaç değişince değişen yerler işaretlensin.
-- [ ] **C07** Öneri, rastgele ve en ucuz seçimi aynı eşik ve bütçede göster. Kişi ve ısı puanı farklı sütunlarda olsun. Veri sınırlamalarını sonucun yanına koy.
-- [ ] **C08** Seçili planın yazdırılabilir tek sayfalık özetini hazırla. Beş aday, hedef, bütçe, ek erişim, kalan açık, kaynak tarihi ve saat/kapasite kontrolü A4 önizlemede kesilmesin.
-- [ ] **C09** Sonuçtan yöntem ve veri kaynağına erişim sağla. Kullanıcı geri döndüğünde seçtiği senaryoyu kaybetmesin.
+- [x] **C01** [Ana sayfayı](../web/index.html) tek soruyla aç. “Beş serinleme noktasını nereye kuralım?” sorusu, ilçe, 5 dk yürüme, senaryo etiketi ve “Planı karşılaştır” ilk ekranda görünsün. — _Durum: `web/index.html`; tarayıcı denetimi._
+- [x] **C02** Ana düğmeyi `panel.html?city=barcelona_ciutat_vella&case=registry&budget=5&threshold=5#sicak` adresine bağla. İlk açılışta resmî kayıt ve nüfus hedefi seçili olsun. — _Durum: `tests/final_browser_check.cjs` C02._
+- [x] **C03** Ana menüde şehirler, planlama, öngörü ve yöntemi öne al. Telemetriyi öngörüye, eğitim örneğini ikincil bağlantıya, ürün bilgisini alt menüye taşı. Eski doğrudan bağlantılar çalışsın. — _Durum: Menü sırası `tests/test_site.py::test_c01_c03_*`._
+- [x] **C04** Panelde bütçe, yürüme eşiği ve amaç seçimini sonuçla birlikte göster. 3 → 5 → 0 → 5 geçişlerinde önceki seçimin noktaları ve sayaçları kalmasın. — _Durum: `tests/test_decision_flow.py`, tarayıcı 3/5/0/5._
+- [x] **C05** Sonuçta başlangıç, plan sonrası, ek erişim ve kalan açığı birlikte göster. Ağa eşlenmeyen nüfus eşiğin dışında sayılmasın. — _Durum: Panel KPI: başlangıç, plan sonrası, ek erişim, kalan açık, eşlenmeyen ayrı._
+- [x] **C06** Aday sırası ile harita seçimini eşleştir. İlk adayın adı, konumu, birim maliyeti ve ek katkısı bulunabilsin. Aynı bütçede amaç değişince değişen yerler işaretlensin. — _Durum: Aday tablosu konum, birim maliyet, katkı, 'değişir'; listeden haritaya ve haritadan listeye seçim._
+- [x] **C07** Öneri, rastgele ve en ucuz seçimi aynı eşik ve bütçede göster. Kişi ve ısı puanı farklı sütunlarda olsun. Veri sınırlamalarını sonucun yanına koy. — _Durum: Yöntem kıyası aynı eşik/bütçe, kişi ve ısı puanı ayrı, veri sınırları._
+- [x] **C08** Seçili planın yazdırılabilir tek sayfalık özetini hazırla. Beş aday, hedef, bütçe, ek erişim, kalan açık, kaynak tarihi ve saat/kapasite kontrolü A4 önizlemede kesilmesin. — _Durum: A4 tek sayfa (tarayıcı PDF 1 sayfa)._
+- [x] **C09** Sonuçtan yöntem ve veri kaynağına erişim sağla. Kullanıcı geri döndüğünde seçtiği senaryoyu kaybetmesin. — _Durum: Yöntem/kaynak bağlantısı; geri dönüşte seçim korunuyor._
 
 ### D. Teslim kararı ve kanıt
 
-- [ ] **D01** A01–A04 ve B01–B06 için otomatik tekrar testleri ekle. Tam test sonucunda geçen, atlanan ve başarısız kontrolleri ayrı kaydet.
-- [ ] **D02** Temiz kopyada dış internet kapalıyken yerel statik sunucuyla C01–C09'u dene. Harita, kıyas ve yazdırma haricî kaynağa ihtiyaç duymasın.
-- [ ] **D03** Veri paketli sunucuda aynı seçimi tekrarla. Hızlı şehir değişimi ve başarısız istekten sonra sonuç yanlış şehre taşınmasın.
-- [ ] **D04** Masaüstü ve 390 px genişlikte ana akışı kaydet. Klavye odağı, harita dışı liste, taşma ve okunabilirliği kontrol et. İki görünümün ekran görüntüsünü sakla.
-- [ ] **D05** [README](../README.md), [demo metni](DEMO_AKISI.md) ve MVP'nin eksik belge bağlantılarını güncel teslimle eşleştir. Eski raporları tarihsel kanıt olarak koru.
-- [ ] **D06** Projeyi tanımayan birine iki dakikalık görev ver. Yardım almadan ilk adayı, plan farkını, kalan açığı ve bir sınırlamayı söyleyebilsin. Katılımcı yoksa kullanıcı doğrulamasını açık bırak.
-- [ ] **D07** Sürüm, kanıt, açık kusurlar ve devre dışı özelliklerle teslim kararını kaydet. İki dakikalık provayı ve çevrimdışı yedeği doğrula.
+- [x] **D01** A01–A04 ve B01–B06 için otomatik tekrar testleri ekle. Tam test sonucunda geçen, atlanan ve başarısız kontrolleri ayrı kaydet. — _Durum: `reports/final/TESLIM_KARARI.md` D01._
+- [x] **D02** Temiz kopyada dış internet kapalıyken yerel statik sunucuyla C01–C09'u dene. Harita, kıyas ve yazdırma haricî kaynağa ihtiyaç duymasın. — _Durum: `reports/screens/final/final_browser_check.json`._
+- [~] **D03** Veri paketli sunucuda aynı seçimi tekrarla. Hızlı şehir değişimi ve başarısız istekten sonra sonuç yanlış şehre taşınmasın. — _Durum: Statik sunucuda geçti. Başarısız şehir yüklemesinde seçici ve adres ekrandaki şehirde kalıyor, hata mesajı çıkıyor (K1 düzeltmesi, sıkı tarayıcı kontrolü). Canlı motorlu sunucuda gerçek şehir paketi olmadan tekrarlanamadı._
+- [x] **D04** Masaüstü ve 390 px genişlikte ana akışı kaydet. Klavye odağı, harita dışı liste, taşma ve okunabilirliği kontrol et. İki görünümün ekran görüntüsünü sakla. — _Durum: `reports/screens/final/*_1280x800.png`, `*_390.png`._
+- [x] **D05** [README](../README.md), [demo metni](DEMO_AKISI.md) ve MVP'nin eksik belge bağlantılarını güncel teslimle eşleştir. Eski raporları tarihsel kanıt olarak koru. — _Durum: README, `docs/DEMO_AKISI.md`, MVP bağlantıları._
+- [ ] **D06** Projeyi tanımayan birine iki dakikalık görev ver. Yardım almadan ilk adayı, plan farkını, kalan açığı ve bir sınırlamayı söyleyebilsin. Katılımcı yoksa kullanıcı doğrulamasını açık bırak. — _Durum: Açık: katılımcıyla görev testi ekipte._
+- [~] **D07** Sürüm, kanıt, açık kusurlar ve devre dışı özelliklerle teslim kararını kaydet. İki dakikalık provayı ve çevrimdışı yedeği doğrula. — _Durum: Karar ve çevrimdışı yedek kayıtlı; sözlü iki dakikalık prova ekipte._
 
 **Karar kuralı.** Yanlış şehir, tutarsız bütçe, kaynaksız fayda, yanlış yöntem veya çalışmayan ana akış varsa final hazır değil. Yalnız ek modül başarısızsa onu görünür teslimden çıkarıp ana akışı yeniden sına. D06 yapılmadıysa teknik demo sunulabilir, kullanılabilirlik doğrulandı denemez. Geçen test sayısı tek başına yeterli değildir.
 
@@ -98,58 +98,58 @@ A tamamlanınca B ve C paralel yürüyebilir. D için ikisi de gerekir. Her kutu
 
 ### E. Model ve yatırım kararları
 
-- [ ] **E01** Hazır ve canlı sonuçlara aynı yöntem, veri sürümü, tohum, eşik, bütçe, aday ve maliyet kimliğini ekle. Aynı kimlikli hesaplar belirlenen sayısal toleransta eşleşsin.
-- [ ] **E02** Mevcut koruma, yeni yatırım ve olay sonrası onarıma ayrı harcama ve etki alanları ver. Önlenen kayıp ile geri kazanılan erişim iki kez sayılmasın.
-- [ ] **E03** Korumanın kısmi başarısını modelle. Etkisiz ve tam etkili önlem uçlarında beklenen referans sonuçlar alınsın.
-- [ ] **E04** Aday eleme ve sabitleme ekle. Elenen aday tekrar seçilmesin, zorunlu aday bütçeyi aşıyorsa anlaşılır gerekçe verilsin.
-- [ ] **E05** Bütçe–fayda eğrisi üret. Her adımın ek katkısı, birlikte gereken işler ve kullanılmayan bütçe ayrı görülsün.
-- [ ] **E06** Hedef erişime ulaşan en düşük denenmiş bütçeyi yöntemler arasında karşılaştır. Ulaşılamayan hedefte tasarruf yüzdesi çıkmasın.
-- [ ] **E07** Mahalle sınırlarıyla nüfus hücrelerini eşleştir. Normal, afet sonrası, plan sonrası, kalan açık ve eşlenmeyen nüfus toplamları şehir hesabıyla tutarlı olsun.
-- [ ] **E08** Nüfus, en az hizmet alan mahalle ve çoklu senaryo dayanıklılığı hedeflerini karşılaştır. Hedef değişince kazanan ve kaybeden bölgeler görülsün.
-- [ ] **E09** Düşük, merkezi ve yüksek etkide yol hızı, kapanma ve tesis çalışırlığını değiştir. Aday seçilme sıklığı, sonuç dağılımı ve en kötü kalan açık raporlansın.
+- [~] **E01** Hazır ve canlı sonuçlara aynı yöntem, veri sürümü, tohum, eşik, bütçe, aday ve maliyet kimliğini ekle. Aynı kimlikli hesaplar belirlenen sayısal toleransta eşleşsin. — _Durum: Canlı sonuçta kimlik ve tolerans testi; hazır plans.json'a kimlik yeniden dışa aktarımla eklenmeli._
+- [x] **E02** Mevcut koruma, yeni yatırım ve olay sonrası onarıma ayrı harcama ve etki alanları ver. Önlenen kayıp ile geri kazanılan erişim iki kez sayılmasın. — _Durum: Canlı API ayrı harcama/etki alanları; çift sayım testi._
+- [x] **E03** Korumanın kısmi başarısını modelle. Etkisiz ve tam etkili önlem uçlarında beklenen referans sonuçlar alınsın. — _Durum: protection_effectiveness; p=0 ve p=1 uç testleri._
+- [~] **E04** Aday eleme ve sabitleme ekle. Elenen aday tekrar seçilmesin, zorunlu aday bütçeyi aşıyorsa anlaşılır gerekçe verilsin. — _Durum: plan(exclude_candidates, pin_candidates); ısıda sabitleme yok._
+- [x] **E05** Bütçe–fayda eğrisi üret. Her adımın ek katkısı, birlikte gereken işler ve kullanılmayan bütçe ayrı görülsün. — _Durum: `action_plan.budget_benefit_curve`, `reports/final/BUTCE_EGRILERI.md`._
+- [x] **E06** Hedef erişime ulaşan en düşük denenmiş bütçeyi yöntemler arasında karşılaştır. Ulaşılamayan hedefte tasarruf yüzdesi çıkmasın. — _Durum: `action_plan.min_budget_for_target`; ulaşılamayan hedefte yüzde yok._
+- [ ] **E07** Mahalle sınırlarıyla nüfus hücrelerini eşleştir. Normal, afet sonrası, plan sonrası, kalan açık ve eşlenmeyen nüfus toplamları şehir hesabıyla tutarlı olsun. — _Durum: Açık: mahalle sınırı verisi ve yeni hesap gerekir._
+- [ ] **E08** Nüfus, en az hizmet alan mahalle ve çoklu senaryo dayanıklılığı hedeflerini karşılaştır. Hedef değişince kazanan ve kaybeden bölgeler görülsün. — _Durum: Açık: yeni optimizasyon hedefleri gerekir._
+- [~] **E09** Düşük, merkezi ve yüksek etkide yol hızı, kapanma ve tesis çalışırlığını değiştir. Aday seçilme sıklığı, sonuç dağılımı ve en kötü kalan açık raporlansın. — _Durum: Varyantlardan seçim sıklığı ve en kötü açık `reports/final/DUYARLILIK.md`; yeni parametre taraması yok._
 
 ### F. Web ve karar çıktıları
 
-- [ ] **F01** Şehir kataloğunda Manisa'yı hastane erişimi, Barcelona'yı serinleme, València'yı geçmiş sel, İstanbul'u ağ kırılganlığı ve Cape Town'u rezerv politikasıyla eşleştir. Desteklenmeyen kombinasyonlar seçilemesin.
-- [ ] **F02** Stüdyoda masaüstünde sol girdi, orta harita, sağ karar özeti kur. Mobilde aynı bilgiler sıralı açılsın. Teknik kontroller başlangıçta kapalı olsun.
-- [ ] **F03** Normal, afet ve plan sonrası katmanlarını ortak ölçekle karşılaştır. Isı ve kuraklıkta ilgili hizmete uygun görünüm kullan. 2B varsayılan, 3B isteğe bağlı olsun.
-- [ ] **F04** Adsız yollara yakın kavşak, koordinat ve kalıcı kimlik ekle. Listede seçilen müdahale haritada ve GeoJSON'da aynı varlık olsun.
-- [ ] **F05** E04'ü arayüze bağla. Bir aday reddedildiğinde yeni öneri, gerekçe ve önceki plana göre kayıp aynı ekranda görünsün.
-- [ ] **F06** Kullanıcının kendi listesini önerilen ve müdahalesiz planlarla karşılaştır. Tüm seçeneklerde aynı bütçe üst sınırı kullanılsın.
-- [ ] **F07** Paylaşılabilir bağlantı ve senaryo JSON'una tüm aktif seçimleri ekle. Yeni oturumda aynı plan açılsın veya veri sürümünün değiştiği bildirilsin.
-- [ ] **F08** Karar çıktısını yönetici özeti, risk haritası, öncelikler, alternatifler ve sınırlamalarla genişlet. PDF, CSV, GeoJSON ve ekrandaki kimlikler eşleşsin.
-- [ ] **F09** Atlasova'da iki bağlantının birlikte neden fayda sağladığını adım adım göster. Öğrenci tek bağlantı ve çift bağlantı sonuçlarını karşılaştırabilsin.
-- [ ] **F10** Öğrenci, öğretmen ve planlamacılarla görev testi yap. Önerilen hedef altı kişiden beşinin iki dakikada kararını gerekçelendirmesi ve kimsenin erişimi kurtarılan hayat sayısı sanmaması.
+- [x] **F01** Şehir kataloğunda Manisa'yı hastane erişimi, Barcelona'yı serinleme, València'yı geçmiş sel, İstanbul'u ağ kırılganlığı ve Cape Town'u rezerv politikasıyla eşleştir. Desteklenmeyen kombinasyonlar seçilemesin. — _Durum: `package_registry.json` primary_decision; MISSING sekmeler seçilemez._
+- [ ] **F02** Stüdyoda masaüstünde sol girdi, orta harita, sağ karar özeti kur. Mobilde aynı bilgiler sıralı açılsın. Teknik kontroller başlangıçta kapalı olsun. — _Durum: Açık: stüdyo yerleşim değişikliği finalden sonra._
+- [ ] **F03** Normal, afet ve plan sonrası katmanlarını ortak ölçekle karşılaştır. Isı ve kuraklıkta ilgili hizmete uygun görünüm kullan. 2B varsayılan, 3B isteğe bağlı olsun. — _Durum: Açık._
+- [ ] **F04** Adsız yollara yakın kavşak, koordinat ve kalıcı kimlik ekle. Listede seçilen müdahale haritada ve GeoJSON'da aynı varlık olsun. — _Durum: Açık._
+- [ ] **F05** E04'ü arayüze bağla. Bir aday reddedildiğinde yeni öneri, gerekçe ve önceki plana göre kayıp aynı ekranda görünsün. — _Durum: Açık: E04 arka uç hazır, arayüz yok._
+- [ ] **F06** Kullanıcının kendi listesini önerilen ve müdahalesiz planlarla karşılaştır. Tüm seçeneklerde aynı bütçe üst sınırı kullanılsın. — _Durum: Açık._
+- [~] **F07** Paylaşılabilir bağlantı ve senaryo JSON'una tüm aktif seçimleri ekle. Yeni oturumda aynı plan açılsın veya veri sürümünün değiştiği bildirilsin. — _Durum: Panel seçimi adreste saklanır; veri sürümü uyarısı yok._
+- [ ] **F08** Karar çıktısını yönetici özeti, risk haritası, öncelikler, alternatifler ve sınırlamalarla genişlet. PDF, CSV, GeoJSON ve ekrandaki kimlikler eşleşsin. — _Durum: Açık._
+- [ ] **F09** Atlasova'da iki bağlantının birlikte neden fayda sağladığını adım adım göster. Öğrenci tek bağlantı ve çift bağlantı sonuçlarını karşılaştırabilsin. — _Durum: Açık._
+- [ ] **F10** Öğrenci, öğretmen ve planlamacılarla görev testi yap. Önerilen hedef altı kişiden beşinin iki dakikada kararını gerekçelendirmesi ve kimsenin erişimi kurtarılan hayat sayısı sanmaması. — _Durum: Açık: kullanıcı testi ekipte._
 
 ### G. Öngörü ve bilimsel doğrulama
 
-- [ ] **G01** TimesFM ve basit yöntemleri aynı geçmiş pencerelerinde 1, 3, 6 ve 12 ay için karşılaştır. Her ufukta hata, örnek sayısı ve en iyi yöntem ayrı verilsin.
-- [ ] **G02** Tahmin ile gerçekleşeni tarih bazında çiz. Belirsizlik aralığı varsa geçmiş kapsama oranı, yoksa veri kısıtı gösterilsin.
-- [ ] **G03** Cape Town'da müdahalesiz rezerv ile farklı tasarruf oranlarını karşılaştır. Eşik kaynağı, tahmini tarih, sorumlu ve iptal koşulu kayıtlı olsun.
-- [ ] **G04** Her sinyalin etkilediği kararı belgeleyip bir örnekle sına. Doğrulanmış fiziksel ilişki yoksa akış tahmininden yol kapanması türetilmesin.
-- [ ] **G05** İstasyon sıcaklığı, uydu yüzey sıcaklığı ve erişim ağırlığını ayrı göster. Ağırlık değişince yer seçiminin ne kadar değiştiği raporlansın.
+- [~] **G01** TimesFM ve basit yöntemleri aynı geçmiş pencerelerinde 1, 3, 6 ve 12 ay için karşılaştır. Her ufukta hata, örnek sayısı ve en iyi yöntem ayrı verilsin. — _Durum: Basit yöntemler 1/3/6/12 ay `reports/final/ONGORU_UFUKLARI.md`; TimesFM bu ortamda çalışmadı._
+- [ ] **G02** Tahmin ile gerçekleşeni tarih bazında çiz. Belirsizlik aralığı varsa geçmiş kapsama oranı, yoksa veri kısıtı gösterilsin. — _Durum: Açık._
+- [ ] **G03** Cape Town'da müdahalesiz rezerv ile farklı tasarruf oranlarını karşılaştır. Eşik kaynağı, tahmini tarih, sorumlu ve iptal koşulu kayıtlı olsun. — _Durum: Açık._
+- [x] **G04** Her sinyalin etkilediği kararı belgeleyip bir örnekle sına. Doğrulanmış fiziksel ilişki yoksa akış tahmininden yol kapanması türetilmesin. — _Durum: `docs/SINYAL_KARAR.md`, `test_g04_*`._
+- [~] **G05** İstasyon sıcaklığı, uydu yüzey sıcaklığı ve erişim ağırlığını ayrı göster. Ağırlık değişince yer seçiminin ne kadar değiştiği raporlansın. — _Durum: Barcelona ağırlık duyarlılığı B3 raporunda (`reports/barcelona_ciutat_vella/b3_registry_evidence.md` §5); ayrı görünüm yok._
 
 ### H. Altyapı ve repo bakımı
 
-- [ ] **H01** Mevcut v2 sözleşmesini koruyarak model → hazır çıktı/API → site → rapor eşleşmesini test et. Tarayıcı ve sunucudaki kuraklık ve maliyet hesapları aynı örnekleri geçsin.
-- [ ] **H02** Şehir paketi, kaynak tarihi, lisans, coğrafi kapsam ve dosya özeti kaydı oluştur. Bir karttan kullanılan veri sürümüne ulaşılabilsin.
-- [ ] **H03** Temiz kurulumda gerçek şehir verisini edinme veya üretme akışını belgele. Ağsız statik, yerel canlı ve tam veri kontrolleri CI'da ayrı raporlansın.
-- [ ] **H04** Sağlık yanıtını şehir ve yetenek bazında doğrula. Geçersiz senaryoda ilk dosyaya düşme. Eksik paket ve bozuk parametreler farklı hatalar dönsün.
-- [ ] **H05** Uzun hesaplar sürerken diğer istekleri ve geç gelen yanıtları sına. İki kullanıcı birbirinin seçim veya sonucunu görmesin.
-- [ ] **H06** `server.py` içindeki şehir, plan, tahmin ve dışa aktarma işlemlerini test kapsamıyla ayır. Mevcut URL ve yanıtlar korunabilsin.
-- [ ] **H07** `site.js`, `app.js` ve `studio.js` içindeki harita, durum, veri ve sonuç kodunu aşamalı paylaş. Önceki bağlantılar ve çevrimdışı kullanım bozulmasın.
-- [ ] **H08** Eski belgeler, günlükler, ekran görüntüleri ve scriptler için bağımlılık envanteri çıkar. Kullanılmayanları gerekçesiyle arşiv adayı yap. Testleri, deney kanıtlarını ve veri üreticilerini koru.
-- [ ] **H09** Streamlit'in ayrı geliştirici aracı rolünü ve çalıştırma yolunu belgeye işle. Tek güncel başlangıç belgesinden tüm desteklenen modlara erişilsin.
+- [ ] **H01** Mevcut v2 sözleşmesini koruyarak model → hazır çıktı/API → site → rapor eşleşmesini test et. Tarayıcı ve sunucudaki kuraklık ve maliyet hesapları aynı örnekleri geçsin. — _Durum: Açık._
+- [x] **H02** Şehir paketi, kaynak tarihi, lisans, coğrafi kapsam ve dosya özeti kaydı oluştur. Bir karttan kullanılan veri sürümüne ulaşılabilsin. — _Durum: `web/public/data/package_registry.json`; panel veri sürümü._
+- [~] **H03** Temiz kurulumda gerçek şehir verisini edinme veya üretme akışını belgele. Ağsız statik, yerel canlı ve tam veri kontrolleri CI'da ayrı raporlansın. — _Durum: `docs/CALISTIRMA_MODLARI.md`; CI tanımı yok._
+- [x] **H04** Sağlık yanıtını şehir ve yetenek bazında doğrula. Geçersiz senaryoda ilk dosyaya düşme. Eksik paket ve bozuk parametreler farklı hatalar dönsün. — _Durum: Şehir bazlı yetenek, unknown_scenario / bad_parameter / package_missing._
+- [~] **H05** Uzun hesaplar sürerken diğer istekleri ve geç gelen yanıtları sına. İki kullanıcı birbirinin seçim veya sonucunu görmesin. — _Durum: Eşzamanlı iki istek testi; uzun hesap sırasında yük testi yok._
+- [ ] **H06** `server.py` içindeki şehir, plan, tahmin ve dışa aktarma işlemlerini test kapsamıyla ayır. Mevcut URL ve yanıtlar korunabilsin. — _Durum: Açık: server.py bölünmesi finalden sonra._
+- [ ] **H07** `site.js`, `app.js` ve `studio.js` içindeki harita, durum, veri ve sonuç kodunu aşamalı paylaş. Önceki bağlantılar ve çevrimdışı kullanım bozulmasın. — _Durum: Açık: JS paylaşımı finalden sonra._
+- [x] **H08** Eski belgeler, günlükler, ekran görüntüleri ve scriptler için bağımlılık envanteri çıkar. Kullanılmayanları gerekçesiyle arşiv adayı yap. Testleri, deney kanıtlarını ve veri üreticilerini koru. — _Durum: `reports/final/ENVANTER.md`; silme yok._
+- [x] **H09** Streamlit'in ayrı geliştirici aracı rolünü ve çalıştırma yolunu belgeye işle. Tek güncel başlangıç belgesinden tüm desteklenen modlara erişilsin. — _Durum: `docs/CALISTIRMA_MODLARI.md` Streamlit satırı._
 
 ## 5. P2 — Belediye pilotu öncesi
 
-- [ ] **I01** Bir ilçe, bir hizmet, bir karar sahibi belirle. Belediye mevcut önceliklerini model önerisini görmeden kaydetsin.
-- [ ] **I02** İlk beş adayı yerinde incele. Mülkiyet, yetki, saat, kapasite, personel, yaya engeli ve ret gerekçeleri kaydedilsin.
-- [ ] **I03** Önceki olayın kapanma, seyahat ve tesis kayıtlarıyla modeli kalibre et. Ayrı bir olayda hata ve eksik kapsama raporlansın.
-- [ ] **I04** Ekip hareketine depo, intikal, uzmanlık ve güvenli çalışma kısıtları ekle. Ulaşılamayan işe görev atanmasın.
-- [ ] **I05** Yerel keşif, bakım ve birim tarifeleri doğrula. Bütçe aralığı ve dönemi olmadan parasal getiri yayımlanmasın.
-- [ ] **I06** Yetkili onay, veri kullanım izni, kayıt sürümü, güncellik, geri çekme ve kesinti tatbikatını sınayıp kaydet.
-- [ ] **I07** Mevcut süreçle planlama süresini, uygulanabilir öneri oranını ve uygulama sonrası ölçülen erişimi karşılaştır. Uygulama yoksa gerçekleşmiş fayda iddiasını açık bırak.
+- [ ] **I01** Bir ilçe, bir hizmet, bir karar sahibi belirle. Belediye mevcut önceliklerini model önerisini görmeden kaydetsin. — _Durum: Açık: saha ve kurum çalışması; protokol `docs/PILOT_PROTOKOLU.md`._
+- [ ] **I02** İlk beş adayı yerinde incele. Mülkiyet, yetki, saat, kapasite, personel, yaya engeli ve ret gerekçeleri kaydedilsin. — _Durum: Açık: saha ve kurum çalışması; protokol `docs/PILOT_PROTOKOLU.md`._
+- [ ] **I03** Önceki olayın kapanma, seyahat ve tesis kayıtlarıyla modeli kalibre et. Ayrı bir olayda hata ve eksik kapsama raporlansın. — _Durum: Açık: saha ve kurum çalışması; protokol `docs/PILOT_PROTOKOLU.md`._
+- [ ] **I04** Ekip hareketine depo, intikal, uzmanlık ve güvenli çalışma kısıtları ekle. Ulaşılamayan işe görev atanmasın. — _Durum: Açık: saha ve kurum çalışması; protokol `docs/PILOT_PROTOKOLU.md`._
+- [ ] **I05** Yerel keşif, bakım ve birim tarifeleri doğrula. Bütçe aralığı ve dönemi olmadan parasal getiri yayımlanmasın. — _Durum: Açık: saha ve kurum çalışması; protokol `docs/PILOT_PROTOKOLU.md`._
+- [ ] **I06** Yetkili onay, veri kullanım izni, kayıt sürümü, güncellik, geri çekme ve kesinti tatbikatını sınayıp kaydet. — _Durum: Açık: saha ve kurum çalışması; protokol `docs/PILOT_PROTOKOLU.md`._
+- [ ] **I07** Mevcut süreçle planlama süresini, uygulanabilir öneri oranını ve uygulama sonrası ölçülen erişimi karşılaştır. Uygulama yoksa gerçekleşmiş fayda iddiasını açık bırak. — _Durum: Açık: saha ve kurum çalışması; protokol `docs/PILOT_PROTOKOLU.md`._
 
 ## 6. İki dakikalık son prova
 

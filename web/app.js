@@ -82,7 +82,7 @@ async function getJSON(path) {
     state.cache.set(path, fetch(`${DATA}/${path}`).then(r => {
       if (!r.ok) throw new Error(`${path}: HTTP ${r.status}`);
       return r.json();
-    }));
+    }).catch(err => { state.cache.delete(path); throw err; })); // a failed request can be retried
   }
   return state.cache.get(path);
 }
@@ -143,6 +143,15 @@ function featureStyle(f, opts) {
       : p.damage_class === "Damaged" ? STYLE.damage_damaged : STYLE.damage_possible;
   }
   if (opts.chosen && p.intervention_id && opts.chosen.has(p.intervention_id)) return STYLE.chosen;
+  // Point layers keep their own colours: access cells by status, facilities by type
+  // (otherwise the population or core fallback below hides them on the Leaflet map).
+  if (f.geometry?.type === "Point" && p.access_status) {
+    return { stroke: false, fillColor: ACCESS_COLOR[p.access_status] || "#999", fillOpacity: p.access_status === "gained" ? 0.95 : 0.6 };
+  }
+  if (f.geometry?.type === "Point" && FAC_COLOR[p.type]) {
+    const proposed = p.type === "cooling_proposed";
+    return { color: proposed ? "#fff" : "#222", weight: proposed ? 2 : 1, fillColor: FAC_COLOR[p.type], fillOpacity: 0.95 };
+  }
   if (p.closure_probability !== undefined) {
     const t = p.closure_probability;
     return { color: t >= 0.3 ? "#b71c1c" : t >= 0.1 ? "#ef6c00" : "#fbc02d", weight: p.class === "bridge" ? 5 : 3 };
@@ -230,13 +239,17 @@ function makeMap(el, layers, bbox) {
       L.geoJSON(layer.data, {
         style: f => featureStyle(f, layer),
         pointToLayer: (f, latlng) => L.circleMarker(latlng, {
-          radius: f.properties.layer === "epicenter" ? 9 : f.properties.access_status ? 3 : 5, weight: 1, color: "#222",
+          radius: f.properties.layer === "epicenter" ? 9 : f.properties.access_status === "gained" ? 4.5 : f.properties.access_status ? 3 : f.properties.type === "cooling_proposed" ? 9 : f.properties.type === "cooling_candidate" ? 3.5 : 5, weight: 1, color: "#222",
           fillColor: f.properties.layer === "epicenter" ? "#000" : (ACCESS_COLOR[f.properties.access_status] || FAC_COLOR[f.properties.type] || "#999"),
           fillOpacity: 0.95 }),
         onEachFeature: (f, l) => {
           l.bindPopup(describe(f.properties));
           const k = featureKey(f.properties);
-          if (k) { if (!byKey.has(k)) byKey.set(k, []); byKey.get(k).push({ l, f, layer }); }
+          if (k) {
+            if (!byKey.has(k)) byKey.set(k, []); byKey.get(k).push({ l, f, layer });
+            // D3: let the page select the matching list row when a feature is clicked on the map.
+            if (l.on) l.on("click", () => el.dispatchEvent(new CustomEvent("map-select", { detail: { key: k } })));
+          }
         },
       }).addTo(map);
     }
@@ -297,6 +310,11 @@ function svgMap(el, layers, bbox) {
   }
   el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Harita (altlık haritasız çizim)">${out}</svg>
     <p class="small muted">Harita kütüphanesi yüklenemedi; altlıksız basit çizim gösteriliyor.</p>`;
+  const svgEl = el.querySelector ? el.querySelector("svg") : null;
+  if (svgEl && svgEl.addEventListener) svgEl.addEventListener("click", ev => {
+    const k = ev.target?.closest?.("[data-key]")?.getAttribute("data-key");
+    if (k) el.dispatchEvent(new CustomEvent("map-select", { detail: { key: k } }));
+  });
   return {
     has(key) { return extent.has(key); },
     remove() {},
@@ -373,7 +391,7 @@ function renderHeroGuide() {
   const hasAtlasova = state.index?.cities?.some(c => c.city_id === "atlasova");
   if (state.guideHidden) {
     host.innerHTML = `<div class="hero-inner"><div class="hero-top hero-compact"><p class="hero-lead small"><strong>Ne hesaplıyoruz?</strong> Afet senaryolarında temel hizmet erişiminin nerede bozulduğunu ve sabit bütçeyle ilk müdahaleleri karşılaştırır.</p>
-      <div class="hero-actions">${hasAtlasova ? `<button type="button" class="btn btn-sm" id="guide-try">Atlasova'da dene</button>` : ""}
+      <div class="hero-actions">${hasAtlasova ? `<button type="button" class="btn secondary btn-sm" id="guide-try">Eğitim örneği (Atlasova, sentetik)</button>` : ""}
         <a href="#kanit" class="btn secondary btn-sm">Gerçek şehirlerden kanıt</a>
         <button type="button" class="btn secondary btn-sm" id="guide-open" aria-expanded="false">Rehberi aç</button></div></div></div>`;
     const btn = $("#guide-open", host);
@@ -474,9 +492,9 @@ function planView(doc, plan, opts = {}) {
     card("Kullanılan bütçe", `${num1(plan.spent_units)} / ${num1(plan.budget_units)}`, "senaryo birimi"),
   ];
   const comp = plan.comparisons.map(c => [
-    esc(METHOD_TEXT[c.method] || c.method), esc(c.status === "skipped" ? "atlandı (aday sayısı > 12)" : c.status),
-    c.status === "skipped" ? "—" : c.gain_accessible_pop_est === null || c.gain_accessible_pop_est === undefined
-      ? "unknown" : num(c.gain_accessible_pop_est),
+    esc(METHOD_TEXT[c.method] || c.method), esc(c.status === "skipped" ? "Çalıştırılmadı (aday sayısı > 12)" : c.status === "timeout" ? "Eksik (süre doldu)" : "Tamamlandı"),
+    c.status === "skipped" ? "Çalıştırılmadı" : c.status === "timeout" ? "Eksik" : c.gain_accessible_pop_est === null || c.gain_accessible_pop_est === undefined
+      ? "Bilinmiyor" : num(c.gain_accessible_pop_est),
     c.min_gain_accessible_pop_est !== null && c.min_gain_accessible_pop_est !== undefined
       ? `${num(c.min_gain_accessible_pop_est)} – ${num(c.max_gain_accessible_pop_est)}` : "",
     c.spent_units === null || c.spent_units === undefined ? "" : num1(c.spent_units)]);
@@ -696,8 +714,7 @@ function pageHeatContext(main, context = state.city) {
   const bothDenied = denied.has("bcn_administrative_boundaries") && denied.has("bcn_climate_refuges");
   const observationSource = context.sources.find(s => s.id === "station_observations");
   const limitList = limits => `<ul class="tight small">${(limits || []).map(l => `<li>${esc(l)}</li>`).join("")}</ul>`;
-  main.innerHTML = `<h2>${esc(state.city.name)}</h2>
-    <section class="context-section" aria-labelledby="heat-observation-heading">
+  const obsHtml = `    <section class="context-section" aria-labelledby="heat-observation-heading">
       <h2 id="heat-observation-heading">${esc(obs.heading)}</h2>
       <h3>${esc(obs.title)}</h3>${badge(obs.status)} ${kindsLine(obs.source_kinds)}
       <p class="small muted">İstasyon: ${esc(obs.station.name || "unknown")} · ${esc(obs.station.id || "unknown")}.
@@ -714,20 +731,22 @@ function pageHeatContext(main, context = state.city) {
         &gt; ${num1(t.reference_max)} ${esc(t.unit)} — ${esc(t.labels.stress)}.
         ${sourceLink(t.source_url, "Eşik kaynağı (ASPB PDF)")}</p>` : ""}
       <p>${esc(obs.classification_description)}</p>${limitList(obs.limitations)}
-    </section>
-    <section class="context-section" aria-labelledby="cooling-access-heading">
+    </section>`;
+  const accessHtml = `    <section class="context-section" aria-labelledby="cooling-access-heading">
       <h2 id="cooling-access-heading">${esc(access.heading)}</h2>
       <div class="${calculated ? "warn" : "missing"}">${badge(access.status)} <strong>${esc(access.status)} · ${state.city.registry_analysis ? "Resmî tesis senaryosu · OSM proxy senaryosu kıyası" : calculated ? "OSM proxy senaryosu" : "hesaplanamadı"}</strong>
+        <details class="small"><summary>Veri durumu ve kaynak notları</summary>
         ${state.city.registry_analysis ? `<p>Generalitat belediye kaynaklı tesis kayıtları ve B3 hesapları kullanılıyor. Doğrudan belediye dağıtımı 403 Forbidden; alternatif kaynak doğrulandı. Kapasite ve fiilî açıklık bilinmiyor.</p>` : `
         <p>Şehir verisi durumu: ${esc(access.city_data_status)}. ${esc(access.reason)}</p>
         ${bothDenied ? "<p>Resmî idari sınır ve iklim sığınağı verileri 403 Forbidden nedeniyle alınamadı.</p>" : ""}
         <ul class="tight">${access.source_failures.map(s =>
           `<li>${sourceLink(s.url, s.name || s.id)} — ${esc(s.reason)} (${esc(s.download_status)})</li>`).join("")}</ul>
         <p>${calculated ? "OSM park ve bahçeleri mevcut açık alan proxy'sidir; adaylar gölgeleme/ağaçlandırma önerileridir. Resmî sığınak statüsü, kapasite ve sıcaklık etkisi doğrulanmadı. Varsayımsal erişim yalnız çekirdek nüfusu kapsar." : "Onaylı çekirdek AOI ve belgeli iklim sığınakları sağlandığında serinlemeye erişim hesaplanabilir."}</p>`}
+        </details>
       </div>
       ${calculated ? '<div id="proxy-access-body"></div>' : ""}
-    </section>
-    <section class="context-section" aria-labelledby="health-context-heading">
+    </section>`;
+  const healthHtml = `    <section class="context-section" aria-labelledby="health-context-heading">
       <h2 id="health-context-heading">${esc(health.heading)}</h2>
       ${badge(health.status)} ${kindsLine(health.source_kinds)}
       ${health.status === "MISSING" ? `<p class="missing">${esc(health.reason || "Sağlık bağlamı eksik.")}</p>` :
@@ -737,6 +756,9 @@ function pageHeatContext(main, context = state.city) {
           <p>${sourceLink(health.source_url, "ASPB yayımlanmış rapor (PDF)")} · ${esc(health.note || "")}</p>
           ${limitList(health.limitations)}`}
     </section>`;
+  // Design: where a cooling plan exists the decision comes first, observations and health context after it.
+  const order = state.city.registry_analysis ? [accessHtml, obsHtml, healthHtml] : [obsHtml, accessHtml, healthHtml];
+  main.innerHTML = `<h2>${esc(state.city.name)}</h2>\n${order.join("\n")}`;
 }
 
 function fmtDischarge(v) {
@@ -818,7 +840,9 @@ function renderForecastBriefHtml(cityId, brief, tel, regPlans = null) {
     if (typeof w.forecast_5d_total_rain_mm === "number") bits.push(`5g yağış: ${num1(w.forecast_5d_total_rain_mm)} mm`);
     if (typeof w.forecast_5d_max_temp_c === "number") bits.push(`5g maks: ${num1(w.forecast_5d_max_temp_c)} °C`);
     if (s && s.count_30d_m25 > 0) bits.push(`30g USGS: ${num(s.count_30d_m25)} deprem (M${num1(s.max_mag_30d)})`);
-    return `<div class="forecast-tel"><strong>Açık Veri İzleme (${esc(al.label)}):</strong> <span>${esc(bits.join(" · "))}</span></div>`;
+    // B10: this is the stored snapshot, never live data.
+    const when = tel.fetched_at ? String(tel.fetched_at).slice(0, 16).replace("T", " ") : "tarih yok";
+    return `<div class="forecast-tel"><strong>Kayıtlı açık veri, canlı değil (${esc(when)} UTC · ${esc(al.label)}):</strong> <span>${esc(bits.join(" · "))}</span></div>`;
   })() : "";
 
   if (tfm) {
@@ -859,9 +883,9 @@ function renderForecastBriefHtml(cityId, brief, tel, regPlans = null) {
       ${telBadge}
       <div class="grid">
         ${card("İlk 5 yıl ort. (≥34,3 °C)", `${num1(bcn.avg_days_ge_34_3_first_5y)} gün/yıl`, "2009–2013")}
-        ${card("Son 5 yıl ort. (≥34,3 °C)", `${num1(bcn.avg_days_ge_34_3_last_5y)} gün/yıl`, "yaklaşık 3× artış")}
+        ${card("Son 5 yıl ort. (≥34,3 °C)", `${num1(bcn.avg_days_ge_34_3_last_5y)} gün/yıl`, bcn.avg_days_ge_34_3_first_5y > 0 ? `ilk 5 yıla göre ~${num1(bcn.avg_days_ge_34_3_last_5y / bcn.avg_days_ge_34_3_first_5y)}×` : "")}
         ${card("Gözlenen en yüksek", `${num1(bcn.peak_observed_c)} °C`, esc(bcn.peak_observed_date || "—"))}
-        ${card("Yaz öncesi serinleme yatırımı", bcnGainVal, bcnGainNote)}
+        ${card("Hazır planla ek erişim", bcnGainVal, bcnGainNote)}
       </div>
       <div class="forecast-two">
         <div><strong>Yıllık yoğun sıcak gün sayısı (turuncu ≥34,3 °C · kırmızı ≥36,3 °C)</strong>${renderBcnTrendSvg(bcn)}</div>
@@ -1235,36 +1259,73 @@ async function registryCoolingPage(root, token) {
     state.city.multidate_heat_analysis ? cityJSON(state.city.multidate_heat_analysis).catch(() => null) : Promise.resolve(null),
     state.city.multidate_heat_layer ? cityJSON(state.city.multidate_heat_layer).catch(() => null) : Promise.resolve(null)]);
   const hasMultidateLayer = Boolean(multidateLayer && Array.isArray(multidateLayer.features) && multidateLayer.features.length);
+  // H02: show which exported data version this result comes from.
+  const registry = await getJSON("package_registry.json").catch(() => null);
+  const dataVersion = (registry?.cities || []).find(c => c.city_id === state.cityId)?.data_version || "bilinmiyor";
   if (token !== state.routeSeq) return;
   const opts = (a, fmt = x => x) => a.map(x => `<option value="${esc(x)}">${esc(fmt(x))}</option>`).join("");
   root.innerHTML = `<p class="small muted">${num(d.counts.official)} resmî kayıt · ${num(d.counts.osm_proxy)} OSM proxy · ${num(d.counts.candidate)} ortak aday · ${num(d.schedule_counts.unknown)} tesisin saati bilinmiyor. Çekirdek: ${num(d.plans[0].before.total_pop)} tahmini kişi.</p>
     <div class="controls"><label>Tesis ağı <select id="reg-basis"><option value="official_registry">Resmî tesisler</option><option value="osm_proxy">OSM proxy</option></select></label>
-    <label>Yürüme süresi <select id="reg-threshold">${opts(d.thresholds_min, x => x + " dk")}</select></label><label>Bütçe (senaryo birimi) <select id="reg-budget">${opts(d.budgets)}</select></label>
+    <label>Yürüme süresi <select id="reg-threshold">${opts(d.thresholds_min, x => x + " dk")}</select></label><label class="budget-control">Bütçe (senaryo birimi) <select id="reg-budget">${opts(d.budgets)}</select><input type="range" id="reg-budget-range" min="0" max="${d.budgets.length - 1}" step="1" aria-label="Bütçe kaydırıcısı"></label>
     <label>Plan <select id="reg-weight"><option value="uniform">Nüfus odaklı</option><option value="heat_weighted">Isı odaklı (LST/NDVI)</option></select></label>
     <label>Harita katmanı <select id="reg-layer"><option value="access">Erişim</option><option value="lst_c">LST (°C)</option><option value="ndvi">NDVI</option><option value="population">Nüfus</option><option value="heat_weight">Isı önceliği</option>${hasMultidateLayer ? '<option value="persistent_heat_island">Kalıcı Isı Adası (2025 Yaz)</option>' : ""}</select></label></div>
-    <div id="reg-kpis" class="grid"></div><div class="two"><div><h3>Mevcut erişim</h3><div class="map" id="reg-before"></div></div><div><h3>Plan sonrası erişim</h3><div class="map" id="reg-after"></div></div></div>
+    <p id="reg-selection" class="selection-line" aria-live="polite"></p>
+    <div id="reg-kpis"></div>
+    <p class="small reg-links"><button type="button" id="reg-print">Yazdır (tek sayfa özet)</button> · <a href="yontem.html">Yöntem</a> · <a href="#kaynaklar">Veri kaynakları ve sınırlar</a> <span class="muted">(seçiminiz adres çubuğunda saklanır; geri dönünce aynı plan açılır)</span></p>
+    <section id="reg-print-summary" class="print-summary" aria-hidden="true"></section><div class="two"><div><h3>Mevcut erişim</h3><div class="map" id="reg-before"></div></div><div><h3>Plan sonrası erişim</h3><div class="map" id="reg-after"></div></div></div>
     ${legend([[FAC_COLOR.cooling_existing,"Mevcut merkez",1],[FAC_COLOR.cooling_candidate,"Aday",1],[FAC_COLOR.cooling_proposed,"Seçilen müdahale",1],...Object.entries(ACCESS_COLOR).map(([k,v])=>[v,({existing:"Mevcut erişim",gained:"Ek erişim",inaccessible:"Erişemiyor",unmapped:"Eşlenemedi"})[k],1])])}<p id="reg-scale" class="small muted"></p>
-    <div id="reg-multidate" hidden></div>
-    <div id="reg-comparison"></div><div id="reg-steps"></div><details><summary>Veri kaynakları ve sınırlar</summary><p>2025 WorldPop ve Landsat, 2026 OSM ve belediye kayıtları. Yalnız Ciutat Vella çekirdeği; tampon tesisleri de ağda kullanılır. Kapasitesiz erişim, açıklık varsayımı, gerçek para maliyeti ve fiziksel gölge etkisi bilinmiyor.</p><ul>${d.sources.filter(s=>s.url && ["bcn_b1_generalitat_csv","bcn_b1_municipal_details","osm_osmnx_walk","worldpop_esp_2025_100m_constrained","landsat_c2_l2_urban_heat_grid"].includes(s.id)).map(s=>`<li>${sourceLink(s.url,s.name||s.id)} · ${esc(s.kind)} · ${esc(s.version)} · ${esc(s.license)}</li>`).join("")}</ul></details>`;
+    <div id="reg-steps"></div><div id="reg-comparison"></div>
+    <div id="reg-multidate" hidden></div><details><summary>Veri kaynakları ve sınırlar</summary><p>2025 WorldPop ve Landsat, 2026 OSM ve belediye kayıtları. Yalnız Ciutat Vella çekirdeği; tampon tesisleri de ağda kullanılır. Kapasitesiz erişim, açıklık varsayımı, gerçek para maliyeti ve fiziksel gölge etkisi bilinmiyor.</p><ul>${d.sources.filter(s=>s.url && ["bcn_b1_generalitat_csv","bcn_b1_municipal_details","osm_osmnx_walk","worldpop_esp_2025_100m_constrained","landsat_c2_l2_urban_heat_grid"].includes(s.id)).map(s=>`<li>${sourceLink(s.url,s.name||s.id)} · ${esc(s.kind)} · ${esc(s.version)} · ${esc(s.license)}</li>`).join("")}</ul></details>`;
   const el = id => $("#reg-" + id), basis=el("basis"), threshold=el("threshold"), budget=el("budget"), weight=el("weight"), layer=el("layer");
+  const facById=new Map(fac.features.map(f=>[f.properties.facility_id,f]));
   basis.value=state.sel.case==="heat"?"osm_proxy":"official_registry"; threshold.value=d.thresholds_min.includes(state.sel.threshold)?state.sel.threshold:d.thresholds_min[0];budget.value=d.budgets.includes(state.sel.budget)?state.sel.budget:state.city.plan_grid.default_budget;weight.value="uniform";layer.value="access";
+  // D3: list -> map and map -> list select the same candidate.
+  let regHandle=null;
+  const selectRegStep=key=>{
+    let label=null;
+    const buttons=$$('[data-reg-focus]',el("steps"));
+    if(!buttons.some(b=>b.dataset.regFocus===key))return;  // a map feature that is not a plan step
+    for(const b of buttons){const on=b.dataset.regFocus===key;const row=b.closest?b.closest("tr"):null;if(row&&row.classList)row.classList.toggle("selected",on);if(on){label=b.textContent;if(b.scrollIntoView)b.scrollIntoView({block:"nearest"});}}
+    if(regHandle)regHandle.focus(key,label);
+  };
+  for(const host of [el("before"),el("after")])if(host&&host.addEventListener)host.addEventListener("map-select",e=>selectRegStep(e.detail.key));
   const render=()=>{
     if(token!==state.routeSeq)return;
     const t=Number(threshold.value),b=Number(budget.value),mode=weight.value,network=basis.value,p=d.plans.find(r=>r.basis===network&&r.threshold_s===t*60&&r.budget_units===b&&r.weighting===mode);
     if(!p)return;syncUrl({case:network==="official_registry"?"registry":"heat",budget:b,threshold:t});
-    el("kpis").innerHTML=card("Mevcut erişen",`${num(p.before.accessible_pop_est)} kişi`,"senaryo tahmini")+card("Plan sonrası erişen",`${num(p.after.accessible_pop_est)} kişi`,"senaryo tahmini")+card("Ek erişim",`${num(p.gain_pop_est)} kişi`,"senaryo tahmini")+card("Erişemeyen",`${num(p.after.inaccessible_mapped_pop_est)} kişi`,"ağa eşlenmeyen ayrı")+card("Ek ısı ağırlıklı kapsama",num1(p.reference_heat_gain_units),"birimsiz")+card("Harcanan bütçe",`${num(p.spent_units)} / ${num(b)}`,"senaryo birimi");
+    const br=el("budget-range");if(br)br.value=String(Math.max(0,d.budgets.indexOf(b)));
+    const objective=mode==="uniform"?"Nüfus hedefi":"Isı hedefi (LST/NDVI)";
+    el("selection").textContent=`Seçim: ${objective} · bütçe ${num(b)} birim · ${num(t)} dk yürüme · ${network==="official_registry"?"resmî tesisler":"OSM proxy"} · veri sürümü ${dataVersion}`;
+    // C05: baseline, after, gain and the remaining gap together; unmapped population is reported apart, never as outside the threshold.
+    // Design: four headline numbers, the rest in one quiet line; "scenario estimate" is said once.
+    el("kpis").innerHTML=`<div class="kpi-main">${card("Başlangıç (erişen)",`${num(p.before.accessible_pop_est)} kişi`,"")+card("Plan sonrası (erişen)",`${num(p.after.accessible_pop_est)} kişi`,"")+card("Ek erişim",`+${num(p.gain_pop_est)} kişi`,"").replace('class="card"','class="card gain"')+card("Kalan açık (eşik dışında)",`${num(p.after.inaccessible_mapped_pop_est)} kişi`,"ağa eşlenmiş nüfus").replace('class="card"','class="card loss"')}</div>
+      <p class="kpi-aside">Ağa eşlenmeyen ${num(p.after.unmapped_pop||0)} kişi (eşik dışında sayılmaz) · Ek ısı puanı ${num1(p.reference_heat_gain_units)} (birimsiz; sıcaklık düşüşü değil) · Harcanan bütçe ${num(p.spent_units)} / ${num(b)} senaryo birimi (para değil) · Tüm kişi sayıları senaryo tahminidir.</p>`;
     const access=network==="official_registry"?official:proxy,chosen=new Set(p.chosen_ids),key=`${t}|${b}|${mode}`;
     const sites=after=>({...fac,features:fac.features.filter(f=>f.properties.facility_role==="candidate"||f.properties.facility_role===(network==="official_registry"?"official":"osm_proxy")).map(f=>({...f,properties:{...f.properties,type:after&&chosen.has(f.properties.facility_id)?"cooling_proposed":f.properties.type}}))});
     const layers=after=>{let overlay;if(layer.value==="access"){overlay={data:{...access,features:access.features.map(f=>{let s=f.properties.access_by_plan[key];if(!after&&s==="gained")s="inaccessible";return {...f,properties:{cell_id:f.properties.cell_id,pop_est:f.properties.pop_est,access_status:s,erişim:({existing:"Mevcut erişim",gained:"Ek erişim",inaccessible:"Erişemiyor",unmapped:"Eşlenemedi"})[s]}};})}};}else if(layer.value==="population"){overlay={data:pop,popMax:Math.max(...pop.features.map(f=>f.properties.pop_est))};}else if(layer.value==="persistent_heat_island"&&hasMultidateLayer){overlay={data:multidateLayer,uhiMode:"persistent_heat_island"};}else{const values=grid.features.map(f=>f.properties[layer.value]).filter(v=>typeof v==="number");const lo=Math.min(...values),hi=Math.max(...values);overlay={data:grid,uhiMode:layer.value,uhiStats:{lst_min_c:lo,lst_max_c:hi,ndvi_min:lo,ndvi_max:hi,priority_min:lo,priority_max:hi}};el("scale").textContent=`Katman aralığı ${num1(lo)} – ${num1(hi)}; gri = bilinmiyor.`;}return [overlay,{data:core},{data:sites(after)}];};
     const bounds=[...state.city.bbox];for(const f of sites(false).features){const [x,y]=f.geometry.coordinates;bounds[0]=Math.min(bounds[0],x);bounds[1]=Math.min(bounds[1],y);bounds[2]=Math.max(bounds[2],x);bounds[3]=Math.max(bounds[3],y);}
-    el("scale").textContent=layer.value==="population"?"Koyu renk = daha yüksek tahmini nüfus.":layer.value==="persistent_heat_island"?"Koyu kırmızı = kalıcı ısı adası (SCENARIO); turuncu/sarı = kalıcı değil; gri = yetersiz gözlem. Hücreye tıklayıp medyan LST, std/IQR ve gözlem sayısını gör.":"";makeMap(el("before"),layers(false),bounds);const handle=makeMap(el("after"),layers(true),bounds);
+    el("scale").textContent=layer.value==="population"?"Koyu renk = daha yüksek tahmini nüfus.":layer.value==="persistent_heat_island"?"Koyu kırmızı = kalıcı ısı adası (SCENARIO); turuncu/sarı = kalıcı değil; gri = yetersiz gözlem. Hücreye tıklayıp medyan LST, std/IQR ve gözlem sayısını gör.":"";makeMap(el("before"),layers(false),bounds);const handle=makeMap(el("after"),layers(true),bounds);regHandle=handle;
     const mdHost=el("multidate");if(mdHost){const mdHtml=window.BarcelonaMultidate?window.BarcelonaMultidate.renderMultidateStabilityCard(multidateSummary,{thresholdMin:t,budgetUnits:b}):"";mdHost.innerHTML=mdHtml;mdHost.hidden=!mdHtml;}
     const pair=d.objective_comparison.find(r=>r.basis===network&&r.threshold_s===t*60&&r.budget_units===b);
     const popCell=c=>c.min_gain_accessible_pop_est!==undefined&&c.max_gain_accessible_pop_est!==undefined?`${num(c.gain_accessible_pop_est)} (${num(c.min_gain_accessible_pop_est)}–${num(c.max_gain_accessible_pop_est)})`:num(c.gain_accessible_pop_est);
     const heatCell=c=>c.reference_heat_min_gain_units!==undefined&&c.reference_heat_max_gain_units!==undefined?`${num1(c.reference_heat_gain_units)} (${num1(c.reference_heat_min_gain_units)}–${num1(c.reference_heat_max_gain_units)})`:num1(c.reference_heat?.gain_units??c.reference_heat_gain_units);
-    el("comparison").innerHTML=`<h3>Nüfus ve ısı odaklı plan karşılaştırması</h3>${table(["Plan","Ek tahmini kişi","Ek ısı birimi"],[["Nüfus",num(pair.uniform_gain_pop_est),num1(pair.uniform_reference_heat_gain_units)],["Isı",num(pair.heat_gain_pop_est),num1(pair.heat_reference_heat_gain_units)]])}<h3>Yöntem kıyası</h3>${table(["Yöntem","Ek tahmini kişi","Isı birimi"],p.comparisons.map(c=>[esc(({greedy:"Greedy",random:"Rastgele (10 seed)",cheapest:"En ucuz önce"})[c.method]||c.method),popCell(c),heatCell(c)]))}`;
-    el("steps").innerHTML=`<h3>Müdahale yol haritası</h3>${table(["Konum","Maliyet","Ek tahmini kişi"],p.steps.map(s=>[`<button type="button" data-reg-focus="${esc(s.intervention_id)}">${esc(s.label)}</button>`,num(s.cost_units),num(s.gain_pop_est)]))}`;for(const button of $$('[data-reg-focus]',el("steps")))button.addEventListener("click",()=>handle.focus(button.dataset.regFocus,button.textContent));
-  };for(const control of [basis,threshold,budget,weight,layer])control.addEventListener("change",render);render();
+    const changed=new Set(mode==="uniform"?pair.only_uniform:pair.only_heat);
+    const statusCell=c=>c.status==="skipped"?"Çalıştırılmadı":c.status==="timeout"?"Eksik":null;
+    el("comparison").innerHTML=`<h3>Nüfus ve ısı odaklı plan karşılaştırması</h3>${table(["Plan","Ek tahmini kişi","Ek ısı puanı"],[["Nüfus",num(pair.uniform_gain_pop_est),num1(pair.uniform_reference_heat_gain_units)],["Isı",num(pair.heat_gain_pop_est),num1(pair.heat_reference_heat_gain_units)]])}<p class="small">Amaç değişince ${num(pair.only_uniform.length)} yer değişir: ${pair.only_uniform.map(id=>esc(facById.get(id)?.properties.name||id)).join(", ")||"—"} → ${pair.only_heat.map(id=>esc(facById.get(id)?.properties.name||id)).join(", ")||"—"}.</p><h3>Yöntem kıyası · ${num(t)} dk · bütçe ${num(b)}</h3>${table(["Yöntem","Ek tahmini kişi","Ek ısı puanı"],p.comparisons.map(c=>[esc(({greedy:"Önerilen (greedy)",random:"Rastgele (10 seed)",cheapest:"En ucuz önce",exhaustive:"Tam arama"})[c.method]||c.method),statusCell(c)||popCell(c),statusCell(c)||heatCell(c)]))}<p class="small muted">Bütün adaylar 1 birim; “en ucuz önce” eşit maliyette kimlik sırası kullanır, fiyat avantajı değildir.</p><details open><summary class="small">Bu sonucun veri sınırları</summary><ul class="small">${(d.assumptions||[]).map(a=>`<li>${esc(a)}</li>`).join("")}</ul></details>`;
+    const loc=id=>{const g=facById.get(id)?.geometry;return g&&g.type==="Point"?`${g.coordinates[0].toFixed(5)}, ${g.coordinates[1].toFixed(5)}`:"—";};
+    el("steps").innerHTML=`<h3>Aday sırası (haritada seçmek için tıklayın)</h3>${p.steps.length?table(["Sıra","Aday","Konum (lon, lat)","Birim maliyet","Ek katkı (kişi)","Amaç değişince"],p.steps.map(s=>[String(s.order),`<button type="button" data-reg-focus="${esc(s.intervention_id)}">${esc(s.label)}</button>`,loc(s.intervention_id),num(s.cost_units),num(s.gain_pop_est),changed.has(s.intervention_id)?'<span class="badge">değişir</span>':"aynı"])):'<p class="small muted">Bütçe 0: yeni nokta seçilmedi.</p>'}`;for(const button of $$('[data-reg-focus]',el("steps")))button.addEventListener("click",()=>selectRegStep(button.dataset.regFocus));
+    // C08: one-page printable summary of the selected plan.
+    el("print-summary").innerHTML=`<h2>Ciutat Vella · ${esc(objective)} · bütçe ${num(b)} · ${num(t)} dk yürüme</h2>
+      <p>Başlangıç ${num(p.before.accessible_pop_est)} kişi → plan sonrası ${num(p.after.accessible_pop_est)} kişi. Ek erişim ${num(p.gain_pop_est)} kişi; kalan açık ${num(p.after.inaccessible_mapped_pop_est)} kişi (senaryo tahmini).</p>
+      ${table(["Sıra","Aday","Konum","Ek katkı (kişi)","Saha kontrolü"],p.steps.map(s=>[String(s.order),esc(s.label),loc(s.intervention_id),num(s.gain_pop_est),"☐ saat ☐ kapasite ☐ yetki"]))}
+      <p class="small">Kaynak tarihi ${esc((d.generated_at||"").slice(0,10))} · veri sürümü ${esc(dataVersion)}. Kapasite, açılış saati ve gerçek maliyet modellenmez; birim para değildir. Hazır plan, canlı optimizasyon değildir.</p>`;
+  };for(const control of [basis,threshold,budget,weight,layer])control.addEventListener("change",render);
+  // Design: a slider over the same budget steps; dragging it re-renders the plan like the dropdown.
+  // Renders are debounced: rebuilding both Leaflet maps on every drag step races their canvas redraw.
+  const budgetRange=el("budget-range");let rangeTimer=null;
+  if(budgetRange)budgetRange.addEventListener("input",()=>{budget.value=String(d.budgets[Number(budgetRange.value)]);clearTimeout(rangeTimer);rangeTimer=setTimeout(render,150);});
+  const pr=el("print");if(pr)pr.addEventListener("click",()=>window.print());
+  render();
 }
 
 async function pageHeat(main, token = state.routeSeq) {
@@ -1278,8 +1339,17 @@ async function pageHeat(main, token = state.routeSeq) {
     if (token !== state.routeSeq) return;
     pageHeatContext(main, context);
     const bcnTrendHtml = state.cityId === "barcelona_ciutat_vella" ? renderForecastBriefHtml(state.cityId, brief, tel, regPlans) : "";
-    if (bcnTrendHtml) main.insertAdjacentHTML("afterbegin", bcnTrendHtml);
-    if (state.city.registry_analysis) { await registryCoolingPage($("#proxy-access-body"), token); return; }
+    if (bcnTrendHtml) main.insertAdjacentHTML("beforeend", bcnTrendHtml);
+    if (state.city.registry_analysis) {
+      await registryCoolingPage($("#proxy-access-body"), token);
+      // C02: the home page button deep-links here; open on the decision, not on the trend card.
+      if (state.sel.case === "registry" && !state.decisionScrolled && token === state.routeSeq) {
+        state.decisionScrolled = true;
+        const sel = $("#reg-selection");
+        if (sel && sel.scrollIntoView) sel.scrollIntoView({ block: "start" });
+      }
+      return;
+    }
     const info = (state.city.scenarios?.heat || [])[0];
     if (context.cooling_access.status === "MISSING" || !info) return;
     const [doc, access, fac, core] = await Promise.all([cityJSON("scenarios/heat/heat/plans.json"),
@@ -1668,8 +1738,9 @@ async function pageSources(main, token = state.routeSeq) {
   const climateAnalyses = climatePacks?.analysis || [];
   const optHtml = mr?.optimization_rows?.length ? `<h3>Yöntem başarısı · Optimizasyon (tüm şehirler × tehlikeler, bütçe &gt; 0)</h3>
     <p class="warn small"><strong>${esc(mr.disclaimer)}</strong></p>
+    ${mr.totals_by_kind ? `<p class="small">Gerçek şehir senaryosu: <strong>${num(mr.totals_by_kind.real.rows)}</strong> satır, greedy iki alternatifi kesin geçiyor <strong>${num(mr.totals_by_kind.real.greedy_strictly_beats_both)}</strong> satırda (${num(mr.totals_by_kind.real.rows_with_a_tie_or_loss)} satırda eşitlik). Sentetik: <strong>${num(mr.totals_by_kind.synthetic.rows)}</strong> satır, kesin üstünlük <strong>${num(mr.totals_by_kind.synthetic.greedy_strictly_beats_both)}</strong>. İki grup toplanmaz.</p>` : ""}
     ${table(
-      ["Şehir", "Tür", "Tehlike", "Satır", "Greedy ≥ Rastgele", "Greedy ≥ En ucuz", "İkisinden iyi", "Rastgeleye kat", "Kayıp geri kazanımı", "Tam arama (maks fark)", "Zaman aşımı"],
+      ["Şehir", "Tür", "Tehlike", "Satır", "Greedy ≥ Rastgele", "Greedy ≥ En ucuz", "İkisini kesin geçen", "Rastgeleye kat", "Kayıp geri kazanımı", "Tam arama (maks fark)", "Zaman aşımı"],
       mr.optimization_rows.map(r => [
         esc(r.city_name), `<span class="badge ${r.city_kind === "SYNTHETIC" ? "SYNTHETIC" : ""}">${esc(r.city_kind)}</span>`,
         esc(r.hazard_label || r.hazard), num(r.rows),
@@ -1816,6 +1887,7 @@ function updateKindBanner(page) {
     banner.textContent = "";
     return;
   }
+  banner.className = "banner";
   const isSyn = state.city && state.city.kind === "SYNTHETIC";
   const parts = [];
   if (isSyn) parts.push("SENTETİK GÖSTERİM: bu şehir ve sayıları sentetik test verisidir; gerçek sonuç değildir.");
@@ -1858,9 +1930,16 @@ async function route() {
     if (location.hash !== "#kuraklik") history.replaceState(null, "", `${location.pathname}${location.search}#kuraklik`);
   }
   updateKindBanner(page);
+  // F01/D4: a hazard tab whose module is MISSING stays visible but marked; its page shows MISSING and the reason.
+  const TAB_HAZARD = { sel: "flood", deprem: "earthquake", sicak: "heat", kuraklik: "drought" };
+  const readiness = (state.index?.cities || []).find(c => c.city_id === state.cityId)?.readiness || {};
+  const unsupported = t => TAB_HAZARD[t] && readiness[TAB_HAZARD[t]] === "MISSING";
   document.querySelectorAll("#tabs a").forEach(a => {
     const t = a.dataset.tab;
     a.hidden = isDroughtOnly && t !== "kuraklik" && t !== "kanit";
+    const missing = Boolean(unsupported(t));
+    if (a.classList) a.classList.toggle("missing-tab", missing);
+    if (missing) a.title = "Bu şehirde veri yok (MISSING); sayfa nedenini gösterir."; else if (a.removeAttribute) a.removeAttribute("title");
     a.classList.toggle("active", t === page);
   });
   const main = $("#page");
@@ -1889,14 +1968,28 @@ async function loadCityView(cityId) {
 
 async function selectCity(cityId, { preserveSelection = false } = {}) {
   const myCitySeq = ++state.citySeq;
+  let cityDoc;
+  try {
+    cityDoc = await loadCityView(cityId);
+  } catch (err) {
+    if (myCitySeq !== state.citySeq) return;
+    // K1: a failed load never leaves another city's result under the new name. The selector goes back
+    // to the city that is still on screen and a visible notice says what failed.
+    const sel = $("#city-select");
+    if (sel) sel.value = state.cityId || "";
+    const banner = $("#kind-banner");
+    const name = (state.index?.cities || []).find(c => c.city_id === cityId)?.name || cityId;
+    if (banner) { banner.hidden = false; banner.className = "banner load-error"; banner.textContent = `${name} verisi okunamadı (${err.message}). ${state.cityId ? "Ekrandaki sonuç önceki şehre ait; seçici geri alındı." : ""}`; }
+    if (!state.cityId) { const page = $("#page"); if (page) page.innerHTML = `<div class="missing">${esc(name)} verisi okunamadı: ${esc(err.message)}.</div>`; }
+    return;
+  }
+  if (myCitySeq !== state.citySeq) return;
   cleanupMaps();
   if (!preserveSelection) {
     state.sel.case = null;
     state.sel.variant = null;
     state.sel.focus = null;
   }
-  const cityDoc = await loadCityView(cityId);
-  if (myCitySeq !== state.citySeq) return;
   // Atlasova has no OSM basemap: its full street grid (same file the presentation page uses) is drawn under every map.
   state.streets = cityId === "atlasova" ? await getJSON("site/atlasova_map.json").catch(() => null) : null;
   if (myCitySeq !== state.citySeq) return;
@@ -1937,6 +2030,20 @@ async function init() {
   sel.addEventListener("change", () => selectCity(sel.value));
   window.addEventListener("hashchange", route);
   await selectCity(sel.value, { preserveSelection: true });
+}
+
+// C08/D2: whenever the Barcelona plan summary is on screen, any print (button or Ctrl+P) prints only
+// that summary as a top-level block so it fits one A4 sheet.
+if (typeof window !== "undefined" && window.addEventListener) {
+  window.addEventListener("beforeprint", () => {
+    const summary = document.getElementById("reg-print-summary");
+    if (!summary) return;
+    let rootEl = document.getElementById("print-root");
+    if (!rootEl) { rootEl = document.createElement("div"); rootEl.id = "print-root"; document.body.appendChild(rootEl); }
+    rootEl.innerHTML = summary.innerHTML;
+    document.body.classList.add("printing-plan");
+  });
+  window.addEventListener("afterprint", () => document.body.classList.remove("printing-plan"));
 }
 
 init();
