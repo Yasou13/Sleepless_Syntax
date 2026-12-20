@@ -13,11 +13,11 @@
     <span class="engine-pill" id="engine-pill" title="Sunucu bağlantısı kontrol ediliyor"><i></i><span>Hazırlanıyor</span></span>
     <button class="bar-menu" type="button" aria-expanded="false" aria-controls="site-nav">Menü</button>
     <nav id="site-nav" aria-label="Site">
+      <a href="atlasova.html" aria-current="page">Atlasova</a>
       <a href="sehirler.html">Şehirler</a>
       <a href="panel.html?city=barcelona_ciutat_vella&amp;case=registry&amp;budget=5&amp;threshold=5#sicak">Planlama</a>
       <a href="ongoru.html">Öngörü</a>
       <a href="yontem.html">Yöntem</a>
-      <a class="nav-secondary" href="atlasova.html" aria-current="page">Eğitim örneği</a>
       <a class="nav-secondary" href="plan.html">Onarım stüdyosu</a>
       <a class="bar-cta" id="panel-link" href="panel.html">Analist paneli</a>
     </nav>
@@ -27,7 +27,7 @@
     <section class="page-head">
       <p class="eyebrow">Ütopya şehri</p>
       <h1>Atlasova <small class="synthetic-tag">sentetik test şehri</small></h1>
-      <p class="lead">Yöntemi herkesin aynı haritada deneyebilmesi için kurduğumuz test şehri. Gerçek şehirlerde kullandığımız hesap motoru burada da aynen çalışır; yalnızca veri sentetiktir.</p>
+      <p class="lead">Topladığımız gerçek verilerde dört afet tek bir şehirde birlikte yok. Bu yüzden her afette ne önerdiğimizi aynı haritada göstermek için bu şehri kurduk. Hesap motoru gerçek şehirlerdekiyle aynı; yalnızca veri kurgusaldır.</p>
       <p class="tag tag-synthetic">Sentetik gösterim · sayılar gerçek kişi değildir</p>
     </section>
     <!-- 2 · Atlasova anlatısı (sabit harita + adımlar) -->
@@ -124,6 +124,7 @@
           <button type="button" role="radio" aria-checked="false" data-v="3d">3B</button>
         </div>
       </div>
+      <div class="harita-rehber" id="real-guide" aria-live="polite"></div>
       <div class="real-grid">
         <figure class="map-frame real-frame" id="real-frame">
           <svg id="real-svg" role="img" aria-label="Seçili şehrin haritası"></svg>
@@ -146,13 +147,14 @@
   <footer class="foot">
     <div class="foot-grid">
       <div><strong>Resilience Atlas</strong><p>Afet ve iklim senaryolarında temel hizmet erişimi için karar destek prototipi. Acil durum navigasyonu değildir.</p></div>
-      <div><strong>Site</strong><p><a href="index.html">Ana sayfa</a> · <a href="sehirler.html">Şehirler</a> · <a href="ongoru.html">Öngörü</a> · <a href="yontem.html">Yöntem</a> · <a href="atlasova.html">Eğitim örneği</a> · <a href="plan.html">Stüdyo</a> · <a href="hakkinda.html">Hakkında</a> · <a href="panel.html">Panel</a></p></div>
+      <div><strong>Site</strong><p><a href="index.html">Ana sayfa</a> · <a href="sehirler.html">Şehirler</a> · <a href="ongoru.html">Öngörü</a> · <a href="yontem.html">Yöntem</a> · <a href="atlasova.html">Atlasova</a> · <a href="plan.html">Stüdyo</a> · <a href="hakkinda.html">Hakkında</a> · <a href="panel.html">Panel</a></p></div>
       <div><strong>Veri</strong><p>Sayılar yalnızca <code>public/data/</code> altındaki hesap çıktılarından okunur. Atlasova ve sayıları sentetiktir.
         Gerçek şehirler: © OpenStreetMap contributors (ODbL), WorldPop (CC BY 4.0), Copernicus EMS ve kartlarda belirtilen diğer kaynaklar.</p></div>
     </div>
   </footer>
 
   <script src="shared.js"></script>
+  <script src="oneri.js"></script>
   <script src="site.js"></script>
 </body>
 </html>

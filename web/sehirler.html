@@ -13,11 +13,11 @@
     <span class="engine-pill" id="engine-pill" title="Sunucu bağlantısı kontrol ediliyor"><i></i><span>Hazırlanıyor</span></span>
     <button class="bar-menu" type="button" aria-expanded="false" aria-controls="site-nav">Menü</button>
     <nav id="site-nav" aria-label="Site">
+      <a href="atlasova.html">Atlasova</a>
       <a href="sehirler.html" aria-current="page">Şehirler</a>
       <a href="panel.html?city=barcelona_ciutat_vella&amp;case=registry&amp;budget=5&amp;threshold=5#sicak">Planlama</a>
       <a href="ongoru.html">Öngörü</a>
       <a href="yontem.html">Yöntem</a>
-      <a class="nav-secondary" href="atlasova.html">Eğitim örneği</a>
       <a class="nav-secondary" href="plan.html">Onarım stüdyosu</a>
       <a class="bar-cta" id="panel-link" href="panel.html">Analist paneli</a>
     </nav>
@@ -27,7 +27,7 @@
     <section class="page-head">
       <p class="eyebrow">Gerçek veri · Beş şehir</p>
       <h1>Gerçek şehirler</h1>
-      <p class="lead">Dört şehirde aynı erişim ve sıralama yöntemi çalışıyor: València seli, İstanbul ve Manisa için varsayımsal deprem, Barcelona serinleme noktaları. Cape Town ayrı bir baraj doluluğu incelemesidir. Şehri seçin, olay öncesi/sonrası ve 3B görünümü kıyaslayın, ekip vardiyası taslağını oynatıp tatbikat çıktısını indirin.</p>
+      <p class="lead">Aynı soruyu gerçek veriyle soruyoruz: afet yolları keserse ya da serinleyecek yer uzaksa önce nereye müdahale etmeli? Bir şehir seçin; harita önerimizle açılır.</p>
     </section>
 
     <section class="real" id="gercek">
@@ -48,6 +48,8 @@
         <div class="opt"><span>Süre eşiği</span><div class="segmented" id="real-threshold" role="radiogroup" aria-label="Süre eşiği"></div></div>
         <div class="opt"><span>Bütçe</span><div class="segmented" id="real-budget" role="radiogroup" aria-label="Bütçe"></div></div>
       </div>
+
+      <div class="harita-rehber" id="real-guide" aria-live="polite"></div>
 
       <div class="real-grid" id="real-map-grid">
         <figure class="map-frame real-frame" id="real-frame">
@@ -77,13 +79,14 @@
   <footer class="foot">
     <div class="foot-grid">
       <div><strong>Resilience Atlas</strong><p>Afet ve iklim senaryolarında temel hizmet erişimi için açık veri tabanlı karar destek platformu. Acil durum navigasyonu değildir.</p></div>
-      <div><strong>Site</strong><p><a href="index.html">Ana sayfa</a> · <a href="sehirler.html">Şehirler</a> · <a href="ongoru.html">Öngörü</a> · <a href="yontem.html">Yöntem</a> · <a href="atlasova.html">Eğitim örneği</a> · <a href="plan.html">Stüdyo</a> · <a href="hakkinda.html">Hakkında</a> · <a href="panel.html">Panel</a></p></div>
+      <div><strong>Site</strong><p><a href="index.html">Ana sayfa</a> · <a href="sehirler.html">Şehirler</a> · <a href="ongoru.html">Öngörü</a> · <a href="yontem.html">Yöntem</a> · <a href="atlasova.html">Atlasova</a> · <a href="plan.html">Stüdyo</a> · <a href="hakkinda.html">Hakkında</a> · <a href="panel.html">Panel</a></p></div>
       <div><strong>Veri</strong><p>Sayılar yalnızca <code>public/data/</code> altındaki hesap çıktılarından ve canlı motordan okunur. Atlasova sentetiktir.
         Gerçek şehirler: © OpenStreetMap contributors (ODbL), WorldPop (CC BY 4.0), Copernicus EMS, İBB Açık Veri, Landsat 9, Open-Meteo, USGS ve kartlarda belirtilen kaynaklar.</p></div>
     </div>
   </footer>
 
   <script src="shared.js"></script>
+  <script src="oneri.js"></script>
   <script src="site.js"></script>
 </body>
 </html>

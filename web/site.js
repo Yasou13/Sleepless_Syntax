@@ -603,6 +603,11 @@ async function renderCapeTownDrought(container) {
   container.hidden = false;
   const st = { cut: 15, rain: -10, thr: 30 };
   container.innerHTML = `
+    <div class="ct-ozet">
+      <div><b>Ne ölçtük?</b><p>Şehre su veren altı büyük barajın ${num(doc.month_count)} aylık gerçek doluluğunu. Yol, hastane ya da nüfus hesabı yapmadık.</p></div>
+      <div><b>Ne öneriyoruz?</b><p>Baraj alarm eşiğine inmeden su tasarrufuna başlamayı. Sürgüyle tasarruf oranını değiştirin; eşiğe ne zaman inildiğini görün.</p></div>
+      <div><b>Nasıl vardık?</b><p>Baraj serisinin mevsim düzenini ileri taşıdık ve yöntemi geçmiş aylarda sınadık. Tasarrufun etkisi bizim varsayımımızdır, ölçülmüş sonuç değildir.</p></div>
+    </div>
     <div class="drought-grid">
       <div>
         <p class="eyebrow">Kuraklık &amp; Su Güvenliği · ${esc(doc.period)} (${num(doc.month_count)} ay gerçek gözlem)</p>
@@ -755,6 +760,8 @@ async function init() {
   loadTelemetry().catch(() => {});
   renderPlatformStats().catch(() => {});
   renderDecisionCard().catch(err => showError($("#decision-card"), err));
+  renderStaticBasis();
+  renderHomeResults().catch(err => showError($("#atlas-oneriler"), err));
   const has = id => Boolean(document.getElementById(id));
   const base = await getJSON("site/atlasova_map.json");
   const atlasBounds = bboxOf(base.roads.map(r => ({ coordinates: r.coords })));
@@ -873,6 +880,84 @@ async function renderDecisionCard() {
     <ol class="decision-steps">${p.steps.map(s => `<li><span>${esc(String(s.label || "").replace(/ noktasını aç$/, ""))}</span><b>+${num(s.gain_pop_est)}</b></li>`).join("")}</ol>
     <p class="small">İlk aday: <strong>${esc(first?.label || "—")}</strong> (+${num(first?.gain_pop_est || 0)} kişi). Aynı bütçede rastgele seçim ${methodGainText(comp.random || {})}, en ucuz önce ${methodGainText(comp.cheapest || {})}.${heatTxt}</p>
     <p class="muted small">Senaryo tahmini, gerçek erişim ölçümü değildir. Tesis kapasitesi ve açılış saati modellenmez; birim para değildir. Plan üretim tarihi ${esc(date)}.</p>`;
+}
+
+// "What do we propose and why" cards, literature and SDG lists (texts: oneri.js).
+function renderStaticBasis() {
+  const a = $("#algoritmalar");
+  if (a) a.innerHTML = ALGORITMALAR.map(r => `<li><span>${esc(r.q)}</span><h3>${esc(r.name)}</h3><p>${esc(r.text)}</p></li>`).join("");
+  renderTimesfmSummary().catch(err => showError($("#timesfm-ozet"), err));
+  const k = $("#kaynakca"), g = $("#ska"), t = $("#oneri-tanim");
+  if (k) k.innerHTML = KAYNAKCA.map(r => `<article><span class="tag">${esc(r.tag)} · ${esc(r.why)}</span><p>${esc(r.text)}</p><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.cite)}</a></article>`).join("");
+  if (g) g.innerHTML = SKA.map(r => `<article><b>${esc(r.id)}</b><h4>${esc(r.text)}</h4><p>${esc(r.how)}</p></article>`).join("");
+  if (t) t.innerHTML = Object.values(ONERI).map(o => `<article class="oneri-card"><h3>${esc(o.name)}</h3><p class="muted">${esc(o.problem)}</p><p><b>Ne öneriyoruz?</b> ${esc(o.what)}</p><p><b>Neye dayanıyor?</b> ${esc(o.basis)}</p></article>`).join("");
+}
+
+// Where TimesFM was used, on what data, and how it did against simple methods (all from preparedness_brief.json).
+async function renderTimesfmSummary() {
+  const box = $("#timesfm-ozet");
+  if (!box) return;
+  const brief = await getJSON("preparedness_brief.json");
+  const d = brief.timesfm_summary.datasets.find(x => x.city_id === "manisa_center" && !x.excluded_reason);
+  if (!d) { box.hidden = true; return; }
+  const b = d.backtest_summary, f = d.forecast_12m, two = v => Number(v).toFixed(2).replace(".", ",");
+  const month = m => new Date(m + "-15").toLocaleDateString("tr-TR", { month: "long", year: "numeric" });
+  const names = { "timesfm_2.5+xreg": "TimesFM + yağış ve buharlaşma", "timesfm_2.5": "TimesFM tek başına", climatology: "Ay ortalaması", seasonal_naive: "Geçen yılın aynı ayı", holt_winters_damped: "Holt-Winters" };
+  const max = Math.max(...b.comparison_rows.map(r => r.mae)), top = b.comparison_rows.find(r => r.model === "timesfm_2.5+xreg"), base = b.comparison_rows.find(r => r.model === b.best_baseline_model);
+  const diff = Math.round(100 * (b.best_baseline_mae - b.xreg_mae) / b.best_baseline_mae);
+  box.innerHTML = `<div><h3>Google TimesFM'i nerede kullandık?</h3>
+      <p><b>Yer:</b> Manisa'da Gediz havzası. <b>Veri:</b> ${num(d.history_count)} aylık nehir akışı, yağış ve buharlaşma. <b>Model:</b> Google'ın hazır eğitilmiş TimesFM 2.5 modeli; biz yeniden eğitmedik.</p>
+      <p><b>Ne tahmin etti?</b> En yüksek akış ${esc(month(f.peak_month))}, en düşük akış ${esc(month(f.low_month))}.</p>
+      <p><b>Nasıl sınadık?</b> Geçmişte ${num(b.origins)} ayrı tarihe döndük. Model yalnızca o güne kadarki veriyi görüp sonraki ${num(b.lead_months)} ayı tahmin etti; sonucu gerçekleşen seriyle karşılaştırdık.</p>
+      <p class="muted small">Akış serisi GloFAS modelinden gelir, nehirde ölçülmüş değer değildir. TimesFM yol onarımı ve serinleme noktası seçmez. València'daki akış noktası nehri temsil etmediği için o tahmini göstermiyoruz; Cape Town'da daha basit bir mevsim yöntemi kullandık. <a href="ongoru.html">Tahmin grafikleri</a></p></div>
+    <div><h3>Ortalama hata <small class="muted">(${esc(d.units.replace("m3", "m³"))}, kısa çubuk daha iyi)</small></h3>
+      ${b.comparison_rows.map(r => `<div class="method ${r.model === "timesfm_2.5+xreg" ? "best" : ""}"><span>${esc(names[r.model] || r.model)}</span><div class="track"><div class="fill" style="width:${(100 * r.mae / max).toFixed(1)}%"></div></div><b>${two(r.mae)}</b></div>`).join("")}
+      <p class="small">${b.beats_best_baseline ? `TimesFM, en iyi basit yöntemden yaklaşık %${num(diff)} daha az hata yaptı.` : "En iyi basit yöntem TimesFM'den daha iyi çıktı."}${top.smape_pct > base.smape_pct ? " Yüzdesel hatada ise basit yöntem daha iyi; yani üstünlük küçük." : ""}</p></div>`;
+}
+
+// Home: the four Atlasova proposals, the real-city table and the method comparison, all read from plans.json files.
+async function renderHomeResults() {
+  if (!$("#atlas-oneriler")) return;
+  const atlas = await getJSON("atlasova/city.json");
+  const B = atlas.plan_grid.default_budget;
+  const root = (c, hz, id) => getJSON(`${c}/scenarios/${hz}/${id}/plans.json`);
+  const runs = await Promise.all([["flood", 10], ["earthquake", 10], ["heat", 15], ["drought", 15]].map(async ([hz, thr]) => {
+    const id = hz === "flood" || hz === "earthquake" ? atlas.default_cases[hz] : hz === "heat" ? "heat" : "drought_water";
+    const doc = await root("atlasova", hz, id);
+    return { hz, doc, plan: pickPlan(doc, B, thr) };
+  }));
+  const gainOf = p => p.after.accessible_pop_est - p.disrupted.accessible_pop_est;
+  const clean = s => stepName(s).replace(/ \(aday\)/, "").replace(/ noktasını aç$/, "");
+  $("#atlas-oneriler").innerHTML = runs.map(({ hz, plan }) => {
+    const o = ONERI[hz], loss = plan.before.accessible_pop_est - plan.disrupted.accessible_pop_est;
+    const start = loss > 0.5 ? `${num(loss)} kişi ${num(plan.threshold_min)} dakikada hastaneye ulaşamaz oluyor.`
+      : `${num(plan.before.total_pop)} kişiden yalnızca ${num(plan.before.accessible_pop_est)} kişi ${num(plan.threshold_min)} dakikada yürüyebiliyor.`;
+    return `<article class="oneri-card"><h3>${esc(o.name)}</h3><p class="muted">${esc(o.problem)} ${start}</p>
+      <p class="oneri-gain">+${num(gainOf(plan))} <small>${esc(o.unit)} kişi</small></p>
+      <p><b>Ne öneriyoruz?</b> ${esc(o.what)}</p>
+      <p><b>Atlasova'daki öneri:</b></p><ol>${plan.steps.map(s => `<li>${esc(clean(s))}</li>`).join("")}</ol>
+      <p class="small"><b>Neye dayanıyor?</b> ${esc(o.basis)}</p></article>`;
+  }).join("");
+
+  const [val, man, ist, reg, ct] = await Promise.all([root("valencia_south", "flood", "cems_emsr773_aoi03_gra_v2_high"), root("manisa_center", "earthquake", "manisa_m65_manisa_fayi"),
+    root("istanbul_kadikoy_uskudar", "earthquake", "istanbul_mw75_ibb_bina_kati"), getJSON("barcelona_ciutat_vella/scenarios/heat/registry/results.json"), getJSON("cape_town/drought_series.json")]);
+  const road = (name, src, doc, thr, ask) => { const p = pickPlan(doc, 5, thr); const l = p.before.accessible_pop_est - p.disrupted.accessible_pop_est;
+    return [name, src, ask, `Erişimi kesilen ${num(l)} kişiden ${num(gainOf(p))} kişi geri kazanılıyor`, p]; };
+  const bp = reg.plans.find(p => p.basis === "official_registry" && p.threshold_s === 300 && p.budget_units === 5 && p.weighting === "uniform");
+  const rows = [
+    ["Barcelona · sıcak", "Belediyenin tesis kaydı, WorldPop nüfusu, OpenStreetMap yolları, Landsat uydusu", "Beş yeni serinleme noktasının yeri", `Dışarıdaki ${num(bp.before.inaccessible_mapped_pop_est)} kişiden ${num(bp.gain_pop_est)} kişiye ulaşılıyor`],
+    road("València · sel", "Ekim 2024 selinin Copernicus uydu haritası, WorldPop, OpenStreetMap", val, 30, "Önce onarılacak yollar"),
+    road("Manisa · deprem", "Manisa Fayı senaryosu, WorldPop, OpenStreetMap", man, 30, "Önce açılacak yollar"),
+    road("İstanbul · deprem", "Marmara Fayı senaryosu, İBB bina verisi, WorldPop, OpenStreetMap", ist, 15, "Önce açılacak yollar; bu bütçe yetmiyor"),
+    ["Cape Town · kuraklık", `${num(ct.month_count)} aylık gerçek baraj kaydı`, "Su tasarrufuna ne zaman başlanacağı", "Tasarruf oranını değiştirip barajın gidişini deneyebilirsiniz"],
+  ];
+  $("#sehir-tablo").innerHTML = `<table><thead><tr><th>Şehir</th><th>Gerçek veri</th><th>Ne öneriyoruz?</th><th>Sonuç (model tahmini)</th></tr></thead><tbody>${rows.map(r => `<tr>${r.slice(0, 4).map((c, i) => i ? `<td>${esc(c)}</td>` : `<th scope="row">${esc(c)}</th>`).join("")}</tr>`).join("")}</tbody></table>`;
+
+  const names = { greedy: "Önerimiz", random: "Rastgele", cheapest: "En ucuz önce" };
+  const comps = p => p.comparisons.filter(c => names[c.method]);
+  $("#kiyas-grid").innerHTML = [["Barcelona · sıcak", "gerçek veri", comps(bp)], ...runs.map(r => [`Atlasova · ${ONERI[r.hz].name.toLocaleLowerCase("tr-TR")}`, "kurgusal şehir", comps(r.plan)])]
+    .map(([h, tag, c]) => `<article><h3>${esc(h)}</h3><span class="muted small">${esc(tag)} · ek erişim, kişi</span>${methodRowsHtml(c, names)}</article>`).join("")
+    + `<article class="kiyas-not"><h3>Nasıl okunmalı?</h3><p>Rastgele değeri on denemenin ortalamasıdır. Sıcak ve kuraklıkta basit seçim bazen önerimize yaklaşır. Fark en çok, iki onarımın birlikte yapılması gereken selde açılır.</p></article>`;
 }
 
 async function homeHighlight() {
@@ -1270,7 +1355,7 @@ async function realCities(base, mode = "real") {
     entries.push({ city_id: "cape_town", hazard: "drought", case_id: "drought_series", name: "Cape Town", tag: "Kuraklık", evidence: ctEv });
   }
   $("#real-cities").hidden = entries.length < 2;
-  const state = { i: 0, caseId: null, budget: null, threshold: null, stage: "before", view: "map", data: null, simT: null };
+  const state = { i: 0, caseId: null, budget: null, threshold: null, stage: "plan", view: "map", data: null, simT: null };
   const frame = $("#real-frame"), canvas = $("#real-3d");
   let map = null, scene = null, token = 0, onScreen = false, simTimer = 0;
 
@@ -1304,11 +1389,13 @@ async function realCities(base, mode = "real") {
 
   async function select(i) {
     state.i = i;
-    state.stage = "before";
+    state.stage = "plan"; // open on the proposal; the buttons go back to "before"
     const my = ++token;
     stopSim();
     [...$("#real-cities").children].forEach((b, k) => b.setAttribute("aria-checked", String(k === i)));
     const entry = entries[i];
+    const guideBox = $("#real-guide");
+    if (guideBox) guideBox.hidden = entry.hazard === "drought";
     const mapGrid = $("#real-map-grid"), optRow = $("#real-options-row"), droughtBox = $("#real-drought"), crewBox = $("#real-crew");
     if (entry.hazard === "drought" && droughtBox) {
       if (mapGrid) mapGrid.hidden = true;
@@ -1385,6 +1472,20 @@ async function realCities(base, mode = "real") {
     renderControls(d); renderText(d); setStage(state.stage); setView(state.view);
   }
 
+  // The same 1..n as the list next to the map, so the proposal stands out from the hazard lines.
+  function drawStepNumbers(d) {
+    d.plan.steps.slice(0, 5).forEach((s, k) => {
+      const geoms = d.entry.hazard === "heat" ? d.fac.features.filter(f => f.properties.facility_id === s.intervention_id).map(f => f.geometry) : stepFeatures(d.hazard, s).map(f => f.geometry);
+      const bb = bboxOf(geoms);
+      if (!isFinite(bb[0])) return;
+      const [x, y] = map.P([(bb[0] + bb[2]) / 2, (bb[1] + bb[3]) / 2]);
+      const g = el("g", { transform: `translate(${x},${y})`, class: "step-badge" }, map.layers.labels);
+      el("circle", { r: 13, fill: "#1f7a3a", stroke: "#fff", "stroke-width": 2.5 }, g);
+      const t = el("text", { y: 5, "text-anchor": "middle", fill: "#fff", "font-size": 15, "font-weight": 700 }, g);
+      t.textContent = String(k + 1);
+      tip(g, `${k + 1}. öneri: ${stepName(s)} (+${num(s.gain_pop_est)} kişi)`);
+    });
+  }
   function drawHeatSites(d, withPlan = false) {
     map.clear("sites");
     const chosen = new Set(d.plan.chosen_ids || []);
@@ -1426,7 +1527,7 @@ async function realCities(base, mode = "real") {
       else if (f.properties.status === "slow") tip(map.line(f.geometry, "m-slow", "hazard"), `Yavaşlayan yol${f.properties.name ? ": " + f.properties.name : ""}${dmg ? " · uydu: " + dmg : ""}`);
       else if (f.properties.layer === "segment") {
         const p = Number(f.properties.closure_probability) || 0;
-        if (p >= 0.05) for (const path of tip(map.line(f.geometry, "m-risk", "hazard"), `Bu senaryoda kapanma olasılığı %${Math.round(p * 100)}`)) path.style.opacity = (0.15 + 0.85 * p).toFixed(2);
+        if (p >= 0.2) for (const path of tip(map.line(f.geometry, "m-risk", "hazard"), `Bu senaryoda kapanma olasılığı %${Math.round(p * 100)}`)) path.style.opacity = (0.15 + 0.85 * p).toFixed(2);
       } else if (f.properties.layer === "epicenter") {
         const [x, y] = map.P(f.geometry.coordinates);
         if (x >= 0 && x <= map.W && y >= 0 && y <= map.H) epicenter(map, f.geometry.coordinates);
@@ -1474,21 +1575,11 @@ async function realCities(base, mode = "real") {
     const fx = plans.flood_exposure_analysis;
     const exposureHtml = fx ? `<p class="small" id="flood-delay"><strong>Eşik sayısı gecikmeyi göstermez:</strong> sel izindeki tahmini ${num(fx.population_est)} kişiden ${num(fx.slower_route_population_est)} kişinin hastane yolu uzuyor, ${num(fx.no_route_population_est)} kişi hiç rota bulamıyor (onarımdan önce).</p>` : "";
     const simulationHtml = hz === "earthquake" && plans.realizations ? `<p class="warn" id="simulation-note">Bu sıra ${num(plans.realizations)} deprem simülasyonunun ortalamasıdır. Simülasyonlar değişince seçilen yollar ve kazanım belirgin biçimde değişebilir; kesin öncelik listesi değil, tatbikat örneğidir.</p>` : "";
-    const stepsTitle = hz === "heat" ? "Önerilen yeni serinleme noktaları" : "İlk onarımlar";
-    const telCity = engineState.telemetry?.cities?.find(c => c.city_id === entry.city_id);
-    const telHtml = telCity ? (() => {
-      const w = telCity.weather || {}, s = telCity.seismic || {}, al = telCity.alert || { level: "normal", label: "Normal" };
-      const bits = [];
-      if (typeof w.temp_c === "number") bits.push(`${NUM1.format(w.temp_c)} °C`);
-      if (typeof w.forecast_5d_total_rain_mm === "number") bits.push(`5 gün yağış ${NUM1.format(w.forecast_5d_total_rain_mm)} mm`);
-      if (s && s.count_30d_m25 > 0) bits.push(`30g sismik: ${num(s.count_30d_m25)} olay (M${NUM1.format(s.max_mag_30d)})`);
-      const { modeTxt, ts } = telemetryStamp(engineState.telemetry, engineState.telemetryFromSnapshot);
-      return `<div class="city-tel-inline"><i class="tel-dot ${esc(al.level)}"></i><b>${esc(al.label)}</b><span>${esc(bits.join(" · "))}</span><small class="muted">${esc(modeTxt)}${ts ? " · " + esc(ts) : ""}</small></div>`;
-    })() : "";
+    const stepsTitle = hz === "heat" ? "Önerimiz: yeni serinleme noktaları" : "Önerimiz: önce bu yollar";
     $("#real-text").innerHTML = `
       <p class="eyebrow">${esc(entry.tag)}${plans.label ? ` · ${esc(plans.label)}` : ""}</p>
-      ${telHtml}
       <h3>${esc(HAZ_HEADLINE[hz])}</h3>
+      ${oneriHtml(hz)}
       ${e ? `<p class="muted small">${esc(e.question)}</p>` : ""}
       <div class="kpis kpis-real">${kpis}</div>
       ${scaleHtml}
@@ -1726,6 +1817,10 @@ async function realCities(base, mode = "real") {
         if (!keepSim && stage === "plan" && map.layers.fixes.querySelector(".sim")) refreshPlan();
       }
       $("#real-svg").classList.toggle("after", stage !== "before");
+      $("#real-svg").classList.toggle("show-plan", stage === "plan");
+      map.clear("labels");
+      if (stage === "plan" && !keepSim) drawStepNumbers(state.data);
+      renderGuide(hz, stage);
       if (stage !== "plan") map.clear("focus");
     }
     const shown = { before: ["before"], event: ["before", "event"], plan: ["before", "event", "plan"] }[stage];
@@ -1745,7 +1840,7 @@ async function realCities(base, mode = "real") {
       if (stage !== "before") items.push(...(hz === "flood"
         ? [["rgba(74,143,201,.6)", "Su basmış alan"], ["#c9302c", "Kapalı yol"], ["#d98a1c", "Yavaşlayan yol"]]
         : [["#c9302c", "Kapanma olasılığı (koyu = yüksek)"], ["ring:#c9302c", "Senaryo merkez üssü", true]]));
-      if (stage === "plan") items.push(["#1f7a3a", "Önerilen onarım"]);
+      if (stage === "plan") items.push(["#1f7a3a", "Önerimiz (numara = sıra)"]);
       if (state.simT != null) items.push(["#1f7a3a", "Biten iş"], ["#7a3fb0", "Süren iş"]);
       items.push(["#d93a4a", "Hastane", true]);
       if (anyOff && stage !== "before") items.push(["#9a9a9f", "Hizmet dışı hastane", true]);
@@ -1753,6 +1848,16 @@ async function realCities(base, mode = "real") {
     if (!is3d) items.push(["dash:#6e6e73", "Hesap alanı sınırı"]);
     legend($("#real-legend"), items);
     if (scene) scene.setStage(stage);
+  }
+  function renderGuide(hz, stage) {
+    const box = $("#real-guide");
+    if (!box || !hz) return;
+    const roadsTxt = hz === "flood" ? "Mavi alan su altında. Kırmızı yollar kapalı, turuncu yollar yavaş." : "Kırmızı çizgiler bu depremde kapanabilecek yollar. Koyu kırmızı, kapanma olasılığı daha yüksek demek.";
+    const T = hz === "heat" ? { before: ["Sıcak nerede?", "Koyu renk, uydudan ölçülen daha sıcak yüzeyi gösterir."], event: ["Kim öncelikli?", "Koyu renk, hem sıcak hem kalabalık hem de yeşili az yeri gösterir."], plan: ["Önerimiz ne?", "Yeşil numaralar, yeni serinleme noktası için önce incelenecek yerler."] }
+      : { before: ["Normal gün", "Beyaz çizgiler yollar, kırmızı artılar hastaneler. Koyu zemin daha kalabalık."], event: ["Afet ne yapıyor?", roadsTxt], plan: ["Önerimiz ne?", "Yeşil numaralar, önce onarılacak yollar. Her adımda, harcanan bütçeye göre en çok kişiyi hastaneye bağlayan seçilir."] };
+    box.innerHTML = ["before", "event", "plan"].map((k, i) => `<button type="button" data-v="${k}" aria-pressed="${k === stage}"><b>${i + 1} · ${T[k][0]}</b><span>${T[k][1]}</span></button>`).join("")
+      + (state.view === "3d" ? `<p><b>3B görünüm ne anlatıyor?</b> ${hz === "heat" ? "Sütun ne kadar yüksekse yüzey o kadar sıcak. Yeşil iğneler önerdiğimiz yeni noktalar; en sıcak yerlere yakın olup olmadıklarını görürsünüz." : "Sütun ne kadar yüksekse orada o kadar çok insan yaşıyor. Afetin kalabalık yerlere denk gelip gelmediğini ve yeşil yolların hangi kalabalığı hastaneye bağladığını görürsünüz."} Sütunlar bina değildir.</p>` : "");
+    box.onclick = e => { const b = e.target.closest("button"); if (b) setStage(b.dataset.v); };
   }
   function setView(v) {
     state.view = v;

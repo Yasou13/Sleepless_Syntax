@@ -13,11 +13,11 @@
     <span class="engine-pill" id="engine-pill" title="Sunucu bağlantısı kontrol ediliyor"><i></i><span>Hazırlanıyor</span></span>
     <button class="bar-menu" type="button" aria-expanded="false" aria-controls="site-nav">Menü</button>
     <nav id="site-nav" aria-label="Site">
+      <a href="atlasova.html">Atlasova</a>
       <a href="sehirler.html">Şehirler</a>
       <a href="panel.html?city=barcelona_ciutat_vella&amp;case=registry&amp;budget=5&amp;threshold=5#sicak">Planlama</a>
       <a href="ongoru.html">Öngörü</a>
       <a href="yontem.html" aria-current="page">Yöntem</a>
-      <a class="nav-secondary" href="atlasova.html">Eğitim örneği</a>
       <a class="nav-secondary" href="plan.html">Onarım stüdyosu</a>
       <a class="bar-cta" id="panel-link" href="panel.html">Analist paneli</a>
     </nav>
@@ -29,6 +29,36 @@
       <h1>Sayılar nereden geliyor?</h1>
       <p class="lead">Resilience Atlas bir tahmin makinesi değil, bir karşılaştırma aracı. Aynı veri, aynı kurallar ve aynı bütçeyle farklı onarım sıralarını yan yana koyar.</p>
     </section>
+
+    <section class="alt" id="oneriler">
+      <div class="section-head">
+        <p class="eyebrow">Kısa cevap</p>
+        <h2>Hangi afette ne öneriyoruz, neye dayanıyor?</h2>
+      </div>
+      <div class="oneri-grid" id="oneri-tanim"></div>
+    </section>
+
+    <section id="hesap">
+      <div class="section-head">
+        <p class="eyebrow">Algoritmalar</p>
+        <h2>Bu sonuçlara nasıl vardık?</h2>
+        <p class="lead">Önerilerimizi bir yapay zekâ seçmiyor. Her öneri, adımları açıklanabilen bir hesaptan çıkıyor. Yapay zekâ modelini yalnızca gelecek ayları tahmin etmek için kullandık.</p>
+      </div>
+      <ol class="algo-list" id="algoritmalar"></ol>
+      <div class="tfm-ozet" id="timesfm-ozet" aria-live="polite"></div>
+    </section>
+
+    <section id="dayanak" class="alt">
+      <div class="section-head">
+        <p class="eyebrow">Literatür</p>
+        <h2>Benzer yöntemi kullanan yayınlar.</h2>
+        <p class="lead">Yaklaşımımızı destekliyorlar; bizim sayılarımızı doğrulamıyorlar. Sonuçlarımız sahada henüz ölçülmedi.</p>
+      </div>
+      <div class="kaynak-grid" id="kaynakca"></div>
+      <h3 class="ska-title">BM Sürdürülebilir Kalkınma Amaçları</h3>
+      <div class="ska-grid" id="ska"></div>
+    </section>
+
     <section class="method-page">
       <ol class="method-list">
         <li><h3>İklim ve hidrolojiyi öngör (TimesFM 2.5 + Gözlem)</h3><p>ERA5 aylık yağış ve FAO ET0 kovaryatlarıyla Google TimesFM 2.5 (<code>timesfm-2.5-200m-pytorch</code>) kullanılarak GloFAS tarama noktalarında 12 aylık akış öngörüsü üretilir; Cape Town Big-6 baraj serisi ve Barcelona 18 yıllık XEMA X4 sıcak gün gözlemleriyle hazırlık zamanlaması için bağlam sağlanır. Bu öngörüler yol onarımı ve serinleme planlarını değiştirmez. València akış noktası nehri temsil ettiği doğrulanmadığı için gösterilmez.</p></li>
@@ -73,13 +103,14 @@
   <footer class="foot">
     <div class="foot-grid">
       <div><strong>Resilience Atlas</strong><p>Afet ve iklim senaryolarında temel hizmet erişimi için karar destek prototipi. Acil durum navigasyonu değildir.</p></div>
-      <div><strong>Site</strong><p><a href="index.html">Ana sayfa</a> · <a href="sehirler.html">Şehirler</a> · <a href="ongoru.html">Öngörü</a> · <a href="yontem.html">Yöntem</a> · <a href="atlasova.html">Eğitim örneği</a> · <a href="plan.html">Stüdyo</a> · <a href="hakkinda.html">Hakkında</a> · <a href="panel.html">Panel</a></p></div>
+      <div><strong>Site</strong><p><a href="index.html">Ana sayfa</a> · <a href="sehirler.html">Şehirler</a> · <a href="ongoru.html">Öngörü</a> · <a href="yontem.html">Yöntem</a> · <a href="atlasova.html">Atlasova</a> · <a href="plan.html">Stüdyo</a> · <a href="hakkinda.html">Hakkında</a> · <a href="panel.html">Panel</a></p></div>
       <div><strong>Veri</strong><p>Sayılar yalnızca <code>public/data/</code> altındaki hesap çıktılarından okunur. Atlasova ve sayıları sentetiktir.
         Gerçek şehirler: © OpenStreetMap contributors (ODbL), WorldPop (CC BY 4.0), Copernicus EMS ve kartlarda belirtilen diğer kaynaklar.</p></div>
     </div>
   </footer>
 
   <script src="shared.js"></script>
+  <script src="oneri.js"></script>
   <script src="site.js"></script>
 </body>
 </html>
