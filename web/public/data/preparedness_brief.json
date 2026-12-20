@@ -1031,7 +1031,7 @@
       ],
       "forecast_signal": {
         "badge": "316 ay seri · %76,2 alarm yakalama, %15,8 yanlış alarm",
-        "headline": "Son gözlenen birleşik doluluk %47.9 (2026-04); 2018 'Sıfır Günü' kriz dibi %19.5",
+        "headline": "Son gözlenen birleşik doluluk %47.9 (2026-04); 2017 'Sıfır Günü' krizinde en düşük %19.5",
         "evidence": "108 aylık kriz sınamasında %76,2 alarm yakalama, %15,8 yanlış alarm · 36 ay MAE 4,65 puan",
         "kind": "OBSERVED"
       },

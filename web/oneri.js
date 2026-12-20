@@ -34,7 +34,7 @@ const ONERI = {
 
 // Published work that uses the same kind of method. It supports the approach, not our numbers.
 const KAYNAKCA = [
-  { tag: "Sıcak", text: "Avrupa'da 2022 yazında sıcağa bağlı 61.672 ölüm tahmin edildi.", cite: "Ballester vd., Nature Medicine, 2023", url: "https://doi.org/10.1038/s41591-023-02419-z", why: "Sorun neden önemli" },
+  { tag: "Sıcak", text: "Avrupa'da 2024 yazında sıcağa bağlı 62.775 ölüm tahmin edildi (belirsizlik aralığı 36.765–84.379).", cite: "Janoš vd., Nature Medicine, 2025", url: "https://doi.org/10.1038/s41591-025-03954-7", why: "Sorun neden önemli" },
   { tag: "Sıcak", text: "25 ABD şehrinde serinleme merkezleri yürüme mesafesiyle ölçüldü. 65 yaş üstünün kapsanma oranı %9 daha düşük çıktı.", cite: "Kim vd., Int. J. Environ. Res. Public Health, 2021", url: "https://doi.org/10.3390/ijerph18094801", why: "Yürüme mesafesiyle ölçme" },
   { tag: "Sel", text: "Yüksek çözünürlüklü sel simülasyonuyla yol ağının ve hastane gibi kritik yerlere erişimin nasıl bozulduğu incelendi.", cite: "Loreti vd., Scientific Reports, 2022", url: "https://doi.org/10.1038/s41598-022-04927-3", why: "Sel, yol ve erişim simülasyonu" },
   { tag: "Deprem", text: "İstanbul örneğinde, deprem sonrası erişimi artırmak için hangi yol bağlantılarının güçlendirileceği hesaplandı.", cite: "Yücel, Salman ve Arsik, European Journal of Operational Research, 2018", url: "https://doi.org/10.1016/j.ejor.2018.02.015", why: "Güçlendirilecek yolu seçme" },

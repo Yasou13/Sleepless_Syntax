@@ -683,7 +683,7 @@ async function renderCapeTownDrought(container) {
       <text x="${W - R}" y="${Y(st.thr) - 5}" text-anchor="end" fill="#c9302c">Alarm eşiği %${num(st.thr)}</text>
       <polyline points="${histPts}" fill="none" stroke="#1d1d1f" stroke-width="2" stroke-linejoin="round"/>
       <circle cx="${X(minHistIdx).toFixed(1)}" cy="${Y(hist[minHistIdx].fill_pct).toFixed(1)}" r="4" fill="#c9302c"/>
-      <text x="${Math.max(L + 55, X(minHistIdx)).toFixed(1)}" y="${Y(hist[minHistIdx].fill_pct) + 15}" text-anchor="middle" fill="#c9302c">2018 kriz dibi %${NUM1.format(hist[minHistIdx].fill_pct)}</text>
+      <text x="${Math.max(L + 55, X(minHistIdx)).toFixed(1)}" y="${Y(hist[minHistIdx].fill_pct) + 15}" text-anchor="middle" fill="#c9302c">En düşük (${esc(hist[minHistIdx].month)}) %${NUM1.format(hist[minHistIdx].fill_pct)}</text>
       <polyline points="${noPolPts}" fill="none" stroke="#d98a1c" stroke-width="2.2" stroke-dasharray="5 3"/>
       <polyline points="${polPts}" fill="none" stroke="#1f7a3a" stroke-width="2.6"/>
       <circle cx="${xNow.toFixed(1)}" cy="${yNow.toFixed(1)}" r="4" fill="#2f7fc1"/>
