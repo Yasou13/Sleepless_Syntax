@@ -801,6 +801,7 @@ async function renderDecisionCard() {
       <div><b class="gain">+${num(p.gain_pop_est)}</b><span>Plan sonrası ek erişim (kişi)</span></div>
       <div><b>${num(p.after.inaccessible_mapped_pop_est)}</b><span>Hâlâ eşiğin dışında (kişi)</span></div>
     </div>
+    <ol class="decision-steps">${p.steps.map(s => `<li><span>${esc(String(s.label || "").replace(/ noktasını aç$/, ""))}</span><b>+${num(s.gain_pop_est)}</b></li>`).join("")}</ol>
     <p class="small">İlk aday: <strong>${esc(first?.label || "—")}</strong> (+${num(first?.gain_pop_est || 0)} kişi). Aynı bütçede rastgele seçim ${methodGainText(comp.random || {})}, en ucuz önce ${methodGainText(comp.cheapest || {})}.${heatTxt}</p>
     <p class="muted small">Senaryo tahmini, gerçek erişim ölçümü değildir. Tesis kapasitesi ve açılış saati modellenmez; birim para değildir. Kaynak tarihi ${esc(date)}.</p>`;
 }

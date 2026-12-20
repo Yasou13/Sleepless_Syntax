@@ -603,3 +603,20 @@ svg.after .m-site.will-off rect { fill: #9a9a9f; }
 .decision-nums span { font-size: 13px; color: var(--ink-3, #6b6b70); }
 #site-nav a.nav-secondary { font-size: .88em; opacity: .75; }
 @media (max-width: 600px) { .decision-nums { grid-template-columns: 1fr; } }
+/* Design pass: home hero fits one screen; the five chosen sites are listed in the card */
+.decision-hero h1 { font-size: clamp(34px, 4.4vw, 58px); line-height: 1.04; }
+.decision-hero .lead { font-size: 19px; }
+.decision-steps { list-style: decimal; margin: 6px 0 12px 1.2em; padding: 0; display: grid; gap: 4px; font-size: 14px; }
+.decision-steps li { padding-left: 2px; }
+.decision-steps li span { display: inline-block; max-width: 75%; }
+.decision-steps li b { float: right; color: #1f7a3a; font-weight: 600; }
+@media (max-width: 600px) {
+  .decision-hero .decision-facts { display: none; }
+  .decision-hero h1 { font-size: 34px; }
+  .decision-hero .lead { font-size: 17px; }
+}
+@media (max-width: 600px) {
+  .decision-card .decision-nums { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .decision-card .decision-nums b { font-size: 20px; }
+  .decision-card .decision-nums span { font-size: 11.5px; line-height: 1.3; }
+}

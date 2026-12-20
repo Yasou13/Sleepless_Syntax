@@ -143,6 +143,15 @@ function featureStyle(f, opts) {
       : p.damage_class === "Damaged" ? STYLE.damage_damaged : STYLE.damage_possible;
   }
   if (opts.chosen && p.intervention_id && opts.chosen.has(p.intervention_id)) return STYLE.chosen;
+  // Point layers keep their own colours: access cells by status, facilities by type
+  // (otherwise the population or core fallback below hides them on the Leaflet map).
+  if (f.geometry?.type === "Point" && p.access_status) {
+    return { stroke: false, fillColor: ACCESS_COLOR[p.access_status] || "#999", fillOpacity: p.access_status === "gained" ? 0.95 : 0.6 };
+  }
+  if (f.geometry?.type === "Point" && FAC_COLOR[p.type]) {
+    const proposed = p.type === "cooling_proposed";
+    return { color: proposed ? "#fff" : "#222", weight: proposed ? 2 : 1, fillColor: FAC_COLOR[p.type], fillOpacity: 0.95 };
+  }
   if (p.closure_probability !== undefined) {
     const t = p.closure_probability;
     return { color: t >= 0.3 ? "#b71c1c" : t >= 0.1 ? "#ef6c00" : "#fbc02d", weight: p.class === "bridge" ? 5 : 3 };
@@ -230,7 +239,7 @@ function makeMap(el, layers, bbox) {
       L.geoJSON(layer.data, {
         style: f => featureStyle(f, layer),
         pointToLayer: (f, latlng) => L.circleMarker(latlng, {
-          radius: f.properties.layer === "epicenter" ? 9 : f.properties.access_status ? 3 : 5, weight: 1, color: "#222",
+          radius: f.properties.layer === "epicenter" ? 9 : f.properties.access_status === "gained" ? 4.5 : f.properties.access_status ? 3 : f.properties.type === "cooling_proposed" ? 9 : f.properties.type === "cooling_candidate" ? 3.5 : 5, weight: 1, color: "#222",
           fillColor: f.properties.layer === "epicenter" ? "#000" : (ACCESS_COLOR[f.properties.access_status] || FAC_COLOR[f.properties.type] || "#999"),
           fillOpacity: 0.95 }),
         onEachFeature: (f, l) => {
@@ -705,8 +714,7 @@ function pageHeatContext(main, context = state.city) {
   const bothDenied = denied.has("bcn_administrative_boundaries") && denied.has("bcn_climate_refuges");
   const observationSource = context.sources.find(s => s.id === "station_observations");
   const limitList = limits => `<ul class="tight small">${(limits || []).map(l => `<li>${esc(l)}</li>`).join("")}</ul>`;
-  main.innerHTML = `<h2>${esc(state.city.name)}</h2>
-    <section class="context-section" aria-labelledby="heat-observation-heading">
+  const obsHtml = `    <section class="context-section" aria-labelledby="heat-observation-heading">
       <h2 id="heat-observation-heading">${esc(obs.heading)}</h2>
       <h3>${esc(obs.title)}</h3>${badge(obs.status)} ${kindsLine(obs.source_kinds)}
       <p class="small muted">İstasyon: ${esc(obs.station.name || "unknown")} · ${esc(obs.station.id || "unknown")}.
@@ -723,20 +731,22 @@ function pageHeatContext(main, context = state.city) {
         &gt; ${num1(t.reference_max)} ${esc(t.unit)} — ${esc(t.labels.stress)}.
         ${sourceLink(t.source_url, "Eşik kaynağı (ASPB PDF)")}</p>` : ""}
       <p>${esc(obs.classification_description)}</p>${limitList(obs.limitations)}
-    </section>
-    <section class="context-section" aria-labelledby="cooling-access-heading">
+    </section>`;
+  const accessHtml = `    <section class="context-section" aria-labelledby="cooling-access-heading">
       <h2 id="cooling-access-heading">${esc(access.heading)}</h2>
       <div class="${calculated ? "warn" : "missing"}">${badge(access.status)} <strong>${esc(access.status)} · ${state.city.registry_analysis ? "Resmî tesis senaryosu · OSM proxy senaryosu kıyası" : calculated ? "OSM proxy senaryosu" : "hesaplanamadı"}</strong>
+        <details class="small"><summary>Veri durumu ve kaynak notları</summary>
         ${state.city.registry_analysis ? `<p>Generalitat belediye kaynaklı tesis kayıtları ve B3 hesapları kullanılıyor. Doğrudan belediye dağıtımı 403 Forbidden; alternatif kaynak doğrulandı. Kapasite ve fiilî açıklık bilinmiyor.</p>` : `
         <p>Şehir verisi durumu: ${esc(access.city_data_status)}. ${esc(access.reason)}</p>
         ${bothDenied ? "<p>Resmî idari sınır ve iklim sığınağı verileri 403 Forbidden nedeniyle alınamadı.</p>" : ""}
         <ul class="tight">${access.source_failures.map(s =>
           `<li>${sourceLink(s.url, s.name || s.id)} — ${esc(s.reason)} (${esc(s.download_status)})</li>`).join("")}</ul>
         <p>${calculated ? "OSM park ve bahçeleri mevcut açık alan proxy'sidir; adaylar gölgeleme/ağaçlandırma önerileridir. Resmî sığınak statüsü, kapasite ve sıcaklık etkisi doğrulanmadı. Varsayımsal erişim yalnız çekirdek nüfusu kapsar." : "Onaylı çekirdek AOI ve belgeli iklim sığınakları sağlandığında serinlemeye erişim hesaplanabilir."}</p>`}
+        </details>
       </div>
       ${calculated ? '<div id="proxy-access-body"></div>' : ""}
-    </section>
-    <section class="context-section" aria-labelledby="health-context-heading">
+    </section>`;
+  const healthHtml = `    <section class="context-section" aria-labelledby="health-context-heading">
       <h2 id="health-context-heading">${esc(health.heading)}</h2>
       ${badge(health.status)} ${kindsLine(health.source_kinds)}
       ${health.status === "MISSING" ? `<p class="missing">${esc(health.reason || "Sağlık bağlamı eksik.")}</p>` :
@@ -746,6 +756,9 @@ function pageHeatContext(main, context = state.city) {
           <p>${sourceLink(health.source_url, "ASPB yayımlanmış rapor (PDF)")} · ${esc(health.note || "")}</p>
           ${limitList(health.limitations)}`}
     </section>`;
+  // Design: where a cooling plan exists the decision comes first, observations and health context after it.
+  const order = state.city.registry_analysis ? [accessHtml, obsHtml, healthHtml] : [obsHtml, accessHtml, healthHtml];
+  main.innerHTML = `<h2>${esc(state.city.name)}</h2>\n${order.join("\n")}`;
 }
 
 function fmtDischarge(v) {
@@ -870,9 +883,9 @@ function renderForecastBriefHtml(cityId, brief, tel, regPlans = null) {
       ${telBadge}
       <div class="grid">
         ${card("İlk 5 yıl ort. (≥34,3 °C)", `${num1(bcn.avg_days_ge_34_3_first_5y)} gün/yıl`, "2009–2013")}
-        ${card("Son 5 yıl ort. (≥34,3 °C)", `${num1(bcn.avg_days_ge_34_3_last_5y)} gün/yıl`, "yaklaşık 3× artış")}
+        ${card("Son 5 yıl ort. (≥34,3 °C)", `${num1(bcn.avg_days_ge_34_3_last_5y)} gün/yıl`, bcn.avg_days_ge_34_3_first_5y > 0 ? `ilk 5 yıla göre ~${num1(bcn.avg_days_ge_34_3_last_5y / bcn.avg_days_ge_34_3_first_5y)}×` : "")}
         ${card("Gözlenen en yüksek", `${num1(bcn.peak_observed_c)} °C`, esc(bcn.peak_observed_date || "—"))}
-        ${card("Yaz öncesi serinleme yatırımı", bcnGainVal, bcnGainNote)}
+        ${card("Hazır planla ek erişim", bcnGainVal, bcnGainNote)}
       </div>
       <div class="forecast-two">
         <div><strong>Yıllık yoğun sıcak gün sayısı (turuncu ≥34,3 °C · kırmızı ≥36,3 °C)</strong>${renderBcnTrendSvg(bcn)}</div>
@@ -1253,16 +1266,16 @@ async function registryCoolingPage(root, token) {
   const opts = (a, fmt = x => x) => a.map(x => `<option value="${esc(x)}">${esc(fmt(x))}</option>`).join("");
   root.innerHTML = `<p class="small muted">${num(d.counts.official)} resmî kayıt · ${num(d.counts.osm_proxy)} OSM proxy · ${num(d.counts.candidate)} ortak aday · ${num(d.schedule_counts.unknown)} tesisin saati bilinmiyor. Çekirdek: ${num(d.plans[0].before.total_pop)} tahmini kişi.</p>
     <div class="controls"><label>Tesis ağı <select id="reg-basis"><option value="official_registry">Resmî tesisler</option><option value="osm_proxy">OSM proxy</option></select></label>
-    <label>Yürüme süresi <select id="reg-threshold">${opts(d.thresholds_min, x => x + " dk")}</select></label><label>Bütçe (senaryo birimi) <select id="reg-budget">${opts(d.budgets)}</select></label>
+    <label>Yürüme süresi <select id="reg-threshold">${opts(d.thresholds_min, x => x + " dk")}</select></label><label class="budget-control">Bütçe (senaryo birimi) <select id="reg-budget">${opts(d.budgets)}</select><input type="range" id="reg-budget-range" min="0" max="${d.budgets.length - 1}" step="1" aria-label="Bütçe kaydırıcısı"></label>
     <label>Plan <select id="reg-weight"><option value="uniform">Nüfus odaklı</option><option value="heat_weighted">Isı odaklı (LST/NDVI)</option></select></label>
     <label>Harita katmanı <select id="reg-layer"><option value="access">Erişim</option><option value="lst_c">LST (°C)</option><option value="ndvi">NDVI</option><option value="population">Nüfus</option><option value="heat_weight">Isı önceliği</option>${hasMultidateLayer ? '<option value="persistent_heat_island">Kalıcı Isı Adası (2025 Yaz)</option>' : ""}</select></label></div>
     <p id="reg-selection" class="selection-line" aria-live="polite"></p>
-    <div id="reg-kpis" class="grid"></div>
+    <div id="reg-kpis"></div>
     <p class="small reg-links"><button type="button" id="reg-print">Yazdır (tek sayfa özet)</button> · <a href="yontem.html">Yöntem</a> · <a href="#kaynaklar">Veri kaynakları ve sınırlar</a> <span class="muted">(seçiminiz adres çubuğunda saklanır; geri dönünce aynı plan açılır)</span></p>
     <section id="reg-print-summary" class="print-summary" aria-hidden="true"></section><div class="two"><div><h3>Mevcut erişim</h3><div class="map" id="reg-before"></div></div><div><h3>Plan sonrası erişim</h3><div class="map" id="reg-after"></div></div></div>
     ${legend([[FAC_COLOR.cooling_existing,"Mevcut merkez",1],[FAC_COLOR.cooling_candidate,"Aday",1],[FAC_COLOR.cooling_proposed,"Seçilen müdahale",1],...Object.entries(ACCESS_COLOR).map(([k,v])=>[v,({existing:"Mevcut erişim",gained:"Ek erişim",inaccessible:"Erişemiyor",unmapped:"Eşlenemedi"})[k],1])])}<p id="reg-scale" class="small muted"></p>
-    <div id="reg-multidate" hidden></div>
-    <div id="reg-comparison"></div><div id="reg-steps"></div><details><summary>Veri kaynakları ve sınırlar</summary><p>2025 WorldPop ve Landsat, 2026 OSM ve belediye kayıtları. Yalnız Ciutat Vella çekirdeği; tampon tesisleri de ağda kullanılır. Kapasitesiz erişim, açıklık varsayımı, gerçek para maliyeti ve fiziksel gölge etkisi bilinmiyor.</p><ul>${d.sources.filter(s=>s.url && ["bcn_b1_generalitat_csv","bcn_b1_municipal_details","osm_osmnx_walk","worldpop_esp_2025_100m_constrained","landsat_c2_l2_urban_heat_grid"].includes(s.id)).map(s=>`<li>${sourceLink(s.url,s.name||s.id)} · ${esc(s.kind)} · ${esc(s.version)} · ${esc(s.license)}</li>`).join("")}</ul></details>`;
+    <div id="reg-steps"></div><div id="reg-comparison"></div>
+    <div id="reg-multidate" hidden></div><details><summary>Veri kaynakları ve sınırlar</summary><p>2025 WorldPop ve Landsat, 2026 OSM ve belediye kayıtları. Yalnız Ciutat Vella çekirdeği; tampon tesisleri de ağda kullanılır. Kapasitesiz erişim, açıklık varsayımı, gerçek para maliyeti ve fiziksel gölge etkisi bilinmiyor.</p><ul>${d.sources.filter(s=>s.url && ["bcn_b1_generalitat_csv","bcn_b1_municipal_details","osm_osmnx_walk","worldpop_esp_2025_100m_constrained","landsat_c2_l2_urban_heat_grid"].includes(s.id)).map(s=>`<li>${sourceLink(s.url,s.name||s.id)} · ${esc(s.kind)} · ${esc(s.version)} · ${esc(s.license)}</li>`).join("")}</ul></details>`;
   const el = id => $("#reg-" + id), basis=el("basis"), threshold=el("threshold"), budget=el("budget"), weight=el("weight"), layer=el("layer");
   const facById=new Map(fac.features.map(f=>[f.properties.facility_id,f]));
   basis.value=state.sel.case==="heat"?"osm_proxy":"official_registry"; threshold.value=d.thresholds_min.includes(state.sel.threshold)?state.sel.threshold:d.thresholds_min[0];budget.value=d.budgets.includes(state.sel.budget)?state.sel.budget:state.city.plan_grid.default_budget;weight.value="uniform";layer.value="access";
@@ -1280,10 +1293,13 @@ async function registryCoolingPage(root, token) {
     if(token!==state.routeSeq)return;
     const t=Number(threshold.value),b=Number(budget.value),mode=weight.value,network=basis.value,p=d.plans.find(r=>r.basis===network&&r.threshold_s===t*60&&r.budget_units===b&&r.weighting===mode);
     if(!p)return;syncUrl({case:network==="official_registry"?"registry":"heat",budget:b,threshold:t});
+    const br=el("budget-range");if(br)br.value=String(Math.max(0,d.budgets.indexOf(b)));
     const objective=mode==="uniform"?"Nüfus hedefi":"Isı hedefi (LST/NDVI)";
     el("selection").textContent=`Seçim: ${objective} · bütçe ${num(b)} birim · ${num(t)} dk yürüme · ${network==="official_registry"?"resmî tesisler":"OSM proxy"} · veri sürümü ${dataVersion}`;
     // C05: baseline, after, gain and the remaining gap together; unmapped population is reported apart, never as outside the threshold.
-    el("kpis").innerHTML=card("Başlangıç (erişen)",`${num(p.before.accessible_pop_est)} kişi`,"senaryo tahmini")+card("Plan sonrası (erişen)",`${num(p.after.accessible_pop_est)} kişi`,"senaryo tahmini")+card("Ek erişim",`${num(p.gain_pop_est)} kişi`,"senaryo tahmini")+card("Kalan açık (eşik dışında)",`${num(p.after.inaccessible_mapped_pop_est)} kişi`,"ağa eşlenmiş nüfus")+card("Ağa eşlenmeyen",`${num(p.after.unmapped_pop||0)} kişi`,"eşik dışında sayılmaz")+card("Ek ısı puanı",num1(p.reference_heat_gain_units),"birimsiz; sıcaklık düşüşü değil")+card("Harcanan bütçe",`${num(p.spent_units)} / ${num(b)}`,"senaryo birimi, para değil");
+    // Design: four headline numbers, the rest in one quiet line; "scenario estimate" is said once.
+    el("kpis").innerHTML=`<div class="kpi-main">${card("Başlangıç (erişen)",`${num(p.before.accessible_pop_est)} kişi`,"")+card("Plan sonrası (erişen)",`${num(p.after.accessible_pop_est)} kişi`,"")+card("Ek erişim",`+${num(p.gain_pop_est)} kişi`,"").replace('class="card"','class="card gain"')+card("Kalan açık (eşik dışında)",`${num(p.after.inaccessible_mapped_pop_est)} kişi`,"ağa eşlenmiş nüfus").replace('class="card"','class="card loss"')}</div>
+      <p class="kpi-aside">Ağa eşlenmeyen ${num(p.after.unmapped_pop||0)} kişi (eşik dışında sayılmaz) · Ek ısı puanı ${num1(p.reference_heat_gain_units)} (birimsiz; sıcaklık düşüşü değil) · Harcanan bütçe ${num(p.spent_units)} / ${num(b)} senaryo birimi (para değil) · Tüm kişi sayıları senaryo tahminidir.</p>`;
     const access=network==="official_registry"?official:proxy,chosen=new Set(p.chosen_ids),key=`${t}|${b}|${mode}`;
     const sites=after=>({...fac,features:fac.features.filter(f=>f.properties.facility_role==="candidate"||f.properties.facility_role===(network==="official_registry"?"official":"osm_proxy")).map(f=>({...f,properties:{...f.properties,type:after&&chosen.has(f.properties.facility_id)?"cooling_proposed":f.properties.type}}))});
     const layers=after=>{let overlay;if(layer.value==="access"){overlay={data:{...access,features:access.features.map(f=>{let s=f.properties.access_by_plan[key];if(!after&&s==="gained")s="inaccessible";return {...f,properties:{cell_id:f.properties.cell_id,pop_est:f.properties.pop_est,access_status:s,erişim:({existing:"Mevcut erişim",gained:"Ek erişim",inaccessible:"Erişemiyor",unmapped:"Eşlenemedi"})[s]}};})}};}else if(layer.value==="population"){overlay={data:pop,popMax:Math.max(...pop.features.map(f=>f.properties.pop_est))};}else if(layer.value==="persistent_heat_island"&&hasMultidateLayer){overlay={data:multidateLayer,uhiMode:"persistent_heat_island"};}else{const values=grid.features.map(f=>f.properties[layer.value]).filter(v=>typeof v==="number");const lo=Math.min(...values),hi=Math.max(...values);overlay={data:grid,uhiMode:layer.value,uhiStats:{lst_min_c:lo,lst_max_c:hi,ndvi_min:lo,ndvi_max:hi,priority_min:lo,priority_max:hi}};el("scale").textContent=`Katman aralığı ${num1(lo)} – ${num1(hi)}; gri = bilinmiyor.`;}return [overlay,{data:core},{data:sites(after)}];};
@@ -1304,6 +1320,10 @@ async function registryCoolingPage(root, token) {
       ${table(["Sıra","Aday","Konum","Ek katkı (kişi)","Saha kontrolü"],p.steps.map(s=>[String(s.order),esc(s.label),loc(s.intervention_id),num(s.gain_pop_est),"☐ saat ☐ kapasite ☐ yetki"]))}
       <p class="small">Kaynak tarihi ${esc((d.generated_at||"").slice(0,10))} · veri sürümü ${esc(dataVersion)}. Kapasite, açılış saati ve gerçek maliyet modellenmez; birim para değildir. Hazır plan, canlı optimizasyon değildir.</p>`;
   };for(const control of [basis,threshold,budget,weight,layer])control.addEventListener("change",render);
+  // Design: a slider over the same budget steps; dragging it re-renders the plan like the dropdown.
+  // Renders are debounced: rebuilding both Leaflet maps on every drag step races their canvas redraw.
+  const budgetRange=el("budget-range");let rangeTimer=null;
+  if(budgetRange)budgetRange.addEventListener("input",()=>{budget.value=String(d.budgets[Number(budgetRange.value)]);clearTimeout(rangeTimer);rangeTimer=setTimeout(render,150);});
   const pr=el("print");if(pr)pr.addEventListener("click",()=>window.print());
   render();
 }
@@ -1319,7 +1339,7 @@ async function pageHeat(main, token = state.routeSeq) {
     if (token !== state.routeSeq) return;
     pageHeatContext(main, context);
     const bcnTrendHtml = state.cityId === "barcelona_ciutat_vella" ? renderForecastBriefHtml(state.cityId, brief, tel, regPlans) : "";
-    if (bcnTrendHtml) main.insertAdjacentHTML("afterbegin", bcnTrendHtml);
+    if (bcnTrendHtml) main.insertAdjacentHTML("beforeend", bcnTrendHtml);
     if (state.city.registry_analysis) {
       await registryCoolingPage($("#proxy-access-body"), token);
       // C02: the home page button deep-links here; open on the decision, not on the trend card.

@@ -88,6 +88,16 @@ async function main() {
   assert((await text("#reg-comparison")).includes("Rastgele (10 seed)"));
   ok("C07 method comparison visible");
 
+  // Design: the budget slider drives the same plan as the dropdown.
+  const slide = async v => { await ev(`(()=>{const r=document.querySelector("#reg-budget-range");const opts=[...document.querySelectorAll("#reg-budget option")].map(o=>o.value);
+    for (const s of ["1","10",${JSON.stringify(v)}]) { r.value=String(opts.indexOf(s)); r.dispatchEvent(new Event("input",{bubbles:true})); } return true;})()`); await sleep(600); };
+  await slide("3");
+  const slid = { n: await ev('document.querySelectorAll("#reg-steps [data-reg-focus]").length'), sel: await ev('document.querySelector("#reg-budget").value') };
+  await slide("5");
+  slid.back = await ev('document.querySelectorAll("#reg-steps [data-reg-focus]").length');
+  assert(slid.n === 3 && slid.sel === "3" && slid.back === 5, JSON.stringify(slid));
+  ok("Budget slider 3 -> 5 matches dropdown", JSON.stringify(slid));
+
   // D3: clicking a chosen site on the map selects its row in the list.
   const mapSel = await ev(`(()=>{const id=document.querySelector("#reg-steps [data-reg-focus]:not([data-reg-focus=''])").dataset.regFocus;
     const host=document.querySelector("#reg-after");const node=[...host.querySelectorAll("[data-key]")].find(n=>n.getAttribute("data-key")===id);

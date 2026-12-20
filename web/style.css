@@ -207,3 +207,21 @@ ul.tight { margin: .3rem 0; padding-left: 1.2rem; }
 tr.selected td { background: #fff4c2; }
 #tabs a.missing-tab { opacity: .55; }
 #tabs a.missing-tab::after { content: " · veri yok"; font-size: .8em; }
+
+/* Design pass: Barcelona decision numbers */
+.kpi-main { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .6rem; }
+.kpi-main .card .value { font-size: 1.6rem; }
+.kpi-main .card.gain { border-color: #18834a; background: #eef8f1; }
+.kpi-main .card.gain .value { color: #18834a; }
+.kpi-main .card.loss .value { color: #b54035; }
+.kpi-aside { font-size: .8rem; color: var(--muted); margin: .45rem 0 .2rem; }
+@media (max-width: 640px) { .kpi-main { grid-template-columns: repeat(2, minmax(0, 1fr)); } .kpi-main .card .value { font-size: 1.25rem; } }
+.budget-control input[type=range] { width: 9rem; vertical-align: middle; margin-left: .4rem; accent-color: var(--accent); }
+@media (max-width: 640px) {
+  header p { display: none; }
+  .to-story { padding: .2rem .6rem; font-size: .78rem; }
+  nav#tabs { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  nav#tabs a { white-space: nowrap; flex: 0 0 auto; }
+  #reg-steps th:nth-child(3), #reg-steps td:nth-child(3), #reg-steps th:nth-child(4), #reg-steps td:nth-child(4) { display: none; }
+  #reg-steps button { text-align: left; }
+}
