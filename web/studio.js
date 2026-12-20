@@ -65,6 +65,7 @@
         if (!b || b.dataset.mode === st.mode) return;
         st.mode = b.dataset.mode;
         applyModeUI();
+        if (typeof syncUrl === "function" && st.cityData) syncUrl();
       };
     }
     applyModeUI();
@@ -136,6 +137,63 @@
       [...st.protectedSegments].sort(), [...st.disabledHospitals].sort(), [...st.excluded].sort(), [...st.pinned], st.userList]);
     const clearChoices = () => { st.excluded.clear(); st.pinned.clear(); st.userList = []; st.prevPlan = null; };
 
+    // F07: every active choice goes into the address and the scenario JSON. A link made with another
+    // data package still opens, but says so, because the same choices can give another result.
+    const registry = await K.getJSON("package_registry.json").catch(() => null);
+    const dataVersion = id => (registry?.cities || []).find(c => c.city_id === id)?.data_version || null;
+    const listParam = k => params.has(k) ? (params.get(k) || "").split(",").filter(Boolean) : null;
+    let pendingShare = params.has("case") ? {
+      city: startCity, caseId: params.get("case"), budget: Number(params.get("budget")), threshold: Number(params.get("thr")),
+      stress: Number(params.get("stress")), prot: listParam("prot") || [], off: listParam("off"), rej: listParam("rej") || [],
+      pin: listParam("pin") || [], mine: listParam("mine") || [], dv: params.get("dv"),
+    } : null;
+
+    function shareState() {
+      return {
+        schema: "resilience_studio_selection/v1", city_id: st.cityId, mode: st.mode, case_id: st.caseId,
+        budget_units: st.budget, threshold_min: st.threshold, stress_multiplier: st.stress,
+        protected_segments: [...st.protectedSegments], disabled_facility_ids: [...st.disabledHospitals],
+        exclude_candidates: [...st.excluded], pin_candidates: [...st.pinned], user_list: [...st.userList],
+        data_version: dataVersion(st.cityId), live_result: Boolean(st.liveResult),
+      };
+    }
+    function syncUrl() {
+      const s = shareState(), q = new URLSearchParams({ city: s.city_id, mode: s.mode });
+      if (s.case_id) {
+        q.set("case", s.case_id); q.set("budget", s.budget_units); q.set("thr", s.threshold_min); q.set("stress", s.stress_multiplier);
+        q.set("off", s.disabled_facility_ids.join(","));
+        for (const [k, v] of [["prot", s.protected_segments], ["rej", s.exclude_candidates], ["pin", s.pin_candidates], ["mine", s.user_list]]) {
+          if (v.length) q.set(k, v.join(","));
+        }
+      }
+      if (s.data_version) q.set("dv", s.data_version);
+      history.replaceState(null, "", `${location.pathname}?${q}${location.hash}`);
+    }
+    function shareNote(text) {
+      const n = $("#studio-share-note");
+      if (n) { n.textContent = text; n.hidden = !text; }
+    }
+    // Returns true when the shared choices need the live engine to give the same plan.
+    function applyShare(share, plans) {
+      const notes = [];
+      if (share.caseId !== st.caseId) notes.push("Bağlantıdaki senaryo bu veri paketinde yok; varsayılan senaryo açıldı.");
+      const cur = dataVersion(st.cityId);
+      if (share.dv && cur && share.dv !== cur) notes.push(`Bağlantı başka bir veri sürümüyle (${share.dv}) yapılmış; şimdiki sürüm ${cur}. Seçimler uygulandı, sonuç değişmiş olabilir.`);
+      if ((plans.budgets || []).includes(share.budget)) st.budget = share.budget;
+      if (Number.isFinite(share.threshold) && share.threshold >= 5 && share.threshold <= 45) st.threshold = share.threshold;
+      if (Number.isFinite(share.stress) && share.stress >= 1 && share.stress <= 2.5) st.stress = share.stress;
+      if (share.off) { st.disabledHospitals.clear(); share.off.forEach(id => st.disabledHospitals.add(id)); }
+      share.prot.forEach(id => st.protectedSegments.add(id));
+      share.rej.forEach(id => st.excluded.add(id));
+      share.pin.forEach(id => st.pinned.add(id));
+      st.userList = share.mine.slice();
+      const needsLive = st.stress > 1 || st.protectedSegments.size || st.excluded.size || st.pinned.size || st.userList.length
+        || st.threshold !== st.cityData.city.plan_grid.default_threshold_min;
+      if (needsLive && !cityLive()) notes.push("Bu bağlantıdaki seçimler canlı motor ister; şu an hazır plan gösteriliyor.");
+      shareNote(notes.join(" "));
+      return needsLive && cityLive();
+    }
+
     async function selectCity(cityId) {
       const mySeq = ++citySeq;
       stopCrewSim();
@@ -146,6 +204,9 @@
       st.disabledHospitals.clear();
       clearChoices();
       st.stress = 1.0;
+      const share = pendingShare && pendingShare.city === cityId ? pendingShare : null;
+      pendingShare = null;
+      shareNote("");
 
       [...cityBar.children].forEach(b => b.setAttribute("aria-checked", String(b.dataset.id === cityId)));
       const meta = STUDIO_CITIES.find(c => c.id === cityId) || STUDIO_CITIES[0];
@@ -154,7 +215,9 @@
       const netWrap = $("#studio-network-wrap"), droughtWrap = $("#studio-drought");
       if (meta.hazard === "drought") {
         netWrap.hidden = true;
+        st.caseId = null;
         await K.renderCapeTownDrought(droughtWrap);
+        syncUrl();
         return;
       }
       droughtWrap.hidden = true;
@@ -167,6 +230,7 @@
       st.caseId = bundle.cases.some(s => s.scenario_id === defCase) ? defCase : (bundle.cases[0]?.scenario_id || null);
       st.budget = bundle.city.plan_grid.default_budget;
       st.threshold = bundle.city.plan_grid.default_threshold_min;
+      if (share && bundle.cases.some(s => s.scenario_id === share.caseId)) st.caseId = share.caseId;
       paintModeNote();
 
       await loadCaseData(bundle, st.caseId);
@@ -174,9 +238,12 @@
       const { plans } = bundle.caseCache.get(st.caseId);
       const basePlan = K.pickPlan(plans, st.budget, st.threshold);
       (basePlan.disabled_facility_ids || []).forEach(id => st.disabledHospitals.add(id));
+      const shareNeedsLive = share ? applyShare(share, plans) : false;
 
       setupSlidersAndWhatIf();
       renderView();
+      if (shareNeedsLive) await runLivePlan();
+      if (mySeq !== citySeq) return;
       await loadAndRenderCrew();
     }
 
@@ -555,6 +622,7 @@
 
       const pLink = $("#panel-link");
       if (pLink) pLink.href = K.panelUrl({ city: st.cityId, case: st.caseId, budget: st.budget, threshold: st.threshold }) + "#" + (st.hazard === "earthquake" ? "deprem" : "sel");
+      syncUrl();
     }
 
     async function loadAndRenderCrew(overrideCrew = null) {
@@ -696,6 +764,25 @@
       };
       out.textContent = `Vardiya hazır · başlangıç erişimi ${K.num(crew.disrupted_accessible_pop_est)}`;
     }
+
+    const copyBtn = $("#studio-copy-link"), jsonBtn = $("#studio-save-json");
+    if (copyBtn) copyBtn.onclick = async () => {
+      syncUrl();
+      const ok = await navigator.clipboard?.writeText(location.href).then(() => true, () => false);
+      shareNote(ok ? "Bağlantı kopyalandı. Açan kişi aynı seçimleri görür." : `Bağlantı: ${location.href}`);
+    };
+    if (jsonBtn) jsonBtn.onclick = () => {
+      syncUrl();
+      const live = st.liveResult;
+      const doc = { ...shareState(), share_url: location.href, saved_at: new Date().toISOString(),
+        result: live ? { source: "live", gain_pop_est: live.gain_pop_est, spent_units: live.spent_units, steps: (live.steps || []).map(s => s.intervention_id) }
+          : { source: "ready_plan" } };
+      const url = URL.createObjectURL(new Blob([JSON.stringify(doc, null, 2)], { type: "application/json" }));
+      const a = document.createElement("a");
+      a.href = url; a.download = `resilience_atlas_secim_${st.cityId}_${st.caseId || "kuraklik"}.json`;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    };
 
     await selectCity(st.cityId);
   };

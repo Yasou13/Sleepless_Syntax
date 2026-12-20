@@ -61,6 +61,22 @@ async function main() {
   const rows = await ev('[...document.querySelectorAll("#lab-mylist .mylist-table tbody tr")].map(r => r.cells[0].innerText)');
   assert.deepStrictEqual(rows, ["Önerilen plan", "Benim listem", "Müdahalesiz"]);
   ok("Own list compared at the same budget cap", (await text("#lab-mylist .mylist-table")).replace(/\s+/g, " "));
+  // F07: the address now holds every choice; opening it in a new session gives the same live plan.
+  const shared = await ev("location.href");
+  const sharedIds = await ev('[...document.querySelectorAll("#lab-steps li[data-id]")].map(l => l.dataset.id)');
+  assert(/[?&]rej=/.test(shared) && /[?&]mine=/.test(shared) && /[?&]dv=/.test(shared), shared);
+  await send("Page.navigate", { url: "about:blank" });
+  await send("Page.navigate", { url: shared });
+  await wait('/Canlı hesaplandı/.test(document.querySelector("#studio-runtime")?.innerText || "")', "shared link live result");
+  const reopened = await ev('[...document.querySelectorAll("#lab-steps li[data-id]")].map(l => l.dataset.id)');
+  assert.deepStrictEqual(reopened, sharedIds);
+  assert(await ev('!!document.querySelector("#lab-mylist .mylist-table")'), "own list not restored");
+  ok("Shared link reopens the same live plan and own list", JSON.stringify(reopened));
+  // A link made with another data version still opens and says so.
+  await send("Page.navigate", { url: shared.replace(/dv=[^&]+/, "dv=000000000000") });
+  await wait('!document.querySelector("#studio-share-note").hidden && /veri sürümü/.test(document.querySelector("#studio-share-note").innerText)', "data version note");
+  ok("Old data version in a link is reported", await text("#studio-share-note"));
+
   await send("Page.navigate", { url: base + "/plan.html?city=atlasova" });
   await wait('!!document.querySelector("#studio-run-live") && !document.querySelector("#studio-whatif")?.hidden', "Atlasova reload");
   await ev('document.querySelector("#studio-run-live").click(); true');

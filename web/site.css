@@ -631,3 +631,5 @@ svg.after .m-site.will-off rect { fill: #9a9a9f; }
 }
 /* Design pass: the first section after a page heading starts close to it, not a screen lower */
 .page-head + section { padding-top: 28px; }
+
+.studio-share { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0; }

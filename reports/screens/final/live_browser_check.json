@@ -17,6 +17,16 @@
       "detail": "Seçenek Harcanan Ek erişim Önerilen plan 0 +0 Benim listem 1 +0 Müdahalesiz 0 +0"
     },
     {
+      "name": "Shared link reopens the same live plan and own list",
+      "status": "pass",
+      "detail": "[]"
+    },
+    {
+      "name": "Old data version in a link is reported",
+      "status": "pass",
+      "detail": "Bağlantı başka bir veri sürümüyle (000000000000) yapılmış; şimdiki sürüm 225ec042db44. Seçimler uygulandı, sonuç değişmiş olabilir."
+    },
+    {
       "name": "Late live answer after city switch is not shown",
       "status": "pass",
       "detail": "{\"manisaGain\":\"670\",\"gain\":\"670\",\"runtime\":\"Seçim değişti; eski canlı sonuç gösterilmedi.\",\"checked\":\"true\"}"
