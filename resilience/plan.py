@@ -13,7 +13,7 @@ COVERAGE_HAZARDS = frozenset({"heat", "drought", "greening"})
 
 def plan(city, scenario, budget_units, threshold_s, method="greedy", seed=42, *,
          max_candidates=32, time_budget_s=10.0, shortlist="impact", grouping="segment",
-         exclude_candidates=(), pin_candidates=()) -> dict:
+         exclude_candidates=(), pin_candidates=(), include_comparisons=True, require_complete_greedy=False) -> dict:
     """Compute a v2 flood or heat PlanResult and equal-budget method comparisons.
 
     Every method uses a shared deterministic shortlist and objective cache. The
@@ -23,6 +23,8 @@ def plan(city, scenario, budget_units, threshold_s, method="greedy", seed=42, *,
     Greedy stops at zero marginal gain. A selected random plan uses the base
     seed; random comparison metrics aggregate all ten seeds when complete.
     """
+    if not include_comparisons and (method != "greedy" or pin_candidates or _field(scenario, "hazard_type") not in NETWORK_HAZARDS):
+        raise ValueError("Comparison-free planning requires greedy network planning without pins")
     if pin_candidates and _field(scenario, "hazard_type") not in COVERAGE_HAZARDS:
         return _plan_with_pins(city, scenario, budget_units, threshold_s, method, seed, pin_candidates,
                                exclude_candidates=exclude_candidates, max_candidates=max_candidates,
@@ -65,7 +67,8 @@ def plan(city, scenario, budget_units, threshold_s, method="greedy", seed=42, *,
         raise ValueError("Only SCENARIO flood/earthquake/heat/drought planning is supported")
     return _plan_network(city, scenario, city_id, scenario_id, budget_units, threshold_s, method, seed,
                          max_candidates, time_budget_s, started, shortlist, grouping, hazard_type,
-                         exclude_candidates)
+                         exclude_candidates, include_comparisons=include_comparisons,
+                         require_complete_greedy=require_complete_greedy)
 
 
 def _plan_with_pins(city, scenario, budget_units, threshold_s, method, seed, pin_candidates, *,
@@ -126,7 +129,7 @@ def _plan_with_pins(city, scenario, budget_units, threshold_s, method, seed, pin
 
 
 def result_identity(*, method: str, data_version: str, seed: int, threshold_s: float, budget_units: float,
-                    candidate_costs: dict) -> dict:
+                    candidate_costs: dict, chosen_ids=None) -> dict:
     """E01: identity of a plan computation. Two results with the same identity must match within
     ``IDENTITY_TOLERANCE_POP`` people; a different identity means the numbers are not comparable."""
     import hashlib
@@ -135,6 +138,18 @@ def result_identity(*, method: str, data_version: str, seed: int, threshold_s: f
     cand = json.dumps(sorted((str(k), float(v)) for k, v in (candidate_costs or {}).items()), separators=(",", ":"))
     fields = {"method": method, "data_version": data_version, "seed": int(seed), "threshold_s": float(threshold_s),
               "budget_units": float(budget_units), "candidates_sha256": hashlib.sha256(cand.encode()).hexdigest()}
+    return identity_with_selection(fields, chosen_ids)
+
+
+def identity_with_selection(identity: dict, chosen_ids) -> dict:
+    """Distinguish different completed decisions from the same bounded search inputs."""
+    import hashlib
+    import json
+
+    fields = {key: value for key, value in identity.items() if key != "identity_sha256"}
+    if chosen_ids is not None:
+        encoded = json.dumps(list(chosen_ids), separators=(",", ":")).encode()
+        fields["chosen_ids_sha256"] = hashlib.sha256(encoded).hexdigest()
     fields["identity_sha256"] = hashlib.sha256(json.dumps(fields, sort_keys=True).encode()).hexdigest()
     return fields
 

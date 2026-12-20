@@ -373,7 +373,7 @@ def test_e02_new_investment_is_paid_from_budget_and_not_double_counted():
 
 def test_e01_ready_plans_carry_the_live_identity_and_match():
     """E01: a ready Atlasova plan and a live run of the same request share one identity and agree in numbers;
-    ready plans of cities without a network package say so instead of carrying a guessed identity."""
+    Real-city identities appear only on rows verified against an installed package."""
     from resilience.plan import IDENTITY_TOLERANCE_POP
     data = ROOT / "web" / "public" / "data"
     doc = json.loads((data / "atlasova/scenarios/flood/atlasova_a1_sel_orta/plans.json").read_text(encoding="utf-8"))
@@ -391,8 +391,12 @@ def test_e01_ready_plans_carry_the_live_identity_and_match():
         for path in (data / city / "scenarios").glob("*/*/plans.json"):
             if path.parent.parent.name in ("flood", "earthquake"):
                 d = json.loads(path.read_text(encoding="utf-8"))
-                assert d["identity_status"] == "package_missing", path
-                assert not any(p.get("identity") for p in d["plans"]), path
+                verified = [p for p in d["plans"] if p.get("identity")]
+                if not verified:
+                    assert d["identity_status"] in ("package_missing", "mismatch"), path
+                else:
+                    assert d["identity_status"] == ("annotated" if len(verified) == len(d["plans"]) else "partial"), path
+                    assert all(not p.get("identity_mismatch") for p in verified), path
 
 
 def test_f05_f06_reject_pin_and_own_list_use_the_same_budget():

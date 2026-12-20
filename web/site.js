@@ -17,6 +17,9 @@ function getJSON(path) {
     cache.set(path, fetch(`${DATA}/${path}`).then(res => {
       if (!res.ok) throw new Error(`${path}: ${res.status}`);
       return res.json();
+    }).catch(error => {
+      cache.delete(path);
+      throw error;
     }));
   }
   return cache.get(path);

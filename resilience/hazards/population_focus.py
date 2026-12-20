@@ -13,6 +13,24 @@ from shapely.geometry import shape
 from resilience.schema import CityBundle, ContractError, read_json
 
 
+def population_raster(config: dict[str, Any]) -> Path | None:
+    raw_dir = (config.get("paths") or {}).get("raw_dir")
+    url = ((config.get("sources") or {}).get("population") or {}).get("url")
+    return Path(raw_dir) / Path(url).name if raw_dir and url else None
+
+
+def focus_flood_population(city, config, reference):
+    """Apply the CEMS study area and official hospitals used for ready flood plans."""
+    raster = population_raster(config)
+    if raster is None or not raster.is_file():
+        raise FileNotFoundError("AOI03 hesabı için nüfus rasterı eksik.")
+    return focus_population_on_polygon(
+        city, city.root / reference["extent_file"], raster,
+        metric_crs=config.get("metric_crs", "EPSG:25830"),
+        aggregate_factor=int((config.get("population") or {}).get("aggregate_factor", 1)),
+    )
+
+
 def focus_population_on_polygon(city: CityBundle, polygon_path: str | Path, raster_path: str | Path,
                                 *, metric_crs: str, aggregate_factor: int = 1,
                                 focus_label: str | None = None, focus_scope_note: str | None = None

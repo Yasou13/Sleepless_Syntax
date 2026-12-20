@@ -36,6 +36,7 @@ class _BudgetSearch:
     pair_shortlist_k = 12
     pair_time_fraction = 0.35  # reserve at least 65% of time budget for single-step greedy when single gains exist
     enable_local_swap = True
+    require_complete_greedy = False
 
     def __init__(self, budget_units, candidate_costs, initial_value, *,
                  shortlist_order=None, pair_shortlist_k: int | None = None):
@@ -84,7 +85,8 @@ class _BudgetSearch:
         pair_fallback = False
         start_t = perf_counter()
         total_budget = max(0.0, deadline - start_t)
-        pair_deadline = start_t + total_budget * self.pair_time_fraction
+        pair_deadline = (deadline if self.require_complete_greedy else
+                         start_t + total_budget * self.pair_time_fraction)
         try:
             while True:
                 self.check_time(deadline)
@@ -118,7 +120,7 @@ class _BudgetSearch:
                     try:
                         best_pair, best_pair_ratio = self._pair_step(selected, feasible, remaining, step_pair_deadline)
                     except _SearchTimeout:
-                        if best_single is None:
+                        if best_single is None or self.require_complete_greedy:
                             raise
                         pair_fallback = True
 
@@ -213,7 +215,8 @@ class _BudgetSearch:
                         current = replace(current, chosen_ids=trial, accessible_pop=acc)
                         rem = self.budget - self.cost(current.chosen_ids)
         except _SearchTimeout:
-            pass
+            if self.require_complete_greedy:
+                return replace(current, status="timeout", stop_reason="time_budget_exceeded")
         return current
 
     def ordered(self, order, deadline):

@@ -45,6 +45,7 @@ def test_c06_objective_change_marks_exactly_one_changed_site(flow):
     assert heat["selection"].startswith("Seçim: Isı hedefi")
     assert heat["steps"].count(">değişir<") == 1
     assert "Konum (lon, lat)" in heat["steps"] and "Birim maliyet" in heat["steps"]
+    assert "−23 tahmini kişi · +108,4 ısı puanı · 1 aday değişiyor" in heat["kpis"]
 
 
 def test_c07_method_comparison_same_threshold_budget_with_limits(flow):
@@ -54,10 +55,16 @@ def test_c07_method_comparison_same_threshold_budget_with_limits(flow):
     assert "veri sınırları" in c
 
 
-def test_c08_print_summary_has_five_candidates_source_date_and_checks(flow):
+def test_heat_objective_survives_reopening_its_address(flow):
+    assert "objective=heat_weighted" in flow["heat"]["url"]
+    assert flow["reopened heat URL"]["kpis"] == flow["heat"]["kpis"]
+
+
+def test_c08_print_summary_distinguishes_export_date_and_input_dates(flow):
     pr = flow["_list"][0]["print"]
     assert pr.count("☐ saat") == 5
-    assert "Kaynak tarihi" in pr and "kalan açık" in pr and "Ek erişim" in pr
+    assert "Plan üretim tarihi 2026-12-19" in pr and "Landsat 2025-08-15" in pr
+    assert "WorldPop 2025" in pr and "kalan açık" in pr and "Ek erişim" in pr
 
 
 def test_c09_links_to_method_and_sources_keep_selection():

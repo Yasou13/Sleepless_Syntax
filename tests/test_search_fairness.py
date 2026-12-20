@@ -9,7 +9,7 @@ import pytest
 
 from resilience import atlasova
 from resilience.optimize import plan
-from resilience.search import _BudgetSearch, tie_key
+from resilience.search import _BudgetSearch, _SearchTimeout, tie_key
 from resilience.sources.city import load_city
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -151,13 +151,30 @@ def test_pair_lookahead_timeout_falls_back_cleanly_to_single_step():
     def fake_check(deadline):
         counter["n"] += 1
         if counter["n"] > 8:
-            from resilience.search import _SearchTimeout
             raise _SearchTimeout
 
     s.check_time = fake_check
     sel = s.greedy(deadline=1e18)
     assert len(sel.chosen_ids) >= 1
     assert sel.stop_reason == "pair_lookahead_time_budget_fallback"
+
+
+def test_comparable_greedy_labels_interrupted_pair_search_as_incomplete(monkeypatch):
+    class ComparableSearch(_BudgetSearch):
+        lookahead = 2
+        require_complete_greedy = True
+
+        def objective(self, chosen_ids):
+            return 10.0 * len(chosen_ids)
+
+    def expire(*args):
+        raise _SearchTimeout
+
+    search = ComparableSearch(2, {"a": 1, "b": 1}, 0.0)
+    monkeypatch.setattr(search, "_pair_step", expire)
+    result = search.greedy(deadline=1e18)
+    assert result.status == "timeout"
+    assert result.stop_reason == "time_budget_exceeded"
 
 
 def test_pair_time_fraction_prevents_single_step_starvation():

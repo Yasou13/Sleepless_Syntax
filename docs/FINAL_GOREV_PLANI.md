@@ -7,9 +7,9 @@ Barcelona teknik demosu hazır. Kullanıcı doğrulaması ve belediye pilotu aç
 | Öncelik | Bitti [x] | Kısmi [~] | Açık [ ] | Kalan görevler |
 |---|---:|---:|---:|---|
 | P0 · Final | 29 | 1 | 1 | D07, D06 |
-| P1 · Ürün | 26 | 6 | 1 | E01, E07, E08, G01, H03, H07, F10 |
+| P1 · Ürün | 27 | 5 | 1 | E07, E08, G01, H03, H07, F10 |
 | P2 · Pilot | 0 | 0 | 7 | I01, I02, I03, I04, I05, I06, I07 |
-| **Toplam** | **55** | **7** | **9** | **16 iş kaldı** |
+| **Toplam** | **56** | **6** | **9** | **15 iş kaldı** |
 
 ### Önce hangi işleri kapatalım?
 
@@ -25,14 +25,14 @@ Yukarıdaki 1, 2, 4 ve 5. maddeler kapandı: H04, A02, D03, E01 (Atlasova), E02,
 
 ### Son kontrolde değişen kararlar
 
-**A03 kapandı.** Manisa Merkez, `manisa_m65_manisa_fayi`, 30 dakika, 10 birim, 1× stres, ek önlem yok. Hazır sonuç 19 Aralık tarihli `plans.json` dosyasından, canlı sonuç yerel Manisa paketiyle `POST /api/plan/live` çağrısından alındı.
+**A03 · E01 düzeltmesi öncesindeki ölçüm.** Manisa Merkez, `manisa_m65_manisa_fayi`, 30 dakika, 10 birim, 1× stres, ek önlem yok. Hazır sonuç 19 Aralık tarihli `plans.json` dosyasından, canlı sonuç yerel Manisa paketiyle `POST /api/plan/live` çağrısından alındı.
 
 | Yöntem | Erişimi kaybeden kişi tahmini | Yeniden erişen kişi tahmini | Harcanan birim |
 |---|---:|---:|---:|
 | Hazır, 10 deprem gerçekleşmesi | 5.312,46 | 1.589,80 | 10,00 |
 | Canlı, eşik modeli | 2.501,70 | 2.501,70 | 5,20 |
 
-Canlı model %20 altındaki etkiyi dışarıda bırakıyor, %35 ve üzerini kapalı sayıyor ve onarım maliyetini yol uzunluğundan hesaplıyor. Başlangıç kaybı ve maliyetler farklı olduğundan bu iki kazanımla yöntem sıralaması yapılamaz. Bu ölçüm D03'teki tarayıcı sınamasını kapsamıyor.
+Önceki canlı eşik modeli %20 altındaki etkiyi dışarıda bırakıyor, %35 ve üzerini kapalı sayıyor ve onarım maliyetini yol uzunluğundan hesaplıyor. Başlangıç kaybı ve maliyetler farklı olduğundan bu iki kazanımla yöntem sıralaması yapılamaz. Güncel canlı hesap standart seçimde hazır planla aynı gerçekleşmeleri kullanıyor. Eşik modeli Ne Olursa? değişikliklerinde ayrı etiketle gösteriliyor. Son kontrol E01 maddesinde.
 
 **H04 yeniden açıldı.** Aşağıdaki gövdeleri ayrı ayrı `POST /api/plan/live` adresine gönderin. Her iki örnekte de varsayılan şehir Atlasova ve tehlike sel.
 
@@ -47,7 +47,7 @@ Geçerli istek 200 dönmeli. Eksik paket ve bilinmeyen senaryo kendi hata kodlar
 
 ## 1. Son değerlendirme ve ürün kararı
 
-**Finalde Barcelona hazır planını kullanın.** Manisa ekranı artık yöntem farkını açıklıyor. Doğrulanmamış tasarruf iddiası kaldırıldı ve şehir paketi denetimi eklendi. Canlı hesap için H04 ve D03 kontrolleri hâlâ gerekli.
+**Finalde Barcelona hazır planını kullanın.** Manisa ekranı artık yöntem farkını açıklıyor. Doğrulanmamış tasarruf iddiası kaldırıldı ve şehir paketi denetimi eklendi. Geçersiz girdiler H04'te, gerçek şehir geçişleri D03'te sınandı.
 
 **Dar kapsamlı final, iyi bir hackathon ürünü olabilir.** Jüri, sabit kaynağı iki farklı amaçla dağıtabilmeli, haritada hangi yerin değiştiğini görebilmeli ve seçimin bedelini açıklayabilmeli. Bu deneyim, [MVP'nin hizmet erişimi ve müdahale sırası hedefini](../MVP.md) doğrudan sınar. Belediyede ölçülmüş fayda, gerçek yatırım getirisi ve operasyonel erken uyarı için henüz yeterli kanıt yok.
 
@@ -127,7 +127,7 @@ A tamamlanınca B ve C paralel yürüyebilir. D için ikisi de gerekir. Her kutu
 
 - [x] **D01** A01–A04 ve B01–B06 için otomatik tekrar testleri ekle. Tam test sonucunda geçen, atlanan ve başarısız kontrolleri ayrı kaydet. — _Durum: `reports/final/TESLIM_KARARI.md` D01._
 - [x] **D02** Temiz kopyada dış internet kapalıyken yerel statik sunucuyla C01–C09'u dene. Harita, kıyas ve yazdırma haricî kaynağa ihtiyaç duymasın. — _Durum: `reports/screens/final/final_browser_check.json`._
-- [x] **D03** Veri paketli sunucuda aynı seçimi tekrarla. Hızlı şehir değişimi ve başarısız istekten sonra sonuç yanlış şehre taşınmasın. — _Durum: Paketli sunucuda (Atlasova paketi) gerçek tarayıcıyla sınandı: geç gelen canlı yanıt ve başarısız istek ekrandaki şehrin üstüne yazılmıyor, panelde hızlı şehir değişimi son şehirde bitiyor (`tests/live_browser_check.cjs`, eski kodda hata yakalandı). Manisa paketi kurulu makinede aynı kontrol tekrarlanmalı._
+- [x] **D03** Veri paketli sunucuda aynı seçimi tekrarla. Hızlı şehir değişimi ve başarısız istekten sonra sonuç yanlış şehre taşınmasın. — _Durum: Atlasova kontrolüne ek olarak gerçek Manisa ve İstanbul paketleriyle Chromium'da dört kontrol geçti. İki yönde geç gelen gerçek HTTP 200 önceki şehrin sonucunu ekrana taşımadı. Her iki şehirde kontrollü HTTP 500, hazır kazancı ve müdahale sırasını korudu. [Doğrulama kaydı](../reports/final/HAZIR_CANLI_DOGRULAMA.md)._
 - [x] **D04** Masaüstü ve 390 px genişlikte ana akışı kaydet. Klavye odağı, harita dışı liste, taşma ve okunabilirliği kontrol et. İki görünümün ekran görüntüsünü sakla. — _Durum: `reports/screens/final/*_1280x800.png`, `*_390.png`._
 - [x] **D05** [README](../README.md), [demo metni](DEMO_AKISI.md) ve MVP'nin eksik belge bağlantılarını güncel teslimle eşleştir. Eski raporları tarihsel kanıt olarak koru. — _Durum: README, `docs/DEMO_AKISI.md`, MVP bağlantıları._
 - [ ] **D06** Projeyi tanımayan birine iki dakikalık görev ver. Yardım almadan ilk adayı, plan farkını, kalan açığı ve bir sınırlamayı söyleyebilsin. Katılımcı yoksa kullanıcı doğrulamasını açık bırak. — _Durum: Açık: katılımcıyla görev testi ekipte._
@@ -141,7 +141,7 @@ A tamamlanınca B ve C paralel yürüyebilir. D için ikisi de gerekir. Her kutu
 
 ### E. Model ve yatırım kararları
 
-- [~] **E01** Hazır ve canlı sonuçlara aynı yöntem, veri sürümü, tohum, eşik, bütçe, aday ve maliyet kimliğini ekle. Aynı kimlikli hesaplar belirlenen sayısal toleransta eşleşsin. — _Durum: Canlı sonuçta kimlik ve tolerans testi var. `scripts/annotate_plan_identity.py` Atlasova'nın 54 hazır planına kimlik yazdı, hepsi eşleşti. Diğer şehirler paket kurulunca aynı betikle işaretlenmeli (`identity_status: package_missing`)._
+- [x] **E01** Hazır ve canlı sonuçlara aynı yöntem, veri sürümü, tohum, eşik, bütçe, aday ve maliyet kimliğini ekle. Aynı kimlikli hesaplar belirlenen sayısal toleransta eşleşsin. — _Durum: Manisa ve İstanbul'da standart canlı hesap hazır planla aynı deprem gerçekleşmeleri, maliyetler ve tohumla çalışıyor. València aynı CEMS AOI03 nüfus ağırlıklarını ve resmî hastaneleri kullanıyor. Manisa 15/15, İstanbul 15/15 ve València 60/60 standart hazır satırı canlı hesapla eşleşti. Kimlikler doğrulanan 90 satıra yazıldı. [Ölçümler](../reports/final/HAZIR_CANLI_DOGRULAMA.md)._
 - [x] **E02** Mevcut koruma, yeni yatırım ve olay sonrası onarıma ayrı harcama ve etki alanları ver. Önlenen kayıp ile geri kazanılan erişim iki kez sayılmasın. — _Durum: Yeni yatırım bütçeden ödenir, harcama ve beklenen erişim etkisi ayrı alanlarda; onarım kalan bütçeyle yatırımın açık tuttuğu ağda çalışır (`test_e02_new_investment_is_paid_from_budget_and_not_double_counted`)._
 - [x] **E03** Korumanın kısmi başarısını modelle. Etkisiz ve tam etkili önlem uçlarında beklenen referans sonuçlar alınsın. — _Durum: protection_effectiveness; p=0 ve p=1 uç testleri._
 - [x] **E04** Aday eleme ve sabitleme ekle. Elenen aday tekrar seçilmesin, zorunlu aday bütçeyi aşıyorsa anlaşılır gerekçe verilsin. — _Durum: Ağda ve ısıda eleme ve sabitleme; bütçeyi aşan sabitleme `PinnedOverBudgetError` ile anlaşılır 400 döner (`test_plan_constraints.py`)._

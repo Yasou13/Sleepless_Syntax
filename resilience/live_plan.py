@@ -9,6 +9,7 @@ import json
 import math
 import time
 from datetime import datetime, timezone
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
@@ -17,6 +18,9 @@ from starlette.responses import JSONResponse
 from resilience.crew_recovery import optimize_scenario_crew_recovery
 from resilience.economics import estimate_plan_economics
 from resilience.optimize import plan
+from resilience.pipeline import load_intervention_costs, plan_grid
+from resilience.readiness import inputs_dir
+from resilience.sources.city import load_config
 
 from resilience.live_data import (
     LIVE_CITY_CONFIGS, LIVE_HAZARDS, _apply_custom_overrides, _get_city, _load_base_scenario, _segment_geometry_map, city_package_ready,
@@ -25,16 +29,60 @@ from resilience.live_data import (
 DRILL_DRAFT_NOTE = "TATBIKAT TASLAGI - is emri degildir. Depodan is yerine intikal suresi modelde yok; is sureleri varsayimdir; sahaya gondermeden once yetkili saha dogrulamasi gerekir."
 
 
-def _live_identity(city, scenario: dict[str, Any], res: dict[str, Any], budget: float, threshold_min: float) -> dict[str, Any]:
-    """E01: method, data version, seed, threshold, budget and candidate/cost identity of a live result."""
+@lru_cache(maxsize=32)
+def _file_digest(path: Path, size: int, modified_ns: int) -> str:
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def _digest(path: Path) -> str:
+    stat = path.stat()
+    return _file_digest(path, stat.st_size, stat.st_mtime_ns)
+
+
+def _live_identity(city, scenario, res, budget, threshold_min, *, model, inputs, choices):
+    """Identify the method, package contents, hazard inputs, and effective choices."""
     from resilience.plan import result_identity
-    manifest = Path(getattr(city, "root", "") or "") / "manifest.json"
-    h = hashlib.sha256(manifest.read_bytes() if manifest.is_file() else b"")
+
+    root = Path(city.root)
+    h = hashlib.sha256((root / "manifest.json").read_bytes())
     h.update(json.dumps(scenario.get("edge_impacts") or [], sort_keys=True, default=str).encode())
     h.update(json.dumps(sorted(scenario.get("disabled_facility_ids") or []), default=str).encode())
-    return result_identity(method="greedy", data_version=h.hexdigest(), seed=int(res.get("seed", 42)),
+    # Keep pre-existing Atlasova identities for the standard, unmodified requests.
+    if city.city_id != "atlasova" or choices:
+        files = {name: _digest(root / name) for name in ("drive.graphml", "demand.geojson", "facilities.geojson")}
+        h.update(json.dumps({
+            "city": city.city_id, "scenario": scenario["scenario_id"], "model": model,
+            "files": files, "inputs": inputs, "choices": choices,
+        }, sort_keys=True, default=str).encode())
+    method = "robust_mean/greedy" if model == "earthquake_robust" else "greedy"
+    seed = res.get("simulation_seed", res.get("seed", 42))
+    return result_identity(method=method, data_version=h.hexdigest(), seed=int(seed),
                            threshold_s=threshold_min * 60.0, budget_units=budget,
-                           candidate_costs=res.get("candidate_costs") or {})
+                           candidate_costs=res.get("candidate_costs") or {},
+                           chosen_ids=res["chosen_ids"] if city.city_id != "atlasova" or choices else None)
+
+
+def _robust_earthquake(city, config, scenario_id, budget, threshold_s, *, include_comparisons):
+    from resilience.hazards.earthquake import load_building_exposure, load_scenarios, plan_robust, simulate_configured
+
+    inp = inputs_dir(config)
+    scenario_file = inp / "earthquake_scenarios.yaml"
+    scenario = next((item for item in load_scenarios(scenario_file) if item["id"] == scenario_id), None)
+    if scenario is None:
+        raise LookupError(scenario_id)
+    exposure_file = inp / "building_exposure.geojson"
+    uses_exposure = scenario.get("use_building_exposure", exposure_file.is_file())
+    exposure = load_building_exposure(exposure_file) if uses_exposure else None
+    cost_file = inp / "intervention_costs.csv"
+    costs = load_intervention_costs(cost_file)
+    settings = config.get("earthquake") or {}
+    simulation = simulate_configured(city, scenario, settings, costs, exposure)
+    result = plan_robust(city, simulation, budget, threshold_s, time_budget_s=float(settings.get("time_budget_s", 60)),
+                         include_comparisons=include_comparisons)
+    inputs = {"scenario": scenario, "settings": settings, "costs": costs,
+              "building_exposure": _digest(exposure_file) if uses_exposure else None}
+    return result, inputs
 
 
 def _bad_param(message: str) -> JSONResponse:
@@ -55,7 +103,7 @@ def _unknown_facilities(city, ids) -> list[str]:
     return [str(x) for x in ids if str(x) not in known]
 
 
-def plan_live_response(body: dict[str, Any], t0: float | None = None) -> JSONResponse:
+def plan_live_response(body: dict[str, Any], t0: float | None = None, *, include_comparisons=True) -> JSONResponse:
     """The live plan computation behind ``POST /api/plan/live``; scripts call it directly (E01)."""
     t0 = time.perf_counter() if t0 is None else t0
     city_id = str(body.get("city_id") or "atlasova")
@@ -111,12 +159,51 @@ def plan_live_response(body: dict[str, Any], t0: float | None = None) -> JSONRes
         if unknown:
             return _bad_param(f"Bilinmeyen tesis kimliği: {', '.join(unknown)}")
 
-    # E02: a new investment hardens closed segments before the event and is paid from the budget. Its
-    # cost is the segment's scenario reopen cost (planning assumption); the rest of the budget goes to
-    # post-event repair on the network that the investment already kept open, so nothing is counted twice.
     raw_inv = body.get("new_investment_segments") or []
     if not isinstance(raw_inv, list):
         return _bad_param("new_investment_segments bir liste olmalıdır")
+    lists = {}
+    for key in ("exclude_candidates", "pin_candidates", "user_list"):
+        raw = body.get(key) or []
+        if not isinstance(raw, list):
+            return _bad_param(f"{key} bir liste olmalıdır")
+        lists[key] = [str(x) for x in raw]
+
+    # A conventional earthquake baseline uses the same realizations as the ready plan.
+    # The threshold model remains available for unsupported what-if operations.
+    baseline_disabled = base_sc.get("disabled_facility_ids") or []
+    modified = (stress_multiplier != 1.0 or protected_segments or extra_closed_segments or raw_inv
+                or any(lists.values())
+                or (disabled_facility_ids is not None and set(disabled_facility_ids) != set(baseline_disabled)))
+    robust = hazard == "earthquake" and not modified
+    model = "earthquake_robust" if robust else "earthquake_threshold" if hazard == "earthquake" else "flood"
+    config = load_config(LIVE_CITY_CONFIGS[city_id]) if city_id != "atlasova" else {}
+    grid = plan_grid(config)
+    identity_inputs = {}
+    population_focus = None
+    if hazard == "flood" and city_id != "atlasova":
+        from resilience.hazards.population_focus import focus_flood_population, population_raster
+
+        reference = next((ref for ref in base_sc.get("source_refs") or []
+                          if ref.get("layer") == "analysis_aoi03" and ref.get("extent_file")), None)
+        if reference:
+            try:
+                city, population_focus = focus_flood_population(city, config, reference)
+            except (OSError, ValueError) as exc:
+                return JSONResponse({"error": str(exc), "code": "population_scope_unavailable"}, status_code=409)
+            # Disabled facilities must belong to the engine's effective population view.
+            unknown = _unknown_facilities(city, disabled_facility_ids or [])
+            if unknown:
+                return _bad_param(f"Çalışma alanı dışında kalan tesis: {', '.join(unknown)}")
+            model = "flood_aoi03"
+            identity_inputs = {"scope": population_focus, "polygon": _digest(city.root / reference["extent_file"]),
+                               "raster": _digest(population_raster(config)), "grid": grid,
+                               "require_complete_greedy": not modified}
+        elif city_id == "valencia_south":
+            return JSONResponse({"error": "AOI03 çalışma alanı tanımı eksik.",
+                                 "code": "population_scope_unavailable"}, status_code=409)
+
+    # E02: pre-event investment consumes the same budget before post-event repair.
     new_investment = [str(x) for x in raw_inv if str(x) not in protected_segments]
     sc_existing = _apply_custom_overrides(
         city,
@@ -143,28 +230,20 @@ def plan_live_response(body: dict[str, Any], t0: float | None = None) -> JSONRes
         stress_multiplier=stress_multiplier,
     )
 
-    grouping = "segment" if city_id == "atlasova" else "road"
-    time_budget = 6.0 if city_id != "atlasova" else 4.0
-    # F05/F06: rejected and required candidates, and the user's own list, use the same budget cap.
-    lists = {}
-    for key in ("exclude_candidates", "pin_candidates", "user_list"):
-        raw = body.get(key) or []
-        if not isinstance(raw, list):
-            return _bad_param(f"{key} bir liste olmalıdır")
-        lists[key] = [str(x) for x in raw]
+    grouping = "segment" if city_id == "atlasova" else grid["flood_grouping"]
+    time_budget = (float(grid.get("time_budget_s", 10.0)) if model == "flood_aoi03" else
+                   4.0 if city_id == "atlasova" else 6.0)
     try:
-        res = plan(
-            city,
-            sc,
-            budget_units=budget - inv_cost,
-            threshold_s=threshold_min * 60.0,
-            method="greedy",
-            seed=42,
-            grouping=grouping,
-            time_budget_s=time_budget,
-            exclude_candidates=lists["exclude_candidates"],
-            pin_candidates=lists["pin_candidates"],
-        )
+        if robust:
+            res, identity_inputs = _robust_earthquake(city, config, base_sc["scenario_id"], budget,
+                                                       threshold_min * 60.0, include_comparisons=include_comparisons)
+        else:
+            res = plan(
+                city, sc, budget_units=budget - inv_cost, threshold_s=threshold_min * 60.0, method="greedy",
+                seed=42, grouping=grouping, time_budget_s=time_budget,
+                exclude_candidates=lists["exclude_candidates"], pin_candidates=lists["pin_candidates"],
+                include_comparisons=include_comparisons, require_complete_greedy=bool(population_focus) and not modified,
+            )
         user_res = None
         if lists["user_list"]:
             costs = {str(imp.get("physical_segment_id")): float(imp.get("reopen_cost_units") or 0.0)
@@ -177,6 +256,11 @@ def plan_live_response(body: dict[str, Any], t0: float | None = None) -> JSONRes
                 return _bad_param(f"Kendi listenin maliyeti ({user_cost:g} birim) bütçeyi ({budget - inv_cost:g} birim) aşıyor")
             user_res = plan(city, sc, budget_units=user_cost, threshold_s=threshold_min * 60.0, method="greedy",
                             seed=42, grouping=grouping, time_budget_s=time_budget, pin_candidates=lists["user_list"])
+    except OSError:
+        return JSONResponse({"error": "Deprem gerçekleşmelerinin girdileri eksik.",
+                             "code": "scenario_inputs_missing"}, status_code=409)
+    except LookupError:
+        return JSONResponse({"error": "Deprem senaryosu bulunamadı.", "code": "unknown_scenario"}, status_code=404)
     except ValueError as exc:  # PinnedOverBudgetError and unsupported pin/grouping requests
         return _bad_param(str(exc))
 
@@ -231,19 +315,17 @@ def plan_live_response(body: dict[str, Any], t0: float | None = None) -> JSONRes
             for seg_id in st.get("segment_ids") or []:
                 geoms.extend(geom_map.get(str(seg_id), []))
         steps_out.append({
-            "step": st.get("step"),
+            "step": st.get("order"),
             "intervention_id": st.get("intervention_id"),
             "label": st.get("label") or st.get("intervention_id"),
             "cost_units": st.get("cost_units"),
-            "cumulative_cost_units": st.get("cumulative_cost_units"),
+            "cumulative_cost_units": st.get("cumulative_cost"),
             "gain_pop_est": round(float(st.get("gain_pop_est") or 0.0), 1),
-            "cumulative_accessible_pop_est": round(float(st.get("cumulative_accessible_pop_est") or 0.0), 1),
+            "cumulative_accessible_pop_est": round(disrupted_pop + float(st.get("cumulative_pop_est") or 0.0), 1),
             "segment_ids": st.get("segment_ids") or [],
             "geometries": geoms[:12],
         })
 
-    # Existing protection is an input assumption (no spend); only post-event repairs
-    # chosen within the budget are spending. New investment is not modeled here.
     spent_units = float(res.get("spent_units") or 0.0) + inv_cost
     econ = estimate_plan_economics(
         city_id=city_id,
@@ -257,8 +339,22 @@ def plan_live_response(body: dict[str, Any], t0: float | None = None) -> JSONRes
         budget_unit_cost=float(budget_unit_cost) if budget_unit_cost else None,
     )
 
+    choices = {}
+    if modified or protection_effectiveness != 1.0:
+        choices = {"investment": new_investment, "protection": protected_segments,
+                   "effectiveness": protection_effectiveness, "stress_multiplier": stress_multiplier,
+                   "extra_closed_segments": extra_closed_segments, **lists}
+    identity = None
+    if res["status"] == "complete":
+        identity_scenario = {**sc, "edge_impacts": []} if robust else sc
+        identity = _live_identity(city, identity_scenario, res, budget, threshold_min,
+                                  model=model, inputs=identity_inputs, choices=choices)
+
     return JSONResponse({
         "mode": "live",
+        "plan_model": model,
+        "plan_status": res["status"],
+        "population_focus": population_focus,
         "city_id": city_id,
         "hazard": hazard,
         "scenario_id": base_sc["scenario_id"],
@@ -321,9 +417,9 @@ def plan_live_response(body: dict[str, Any], t0: float | None = None) -> JSONRes
             "gain_pop_est": round(gain_pop, 1),
         },
         "comparisons": res.get("comparisons") or {},
-        "identity": _live_identity(city, sc, res, budget, threshold_min),
+        "identity": identity,
         "economics": econ,
-        "assumptions": sc.get("assumptions") or [],
+        "assumptions": (res.get("warnings") if robust else sc.get("assumptions")) or [],
         "runtime_s": round(time.perf_counter() - t0, 3),
         "computed_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
     })

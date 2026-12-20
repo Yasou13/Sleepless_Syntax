@@ -223,18 +223,11 @@ def run_scenarios(config_path: str | Path, out_root: str | Path | None = None, *
                                  and ref.get("extent_file")), None)
         population_path = None
         if aoi_ref is not None or flood_extent_ref is not None:
-            raw_dir = (cfg.get("paths") or {}).get("raw_dir")
-            population_source = (cfg.get("sources") or {}).get("population") or {}
-            population_url = population_source.get("url")
-            if raw_dir and population_url:
-                population_path = Path(raw_dir) / Path(population_url).name
-        if aoi_ref is not None and population_path is not None and population_path.is_file():
-            from resilience.hazards.population_focus import focus_population_on_polygon
+            from resilience.hazards.population_focus import focus_flood_population, population_raster
 
-            focus_city, population_focus = focus_population_on_polygon(
-                city, city.root / aoi_ref["extent_file"], population_path,
-                metric_crs=cfg.get("metric_crs", "EPSG:25830"),
-                aggregate_factor=int((cfg.get("population") or {}).get("aggregate_factor", 1)))
+            population_path = population_raster(cfg)
+        if aoi_ref is not None and population_path is not None and population_path.is_file():
+            focus_city, population_focus = focus_flood_population(city, cfg, aoi_ref)
             log(f"[run] flood population focus: {population_focus['label']}, "
                 f"{population_focus['total_population_est']:.0f} tahmini kişi")
         if flood_extent_ref is not None and population_path is not None and population_path.is_file():
@@ -255,7 +248,8 @@ def run_scenarios(config_path: str | Path, out_root: str | Path | None = None, *
                 _write(root / "flood" / sc["scenario_id"] / "scenario.json", sc)
                 continue
             rows = _run_grid(lambda b, t, sc=sc: plan(focus_city, sc, b, t, grouping=grid.get("flood_grouping", "road"),
-                                                      time_budget_s=float(grid.get("time_budget_s", 10.0))),
+                                                      time_budget_s=float(grid.get("time_budget_s", 10.0)),
+                                                      require_complete_greedy=bool(population_focus)),
                              budgets, thresholds)
             if population_focus:
                 for row in rows:
@@ -322,7 +316,7 @@ def run_scenarios(config_path: str | Path, out_root: str | Path | None = None, *
     # ---------------- earthquake ------------------------------------------ #
     if mods["earthquake"]["status"] in {"READY", "DEGRADED"}:
         from resilience.hazards.earthquake import (
-            load_building_exposure, load_scenarios, plan_robust, prepare_states, simulate,
+            load_building_exposure, load_scenarios, plan_robust, prepare_states, simulate_configured,
         )
         t0 = perf_counter()
         ecfg = cfg.get("earthquake") or {}
@@ -331,12 +325,7 @@ def run_scenarios(config_path: str | Path, out_root: str | Path | None = None, *
         bexp_path = inp / "building_exposure.geojson"
         bexp_layer = load_building_exposure(bexp_path) if bexp_path.exists() else None
         for eq in load_scenarios(inp / "earthquake_scenarios.yaml"):
-            use_bexp = eq.get("use_building_exposure", bexp_layer is not None)
-            sim = simulate(city, eq, realizations=int(ecfg.get("realizations", 30)), seed=int(ecfg.get("seed", 42)),
-                           bridge_cost=costs.get("bridge", float(ecfg.get("bridge_cost_units", 5.0))),
-                           road_cost=costs.get("road_segment", float(ecfg.get("road_cost_units", 1.0))),
-                           debris=bool(eq.get("debris", False)),
-                           building_exposure=bexp_layer if use_bexp else None)
+            sim = simulate_configured(city, eq, ecfg, costs, bexp_layer)
             states = {t * 60: prepare_states(city, sim, t * 60) for t in eq_threshold}
             rows = _run_grid(lambda b, t, sim=sim: plan_robust(
                 city, sim, b, t, states=states[t], time_budget_s=float(ecfg.get("time_budget_s", 60.0))),

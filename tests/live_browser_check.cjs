@@ -47,6 +47,28 @@ async function main() {
   await wait('/Canlı hesaplandı/.test(document.querySelector("#studio-runtime")?.innerText || "")', "live result");
   ok("Live plan for Atlasova", await text("#studio-runtime"));
 
+  // The visible result belongs to the last calculation, even while the next threshold is being edited.
+  const setThreshold = value => ev(`(()=>{const e=document.querySelector("#studio-thr");e.value=${value};e.dispatchEvent(new Event("input"));e.dispatchEvent(new Event("change"));return true})()`);
+  const initialCaption = await text("#lab-caption");
+  assert(initialCaption.includes("10 dk"));
+  await setThreshold(20);
+  assert.equal(await ev('document.querySelector("#studio-thr").value'), "20");
+  assert((await text("#studio-runtime")).includes("hesaplama gerekli"), await text("#studio-runtime"));
+  assert((await text("#lab-caption")).includes("Hazır plan"));
+  assert(!(await text("#decision-body")).includes("20 dk"));
+  const savedSelection = await ev(`(async()=>{
+    const original=URL.createObjectURL;let result;
+    URL.createObjectURL=blob=>{result=blob;return original(blob);};
+    try { document.querySelector("#studio-save-json").click(); return JSON.parse(await result.text()); }
+    finally { URL.createObjectURL=original; }
+  })()`);
+  assert.equal(savedSelection.threshold_min, 20);
+  assert.equal(savedSelection.result.source, "ready_plan");
+  await setThreshold(10);
+  await ev('document.querySelector("#studio-run-live").click(); true');
+  await wait('/Canlı hesaplandı/.test(document.querySelector("#studio-runtime")?.innerText || "")', "restored threshold live result");
+  ok("Changing the threshold marks a new calculation as needed and labels the ready result");
+
   // F05: rejecting the first step recomputes the plan without it and says what changed.
   const firstId = await ev('document.querySelector("#lab-steps li[data-id]")?.dataset.id || ""');
   assert(firstId && await ev('!!document.querySelector("#lab-steps button[data-act=reject]")'), "no reject button on a live step");
@@ -109,6 +131,27 @@ async function main() {
   const failed = { gain: await text("#lab-gain"), runtime: await text("#studio-runtime") };
   assert(failed.gain === readyGain, JSON.stringify({ readyGain, failed }));
   ok("Failed live request keeps the ready plan and shows the error", JSON.stringify({ readyGain, ...failed }));
+
+  // Loading a different city must also be transactional when its prepared data fails.
+  await ev(`(()=>{const f=window.__origFetch;window.fetch=(u,o)=>String(u).endsWith("istanbul_kadikoy_uskudar/city.json")?Promise.resolve(new Response("{}",{status:500})):f(u,o);return true})()`);
+  await ev(`${cityBtn("istanbul_kadikoy_uskudar")}.click(); true`);
+  await wait('document.querySelector("#studio-mode-note")?.innerText.includes("okunamadı")', "city load error");
+  assert(await ev(`${cityBtn("atlasova")}.getAttribute("aria-checked") === "true"`), await text("#studio-mode-note"));
+  assert((await text("#studio-mode-note")).includes("okunamadı"));
+  assert((await text("#lab-gain")) === readyGain);
+  assert(await ev('new URL(location.href).searchParams.get("city") === "atlasova"'));
+  await ev('window.fetch = window.__origFetch; true');
+  await ev(`${cityBtn("istanbul_kadikoy_uskudar")}.click(); true`);
+  await wait('new URL(location.href).searchParams.get("city") === "istanbul_kadikoy_uskudar" && document.querySelector("#lab-caption")?.innerText.includes("İstanbul")', "successful city retry");
+  ok("A failed studio city load keeps the city, address and result and allows a retry");
+
+  await ev(`${cityBtn("cape_town")}.click(); true`);
+  await wait('!document.querySelector("#studio-drought").hidden && !!document.querySelector("#ct-rates tbody tr")', "Cape Town readied before city switch");
+  await ev('(()=>{const slider=document.querySelector("#ct-cut");slider.value="10";slider.dispatchEvent(new Event("input"));return true})()');
+  await wait('document.querySelector("#ct-cut-v")?.innerText === "%10"', "Cape Town sliders work after attaching the panel");
+  await ev(`${cityBtn("atlasova")}.click(); true`);
+  await wait('document.querySelector("#studio-drought").hidden && document.querySelector("#lab-caption")?.innerText.includes("Atlasova")', "return from Cape Town");
+  ok("Cape Town policy controls work and the studio returns to Atlasova");
 
   // Panel on the live server: rapid city switch ends on the last city chosen.
   await ev('window.fetch = window.__origFetch; true');
