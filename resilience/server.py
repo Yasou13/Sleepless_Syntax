@@ -402,7 +402,14 @@ async def api_plan_live(request: Request) -> JSONResponse:
         body = await request.json()
     except Exception:
         return JSONResponse({"error": "Geçersiz JSON gövdesi"}, status_code=400)
+    if not isinstance(body, dict):
+        return _bad_param("İstek gövdesi bir JSON nesnesi olmalıdır")
+    return plan_live_response(body, t0)
 
+
+def plan_live_response(body: dict[str, Any], t0: float | None = None) -> JSONResponse:
+    """The live plan computation behind ``POST /api/plan/live``; scripts call it directly (E01)."""
+    t0 = time.perf_counter() if t0 is None else t0
     city_id = str(body.get("city_id") or "atlasova")
     hazard = str(body.get("hazard") or "flood").lower()
     scenario_id = body.get("scenario_id")
@@ -456,10 +463,33 @@ async def api_plan_live(request: Request) -> JSONResponse:
         if unknown:
             return _bad_param(f"Bilinmeyen tesis kimliği: {', '.join(unknown)}")
 
-    sc = _apply_custom_overrides(
+    # E02: a new investment hardens closed segments before the event and is paid from the budget. Its
+    # cost is the segment's scenario reopen cost (planning assumption); the rest of the budget goes to
+    # post-event repair on the network that the investment already kept open, so nothing is counted twice.
+    raw_inv = body.get("new_investment_segments") or []
+    if not isinstance(raw_inv, list):
+        return _bad_param("new_investment_segments bir liste olmalıdır")
+    new_investment = [str(x) for x in raw_inv if str(x) not in protected_segments]
+    sc_existing = _apply_custom_overrides(
         city,
         base_sc,
         protected_segments=protected_segments,
+        disabled_facility_ids=disabled_facility_ids,
+        extra_closed_segments=extra_closed_segments,
+        stress_multiplier=stress_multiplier,
+    )
+    inv_costs = {str(imp.get("physical_segment_id")): float(imp.get("reopen_cost_units") or 0.0)
+                 for imp in sc_existing.get("edge_impacts") or [] if imp.get("status") == "closed"}
+    unknown_inv = [s for s in new_investment if s not in inv_costs]
+    if unknown_inv:
+        return _bad_param(f"Yeni yatırım yalnız bu senaryoda kapanan yol kesimine yapılabilir: {', '.join(unknown_inv)}")
+    inv_cost = sum(inv_costs[s] for s in new_investment)
+    if inv_cost > budget + 1e-9:
+        return _bad_param(f"Yeni yatırımın maliyeti ({inv_cost:g} birim) bütçeyi ({budget:g} birim) aşıyor")
+    sc = sc_existing if not new_investment else _apply_custom_overrides(
+        city,
+        base_sc,
+        protected_segments=protected_segments + new_investment,
         disabled_facility_ids=disabled_facility_ids,
         extra_closed_segments=extra_closed_segments,
         stress_multiplier=stress_multiplier,
@@ -470,7 +500,7 @@ async def api_plan_live(request: Request) -> JSONResponse:
     res = plan(
         city,
         sc,
-        budget_units=budget,
+        budget_units=budget - inv_cost,
         threshold_s=threshold_min * 60.0,
         method="greedy",
         seed=42,
@@ -483,12 +513,21 @@ async def api_plan_live(request: Request) -> JSONResponse:
     after_pop = float(res["after"]["accessible_pop_est"])
     loss_pop = max(0.0, before_pop - disrupted_pop)
     gain_pop = max(0.0, after_pop - disrupted_pop)
+    existing_disrupted_pop = disrupted_pop
+    if new_investment:
+        from resilience.flood_opt import prepare_flood
+
+        st_existing = prepare_flood(city, city.drive, sc_existing.get("edge_impacts") or [], threshold_min * 60.0,
+                                    disabled_facility_ids=sc_existing.get("disabled_facility_ids") or ())
+        existing_disrupted_pop = float(st_existing.disrupted["accessible_pop_est"])
+    existing_loss_pop = max(0.0, before_pop - existing_disrupted_pop)
+    new_investment_effect = max(0.0, disrupted_pop - existing_disrupted_pop)
 
     # When pre-disaster corridor hardening is active, also evaluate unmitigated
     # loss under the exact same stress & hospital settings so Mod 1 displays
     # the true population protected by pre-disaster hardening.
-    unmitigated_disrupted_pop = disrupted_pop
-    unmitigated_loss_pop = loss_pop
+    unmitigated_disrupted_pop = existing_disrupted_pop
+    unmitigated_loss_pop = existing_loss_pop
     mitigation_protected_pop = 0.0
     if protected_segments:
         from resilience.flood_opt import prepare_flood
@@ -510,7 +549,7 @@ async def api_plan_live(request: Request) -> JSONResponse:
         )
         unmitigated_disrupted_pop = float(st_unmit.disrupted["accessible_pop_est"])
         unmitigated_loss_pop = max(0.0, before_pop - unmitigated_disrupted_pop)
-        mitigation_protected_pop = max(0.0, unmitigated_loss_pop - loss_pop)
+        mitigation_protected_pop = max(0.0, unmitigated_loss_pop - existing_loss_pop)
 
     geom_map = _segment_geometry_map(city_id, hazard, base_sc["scenario_id"])
     steps_out = []
@@ -533,7 +572,7 @@ async def api_plan_live(request: Request) -> JSONResponse:
 
     # Existing protection is an input assumption (no spend); only post-event repairs
     # chosen within the budget are spending. New investment is not modeled here.
-    spent_units = float(res.get("spent_units") or 0.0)
+    spent_units = float(res.get("spent_units") or 0.0) + inv_cost
     econ = estimate_plan_economics(
         city_id=city_id,
         gain_pop=gain_pop,
@@ -552,7 +591,7 @@ async def api_plan_live(request: Request) -> JSONResponse:
         "hazard": hazard,
         "scenario_id": base_sc["scenario_id"],
         "budget_units": budget,
-        "spent_units": round(float(res.get("spent_units") or 0.0), 2),
+        "spent_units": round(spent_units, 2),
         "threshold_min": threshold_min,
         "stress_multiplier": stress_multiplier,
         "protected_segments": protected_segments,
@@ -572,19 +611,22 @@ async def api_plan_live(request: Request) -> JSONResponse:
             # E03: the package either works (probability p) or fails like no protection.
             "effectiveness": protection_effectiveness,
             "expected_protected_pop_est": round(protection_effectiveness * mitigation_protected_pop, 1),
-            "expected_loss_pop_est": round(protection_effectiveness * loss_pop
+            "expected_loss_pop_est": round(protection_effectiveness * existing_loss_pop
                                            + (1.0 - protection_effectiveness) * unmitigated_loss_pop, 1),
             "spent_units": 0.0,
             "note": ("Mevcut koruma varsayımı: bütçe dışı girdi, yeni yatırım değildir. Kısmi başarı, koruma "
                      "paketinin p olasılıkla tam çalıştığı, aksi hâlde korumasız gibi davrandığı varsayımıdır."),
         },
         "new_investment": {
-            "spent_units": 0.0,
-            "effect_pop_est": 0.0,
-            "note": "Bu sürümde yeni yatırım ayrıca modellenmez.",
+            "segments": new_investment,
+            "spent_units": round(inv_cost, 2),
+            "effect_pop_est": round(new_investment_effect, 1),
+            "note": ("Olay öncesi yol güçlendirme; maliyet senaryodaki yeniden açma birimi varsayılır. Etki, aynı olayda "
+                     "mevcut korumaya göre önlenen erişim kaybıdır.") if new_investment else "Yeni yatırım seçilmedi.",
         },
         "post_event_repair": {
-            "spent_units": round(spent_units, 2),
+            "budget_units": round(budget - inv_cost, 2),
+            "spent_units": round(float(res.get("spent_units") or 0.0), 2),
             "gain_pop_est": round(gain_pop, 1),
         },
         "comparisons": res.get("comparisons") or {},

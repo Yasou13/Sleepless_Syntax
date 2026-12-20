@@ -341,3 +341,55 @@ def test_e02_e03_protection_repair_split_and_partial_success():
     assert abs(mid - 0.5 * protected) <= 0.1
     code, _, body = _asgi_request("POST", "/api/plan/live", {**req, "protection_effectiveness": 2})
     assert code == 400
+
+
+def test_e02_new_investment_is_paid_from_budget_and_not_double_counted():
+    """E02: a budgeted pre-event investment with a known effect gets positive spend and expected access effect;
+    the remaining budget goes to repair on the network the investment already kept open."""
+    req = {"city_id": "atlasova", "hazard": "flood", "scenario_id": "atlasova_a1_sel_orta", "budget": 4, "threshold_min": 10}
+    _, _, body = _asgi_request("POST", "/api/plan/live", req)
+    base = json.loads(body)
+    loss_without = base["loss_pop_est"]
+    assert base["new_investment"]["spent_units"] == 0 and base["new_investment"]["effect_pop_est"] == 0
+    # Both serial segments hardened before the event: the whole loss is avoided, nothing left to repair.
+    code, _, body = _asgi_request("POST", "/api/plan/live", {**req, "new_investment_segments": ["ATL-S001", "ATL-S002"]})
+    inv = json.loads(body)
+    assert code == 200
+    assert inv["new_investment"]["spent_units"] == pytest.approx(4.0) and inv["new_investment"]["effect_pop_est"] == pytest.approx(loss_without)
+    assert inv["post_event_repair"]["budget_units"] == pytest.approx(0.0) and inv["post_event_repair"]["gain_pop_est"] == 0
+    assert inv["spent_units"] == pytest.approx(4.0)
+    # Only one of the two serial segments: no avoided loss by itself; repair finishes the job with the rest.
+    _, _, body = _asgi_request("POST", "/api/plan/live", {**req, "new_investment_segments": ["ATL-S001"]})
+    half = json.loads(body)
+    assert half["new_investment"]["effect_pop_est"] == 0 and half["post_event_repair"]["budget_units"] == pytest.approx(1.0)
+    for doc in (base, inv, half):
+        assert doc["new_investment"]["effect_pop_est"] + doc["post_event_repair"]["gain_pop_est"] <= loss_without + 1e-6
+        assert doc["existing_protection"]["spent_units"] == 0.0
+    code, _, body = _asgi_request("POST", "/api/plan/live", {**req, "budget": 2, "new_investment_segments": ["ATL-S001", "ATL-S002"]})
+    assert code == 400 and "bütçeyi" in json.loads(body)["error"]
+    code, _, body = _asgi_request("POST", "/api/plan/live", {**req, "new_investment_segments": ["NOPE"]})
+    assert code == 400 and json.loads(body)["code"] == "bad_parameter"
+
+
+def test_e01_ready_plans_carry_the_live_identity_and_match():
+    """E01: a ready Atlasova plan and a live run of the same request share one identity and agree in numbers;
+    ready plans of cities without a network package say so instead of carrying a guessed identity."""
+    from resilience.plan import IDENTITY_TOLERANCE_POP
+    data = ROOT / "web" / "public" / "data"
+    doc = json.loads((data / "atlasova/scenarios/flood/atlasova_a1_sel_orta/plans.json").read_text(encoding="utf-8"))
+    assert doc["identity_status"] == "annotated"
+    rows = [p for p in doc["plans"] if p.get("identity")]
+    assert rows
+    for p in rows[:4]:
+        code, _, body = _asgi_request("POST", "/api/plan/live", {"city_id": "atlasova", "hazard": "flood",
+                                                                 "scenario_id": doc["scenario_id"], "budget": p["budget_units"],
+                                                                 "threshold_min": p["threshold_min"]})
+        live = json.loads(body)
+        assert code == 200 and live["identity"]["identity_sha256"] == p["identity"]["identity_sha256"]
+        assert abs(live["after_accessible_pop_est"] - p["after"]["accessible_pop_est"]) <= IDENTITY_TOLERANCE_POP
+    for city in ("manisa_center", "valencia_south", "istanbul_kadikoy_uskudar"):
+        for path in (data / city / "scenarios").glob("*/*/plans.json"):
+            if path.parent.parent.name in ("flood", "earthquake"):
+                d = json.loads(path.read_text(encoding="utf-8"))
+                assert d["identity_status"] == "package_missing", path
+                assert not any(p.get("identity") for p in d["plans"]), path
