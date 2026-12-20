@@ -26,6 +26,11 @@
       "detail": ""
     },
     {
+      "name": "Budget slider 3 -> 5 matches dropdown",
+      "status": "pass",
+      "detail": "{\"n\":3,\"sel\":\"3\",\"back\":5}"
+    },
+    {
       "name": "D3 map click selects list row",
       "status": "pass",
       "detail": "{\"id\":\"osm_relation_21213760\",\"node\":false,\"leaflet\":true,\"sel\":\"osm_relation_21213760\"}"
@@ -57,6 +62,6 @@
     }
   ],
   "errors": [],
-  "blocked_requests": 241,
-  "summary": "11 checks passed, 0 JS exceptions, 241 external requests blocked"
+  "blocked_requests": 285,
+  "summary": "12 checks passed, 0 JS exceptions, 285 external requests blocked"
 }

@@ -81,7 +81,7 @@
       else if (cityLive()) modeNote.textContent = isEq()
         ? "Hazır deprem planı varsayılan · 'Canlı yeniden hesapla' ayrı bir eşik modeli kullanır."
         : "Canlı Python karar motoru bağlı · 'Ne Olursa?' değişiklikleri yeniden hesaplanabilir.";
-      else modeNote.textContent = "Hazır plan (ön-hesap) · canlı 'Ne Olursa?' için `python scripts/serve.py` ve şehir paketi gerekir.";
+      else modeNote.textContent = "Hazır plan gösteriliyor. Yeniden hesaplama için yerel sunucu ve bu şehrin veri paketi gerekir.";
     }
 
     function seg(target, items, current, onPick) {
@@ -296,7 +296,7 @@
       const { plans, hazard } = b.caseCache.get(st.caseId);
 
       // Controls
-      seg($("#variant-control"), b.cases.map(c => [c.scenario_id, K.variantName(c.label || c.scenario_id)]), st.caseId, async v => {
+      seg($("#variant-control"), b.cases.map(c => [c.scenario_id, c.label ? K.variantName(c.label) : K.shortCase(c.scenario_id)]), st.caseId, async v => {
         st.caseId = v; st.liveResult = null; st.protectedSegments.clear(); st.disabledHospitals.clear();
         await loadCaseData(b, v);
         const { plans: np } = b.caseCache.get(v);

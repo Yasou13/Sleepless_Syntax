@@ -620,3 +620,5 @@ svg.after .m-site.will-off rect { fill: #9a9a9f; }
   .decision-card .decision-nums b { font-size: 20px; }
   .decision-card .decision-nums span { font-size: 11.5px; line-height: 1.3; }
 }
+/* Design pass: the first section after a page heading starts close to it, not a screen lower */
+.page-head + section { padding-top: 28px; }

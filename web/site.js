@@ -733,7 +733,7 @@ async function init() {
 
 window.ResilienceKit = {
   getJSON, makeMap, drawAtlasovaBase, drawRealBase, stepFeatures, featureById,
-  stepName, variantName, pickPlan, num, NUM1, esc, tip, legend, tween, bboxOf,
+  stepName, variantName, shortCase, pickPlan, num, NUM1, esc, tip, legend, tween, bboxOf,
   panelUrl, engineState, renderCapeTownDrought, renderRoiCard, downloadDispatch, methodRowsHtml, methodGainText,
 };
 

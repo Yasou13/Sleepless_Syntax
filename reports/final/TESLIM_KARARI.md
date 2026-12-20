@@ -32,7 +32,7 @@ A01–A04 ve B01–B11 tekrar testleri: `tests/test_final_reference.py`, `tests/
 ## D02–D04 — Tarayıcı
 
 `CHROME_PATH=<chromium> node tests/final_browser_check.cjs` → `reports/screens/final/final_browser_check.json`.
-Headless Chromium, tüm `https://` istekleri engelli (241 istek engellendi), yerel statik sunucu.
+Headless Chromium, tüm `https://` istekleri engelli (285 istek engellendi), yerel statik sunucu.
 
 | Kontrol | Sonuç |
 |---|---|
@@ -41,6 +41,7 @@ Headless Chromium, tüm `https://` istekleri engelli (241 istek engellendi), yer
 | C04/C05 bütçe 3 → 5 → 0 → 5, eski nokta ve sayaç kalmıyor | Geçti (3, 5, 0, 5 aday) |
 | C06 amaç değişince bir yer “değişir” | Geçti |
 | D3 haritada aday tıklanınca listede seçiliyor | Geçti |
+| Bütçe kaydırıcısı 3 → 5, açılır menüyle aynı plan | Geçti |
 | C07 yöntem kıyası | Geçti |
 | C08 A4 yazdırma tek sayfa, beş aday (düğme ve Ctrl+P) | Geçti (1 sayfa) |
 | C09 yöntem sayfasından geri dönünce seçim korunuyor | Geçti |

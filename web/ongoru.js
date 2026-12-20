@@ -96,7 +96,7 @@
           <div>
             <p class="eyebrow" style="margin-bottom:4px">${K.esc(ds.label)} · ${K.num(ds.history_count)} aylık geçmiş (${K.esc((ds.history_period || []).join(" – "))})</p>
             <h3 style="margin:0 0 6px;font-size:22px">${K.esc(ds.model)} (${K.esc(ds.model_version)})</h3>
-            <p class="muted small" style="margin-bottom:12px">Hedef: ${K.esc(ds.target)} (${K.esc(ds.units)}) · Kovaryatlar: ERA5 aylık yağış &amp; FAO ET0 · <strong>timesfm_ran = true</strong> (gerçek CPU koşusu).</p>
+            <p class="muted small" style="margin-bottom:12px">Hedef: GloFAS aylık ortalama nehir akışı benzetimi (${K.esc(ds.units)}) · Kovaryatlar: ERA5 aylık yağış ve FAO ET0 · ${ds.timesfm_ran ? "model gerçekten çalıştırıldı (CPU)" : "model çalıştırılmadı"}.</p>
             <svg class="tfm-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="TimesFM 2.5 12 aylık akış projeksiyonu (sınanmamış ufuk)">
               ${gridLines}
               <rect x="${xNow.toFixed(1)}" y="${T}" width="${(W - R - xNow).toFixed(1)}" height="${H - T - B}" fill="rgba(0,102,204,.06)"/>
