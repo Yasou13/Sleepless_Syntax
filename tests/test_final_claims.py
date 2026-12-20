@@ -160,3 +160,24 @@ def test_o4_live_crew_controls_check_city_package():
     site = (WEB / "site.js").read_text(encoding="utf-8")
     block = site[site.index("const missingPkg"):site.index("box.innerHTML", site.index("const missingPkg"))]
     assert "missing_package_cities" in block and "canlı yeniden çizelgeleme kapalı" in block
+
+
+def test_f04_every_road_step_has_its_own_geometry_and_place():
+    """F04: each ready road step carries a coordinate taken from the same id in hazard.geojson."""
+    checked = 0
+    for path in sorted(DATA.glob("*/scenarios/*/*/plans.json")):
+        if path.parent.parent.name not in ("flood", "earthquake") or not (path.parent / "hazard.geojson").is_file():
+            continue
+        ids = {f["properties"].get("intervention_id") for f in
+               json.loads((path.parent / "hazard.geojson").read_text(encoding="utf-8"))["features"]}
+        for p in json.loads(path.read_text(encoding="utf-8"))["plans"]:
+            for s in p.get("steps") or []:
+                assert "location" in s and "near_road" in s, path
+                if s["intervention_id"] in ids:
+                    assert s["location"] and len(s["location"]) == 2, (path, s["intervention_id"])
+                    checked += 1
+                if s["near_road"]:
+                    assert s["near_road_m"] is not None and s["near_road_m"] <= 250
+    assert checked > 100
+    site = (WEB / "site.js").read_text(encoding="utf-8")
+    assert "Adsız yol kesimi · ${place}" in site and "Konum_Lon" in site

@@ -21,6 +21,10 @@ const stepLabel = (label, type, proxy = isOsmProxy()) => {
     ? text.replace(/noktasını aç/gi, "gölgeleme/serinleme müdahale adayı")
     : text;
 };
+// F04: where an unnamed road step is: nearest named road or coordinate (from the published plan file).
+const stepPlaceHtml = s => !/^Yol segmenti /.test(String(s.label || "")) ? ""
+  : s.near_road ? `<br><span class="small muted">${esc(s.near_road)} yakını</span>`
+  : Array.isArray(s.location) ? `<br><span class="small muted">${s.location[1].toFixed(4)}, ${s.location[0].toFixed(4)}</span>` : "";
 const state = {
   index: null, city: null, cityId: null, cache: new Map(), maps: [], leafletMaps: [],
   citySeq: 0, routeSeq: 0, guideHidden: true, verMismatch: false,
@@ -500,7 +504,7 @@ function planView(doc, plan, opts = {}) {
     c.spent_units === null || c.spent_units === undefined ? "" : num1(c.spent_units)]);
   const proxy = doc.access_basis === "osm_proxy" || isOsmProxy();
   const steps = plan.steps.map(s => [String(s.order),
-    `${esc(stepLabel(s.label, s.type, proxy))}${s.step_group ? ` <span class="badge">${esc(s.step_group)}</span>` : ""}`,
+    `${esc(stepLabel(s.label, s.type, proxy))}${s.step_group ? ` <span class="badge">${esc(s.step_group)}</span>` : ""}${stepPlaceHtml(s)}`,
     esc(stepTypeLabel(s.type, proxy)), num1(s.cost_units), num(s.gain_pop_est),
     num(s.cumulative_pop_est), num1(s.cumulative_cost), esc(doc.hazard === "drought" ? droughtDeadlineLabel(s, plan) : (s.deadline_month || ""))]);
   const stepHeaders = ["Sıra", "Müdahale", "Tür", "Maliyet", "Ek erişim (kişi)", "Kümülatif (kişi)", "Kümülatif maliyet"];

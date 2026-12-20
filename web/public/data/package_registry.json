@@ -42,8 +42,8 @@
         }
       ],
       "file_count": 31,
-      "files_sha256": "5e3436b451fdd54d1a0e47062d1e7aa046eaa284950253b844bcc840dce738ed",
-      "data_version": "5e3436b451fd"
+      "files_sha256": "225ec042db44f2700aa5a7eb2edf095a2e57c98b343a85781ac00cfcf0a8d501",
+      "data_version": "225ec042db44"
     },
     {
       "city_id": "barcelona_ciutat_vella",
@@ -446,8 +446,8 @@
         }
       ],
       "file_count": 21,
-      "files_sha256": "417fceeeae9fc6c4c51a1a5b095efb89ec15b31243757d4bbc5be655dd324688",
-      "data_version": "417fceeeae9f"
+      "files_sha256": "011380b86d5db85c749f686c6c4f52f2150de067b0aa68a5501691c813872b1b",
+      "data_version": "011380b86d5d"
     },
     {
       "city_id": "manisa_center",
@@ -603,8 +603,8 @@
         }
       ],
       "file_count": 20,
-      "files_sha256": "4ea67ce85bcd905d961aedb8b6c68919dcae28d8c4410ac01271eae10398e911",
-      "data_version": "4ea67ce85bcd"
+      "files_sha256": "ddad52dafe83e315e8d5c038f9c42dc47978995f1ff240e3494ebc51c84e006b",
+      "data_version": "ddad52dafe83"
     },
     {
       "city_id": "synthetic_grid",
@@ -639,8 +639,8 @@
         }
       ],
       "file_count": 21,
-      "files_sha256": "be232b9ec814172b3f335f601d3f731c501aa20381069e3ab5975c20f20bcd4c",
-      "data_version": "be232b9ec814"
+      "files_sha256": "87e9ceff6a4c0341ff625d7716a737eaa3f51d17129c871543d10a8e567d2f62",
+      "data_version": "87e9ceff6a4c"
     },
     {
       "city_id": "tiny_city",
@@ -721,8 +721,8 @@
         }
       ],
       "file_count": 11,
-      "files_sha256": "04199370f585bb7772d81fb91461c09f3a02445068c0ad3135a777fbe1f44cfc",
-      "data_version": "04199370f585"
+      "files_sha256": "2739ceb15bf006a07a8a2ac06a3153ba9974d1c0de4df4a8f6067064c214bd00",
+      "data_version": "2739ceb15bf0"
     },
     {
       "city_id": "valencia_south",
@@ -896,8 +896,8 @@
         }
       ],
       "file_count": 20,
-      "files_sha256": "a63a9dca60b918aa54167d9e8b136126618ebe6ed5da9d8ab33b04b4f788908c",
-      "data_version": "a63a9dca60b9"
+      "files_sha256": "ecc56f7c5933f47a4560145ba8dbfc52c856118eb91bb9989e1f34953ef48262",
+      "data_version": "ecc56f7c5933"
     },
     {
       "city_id": "cape_town",

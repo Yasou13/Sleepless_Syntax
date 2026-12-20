@@ -308,7 +308,15 @@ const variantName = label => {
   const m = /·\s*([^()·]+?)\s*\(/.exec(label || "");
   return m ? m[1].trim() : label;
 };
-const stepName = s => s.label.replace(/ onarımı$/, "").replace(/^Yol segmenti .*/, "Adı olmayan yol kesimi");
+// F04: an unnamed segment is named by the nearest named road, or else by its coordinate; the id stays the key.
+const stepPlace = s => s.near_road ? `${s.near_road} yakını`
+  : Array.isArray(s.location) ? `${s.location[1].toFixed(4).replace(".", ",")} K, ${s.location[0].toFixed(4).replace(".", ",")} D` : "";
+const stepName = s => {
+  const base = String(s.label || s.intervention_id || "").replace(/ onarımı$/, "");
+  if (!/^Yol segmenti /.test(base)) return base;
+  const place = stepPlace(s);
+  return place ? `Adsız yol kesimi · ${place}` : "Adı olmayan yol kesimi";
+};
 const tidyLabel = s => String(s || "").replace(/^Greedy /, "Önerilen plan, ").replace(/\(MODEL_ESTIMATE\)/, "(model tahmini)").replace(/\(OBSERVED\)/, "(gözlem)");
 const panelUrl = params => "panel.html?" + new URLSearchParams(params).toString();
 
@@ -565,8 +573,8 @@ async function downloadDispatch({ format, cityId, hazard, scenarioId, assignment
     const rows = assignments.length
       ? [["Sira", "Ekip", "Gorev_Rolu", "Is_ID", "Yol_Varlik_Adi", "Baslangic_Saat", "Bitis_Saat", "Sure_Saat", "Sehir", "Senaryo"],
         ...assignments.map((a, i) => [i + 1, `Ekip ${a.crew}`, a.crew_role || "onarım", a.task_id, `"${String(a.label || a.task_id).replace(/"/g, '""')}"`, (a.start_h || 0).toFixed(2), (a.finish_h || 0).toFixed(2), Math.max(0, (a.finish_h || 0) - (a.start_h || 0)).toFixed(2), cityId, scenarioId])]
-      : [["Sira", "Mudahale_ID", "Yol_Varlik_Adi", "Maliyet_Birimi", "Ek_Erisim_Kisi", "Sehir", "Senaryo"],
-        ...steps.map((s, i) => [i + 1, s.intervention_id, `"${String(s.label || s.intervention_id).replace(/"/g, '""')}"`, s.cost_units ?? "", Math.round(s.gain_pop_est || 0), cityId, scenarioId])];
+      : [["Sira", "Mudahale_ID", "Yol_Varlik_Adi", "Konum_Lon", "Konum_Lat", "Yakin_Yol", "Maliyet_Birimi", "Ek_Erisim_Kisi", "Sehir", "Senaryo"],
+        ...steps.map((s, i) => [i + 1, s.intervention_id, `"${String(stepName(s)).replace(/"/g, '""')}"`, s.location?.[0] ?? "", s.location?.[1] ?? "", `"${String(s.near_road || "").replace(/"/g, '""')}"`, s.cost_units ?? "", Math.round(s.gain_pop_est || 0), cityId, scenarioId])];
     content = "\ufeff# TATBIKAT TASLAGI - is emri degildir. Depodan is yerine intikal suresi modelde yok; is sureleri varsayimdir; sahaya gondermeden once yetkili saha dogrulamasi gerekir.\n" + rows.map(r => r.join(",")).join("\n");
   } else {
     mime = "application/geo+json;charset=utf-8";
@@ -577,7 +585,7 @@ async function downloadDispatch({ format, cityId, hazard, scenarioId, assignment
       const id = row.task_id || row.intervention_id;
       const matches = hFeats.filter(f => f.id === id || f.properties?.intervention_id === id || (row.segment_ids || []).includes(f.id));
       for (const m of matches.slice(0, 5)) {
-        feats.push({ type: "Feature", geometry: m.geometry, properties: { priority_rank: idx + 1, city_id: cityId, hazard, scenario_id: scenarioId, id, label: row.label || id, crew: row.crew ?? null, crew_role: row.crew_role ?? null, start_h: row.start_h ?? null, finish_h: row.finish_h ?? null, gain_pop_est: row.gain_pop_est ?? null } });
+        feats.push({ type: "Feature", geometry: m.geometry, properties: { priority_rank: idx + 1, city_id: cityId, hazard, scenario_id: scenarioId, id, label: row.label ? stepName(row) : id, location: row.location ?? null, near_road: row.near_road ?? null, crew: row.crew ?? null, crew_role: row.crew_role ?? null, start_h: row.start_h ?? null, finish_h: row.finish_h ?? null, gain_pop_est: row.gain_pop_est ?? null } });
       }
     });
     content = JSON.stringify({ type: "FeatureCollection", metadata: { generator: "Resilience Atlas", status: "DRILL_DRAFT", warning: "TATBIKAT TASLAGI - is emri degildir. Depodan is yerine intikal suresi modelde yok; is sureleri varsayimdir; sahaya gondermeden once yetkili saha dogrulamasi gerekir.", city_id: cityId, scenario_id: scenarioId }, features: feats }, null, 2);
