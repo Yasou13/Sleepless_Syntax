@@ -382,6 +382,17 @@ def _mean_metrics(metrics_list):
     return out
 
 
+def simulate_configured(city, scenario, config, costs, building_exposure=None):
+    """Use the same realization and cost settings for ready and live plans."""
+    return simulate(
+        city, scenario, realizations=int(config.get("realizations", 30)), seed=int(config.get("seed", 42)),
+        bridge_cost=costs.get("bridge", float(config.get("bridge_cost_units", 5.0))),
+        road_cost=costs.get("road_segment", float(config.get("road_cost_units", 1.0))),
+        debris=bool(scenario.get("debris", False)),
+        building_exposure=building_exposure if scenario.get("use_building_exposure", building_exposure is not None) else None,
+    )
+
+
 def prepare_states(city, simulation: dict[str, Any], threshold_s: float) -> list:
     """Disrupted graphs + before/disrupted access per realization (reusable across budgets)."""
     return [prepare_flood(city, _field(city, "drive"), sc["edge_impacts"], threshold_s,
@@ -391,7 +402,7 @@ def prepare_states(city, simulation: dict[str, Any], threshold_s: float) -> list
 
 def plan_robust(city, simulation: dict[str, Any], budget_units: float, threshold_s: float, *,
                 method: str = "greedy", seed: int = 42, max_candidates: int = 32,
-                time_budget_s: float = 20.0, states: list | None = None) -> dict[str, Any]:
+                time_budget_s: float = 20.0, states: list | None = None, include_comparisons: bool = True) -> dict[str, Any]:
     """Robust restoration order: greedy on mean gain across all realizations.
 
     Candidates = closed segments in any realization, ranked by how often they
@@ -419,8 +430,15 @@ def plan_robust(city, simulation: dict[str, Any], budget_units: float, threshold
     for st in states:  # labels for steps come from any realization that closes the segment
         for c in candidates:
             search.state._original_edges[c] = search.state._original_edges[c] or st._original_edges.get(c, [])
-    selections, comparisons = _run_searches(search, seed, time_budget_s, _comparison, _random_comparison)
-    chosen = selections[method]
+    if include_comparisons:
+        selections, comparisons = _run_searches(search, seed, time_budget_s, _comparison, _random_comparison)
+        chosen = selections[method]
+    else:
+        if method != "greedy":
+            raise ValueError("Comparison-free earthquake calculation requires greedy")
+        method_start = perf_counter()
+        chosen = search.greedy(method_start + time_budget_s)
+        comparisons = [_comparison(search, method, chosen, perf_counter() - method_start)]
     before = states[0].before
     disrupted = _mean_metrics([st.disrupted for st in states])
     afters = [s.full_metrics(tuple(c for c in chosen.chosen_ids if c in s.state.candidate_costs)) for s in searches]

@@ -364,3 +364,8 @@ Zorunlu alanlar değişmedi; aşağıdakiler yalnız **eklenen** opsiyonel alan/
 Gıda krizi, su şebekesi modeli, tarımsal üretim kaybı, hava kirliliği, zincirleme (çoklu) riskler, tehlikeler
 arası ortak bütçe optimizasyonu. Hepsi §3'teki iki senaryo ailesinden birine adaptör olarak eklenir; veri
 birimi/dönem/etiket örtüşmesi doğrulanmadan model kurulmaz.
+
+
+### Hazır ve canlı ağ planlarının yöntem kimliği
+
+Canlı plan yanıtında isteğe bağlı `plan_model`, `plan_status` ve `population_focus` alanları hesap yöntemini ve kapsamını belirtir. Standart Manisa ve İstanbul deprem seçimleri hazır planın yapı verisi, gerçekleşme sayısı, tohumu ve maliyetleriyle yeniden hesaplanır. Deprem girdileri değiştirildiğinde sonuç `earthquake_threshold` yöntemini taşır. València sel hesabı CEMS AOI03 nüfus kapsamını ve kamu hastanelerini kullanır. Gerekli nüfus rasterı veya kapsam dosyası yoksa API açıklamalı 409 döndürür. E01 kimliği yalnız erişim göstergeleri, harcama ve seçilen müdahale sırası doğrulandığında hazır satıra yazılır. [Doğrulama kaydı](reports/final/HAZIR_CANLI_DOGRULAMA.md).

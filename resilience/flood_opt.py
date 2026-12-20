@@ -488,7 +488,8 @@ def _flood_steps(search, selection, members, hazard_type, scenario_id):
 
 
 def _plan_network(city, scenario, city_id, scenario_id, budget_units, threshold_s, method, seed,
-                  max_candidates, time_budget_s, started, shortlist, grouping, hazard_type, exclude_candidates=()):
+                  max_candidates, time_budget_s, started, shortlist, grouping, hazard_type, exclude_candidates=(),
+                  *, include_comparisons=True, require_complete_greedy=False):
     """Restoration plan on the drive network (flood/earthquake); called by plan.plan()."""
     impacts = _field(scenario, "edge_impacts")
     if impacts is None:
@@ -532,10 +533,17 @@ def _plan_network(city, scenario, city_id, scenario_id, budget_units, threshold_
     shortlisted = ranked[:max_candidates]
     candidates = sorted(shortlisted, key=tie_key)
     search = _FloodSearch(city, state, threshold_s, budget_units, candidates, shortlist_order=shortlisted)
+    search.require_complete_greedy = require_complete_greedy
     if method == "exhaustive" and len(candidates) > 12:
         raise ValueError("Exhaustive search supports at most 12 shortlisted candidates")
 
-    selections, comparisons = _run_searches(search, seed, time_budget_s, _comparison, _random_comparison)
+    if include_comparisons:
+        selections, comparisons = _run_searches(search, seed, time_budget_s, _comparison, _random_comparison)
+    else:
+        method_start = perf_counter()
+        greedy_only = search.greedy(method_start + time_budget_s)
+        selections = {"greedy": greedy_only}
+        comparisons = [_comparison(search, "greedy", greedy_only, perf_counter() - method_start)]
 
     chosen = selections[method]
     after = search.full_metrics(chosen.chosen_ids)

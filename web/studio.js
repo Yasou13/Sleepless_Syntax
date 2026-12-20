@@ -84,7 +84,7 @@
       if (!modeNote) return;
       if (K.engineState.live && !cityLive()) modeNote.textContent = "Bu şehrin ağ paketi sunucuda yok · hazır plan gösteriliyor, canlı hesap kapalı.";
       else if (cityLive()) modeNote.textContent = isEq()
-        ? "Hazır deprem planı varsayılan · 'Canlı yeniden hesapla' ayrı bir eşik modeli kullanır."
+        ? "Canlı yeniden hesap, standart seçimde hazır deprem planının gerçekleşmelerini kullanır. Ne Olursa? değişikliklerinde eşik modeli kullanılır."
         : "Canlı Python karar motoru bağlı · 'Ne Olursa?' değişiklikleri yeniden hesaplanabilir.";
       else modeNote.textContent = "Hazır plan gösteriliyor. Yeniden hesaplama için yerel sunucu ve bu şehrin veri paketi gerekir.";
     }
@@ -377,7 +377,9 @@
         const doc = await res.json();
         if (key !== liveKey()) { if (rt) rt.textContent = "Seçim değişti; eski canlı sonuç gösterilmedi."; return; }
         st.liveResult = doc;
-        if (rt) rt.textContent = `Canlı hesaplandı · ${K.NUM1.format(st.liveResult.runtime_s)} sn`;
+        if (rt) rt.textContent = doc.plan_status === "timeout"
+          ? "Eksik · Arama süre sınırına ulaştı."
+          : `Canlı hesaplandı · ${K.NUM1.format(st.liveResult.runtime_s)} sn`;
         renderView();
       } catch (err) {
         if (rt && key === liveKey()) rt.textContent = `Hata: ${err.message}`;
@@ -530,7 +532,10 @@
       const hasMitigation = st.protectedSegments.size > 0 && mitProtectedPop > 0;
       const displayGain = hasMitigation ? (mitProtectedPop + gainPop) : gainPop;
       const steps = live ? live.steps : staticPlan.steps;
-      const methodName = live ? (isEq() ? "Canlı eşik modeli" : "Canlı yeniden hesap") : (isEq() ? "Hazır deprem planı" : "Hazır plan");
+      const methodName = live
+        ? ({ earthquake_robust: "Canlı deprem gerçekleşmeleri ortalaması", earthquake_threshold: "Canlı eşik modeli",
+             flood_aoi03: "Canlı hesap · CEMS AOI03" }[live.plan_model] || (isEq() ? "Canlı eşik modeli" : "Canlı yeniden hesap"))
+        : (isEq() ? "Hazır deprem planı" : "Hazır plan");
       const disabled = new Set(live ? live.disabled_facility_ids : [...st.disabledHospitals]);
 
       const rl = $("#lab-result-label");
@@ -666,7 +671,7 @@
 
       $("#lab-note").textContent = [
         `Yöntem: ${methodName}.`,
-        live && isEq() ? "Canlı eşik modeli hazır deprem planından farklıdır: kapanma olasılığı %35 ve üstü kapalı, %20–35 arası yavaş sayılır; onarım maliyeti yol uzunluğundan türetilir. Sonuç hazır planla doğrudan karşılaştırılmaz." : "",
+        live && isEq() && live.plan_model !== "earthquake_robust" ? "Canlı eşik modeli hazır deprem planından farklıdır: kapanma olasılığı %35 ve üstü kapalı, %20–35 arası yavaş sayılır; onarım maliyeti yol uzunluğundan türetilir. Sonuç hazır planla doğrudan karşılaştırılmaz." : "",
         `${K.num(st.threshold)} dakikalık araç yolculuğuyla hastaneye erişim.`,
         st.stress > 1 ? `Stres çarpanı ${K.NUM1.format(st.stress)}× uygulandı.` : "",
         st.protectedSegments.size ? `${K.num(st.protectedSegments.size)} koridor mevcut koruma varsayımıyla açık sayıldı (bütçe dışı).` : "",
