@@ -71,12 +71,17 @@
       "detail": "Geçmiş kapsama: 27/36 ay (%75). Beklenen %80. Bant beklenen kapsamaya yakın."
     },
     {
+      "name": "G05 three signals apart and weight-change table",
+      "status": "pass",
+      "detail": "1 1 yer 1 yer -23 3 3 yer 1 yer -23 5 5 yer 1 yer -23 10 10 yer 0 yer 0"
+    },
+    {
       "name": "D04 390 px home/panel, focusable CTA, list outside the map",
       "status": "pass",
       "detail": "{\"home_overflow_px\":0,\"panel_overflow_px\":0}"
     }
   ],
   "errors": [],
-  "blocked_requests": 285,
-  "summary": "15 checks passed, 0 JS exceptions, 285 external requests blocked"
+  "blocked_requests": 305,
+  "summary": "16 checks passed, 0 JS exceptions, 305 external requests blocked"
 }

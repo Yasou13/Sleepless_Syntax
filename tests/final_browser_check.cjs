@@ -186,6 +186,14 @@ async function main() {
   const cov = await text("#fva-coverage");
   ok("G02 forecast vs observed by month with band coverage", cov);
 
+  // G05: station air temperature, satellite LST and access weight are shown apart, with the site change table.
+  await send("Page.navigate", { url: base + "/panel.html?city=barcelona_ciutat_vella&case=registry&budget=5&threshold=5#sicak" });
+  await wait('document.querySelectorAll("#reg-signals .card").length === 3', "three signals");
+  const sig = await ev('[...document.querySelectorAll("#reg-signals .card .label")].map(e => e.textContent)');
+  assert.deepStrictEqual(sig, ["İstasyon hava sıcaklığı", "Uydu yüzey sıcaklığı (LST)", "Erişim ağırlığı"]);
+  assert(await ev('document.querySelectorAll("#reg-signals tbody tr").length') >= 1);
+  ok("G05 three signals apart and weight-change table", (await text("#reg-signals tbody")).replace(/\s+/g, " "));
+
   // D04: 390 px layout, keyboard focus, no horizontal overflow.
   await viewport(390, 844, true);
   await send("Page.navigate", { url: base + "/index.html" });
