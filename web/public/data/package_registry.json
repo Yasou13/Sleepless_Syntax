@@ -42,8 +42,8 @@
         }
       ],
       "file_count": 31,
-      "files_sha256": "8db2459563ea5e75d22d3c7359dd9e3023e569999a60cd85d6ea3616b06cc604",
-      "data_version": "8db2459563ea"
+      "files_sha256": "5e3436b451fdd54d1a0e47062d1e7aa046eaa284950253b844bcc840dce738ed",
+      "data_version": "5e3436b451fd"
     },
     {
       "city_id": "barcelona_ciutat_vella",
@@ -446,8 +446,8 @@
         }
       ],
       "file_count": 21,
-      "files_sha256": "64e5c008ac2c10617cdd8b9594d0562a3cb7230fb069b7c0cc73f67406de983a",
-      "data_version": "64e5c008ac2c"
+      "files_sha256": "417fceeeae9fc6c4c51a1a5b095efb89ec15b31243757d4bbc5be655dd324688",
+      "data_version": "417fceeeae9f"
     },
     {
       "city_id": "manisa_center",
@@ -603,8 +603,8 @@
         }
       ],
       "file_count": 20,
-      "files_sha256": "57a96ccd6b83f725003a544c19f5714ec84fd8cee328c9e7d003239fb52207b4",
-      "data_version": "57a96ccd6b83"
+      "files_sha256": "4ea67ce85bcd905d961aedb8b6c68919dcae28d8c4410ac01271eae10398e911",
+      "data_version": "4ea67ce85bcd"
     },
     {
       "city_id": "synthetic_grid",
@@ -896,8 +896,8 @@
         }
       ],
       "file_count": 20,
-      "files_sha256": "54010db6d1eec663af3b2abff84ce3ae39a037f6ef52d9afb43e5b8af2b54ce5",
-      "data_version": "54010db6d1ee"
+      "files_sha256": "a63a9dca60b918aa54167d9e8b136126618ebe6ed5da9d8ab33b04b4f788908c",
+      "data_version": "a63a9dca60b9"
     },
     {
       "city_id": "cape_town",
