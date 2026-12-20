@@ -1,7 +1,6 @@
 /* Resilience Atlas static site. Every number comes from public/data/ (scripts/export_web.py). */
 "use strict";
 
-const DATA = "public/data";
 const nf = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 0 });
 const nf1 = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 1 });
 const nf2 = new Intl.NumberFormat("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -39,9 +38,6 @@ function saveGuidePref(hidden) {
 
 const $ = (sel, root = document) => (root && root.querySelector ? root.querySelector(sel) : null);
 const $$ = (sel, root = document) => (root && root.querySelectorAll ? [...root.querySelectorAll(sel)] : []);
-function esc(v) {
-  return String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-}
 const num = v => (v === null || v === undefined || Number.isNaN(v)) ? "unknown" : nf.format(v);
 const num1 = v => (v === null || v === undefined) ? "unknown" : nf1.format(v);
 const num2 = v => (v === null || v === undefined || Number.isNaN(v)) ? "unknown" : nf2.format(v);
@@ -367,9 +363,6 @@ function planControls(doc, id) {
     <button type="button" class="btn secondary" id="${id}-share">Bağlantıyı paylaş</button>
     <span class="share-msg" id="${id}-share-msg" aria-live="polite"></span>
     <span class="small muted">Önceden hesaplanmış seçenekler (scripts/run_scenarios.py)</span></div>`;
-}
-function pickPlan(doc, budget, threshold) {
-  return doc.plans.find(p => p.budget_units === budget && p.threshold_min === threshold) || doc.plans[0];
 }
 const VARIANT_LABEL = { cok_iyi: "Çok iyi · elverişli", orta: "Orta · referans", cok_kotu: "Çok kötü · stres", seri_eksik: "Baraj serisi eksik" };
 const VARIANT_ORDER = { cok_iyi: 0, orta: 1, cok_kotu: 2, seri_eksik: 3 };

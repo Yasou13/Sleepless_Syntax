@@ -112,6 +112,7 @@ def test_context_pages_show_all_three_sections_without_access_metrics(tmp_path, 
     web = tmp_path / "web"
     export_city(context_config, web / "public/data", generated_at=GEN)
     shutil.copyfile(ROOT / "web/app.js", web / "app.js")
+    shutil.copyfile(ROOT / "web/shared.js", web / "shared.js")
     run = subprocess.run(["node", str(ROOT / "tests/web_harness.js"), str(web), CITY],
                          capture_output=True, text=True, check=True, encoding="utf-8")
     pages = {row[1]: row for row in json.loads(run.stdout)}

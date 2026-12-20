@@ -1,7 +1,6 @@
 "use strict";
 // Resilience Atlas web sitesi. Every number on the pages is read from public/data at runtime.
 
-const DATA = "public/data";
 const NS = "http://www.w3.org/2000/svg";
 const REDUCED = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const NUM = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 0 });
@@ -11,7 +10,6 @@ const WORDS = ["sıfır", "bir", "iki", "üç", "dört", "beş", "altı", "yedi"
 const word = k => WORDS[k] || num(k);
 const cap = s => s.charAt(0).toLocaleUpperCase("tr-TR") + s.slice(1);
 const $ = (sel, root = document) => root.querySelector(sel);
-const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const cache = new Map();
 
 function getJSON(path) {
@@ -296,12 +294,6 @@ function legend(target, items) {
 }
 
 // ---------- data helpers ----------
-const pickPlan = (doc, budget, threshold) => {
-  const ths = [...new Set(doc.plans.map(p => p.threshold_min))];
-  const th = ths.includes(threshold) ? threshold : ths[0];
-  return doc.plans.find(p => p.budget_units === budget && p.threshold_min === th)
-    || doc.plans.filter(p => p.threshold_min === th).sort((a, b) => Math.abs(a.budget_units - budget) - Math.abs(b.budget_units - budget))[0];
-};
 const stepFeatures = (fc, step) => fc.features.filter(f => f.properties.intervention_id === step.intervention_id || f.id === step.intervention_id);
 const featureById = (fc, id) => fc.features.find(f => (f.id ?? f.properties.facility_id ?? f.properties.intervention_id) === id);
 const variantName = label => {

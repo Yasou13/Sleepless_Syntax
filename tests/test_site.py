@@ -33,7 +33,7 @@ def test_panel_links_back_to_site():
 
 def test_every_static_data_path_exists():
     js = (WEB / "site.js").read_text(encoding="utf-8")
-    assert 'const DATA = "public/data"' in js
+    assert 'const DATA = "public/data"' in (WEB / "shared.js").read_text(encoding="utf-8")  # H07: shared constant
     static = set(re.findall(r'getJSON\("([^"$]+)"\)', js))
     assert {"site/atlasova_map.json", "atlasova/city.json", "evidence/index.json"} <= static
     for rel in static:

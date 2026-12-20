@@ -319,3 +319,24 @@ def test_h06_server_split_keeps_urls_and_imports():
         assert getattr(server, name) is getattr(live_plan, name)
     for name in ("_get_city", "_load_base_scenario", "city_package_ready", "LIVE_CITY_CONFIGS", "_CITY_CACHE"):
         assert getattr(server, name) is getattr(live_data, name)
+
+
+def test_h07_shared_plan_pick_is_defined_once_and_loaded_first():
+    """H07 (first stage): pickPlan, esc and DATA live in web/shared.js; site.js and app.js no longer define
+    their own, and every page loads shared.js before them. The pick never jumps to another threshold."""
+    import re
+    import subprocess
+    for f in ("site.js", "app.js"):
+        src = (ROOT / "web" / f).read_text(encoding="utf-8")
+        assert not re.search(r"^(const|function) (pickPlan|esc|DATA)\b", src, re.M), f
+    for html in (ROOT / "web").glob("*.html"):
+        t = html.read_text(encoding="utf-8")
+        for main in ("site.js", "app.js"):
+            if f'src="{main}"' in t:
+                assert 0 <= t.find('src="shared.js"') < t.find(f'src="{main}"'), html.name
+    js = (ROOT / "web/shared.js").read_text(encoding="utf-8") + """
+const doc = { plans: [5, 10].flatMap(t => [0, 2, 4].map(b => ({ budget_units: b, threshold_min: t, id: `${t}-${b}` }))) };
+console.log(JSON.stringify([pickPlan(doc, 2, 10).id, pickPlan(doc, 3, 10).id, pickPlan(doc, 9, 10).id, pickPlan(doc, 2, 7).id]));
+"""
+    out = subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout
+    assert json.loads(out) == ["10-2", "10-2", "10-4", "5-2"]
