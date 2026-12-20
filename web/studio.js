@@ -264,6 +264,8 @@
       strIn.oninput = () => { st.stress = Number(strIn.value); strVal.textContent = `${K.NUM1.format(st.stress)}×`; };
 
       const whatifBox = $("#studio-whatif");
+      const actionsBox = $("#studio-actions");
+      if (actionsBox) actionsBox.hidden = !cityLive();
       if (whatifBox) {
         whatifBox.hidden = !cityLive();
         if (cityLive()) renderWhatIfChips();

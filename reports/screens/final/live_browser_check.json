@@ -24,7 +24,7 @@
     {
       "name": "Old data version in a link is reported",
       "status": "pass",
-      "detail": "Bağlantı başka bir veri sürümüyle (000000000000) yapılmış; şimdiki sürüm f2b9652c1b9b. Seçimler uygulandı, sonuç değişmiş olabilir."
+      "detail": "Bağlantı başka bir veri sürümüyle (000000000000) yapılmış; şimdiki sürüm 0e0b4b1770f2. Seçimler uygulandı, sonuç değişmiş olabilir."
     },
     {
       "name": "Late live answer after city switch is not shown",

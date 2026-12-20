@@ -59,6 +59,8 @@
               <span class="control-label" id="budget-control-label">Planlama bütçesi <small id="budget-unit-hint">(planlama birimi)</small></span>
               <div class="segmented" id="budget-control" role="radiogroup" aria-label="Bütçe"></div>
             </div>
+            <details class="tech-controls" id="studio-tech">
+              <summary>Teknik ayarlar: erişim eşiği, stres, mevcut koruma</summary>
             <div class="studio-controls-row" id="live-sliders-row">
               <div class="slider-control" style="flex:1;min-width:140px">
                 <header><span>Erişim eşiği</span><b id="studio-thr-val"></b></header>
@@ -80,14 +82,21 @@
                 <span class="muted small">Hastane koruması / kesinti testi (haritadan da tıklanabilir):</span>
                 <div class="whatif-chips" id="whatif-hospitals"></div>
               </div>
-              <div class="studio-actions">
-                <button type="button" class="btn-sm primary" id="studio-run-live">Canlı yeniden hesapla</button>
-                <button type="button" class="btn-sm" id="studio-preset-harden">İlk koridoru korunmuş say</button>
-                <button type="button" class="btn-sm" id="studio-reset">Sıfırla</button>
-                <span class="muted small" id="studio-runtime"></span>
-              </div>
             </div>
+            </details>
+            <div class="studio-actions" id="studio-actions" hidden>
+              <button type="button" class="btn-sm primary" id="studio-run-live">Canlı yeniden hesapla</button>
+              <button type="button" class="btn-sm" id="studio-preset-harden">İlk koridoru korunmuş say</button>
+              <button type="button" class="btn-sm" id="studio-reset">Sıfırla</button>
+              <span class="muted small" id="studio-runtime"></span>
+            </div>
+          </div>
 
+          <figure class="map-frame lab-map">
+            <svg id="lab-svg" role="img" aria-label="Seçili planın haritası"></svg>
+            <figcaption class="map-caption"><span id="lab-caption"></span><span class="legend" id="lab-legend"></span></figcaption>
+          </figure>
+          <aside class="lab-decision" aria-label="Karar özeti">
             <div class="studio-share">
               <button type="button" class="btn-sm" id="studio-copy-link">Bağlantıyı kopyala</button>
               <button type="button" class="btn-sm" id="studio-save-json">Seçimleri JSON indir</button>
@@ -113,12 +122,7 @@
               <div id="lab-methods"></div>
               <p class="muted small">Hepsi aynı aday listesi, maliyet ve eşikle çalıştı. Model içi kıyastır.</p>
             </div>
-          </div>
-
-          <figure class="map-frame lab-map">
-            <svg id="lab-svg" role="img" aria-label="Seçili planın haritası"></svg>
-            <figcaption class="map-caption"><span id="lab-caption"></span><span class="legend" id="lab-legend"></span></figcaption>
-          </figure>
+          </aside>
         </div>
 
         <div class="roi-card" id="studio-roi" hidden></div>

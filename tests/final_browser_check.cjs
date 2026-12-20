@@ -184,6 +184,16 @@ async function main() {
   assert.deepStrictEqual(heads, ["Yönetici özeti", "Öncelikler", "Alternatifler (aynı bütçe)", "Sınırlamalar"]);
   ok("F08 decision output: screen, CSV and GeoJSON ids match", JSON.stringify(screenIds));
 
+  // F02: desktop studio is inputs | map | decision summary; technical controls start closed.
+  await viewport(1440, 900, false);
+  await send("Page.navigate", { url: base + "/plan.html?city=atlasova" });
+  await wait('document.querySelectorAll("#lab-steps li[data-id]").length > 0', "studio 1440");
+  const cols = await ev('["#studio-network-wrap .lab-controls", "#studio-network-wrap .lab-map", "#studio-network-wrap .lab-decision"].map(s => Math.round(document.querySelector(s).getBoundingClientRect().left))');
+  assert(cols[0] < cols[1] && cols[1] < cols[2], JSON.stringify(cols));
+  assert.strictEqual(await ev('document.querySelector("#studio-tech").open'), false);
+  ok("F02 studio: inputs, map, decision side by side; technical controls closed", JSON.stringify(cols));
+  await viewport(1280, 800, false);
+
   // G03: Cape Town compares no policy with several savings rates and keeps a decision record.
   await send("Page.navigate", { url: base + "/plan.html?city=cape_town" });
   await wait('document.querySelectorAll("#ct-rates tbody tr").length === 4', "Cape Town rates");

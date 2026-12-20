@@ -213,7 +213,16 @@ svg.after .m-site.will-off rect { fill: #9a9a9f; }
 
 /* Plan laboratuvarı */
 .lab { background: var(--bg-alt); }
-.lab-grid { display: grid; grid-template-columns: 420px 1fr; gap: 28px; align-items: start; }
+.lab-grid { display: grid; grid-template-columns: 320px minmax(0, 1fr) 380px; gap: 24px; align-items: start; }
+.lab-decision { display: grid; gap: 18px; align-content: start; }
+.tech-controls { background: #fff; border-radius: var(--radius); padding: 12px 16px; }
+.tech-controls summary { cursor: pointer; font-size: 14px; font-weight: 600; color: var(--ink-2); }
+.tech-controls[open] summary { margin-bottom: 12px; }
+@media (max-width: 1280px) and (min-width: 901px) {
+  .lab-grid { grid-template-columns: 340px minmax(0, 1fr); }
+  .lab-decision { grid-column: 1 / -1; grid-template-columns: 1fr 1fr; }
+  .lab-decision .studio-share { grid-column: 1 / -1; }
+}
 .lab-map { height: min(calc(100vh - 110px), 760px); position: sticky; top: 76px; }
 .lab-controls { display: grid; gap: 22px; }
 .control-label { display: block; font-size: 14px; color: var(--ink-2); margin-bottom: 8px; font-weight: 500; }
